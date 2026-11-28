@@ -28,10 +28,15 @@ mDetonating = false
 mDone = false
 mTransformY = 0
 
+-- the explosion reaches as far as the engine's large detonation effect, whose outer ring is 75 px wide
+DETONATION_DAMAGE = 200
+DETONATION_DAMAGE_RADIUS_PX = 80
+
 
 ------------------------------------------------------------------------------------------------------------------------
 function initialize()
    addShapeCircle(0.27, 0.0, 0.0)
+   addSample("boom.ogg")
    updateSpriteRect(
       0,
       0,
@@ -100,7 +105,6 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 function collisionWithPlayer()
    if (not mActivated) then
-      print("collision with player!")
       mActivated = true
       timer(1000, mDetonationTimer)
    end
@@ -142,7 +146,9 @@ function timeout(id)
    if (id == mDetonationTimer) then
       mDetonating = true
       playSample("boom.ogg", 1.0)
-      damageRadius(200, mPosition:getX(), mPosition:getY(), 48)
+      boom(0.0, 1.0, 0.5)
+      playDetonationAnimation(mPosition:getX(), mPosition:getY())
+      damageRadius(DETONATION_DAMAGE, mPosition:getX(), mPosition:getY(), DETONATION_DAMAGE_RADIUS_PX)
    end
 end
 
