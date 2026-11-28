@@ -91,7 +91,51 @@ int32_t addHitbox(lua_State* state)
    const auto y_px = static_cast<int32_t>(lua_tointeger(state, 2));
    const auto w_px = static_cast<int32_t>(lua_tointeger(state, 3));
    const auto h_px = static_cast<int32_t>(lua_tointeger(state, 4));
-   node->addHitbox(x_px, y_px, w_px, h_px);
+   const auto index = node->addHitbox(x_px, y_px, w_px, h_px);
+
+   lua_pushinteger(state, static_cast<lua_Integer>(index));
+   return 1;
+}
+
+int32_t setHitboxOffset(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto index = static_cast<size_t>(lua_tointeger(state, 1));
+   const auto x_px = static_cast<float>(lua_tonumber(state, 2));
+   const auto y_px = static_cast<float>(lua_tonumber(state, 3));
+   node->setHitboxOffset(index, x_px, y_px);
+
+   return 0;
+}
+
+int32_t setHitboxEnabled(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 2)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto index = static_cast<size_t>(lua_tointeger(state, 1));
+   const auto enabled = lua_toboolean(state, 2) != 0;
+   node->setHitboxEnabled(index, enabled);
 
    return 0;
 }

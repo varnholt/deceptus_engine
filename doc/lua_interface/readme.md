@@ -268,6 +268,48 @@ No hitbox therefore also means no audio.
 |2|float|y position relative to where the object has been placed|
 |3|float|hitbox width|
 |4|float|hitbox height|
+|return|int32_t|index of the new hitbox, counted from 0 in the order the hitboxes were added|
+
+A node can have several hitboxes. When the player strikes one, the script's `hit` function is called
+with the damage and the index of the hitbox that was struck, so a large enemy can have a weak spot:
+
+```lua
+function initialize()
+   mBodyHitbox = addHitbox(-48, -24, 96, 48)
+   mWeakSpotHitbox = addHitbox(-8, -40, 16, 16)
+end
+
+function hit(damage, hitbox)
+   if (hitbox == mWeakSpotHitbox) then
+      mHealth = mHealth - damage
+   else
+      playSample("clank.ogg", 1.0)
+   end
+end
+```
+
+Hits that do not come from a hitbox (a projectile touching the body) only pass the damage.
+
+
+## `setHitboxOffset`
+
+Moves a hitbox, e.g. to keep a weak spot on a part that moves.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|index `addHitbox` returned|
+|2|float|new x position relative to where the object has been placed|
+|3|float|new y position relative to where the object has been placed|
+
+
+## `setHitboxEnabled`
+
+Switches a hitbox on or off. A disabled hitbox cannot be struck, e.g. a weak spot while it is covered.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|index `addHitbox` returned|
+|2|bool|`true` to make it hittable|
 
 
 ## `addSample`

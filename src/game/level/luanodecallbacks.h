@@ -15,10 +15,20 @@ namespace LuaNodeCallbacks
 int32_t updateProperties(lua_State* state);
 
 // hitboxes and debug
-/// \brief adds a player-damage hitbox relative to the scripted enemy.
+/// \brief adds a hitbox the player can strike, relative to the scripted enemy.
 /// \param state active lua state containing hitbox position and size in pixels.
-/// \return number of lua return values pushed to the stack.
+/// \return number of lua return values pushed to the stack: the index of the new hitbox.
 int32_t addHitbox(lua_State* state);
+
+/// \brief moves a hitbox relative to the scripted enemy.
+/// \param state active lua state containing the hitbox index and its new position in pixels.
+/// \return number of lua return values pushed to the stack.
+int32_t setHitboxOffset(lua_State* state);
+
+/// \brief switches a hitbox on or off.
+/// \param state active lua state containing the hitbox index and whether it can be hit.
+/// \return number of lua return values pushed to the stack.
+int32_t setHitboxEnabled(lua_State* state);
 
 /// \brief allocates one debug rectangle slot for runtime visualization.
 /// \param state active lua state.

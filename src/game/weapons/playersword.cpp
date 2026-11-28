@@ -122,7 +122,7 @@ std::vector<WorldQuery::CollidedNode> PlayerSword::impactLuaNode(std::unordered_
    const auto collided_nodes = WorldQuery::findNodesByHitbox(_hit_rect_px);
    for (const auto& collided_node : collided_nodes)
    {
-      collided_node._node->luaHit(sword_damage);
+      collided_node._node->luaHit(sword_damage, collided_node._hitbox_index);
 
       if (collided_node._node->_body)
       {
@@ -167,10 +167,7 @@ std::vector<std::shared_ptr<GameMechanism>> PlayerSword::impactMechanisms(std::u
       destructible_mechanisms,
       [&](const auto& mechanism)
       {
-         if (std::ranges::any_of(
-                mechanism->getHitboxes(),
-                [&](const auto& hitbox) { return sfcompat::findIntersection(hitbox.getRectTranslated(), _hit_rect_px).has_value(); }
-             ))
+         if (std::ranges::any_of(mechanism->getHitboxes(), [&](const auto& hitbox) { return hitbox.intersects(_hit_rect_px); }))
          {
             mechanism->hit(sword_damage);
          }

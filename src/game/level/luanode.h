@@ -112,6 +112,9 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \brief refreshes hitbox world positions based on current node position.
    void updateHitboxOffsets();
 
+   /// \brief recomputes the box around all hitboxes and the chunks the node is registered in.
+   void updateBoundingBox();
+
    /// \brief adds a circle fixture shape to the pending body setup.
    /// \param radius circle radius in box2d world units.
    /// \param x circle center x in body-local world units.
@@ -313,7 +316,19 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param top_px rectangle top in pixels.
    /// \param width_px rectangle width in pixels.
    /// \param height_px rectangle height in pixels.
-   void addHitbox(int32_t left_px, int32_t top_px, int32_t width_px, int32_t height_px);
+   /// \return index of the new hitbox, counted from 0 in the order the hitboxes were added.
+   size_t addHitbox(int32_t left_px, int32_t top_px, int32_t width_px, int32_t height_px);
+
+   /// \brief moves a hitbox, e.g. a weak spot following a moving part.
+   /// \param index index addHitbox returned.
+   /// \param left_px new left, relative to the node.
+   /// \param top_px new top, relative to the node.
+   void setHitboxOffset(size_t index, float left_px, float top_px);
+
+   /// \brief switches a hitbox on or off; a disabled hitbox cannot be hit.
+   /// \param index index addHitbox returned.
+   /// \param enabled true to make it hittable.
+   void setHitboxEnabled(size_t index, bool enabled);
 
    /// \brief configures distance-based audio attenuation values.
    /// \param far_distance distance at which far volume is used.
@@ -464,7 +479,9 @@ struct LuaNode : public GameMechanism, public GameNode
    // all functions that 'speak' directly to the lua scripts
    /// \brief calls the script hit callback with incoming damage amount.
    /// \param damage damage amount.
-   void luaHit(int32_t damage);
+   /// \param hitbox_index the struck hitbox, passed to the script as a second argument; nothing when the hit
+   /// came from a physics contact rather than a hitbox.
+   void luaHit(int32_t damage, std::optional<size_t> hitbox_index = std::nullopt);
 
    /// \brief calls the script initialize callback.
    void luaInitialize();

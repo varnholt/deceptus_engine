@@ -188,6 +188,8 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "addAudioRange", LuaNodeCallbacks::addAudioRange);
    lua_register(_lua_state, "addDebugRect", LuaNodeCallbacks::addDebugRect);
    lua_register(_lua_state, "addHitbox", LuaNodeCallbacks::addHitbox);
+   lua_register(_lua_state, "setHitboxOffset", LuaNodeCallbacks::setHitboxOffset);
+   lua_register(_lua_state, "setHitboxEnabled", LuaNodeCallbacks::setHitboxEnabled);
    lua_register(_lua_state, "addPlayerSkill", LuaNodeCallbacks::addPlayerSkill);
    lua_register(_lua_state, "addSample", LuaNodeCallbacks::addSample);
    lua_register(_lua_state, "addShapeCircle", LuaNodeCallbacks::addShapeCircle);
@@ -363,9 +365,8 @@ void LuaNode::luaWriteProperty(const std::string& key, const std::string& value)
  * @param damage amount of damage from 0..100 while 100 is fatal
  * callback name: hit
  */
-void LuaNode::luaHit(int32_t damage)
+void LuaNode::luaHit(int32_t damage, std::optional<size_t> hitbox_index)
 {
-   // Log::Info() << "thing was hit: " << damage;
    _hit_time = std::chrono::high_resolution_clock::now();
    _damage_from_player = damage;
 
@@ -374,7 +375,15 @@ void LuaNode::luaHit(int32_t damage)
    {
       lua_pushinteger(_lua_state, damage);
 
-      const auto result = lua_pcall(_lua_state, 1, 0, 0);
+      // scripts that only take the damage simply ignore the second argument
+      auto argument_count = 1;
+      if (hitbox_index.has_value())
+      {
+         lua_pushinteger(_lua_state, static_cast<lua_Integer>(hitbox_index.value()));
+         argument_count++;
+      }
+
+      const auto result = lua_pcall(_lua_state, argument_count, 0, 0);
       if (result != LUA_OK)
       {
          LuaNodeCallbacks::error(_lua_state, FUNCTION_HIT);
@@ -1223,32 +1232,50 @@ void LuaNode::addDebugRect()
    _debug_rects.emplace_back();
 }
 
-void LuaNode::addHitbox(int32_t left_px, int32_t top_px, int32_t width_px, int32_t height_px)
+size_t LuaNode::addHitbox(int32_t left_px, int32_t top_px, int32_t width_px, int32_t height_px)
 {
    sf::FloatRect rect{{_position_px.x, _position_px.y}, {static_cast<float>(width_px), static_cast<float>(height_px)}};
    sf::Vector2f offset{static_cast<float>(left_px), static_cast<float>(top_px)};
-   Hitbox box{rect, offset};
-   _hitboxes.push_back(box);
+   _hitboxes.emplace_back(rect, offset);
+   updateBoundingBox();
+   return _hitboxes.size() - 1;
+}
 
-   // re-calculate bounding box
-   auto left = box.getRectTranslated().position.x;
-   auto right = box.getRectTranslated().position.x + box.getRectTranslated().size.x;
-   auto top = box.getRectTranslated().position.y;
-   auto bottom = box.getRectTranslated().position.y + box.getRectTranslated().size.y;
-   for (const auto& hitbox : _hitboxes)
+void LuaNode::setHitboxOffset(size_t index, float left_px, float top_px)
+{
+   if (index >= _hitboxes.size())
    {
-      const auto other = hitbox.getRectTranslated();
-      left = std::min(left, other.position.x);
-      top = std::min(top, other.position.y);
-      right = std::max(right, other.position.x + other.size.x);
-      bottom = std::max(bottom, other.position.y + other.size.y);
+      Log::Error() << _script_name << ": setHitboxOffset for hitbox " << index << ", it only has " << _hitboxes.size();
+      return;
    }
 
-   sf::FloatRect bounding_box;
-   bounding_box.position.x = left;
-   bounding_box.position.y = top;
-   bounding_box.size.x = right - left;
-   bounding_box.size.y = bottom - top;
+   _hitboxes[index]._offset_px = {left_px, top_px};
+   updateBoundingBox();
+}
+
+void LuaNode::setHitboxEnabled(size_t index, bool enabled)
+{
+   if (index >= _hitboxes.size())
+   {
+      Log::Error() << _script_name << ": setHitboxEnabled for hitbox " << index << ", it only has " << _hitboxes.size();
+      return;
+   }
+
+   _hitboxes[index]._enabled = enabled;
+}
+
+void LuaNode::updateBoundingBox()
+{
+   auto bounding_box = _hitboxes.front().getRectTranslated();
+   for (const auto& hitbox : _hitboxes)
+   {
+      const auto rect = hitbox.getRectTranslated();
+      const auto left = std::min(bounding_box.position.x, rect.position.x);
+      const auto top = std::min(bounding_box.position.y, rect.position.y);
+      const auto right = std::max(bounding_box.position.x + bounding_box.size.x, rect.position.x + rect.size.x);
+      const auto bottom = std::max(bounding_box.position.y + bounding_box.size.y, rect.position.y + rect.size.y);
+      bounding_box = sf::FloatRect{{left, top}, {right - left, bottom - top}};
+   }
 
    _bounding_box = bounding_box;
 

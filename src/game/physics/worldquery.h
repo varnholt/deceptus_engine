@@ -47,6 +47,7 @@ struct CollidedNode
 {
    std::shared_ptr<LuaNode> _node;
    sf::FloatRect _hitbox;
+   size_t _hitbox_index = 0;  //!< index of that hitbox within the node, in the order the script added them
 };
 
 /// \brief quadtree-like spatial node that stores bodies in a rectangle and optional child subdivisions.

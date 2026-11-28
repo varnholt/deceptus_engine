@@ -14,6 +14,12 @@ struct Hitbox
    /// \return rectangle in pixel coordinates after adding _offset_px.
    sf::FloatRect getRectTranslated() const;
 
+   /// \brief tells whether something striking a rectangle hits this hitbox.
+   /// \param rect_px the striking rectangle in pixels.
+   /// \return false for a disabled hitbox, else whether the two overlap.
+   bool intersects(const sf::FloatRect& rect_px) const;
+
    sf::FloatRect _rect_px;
    sf::Vector2f _offset_px;
+   bool _enabled = true;  //!< a disabled hitbox cannot be hit, e.g. a weak spot while it is covered
 };

@@ -58,13 +58,12 @@ std::vector<WorldQuery::CollidedNode> WorldQuery::findNodesByHitbox(const sf::Fl
 
    for (const auto& node : nodes)
    {
-      if (auto intersecting_hitbox = std::ranges::find_if(
-             node->_hitboxes,
-             [&search_rect](const auto& hit_box) { return sfcompat::findIntersection(hit_box.getRectTranslated(), search_rect).has_value(); }
-          );
+      if (auto intersecting_hitbox =
+             std::ranges::find_if(node->_hitboxes, [&search_rect](const auto& hit_box) { return hit_box.intersects(search_rect); });
           intersecting_hitbox != node->_hitboxes.end())
       {
-         hit_nodes.emplace_back(WorldQuery::CollidedNode{node, intersecting_hitbox->getRectTranslated()});
+         const auto index = static_cast<size_t>(std::distance(node->_hitboxes.begin(), intersecting_hitbox));
+         hit_nodes.emplace_back(WorldQuery::CollidedNode{node, intersecting_hitbox->getRectTranslated(), index});
       }
    }
 
@@ -82,16 +81,12 @@ std::vector<WorldQuery::CollidedNode> WorldQuery::findNodesByHitbox(const std::v
       if (auto intersecting_hitbox = std::ranges::find_if(
              node->_hitboxes,
              [&attack_rects](const auto& hit_box)
-             {
-                return std::ranges::any_of(
-                   attack_rects,
-                   [&hit_box](const auto& attack_rect) { return sfcompat::findIntersection(hit_box.getRectTranslated(), attack_rect).has_value(); }
-                );
-             }
+             { return std::ranges::any_of(attack_rects, [&hit_box](const auto& attack_rect) { return hit_box.intersects(attack_rect); }); }
           );
           intersecting_hitbox != node->_hitboxes.end())
       {
-         hit_nodes.emplace_back(WorldQuery::CollidedNode{node, intersecting_hitbox->getRectTranslated()});
+         const auto index = static_cast<size_t>(std::distance(node->_hitboxes.begin(), intersecting_hitbox));
+         hit_nodes.emplace_back(WorldQuery::CollidedNode{node, intersecting_hitbox->getRectTranslated(), index});
       }
    }
 
