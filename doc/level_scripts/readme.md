@@ -570,6 +570,24 @@ boom(0.5, 1.0, 0.25, 2.5, 0.2)
 ```
 
 
+## `spawnBubbles`
+
+Releases a cloud of bubbles of all sizes that rise at different speeds and pop once they leave the water. Bubbles spawned outside water pop at once.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|float|Center x (in px)|
+|2|float|Center y (in px)|
+|3|int32_t|Number of bubbles|
+|4|float|Optional spread: the bubbles appear up to this far from the center (in px, default 24)|
+|5|float|Optional duration: most bubbles come out at once, the rest trail off over this many seconds (default 0.3)|
+
+```lua
+-- something heavy sinking into the pool
+spawnBubbles(1584, 2568, 20)
+```
+
+
 ## `playMusic`
 
 Starts music playback with a specified transition and post-playback behaviour.

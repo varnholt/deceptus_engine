@@ -206,6 +206,12 @@ int32_t damageRadius(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t boom(lua_State* state);
 
+/// \brief releases a cloud of rising bubbles that pop once they leave the water.
+/// \param state active lua state with center x, center y, bubble count, an optional spread in pixels and
+/// an optional duration in seconds.
+/// \return number of lua return values pushed to the stack.
+int32_t spawnBubbles(lua_State* state);
+
 /// \brief plays scripted detonation visuals using either default or ring-based parameters.
 /// \param state active lua state with either center coordinates or ring parameter groups.
 /// \return number of lua return values pushed to the stack.

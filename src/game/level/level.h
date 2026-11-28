@@ -219,6 +219,7 @@ public:
    /// \brief returns the screen shake and boom effect controller.
    /// \return mutable boom effect instance.
    BoomEffect& getBoomEffect() override;
+   RisingBubbles& getRisingBubbles() override;
 
    /// \brief returns the raycast light system used by deferred lighting.
    /// \return shared pointer reference to the light system.
@@ -458,6 +459,7 @@ protected:
 
    // graphic effects
    BoomEffect _boom_effect;
+   RisingBubbles _rising_bubbles;
    std::shared_ptr<LightSystem> _light_system;
    std::shared_ptr<LightSystem::LightInstance> _player_light;
    std::unique_ptr<AmbientOcclusion> _ambient_occlusion;

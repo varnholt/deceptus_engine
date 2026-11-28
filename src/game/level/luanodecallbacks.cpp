@@ -11,6 +11,7 @@
 #include "framework/tools/log.h"
 #include "game/animation/detonationanimation.h"
 #include "game/constants.h"
+#include "game/effects/risingbubbles.h"
 #include "game/level/luainterface.h"
 
 #define OBJINSTANCE LuaInterface::instance().getObject(state)
@@ -1060,6 +1061,40 @@ int32_t boom(lua_State* state)
    const auto y = static_cast<float>(lua_tonumber(state, 2));
    const auto intensity = static_cast<float>(lua_tonumber(state, 3));
    node->boom(x, y, intensity);
+
+   return 0;
+}
+
+/**
+ * @brief spawnBubbles release a cloud of rising bubbles, they pop once they leave the water
+ * @param state lua state
+ *    param 1: center x
+ *    param 2: center y
+ *    param 3: bubble count
+ *    param 4: spread in px, optional
+ *    param 5: duration in s over which the bubbles are released, optional
+ * @return error code
+ */
+int32_t spawnBubbles(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if ((argc < 3) || (argc > 5))
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto x = static_cast<float>(lua_tonumber(state, 1));
+   const auto y = static_cast<float>(lua_tonumber(state, 2));
+   const auto count = static_cast<int32_t>(lua_tointeger(state, 3));
+   const auto spread_px = (argc >= 4) ? static_cast<float>(lua_tonumber(state, 4)) : RisingBubbles::default_spread_px;
+   const auto duration_s = (argc == 5) ? static_cast<float>(lua_tonumber(state, 5)) : RisingBubbles::default_duration_s;
+   node->spawnBubbles(x, y, count, spread_px, duration_s);
 
    return 0;
 }

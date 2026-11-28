@@ -231,6 +231,7 @@ void LevelScript::setup(const std::filesystem::path& path)
    lua_register(_lua_state, "setAmbient", LevelScriptCallbacks::setAmbient);
    lua_register(_lua_state, "setZoomFactor", LevelScriptCallbacks::setZoomFactor);
    lua_register(_lua_state, "boom", LevelScriptCallbacks::boom);
+   lua_register(_lua_state, "spawnBubbles", LevelScriptCallbacks::spawnBubbles);
    lua_register(_lua_state, "showDialogue", LevelScriptCallbacks::showDialogue);
    lua_register(_lua_state, "toggle", LevelScriptCallbacks::toggle);
    lua_register(_lua_state, "tr", LevelScriptCallbacks::translate);
@@ -756,6 +757,11 @@ void LevelScript::boom(float x_factor, float y_factor, float intensity, float du
    BoomSettings settings{intensity, duration_s};
    settings._fade_out_share = fade_out_share;
    LevelRegistry::getCurrent()->getBoomEffect().boom(x_factor, y_factor, settings);
+}
+
+void LevelScript::spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s)
+{
+   LevelRegistry::getCurrent()->getRisingBubbles().burst({x, y}, count, spread_px, duration_s);
 }
 
 void LevelScript::flashScreen(uint8_t red, uint8_t green, uint8_t blue, float peak_intensity, float duration_s)

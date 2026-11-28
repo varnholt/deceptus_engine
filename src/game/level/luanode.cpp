@@ -211,6 +211,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "makeDynamic", LuaNodeCallbacks::makeDynamic);
    lua_register(_lua_state, "makeStatic", LuaNodeCallbacks::makeStatic);
    lua_register(_lua_state, "playDetonationAnimation", LuaNodeCallbacks::playDetonationAnimation);
+   lua_register(_lua_state, "spawnBubbles", LuaNodeCallbacks::spawnBubbles);
    lua_register(_lua_state, "playSample", LuaNodeCallbacks::playSample);
    lua_register(_lua_state, "queryAABB", LuaNodeCallbacks::queryAABB);
    lua_register(_lua_state, "queryRayCast", LuaNodeCallbacks::queryRayCast);
@@ -763,6 +764,11 @@ void LuaNode::applyForce(const b2Vec2& force)
 void LuaNode::boom(float x, float y, float intensity)
 {
    LevelRegistry::getCurrent()->getBoomEffect().boom(x, y, BoomSettings{intensity, 1.0f});
+}
+
+void LuaNode::spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s)
+{
+   LevelRegistry::getCurrent()->getRisingBubbles().burst({x, y}, count, spread_px, duration_s);
 }
 
 void LuaNode::playDetonationAnimationHuge(float x, float y)

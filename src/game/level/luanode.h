@@ -148,6 +148,14 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param intensity boom strength used by the camera effect.
    void boom(float x, float y, float intensity);
 
+   /// \brief releases a cloud of rising bubbles; they only live under water.
+   /// \param x center x in pixels.
+   /// \param y center y in pixels.
+   /// \param count number of bubbles.
+   /// \param spread_px the bubbles appear up to this far from the center.
+   /// \param duration_s the bubbles are released over this time.
+   void spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s);
+
    /// \brief spawns the predefined large detonation visual effect.
    /// \param x center x in pixels.
    /// \param y center y in pixels.
