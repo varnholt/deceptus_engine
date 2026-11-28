@@ -20,7 +20,7 @@ local frames = require "data/scripts/enemies/serpent_frames"
 properties = {
    static_body = true,
    sprite = "data/sprites/enemy_serpent.png",
-   damage = 2
+   damage = 0
 }
 
 
@@ -47,6 +47,7 @@ local LURE_HITBOX_PX = 16
 
 -- the fight
 local HITS_PER_PHASE = 3
+local BITE_DAMAGE = 1                 -- only the lunge hurts: the stuck head must be safe to stand beside
 local PHASES = {
    {lurk_s = 2.2, tell_s = 0.8, windup_s = 0.5, lunge_px_per_s = 380, stuck_s = 1.6, bites = 1},
    {lurk_s = 1.7, tell_s = 0.7, windup_s = 0.4, lunge_px_per_s = 460, stuck_s = 1.4, bites = 1},
@@ -362,11 +363,13 @@ local function startLunge()
    startMove(mHead:getX() + dx / length * reach, mHead:getY() + dy / length * reach)
    mBitPlayer = false
    mBitesLeft = mBitesLeft - 1
+   setDamage(BITE_DAMAGE)
    enter(State.Lunge)
 end
 
 local function startRetreat()
-   startMove(mHead:getX(), surfaceY() + SUBMERGED_DEPTH_PX)
+   -- back the way it came, into the water where it rose, not through the bank it bit
+   startMove(mRiseX, surfaceY() + SUBMERGED_DEPTH_PX)
    setHittable(false, false)
    enter(State.Retreat)
 end
@@ -401,6 +404,9 @@ local function updateFight(dt)
    elseif (mState == State.Lunge) then
       local distance = math.sqrt((mMoveTo:getX() - mMoveFrom:getX()) ^ 2 + (mMoveTo:getY() - mMoveFrom:getY()) ^ 2)
       local done = glide(math.max(0.1, distance / phase().lunge_px_per_s))
+      if (mBitPlayer or done) then
+         setDamage(0)
+      end
       if (mBitPlayer) then
          startRetreat()
       elseif (done) then
