@@ -35,7 +35,8 @@ local ANGLE_STEP_DEG = 22.5           -- the sheet's angles: -90 to 90 in these 
 local MAX_FRAME_ANGLE_DEG = 90.0
 local LURE_OFFSET_X_PX = 36.8         -- the bulb's centre from the fish's centre, facing right at 0 degrees
 local LURE_OFFSET_Y_PX = -16.0
-local UNDERWATER_FADE_PX = 40         -- below the surface the fish is gone after this depth
+local UNDERWATER_FADE_PX = 16         -- below the surface the fish fades towards nothing from this depth on
+local DIVE_DEPTH_PX = 26              -- under the water it swims no deeper than this: pools are shallow
 local ANGLER_Z = 24                   -- in front of the player, behind the water (26)
 
 -- light: the lure lights the room around it
@@ -75,7 +76,7 @@ local SPIT_GRAVITY = 0.5
 local SPIT_RADIUS_M = 0.1
 local MOUTH_X_PX = 24                 -- where the water leaves its mouth, from the fish's centre, facing right
 local MOUTH_Y_PX = 4
-local DIVE_LEVEL_DEG_PER_S = 220.0    -- under the water it turns level at this rate until it is out of sight
+local DIVE_LEVEL_DEG_PER_S = 400.0    -- under the water it turns level at this rate until it is out of sight
 local CURVE_SAMPLES = 16              -- to measure a leap's length
 local SINK_S = 2.0
 
@@ -99,7 +100,7 @@ local LURE_VULNERABLE_ALPHA = 0.5     -- out of the water at least this much, it
 local FLINCH_RISE_PX = 70
 
 -- it never vanishes at once: its transparency follows the water at most this fast
-local FADE_PER_S = 3.0
+local FADE_PER_S = 1.6
 
 local CLANK_SAMPLE = "arrow_hit_1.ogg"
 local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
@@ -532,8 +533,9 @@ local function updateDive(dt)
    local turn = clamp(difference, -DIVE_LEVEL_DEG_PER_S * dt, DIVE_LEVEL_DEG_PER_S * dt)
    local heading = math.rad(mHeadAngleDeg + turn)
    local step = mDiveSpeed * dt
-   moveHead(mHead:getX() + math.cos(heading) * step, mHead:getY() - math.sin(heading) * step)
-   return (mHead:getY() >= (surfaceY() + UNDERWATER_FADE_PX)) and (mFade <= 0.0)
+   local y = math.min(mHead:getY() - math.sin(heading) * step, surfaceY() + DIVE_DEPTH_PX)
+   moveHead(mHead:getX() + math.cos(heading) * step, y)
+   return mFade <= 0.0
 end
 
 local function finishDive()
