@@ -41,7 +41,6 @@ local MAX_FRAME_ANGLE_DEG = 90.0
 local LURE_OFFSET_X_PX = 36.8         -- the bulb's centre from the fish's centre, facing right at 0 degrees
 local LURE_OFFSET_Y_PX = -16.0
 local UNDERWATER_FADE_PX = 26         -- rising out of the water it fades in over this depth
-local UNHURT_TINT = {120, 125, 140}   -- multiplies its red towards a dull grey; hits lift it to full colour
 local ANGLER_Z = 20                    -- the player's layer; behind the water (26), so it is tinted in it
 
 -- light: the lure lights the room around it
@@ -180,8 +179,9 @@ mJawOpen = true                       -- this leap comes with the mouth open
 mLeapTime = 0                         -- the current leap's duration (a flinch shortens what is left of it)
 mVisible = false
 
-FISH_SPRITE = 0
-BULB_SPRITE = 1
+GREY_SPRITE = 0                       -- the fish unhurt, grey; the red one fades in over it as it is hurt
+FISH_SPRITE = 1
+BULB_SPRITE = 2
 mLight = 0
 mBodyHitbox = 0
 mLureHitbox = 0
@@ -354,23 +354,35 @@ local function waterFade(y)
    return 1.0 - clamp((y - surfaceY()) / UNDERWATER_FADE_PX, 0.0, 1.0)
 end
 
--- the more it is hurt, the redder: unhurt, its red is dulled to a grey, at its last hit it shows its full colour
-local function injuryTint()
+-- how hurt it is, 0 (unhurt, grey) .. 1 (its last hit, full red)
+local function injuryShare()
    local hits = (math.min(mPhase, #PHASES + 1) - 1) * HITS_PER_PHASE + mPhaseHits
-   local injury = clamp(hits / (#PHASES * HITS_PER_PHASE), 0.0, 1.0)
-   return {round(lerp(UNHURT_TINT[1], 255, injury)), round(lerp(UNHURT_TINT[2], 255, injury)),
-           round(lerp(UNHURT_TINT[3], 255, injury))}
+   return clamp(hits / (#PHASES * HITS_PER_PHASE), 0.0, 1.0)
 end
 
 local function drawAngler()
-   local angle, left = frameAngle(mHeadAngleDeg)
+   -- one frame, facing right, turned smoothly by the engine about its centre; mirrored when it faces left, so it
+   -- is never upside down
+   local left = math.cos(math.rad(mHeadAngleDeg)) < 0.0
+   local angle = left and (180.0 - mHeadAngleDeg) or mHeadAngleDeg
+   angle = math.fmod(angle + 540.0, 360.0) - 180.0
    local jaw = isJawOpen() and "open" or "closed"
    local fade = mFade
-   showFrame(FISH_SPRITE, string.format("angler_%s_%s", jaw, angleTag(angle)), left, 0, 0)
-   local tint = injuryTint()
-   setSpriteColor(FISH_SPRITE, tint[1], tint[2], tint[3], round(255 * fade))
+   for _, layer in ipairs({{GREY_SPRITE, "angler_%s_grey"}, {FISH_SPRITE, "angler_%s_p0000"}}) do
+      local id = layer[1]
+      local rect = frames[string.format(layer[2], jaw)]
+      updateSpriteRect(id, rect.x, rect.y, rect.w, rect.h)
+      setSpriteOrigin(id, rect.w / 2, rect.h / 2)
+      setSpriteScale(id, left and -1.0 or 1.0, 1.0)
+      setSpriteRotation(id, left and angle or -angle)
+      -- the engine places a sprite's origin at the node's position less half the frame
+      setSpriteOffset(id, round(rect.w / 2), round(rect.h / 2))
+   end
+   local injury = injuryShare()
+   setSpriteColor(GREY_SPRITE, 255, 255, 255, round(255 * fade))
+   setSpriteColor(FISH_SPRITE, 255, 255, 255, round(255 * fade * injury))
 
-   -- the bulb at the lure's end, turned with the frame (not the exact angle, so it stays on the drawn stalk)
+   -- the bulb at the lure's end, turned with the fish
    local a = math.rad(angle)
    local bulb_x = LURE_OFFSET_X_PX * math.cos(a) + LURE_OFFSET_Y_PX * math.sin(a)
    local bulb_y = -LURE_OFFSET_X_PX * math.sin(a) + LURE_OFFSET_Y_PX * math.cos(a)
@@ -739,7 +751,8 @@ function initialize()
    addSample("splash.ogg")
    addSample("underwater_bubbles.ogg")
    setZ(ANGLER_Z)
-   addSprite()   -- sprite 0 (the fish) exists already; this is the bulb, drawn over it
+   addSprite()   -- sprite 0 (the grey fish) exists already; then the red fish over it, and the bulb over both
+   addSprite()
    -- it spits glowing orbs, so they show in the dark (the orb frame in its own sheet)
    addWeapon(WeaponType["Gun"], 1, BITE_DAMAGE, SPIT_GRAVITY, SPIT_RADIUS_M)
    updateProjectileTexture(0, properties.sprite, frames.orb.x, frames.orb.y, frames.orb.w, frames.orb.h)

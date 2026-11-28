@@ -242,6 +242,11 @@ int32_t die(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t flash(lua_State* state);
 
+/// \brief turns a sprite about its origin, clockwise on screen.
+/// \param state active lua state with the sprite id and the rotation in degrees.
+/// \return number of lua return values pushed to the stack.
+int32_t setSpriteRotation(lua_State* state);
+
 /// \brief adds a light that moves with the node; returns its index.
 /// \param state active lua state with width, height (px) and color r, g, b, a.
 /// \return number of lua return values pushed to the stack.

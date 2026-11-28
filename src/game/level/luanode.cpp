@@ -239,6 +239,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "setSpriteOffset", LuaNodeCallbacks::setSpriteOffset);
    lua_register(_lua_state, "setSpriteOrigin", LuaNodeCallbacks::setSpriteOrigin);
    lua_register(_lua_state, "setSpriteScale", LuaNodeCallbacks::setSpriteScale);
+   lua_register(_lua_state, "setSpriteRotation", LuaNodeCallbacks::setSpriteRotation);
    lua_register(_lua_state, "setSpriteVisible", LuaNodeCallbacks::setSpriteVisible);
    lua_register(_lua_state, "setSpriteZ", LuaNodeCallbacks::setSpriteZIndex);
    lua_register(_lua_state, "setTransform", LuaNodeCallbacks::setTransform);
@@ -1283,6 +1284,11 @@ void LuaNode::updateSpritePositions()
 void LuaNode::updateSpriteRect(int32_t id, int32_t x_px, int32_t y_px, int32_t w_px, int32_t h_px)
 {
    sfcompat::setTextureRect(*_sprites[id], sf::IntRect({x_px, y_px}, {w_px, h_px}));
+}
+
+void LuaNode::setSpriteRotation(int32_t id, float degrees)
+{
+   sfcompat::setRotation(*_sprites[id], sf::degrees(degrees));
 }
 
 void LuaNode::setSpriteScale(int32_t id, float x_scale, float y_scale)

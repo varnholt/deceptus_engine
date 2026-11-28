@@ -1819,6 +1819,31 @@ int32_t die(lua_State* state)
 }
 
 /**
+ * @brief setSpriteRotation turn a sprite about its origin, clockwise on screen
+ * @param state lua state
+ *    param 1: sprite id
+ *    param 2: rotation in degrees
+ * @return error code
+ */
+int32_t setSpriteRotation(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 2)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   node->setSpriteRotation(static_cast<int32_t>(lua_tointeger(state, 1)), static_cast<float>(lua_tonumber(state, 2)));
+   return 0;
+}
+
+/**
  * @brief flash flash the node's sprites white, e.g. when a hit did damage
  * @param state lua state
  * @return error code
