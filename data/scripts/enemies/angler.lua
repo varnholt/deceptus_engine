@@ -41,6 +41,7 @@ local MAX_FRAME_ANGLE_DEG = 90.0
 local LURE_OFFSET_X_PX = 36.8         -- the bulb's centre from the fish's centre, facing right at 0 degrees
 local LURE_OFFSET_Y_PX = -16.0
 local UNDERWATER_FADE_PX = 26         -- rising out of the water it fades in over this depth
+local UNHURT_TINT = {120, 125, 140}   -- multiplies its red towards a dull grey; hits lift it to full colour
 local ANGLER_Z = 20                    -- the player's layer; behind the water (26), so it is tinted in it
 
 -- light: the lure lights the room around it
@@ -353,12 +354,21 @@ local function waterFade(y)
    return 1.0 - clamp((y - surfaceY()) / UNDERWATER_FADE_PX, 0.0, 1.0)
 end
 
+-- the more it is hurt, the redder: unhurt, its red is dulled to a grey, at its last hit it shows its full colour
+local function injuryTint()
+   local hits = (math.min(mPhase, #PHASES + 1) - 1) * HITS_PER_PHASE + mPhaseHits
+   local injury = clamp(hits / (#PHASES * HITS_PER_PHASE), 0.0, 1.0)
+   return {round(lerp(UNHURT_TINT[1], 255, injury)), round(lerp(UNHURT_TINT[2], 255, injury)),
+           round(lerp(UNHURT_TINT[3], 255, injury))}
+end
+
 local function drawAngler()
    local angle, left = frameAngle(mHeadAngleDeg)
    local jaw = isJawOpen() and "open" or "closed"
    local fade = mFade
    showFrame(FISH_SPRITE, string.format("angler_%s_%s", jaw, angleTag(angle)), left, 0, 0)
-   setSpriteColor(FISH_SPRITE, 255, 255, 255, round(255 * fade))
+   local tint = injuryTint()
+   setSpriteColor(FISH_SPRITE, tint[1], tint[2], tint[3], round(255 * fade))
 
    -- the bulb at the lure's end, turned with the frame (not the exact angle, so it stays on the drawn stalk)
    local a = math.rad(angle)
