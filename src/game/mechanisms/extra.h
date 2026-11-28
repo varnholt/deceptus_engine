@@ -106,6 +106,7 @@ public:
    bool _requires_button_press{false};
    bool _is_treasure{false};   //!< when true, pickup is routed to treasures instead of inventory
    std::string _pickup_event;  //!< optional event name announced on pickup, empty when the extra just collects
+   int32_t _health_max_add{0};  //!< quarter hearts a health upgrade adds to the maximum, 0 for every other extra
 
    std::vector<std::shared_ptr<Animation>> _animations_main;
    std::shared_ptr<Animation> _animation_spawn;

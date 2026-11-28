@@ -540,6 +540,11 @@
                     "value": true
                 },
                 {
+                    "name": "health_max_add",
+                    "type": "int",
+                    "value": 0
+                },
+                {
                     "name": "is_treasure",
                     "type": "bool",
                     "value": false
