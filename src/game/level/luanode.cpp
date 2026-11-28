@@ -216,6 +216,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "intersectsWithPlayer", LuaNodeCallbacks::intersectsWithPlayer);
    lua_register(_lua_state, "isPhsyicsPathClear", LuaNodeCallbacks::isPhsyicsPathClear);
    lua_register(_lua_state, "isPlayerDead", LuaNodeCallbacks::isPlayerDead);
+   lua_register(_lua_state, "knockBackPlayer", LuaNodeCallbacks::knockBackPlayer);
    lua_register(_lua_state, "log", LuaNodeCallbacks::debug);
    lua_register(_lua_state, "makeDynamic", LuaNodeCallbacks::makeDynamic);
    lua_register(_lua_state, "makeStatic", LuaNodeCallbacks::makeStatic);
@@ -799,6 +800,11 @@ void LuaNode::damagePlayerInRadius(int32_t damage, float x, float y, float radiu
 void LuaNode::damagePlayer(int32_t damage, float forceX, float forceY)
 {
    PlayerRegistry::getFirst()->damage(damage, sf::Vector2f(forceX, forceY));
+}
+
+void LuaNode::knockBackPlayer(float velocity_x_m_s, float velocity_y_m_s, float duration_s)
+{
+   PlayerRegistry::getFirst()->knockBack({velocity_x_m_s, velocity_y_m_s}, duration_s);
 }
 
 b2Vec2 LuaNode::getLinearVelocity() const

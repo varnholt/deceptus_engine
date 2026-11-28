@@ -883,6 +883,36 @@ int32_t damage(lua_State* state)
 }
 
 /**
+ * @brief knockBackPlayer throws the player with a velocity; their movement control is suspended meanwhile
+ * @param state lua state
+ *    param 1: velocity x in meters per second
+ *    param 2: velocity y in meters per second
+ *    param 3: duration in seconds
+ * @return error code
+ */
+int32_t knockBackPlayer(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto velocity_x = static_cast<float>(lua_tonumber(state, 1));
+   const auto velocity_y = static_cast<float>(lua_tonumber(state, 2));
+   const auto duration_s = static_cast<float>(lua_tonumber(state, 3));
+   node->knockBackPlayer(velocity_x, velocity_y, duration_s);
+
+   return 0;
+}
+
+/**
  * @brief damage the node damages the palyer if he's within a given radius
  * @param state lua state
  *    param 1: amount of damage from 0..100

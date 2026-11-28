@@ -118,6 +118,11 @@ int32_t intersectsWithPlayer(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t isPlayerDead(lua_State* state);
 
+/// \brief throws the player with a velocity, suspending their movement control meanwhile.
+/// \param state active lua state.
+/// \return number of lua return values pushed to the stack.
+int32_t knockBackPlayer(lua_State* state);
+
 /// \brief runs a box2d aabb query and returns hit count.
 /// \param state active lua state with query bounds in pixels.
 /// \return number of lua return values pushed to the stack.

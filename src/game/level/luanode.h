@@ -181,6 +181,12 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param forceY force direction y.
    void damagePlayer(int32_t damage, float forceX, float forceY);
 
+   /// \brief throws the player with a velocity, suspending their movement control meanwhile.
+   /// \param velocity_x_m_s velocity x in meters per second.
+   /// \param velocity_y_m_s velocity y in meters per second.
+   /// \param duration_s how long the throw keeps control.
+   void knockBackPlayer(float velocity_x_m_s, float velocity_y_m_s, float duration_s);
+
    /// \brief applies damage when the player is within a radius around a point.
    /// \param damage damage amount.
    /// \param x center x in pixels.

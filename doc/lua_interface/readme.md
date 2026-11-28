@@ -520,6 +520,18 @@ Use `queryRayCast` instead.
 |Return|bool|Returns `true` on collision|
 
 
+## `knockBackPlayer`
+
+Throws the player with a velocity. Their own movement control is suspended for the given time, as it would otherwise
+brake a sideways throw away within a few frames. It does no damage; combine it with `damage`.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|float|velocity x (meters per second)|
+|2|float|velocity y (meters per second, negative is up)|
+|3|float|duration in seconds|
+
+
 ## `makeDynamic`
 
 Makes the object 'dynamic'
