@@ -245,6 +245,11 @@ private:
 
    int32_t _fps = 0;
    bool _screenshot = false;
+
+   //!< set by the Closed event and the main menu's exit. the window, and with it the GL context, only closes once
+   //!< the frame is through, the menu background draws with raw GL calls that need the context
+   bool _close_requested = false;
+
    int32_t _death_wait_time_ms = 0;
 
    bool _recording = false;

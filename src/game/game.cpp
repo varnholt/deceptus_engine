@@ -668,14 +668,7 @@ void Game::initialize()
 
    // initially the game should be in main menu and paused
    std::dynamic_pointer_cast<MenuScreenMain>(Menu::getInstance()->getMenuScreen(Menu::MenuType::Main))
-      ->setExitCallback(
-         [this]()
-         {
-#ifndef DECEPTUS_VRSFML
-            _window->close();
-#endif
-         }
-      );
+      ->setExitCallback([this]() { _close_requested = true; });
 
    std::dynamic_pointer_cast<MenuScreenVideo>(Menu::getInstance()->getMenuScreen(Menu::MenuType::Video))
       ->setFullscreenCallback([this]() { toggleFullScreen(); });
@@ -1380,22 +1373,15 @@ int32_t Game::loop()
 
    return 0;
 #else
-   while (_window->isOpen())
+   while (!_close_requested)
    {
       processPendingLevelLoad();
       processEvents();
-
-      // a Closed event or the main menu's exit closes the window, and its GL context goes with it. the menu
-      // background draws with raw GL calls that do not check for a context, so the frame must stop here.
-      if (!_window->isOpen())
-      {
-         break;
-      }
-
       timedUpdate();
       timedDraw();
    }
 
+   _window->close();
    return 0;
 #endif
 }
@@ -1638,10 +1624,7 @@ void Game::processEvent(const sf::Event& event)
    {
       // resizes deliberately do not write the file, so this is where a dragged window size is kept
       GameConfiguration::getInstance().serializeToFile();
-
-#ifndef DECEPTUS_VRSFML
-      _window->close();
-#endif
+      _close_requested = true;
    }
    else if (auto* resized_event = event.getIf<sf::Event::Resized>())
    {
