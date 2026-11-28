@@ -3,6 +3,7 @@
  <object type="Extra" width="24" height="24">
   <properties>
    <property name="active" type="bool" value="true"/>
+   <property name="health_max_add" type="int" value="0"/>
    <property name="is_treasure" type="bool" value="false"/>
    <property name="pickup_event" value=""/>
    <property name="requires_button_press" type="bool" value="false"/>

@@ -21745,15 +21745,19 @@
     <property name="z" type="int" value="19"/>
    </properties>
   </object>
-  <object id="1179" x="4500" y="1896.5" width="48" height="48">
+  <object id="1179" name="heart_crystal_1" x="4500" y="1896.5" width="48" height="48">
    <properties>
     <property name="animation_main_1" value="heart_regular"/>
+    <property name="health_max_add" type="int" value="1"/>
+    <property name="sample" value="extra_02.ogg"/>
     <property name="z" type="int" value="30"/>
    </properties>
   </object>
-  <object id="1183" x="2028" y="3504" width="48" height="48">
+  <object id="1183" name="heart_crystal_2" x="2028" y="3504" width="48" height="48">
    <properties>
     <property name="animation_main_1" value="heart_regular"/>
+    <property name="health_max_add" type="int" value="1"/>
+    <property name="sample" value="extra_02.ogg"/>
     <property name="z" type="int" value="30"/>
    </properties>
   </object>

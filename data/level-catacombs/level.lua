@@ -534,12 +534,6 @@ function playerReceivedExtra(extra)
    if (extra == "headtorch") then
       showDialogue("headtorch_acquired")
    end
-   
-   if extra:match("^heart_") then
-      addPlayerHealthMax(1)
-      addPlayerHealth(255)
-   end
-
 end
 
 
