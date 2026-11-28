@@ -1,0 +1,20 @@
+{
+   "default": { "effect": "crossfade", "duration_s": 0.2, "easing": "ease_out" },
+   "transitions": [
+      { "from": "none", "to": "*", "effect": "crossfade", "duration_s": 0.3 },
+      { "from": "pause", "to": "main", "effect": "fade_through_color", "color": "#000000", "duration_s": 0.6, "easing": "ease_in_out" },
+
+      { "from": "main", "to": "file_select", "effect": "slide", "direction": "left", "duration_s": 0.3, "easing": "ease_in_out" },
+      { "from": "file_select", "to": "main", "effect": "slide", "direction": "right", "duration_s": 0.3, "easing": "ease_in_out" },
+      { "from": "file_select", "to": "name_select", "effect": "slide", "direction": "left", "duration_s": 0.3, "easing": "ease_in_out" },
+      { "from": "name_select", "to": "file_select", "effect": "slide", "direction": "right", "duration_s": 0.3, "easing": "ease_in_out" },
+
+      { "from": "main", "to": "options", "effect": "slide", "direction": "left", "duration_s": 0.3, "easing": "ease_in_out" },
+      { "from": "pause", "to": "options", "effect": "slide", "direction": "left", "duration_s": 0.3, "easing": "ease_in_out" },
+      { "from": "options", "to": "main", "effect": "slide", "direction": "right", "duration_s": 0.3, "easing": "ease_in_out" },
+      { "from": "options", "to": "pause", "effect": "slide", "direction": "right", "duration_s": 0.3, "easing": "ease_in_out" },
+
+      { "from": "options", "to": "*", "effect": "slide", "direction": "left", "duration_s": 0.3, "easing": "ease_in_out" },
+      { "from": "*", "to": "options", "effect": "slide", "direction": "right", "duration_s": 0.3, "easing": "ease_in_out" }
+   ]
+}

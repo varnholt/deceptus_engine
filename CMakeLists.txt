@@ -52,6 +52,8 @@ set(GAME_FILES
     src/framework/math/box2dtools.h
     src/framework/math/fbm.cpp
     src/framework/math/fbm.h
+    src/framework/math/easing.cpp
+    src/framework/math/easing.h
     src/framework/math/hermitecurve.cpp
     src/framework/math/hermitecurve.h
     src/framework/math/hermitecurvekey.h
@@ -251,6 +253,8 @@ set(GAME_FILES
     src/game/effects/lightsystem.h
     src/game/effects/screenflash.cpp
     src/game/effects/screenflash.h
+    src/game/effects/screenswaptransition.cpp
+    src/game/effects/screenswaptransition.h
     src/game/effects/screentransition.cpp
     src/game/effects/risingbubbles.cpp
     src/game/effects/risingbubbles.h
@@ -670,6 +674,8 @@ set(GAME_FILES
     src/game/items/itemplayerfirefly.cpp
     src/game/items/itemplayerfirefly.h
     src/menus/menu.cpp
+    src/menus/menutransitions.cpp
+    src/menus/menutransitions.h
     src/menus/menu.h
     src/menus/menuaudio.cpp
     src/menus/menuaudio.h
