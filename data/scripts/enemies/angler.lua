@@ -40,7 +40,7 @@ local ANGLE_STEP_DEG = 22.5           -- the sheet's angles: -90 to 90 in these 
 local MAX_FRAME_ANGLE_DEG = 90.0
 local LURE_OFFSET_X_PX = 36.8         -- the bulb's centre from the fish's centre, facing right at 0 degrees
 local LURE_OFFSET_Y_PX = -16.0
-local DIVE_DEPTH_PX = 26              -- the pools' floor below the surface: the fish is gone by this depth
+local UNDERWATER_FADE_PX = 26         -- rising out of the water it fades in over this depth
 local ANGLER_Z = 24                   -- in front of the player, behind the water (26)
 
 -- light: the lure lights the room around it
@@ -60,7 +60,6 @@ local BITE_DAMAGE = 1
 -- the water surface is pinned at the pool's edges: the fish's full speed would drag the whole surface down like a
 -- rubber band, so it passes on only a share of it
 local SURFACE_SPLASH_SHARE = 0.25
-local SPLASH_ZONE_PX = 40             -- the jaws bite only this close above the water, where it breaks the surface
 -- high_every: every this many attacks is a high jump, high_s long
 local PHASES = {
    {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4},
@@ -93,9 +92,6 @@ local HIGH_TILT_DEG = 10              -- a little off vertical, facing the playe
 local HIGH_STRIKE_FROM = 0.5          -- the lure can be struck from this share of the jump on: on the way down
 
 -- under the water it sinks on in the direction it went in, slowing down, and fades out towards the floor
-local SINK_SIDE_DRAG_PER_S = 14.0      -- sideways the water stops it within a few frames
-local SINK_DRAG_PER_S = 5.0           -- its speed falls by this factor per second
-local SINK_MIN_SPEED_PX = 18          -- it never stops sinking until it is gone
 local SINK_S = 2.0
 
 -- crossing the water line: a splash and waves like the player's, and bubbles where it goes in
@@ -169,7 +165,6 @@ mAttacks = 0                          -- attacks since the last high jump
 mVelocity = v2d.Vector2D(0, 0)        -- px/s over the last frame
 mPreviousHead = v2d.Vector2D(0, 0)
 mUnderWater = true
-mSinkVelocity = v2d.Vector2D(0, 0)
 mNextBubbles = 0
 mElapsed = 0
 mFade = 0                             -- how visible the fish is, 0..1, following the water gradually
@@ -338,9 +333,9 @@ local function setVisible(visible)
    mVisible = visible
 end
 
--- below the surface the fish fades out, more and more towards the pool's floor, so it never shows through it
+-- under the water it is hidden, fading in as it rises to the surface
 local function waterFade(y)
-   return 1.0 - clamp((y - surfaceY()) / DIVE_DEPTH_PX, 0.0, 1.0)
+   return 1.0 - clamp((y - surfaceY()) / UNDERWATER_FADE_PX, 0.0, 1.0)
 end
 
 local function drawAngler()
@@ -614,7 +609,6 @@ local function updateBreach()
 end
 
 local function startDive()
-   mSinkVelocity = v2d.Vector2D(mVelocity:getX(), math.max(mVelocity:getY(), SINK_MIN_SPEED_PX))
    setHittable(false, false)
    enter(State.Dive)
 end
