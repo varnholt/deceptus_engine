@@ -52,7 +52,7 @@ local LIGHT_STRENGTH = 140
 local HEAD_RADIUS_M = 22.0 / 48.0
 local BODY_HITBOX_W_PX = 64
 local BODY_HITBOX_H_PX = 48
-local LURE_HITBOX_PX = 28             -- generous: the sword should not miss it by a pixel
+local LURE_HITBOX_PX = 44             -- generous: the sword's stroke is short
 
 -- the fight
 local HITS_PER_PHASE = 3
@@ -113,6 +113,10 @@ local HIGH_TELL_BUBBLES = 24
 local TELL_BUBBLE_SPREAD_PX = 14
 
 -- the lure is always lit out of the water, and can be struck once per leap; struck, it dims for the rest of it
+-- struck, the lure goes out for a moment, then flickers back on
+local LURE_OUT_S = 0.4
+local LURE_FLICKER_S = 0.8
+local LURE_FLICKER_HZ = 12.0
 local LURE_STRUCK_ALPHA = 0.4
 -- its mouth is wide open as it comes out, now and then closed
 local JAW_CLOSED_CHANCE = 0.25
@@ -170,6 +174,7 @@ mElapsed = 0
 mFade = 0                             -- how visible the fish is, 0..1, following the water gradually
 mSpitsLeft = 0
 mNextSpit = 0
+mStruckAt = -100                      -- when the lure was last struck (mElapsed)
 mJawOpen = true                       -- this leap comes with the mouth open
 mLeapTime = 0                         -- the current leap's duration (a flinch shortens what is left of it)
 mVisible = false
@@ -310,6 +315,16 @@ local function lureAlpha()
    local wave = 0.5 + 0.5 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi)
    local top = 1.0 - LURE_DIM_PER_HIT * mPhaseHits
    local glow = lerp(LURE_PULSE_LOW * top, top, wave)
+   local since = mElapsed - mStruckAt
+   if (since < LURE_OUT_S) then
+      return 0.0
+   end
+   if (since < (LURE_OUT_S + LURE_FLICKER_S)) then
+      -- on and off at random, more often on as it recovers
+      local recovered = (since - LURE_OUT_S) / LURE_FLICKER_S
+      local slot = math.floor(since * LURE_FLICKER_HZ)
+      return ((((slot * 7919) % 13) / 13.0) < recovered) and (glow * LURE_STRUCK_ALPHA) or 0.0
+   end
    return mStruckThisLeap and (glow * LURE_STRUCK_ALPHA) or glow
 end
 
@@ -758,6 +773,7 @@ function hit(damage, hitbox)
    end
 
    flash()
+   mStruckAt = mElapsed
    boom(0.0, 1.0, HIT_SHAKE)
    playSample(LURE_HIT_SAMPLE, 1.0)
    mStruckThisLeap = true
