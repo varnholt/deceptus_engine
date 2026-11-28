@@ -2,6 +2,7 @@
 
 #include "game/effects/boomeffect.h"
 #include "game/effects/lightsystem.h"
+#include "game/effects/risingbubbles.h"
 #include "game/level/atmosphere.h"
 #include "game/level/gamemechanismregistry.h"
 #include "game/level/levelmap.h"
@@ -31,6 +32,10 @@ public:
    /// \brief gets the boom (screenshake/impulse) effect handler.
    /// \return mutable reference to the boom effect.
    virtual BoomEffect& getBoomEffect() = 0;
+
+   /// \brief gets the bubbles that scripts release under water, e.g. an underwater explosion.
+   /// \return mutable reference to the level's rising bubbles.
+   virtual RisingBubbles& getRisingBubbles() = 0;
 
    /// \brief gets the light system for this level.
    /// \return shared pointer to the light system.

@@ -3,31 +3,16 @@
 
 #include "SFML/Graphics.hpp"
 
-#include <memory>
-#include <vector>
+#include "game/effects/risingbubbles.h"
 
-/// \brief spawns and animates rising bubble sprites around the player while underwater.
+#include <cstdint>
+
+/// \brief lets the player release bubbles while underwater: a splash when diving in, then now and then from the head.
 class WaterBubbles
 {
 public:
-   /// \brief loads the shared player texture used for bubble sprite frames.
+   /// \brief loads the bubble sample.
    WaterBubbles();
-
-   /// \brief runtime state for a single bubble sprite, including motion and delayed spawn.
-   struct Bubble
-   {
-      /// \brief creates a bubble at a position with a starting velocity.
-      /// \param pos initial bubble position in pixels.
-      /// \param vel initial bubble velocity in pixels per second.
-      /// \param texture shared texture that contains bubble frames.
-      Bubble(const sf::Vector2f& pos, const sf::Vector2f& vel, const std::shared_ptr<sf::Texture>& texture);
-      std::unique_ptr<sf::Sprite> _sprite;
-      sf::Vector2f _position;
-      sf::Vector2f _velocity;
-      bool _pop = false;
-      float _delay_s = 0.0f;
-      float _alive_s = 0.0f;
-   };
 
    /// \brief per-frame player context used to decide when and where bubbles should spawn.
    struct WaterBubbleInput
@@ -48,11 +33,6 @@ public:
    void update(const sf::Time& dt, const WaterBubbleInput& input);
 
 private:
-   /// \brief creates one bubble with random frame selection and a short random start delay.
-   /// \param pos_px position in pixels.
-   /// \param vel_px initial velocity in pixels per second.
-   void spawnBubble(const sf::Vector2f pos_px, const sf::Vector2f vel_px);
-
    /// \brief emits periodic rising bubbles near the player's head region while submerged.
    /// \param input current player water state and bounding rectangle.
    void spawnBubblesFromHead(const WaterBubbleInput& input);
@@ -61,8 +41,7 @@ private:
    /// \param input current player water state and bounding rectangle.
    void spawnSplashBubbles(const WaterBubbleInput& input);
 
-   std::vector<std::shared_ptr<Bubble>> _bubbles;
-   std::shared_ptr<sf::Texture> _texture;
+   RisingBubbles _bubbles;
    WaterBubbleInput _previous_input;
 
    float _duration_since_last_bubbles_s = 0.0f;

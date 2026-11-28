@@ -32,11 +32,17 @@ mTransformY = 0
 DETONATION_DAMAGE = 200
 DETONATION_DAMAGE_RADIUS_PX = 80
 
+-- the mine goes off under water, so it leaves a cloud of bubbles behind
+DETONATION_BUBBLE_COUNT = 40
+DETONATION_BUBBLE_SPREAD_PX = 64
+DETONATION_BUBBLE_DURATION_S = 1.5
+
 
 ------------------------------------------------------------------------------------------------------------------------
 function initialize()
    addShapeCircle(0.27, 0.0, 0.0)
    addSample("boom.ogg")
+   addSample("underwater_bubbles.ogg")
    updateSpriteRect(
       0,
       0,
@@ -148,6 +154,14 @@ function timeout(id)
       playSample("boom.ogg", 1.0)
       boom(0.0, 1.0, 0.5)
       playDetonationAnimation(mPosition:getX(), mPosition:getY())
+      spawnBubbles(
+         mPosition:getX(),
+         mPosition:getY(),
+         DETONATION_BUBBLE_COUNT,
+         DETONATION_BUBBLE_SPREAD_PX,
+         DETONATION_BUBBLE_DURATION_S
+      )
+      playSample("underwater_bubbles.ogg", 1.0)
       damageRadius(DETONATION_DAMAGE, mPosition:getX(), mPosition:getY(), DETONATION_DAMAGE_RADIUS_PX)
    end
 end

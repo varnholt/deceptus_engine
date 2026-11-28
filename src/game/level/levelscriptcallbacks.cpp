@@ -13,6 +13,7 @@
 #include "framework/tools/localization.h"
 #include "framework/tools/log.h"
 #include "game/audio/musicplayertypes.h"
+#include "game/effects/risingbubbles.h"
 #include "game/level/levelscript.h"
 #include "game/mechanisms/dialogue.h"
 #include "game/state/displaymode.h"
@@ -821,6 +822,24 @@ int32_t boom(lua_State* state)
    const auto fade_out_share = (argc == 5) ? static_cast<float>(lua_tonumber(state, 5)) : 1.0f;
 
    LevelScript::getCurrent()->boom(x_factor, y_factor, intensity, duration_s, fade_out_share);
+   return 0;
+}
+
+int32_t spawnBubbles(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if ((argc < 3) || (argc > 5))
+   {
+      return 0;
+   }
+
+   const auto x = static_cast<float>(lua_tonumber(state, 1));
+   const auto y = static_cast<float>(lua_tonumber(state, 2));
+   const auto count = static_cast<int32_t>(lua_tointeger(state, 3));
+   const auto spread_px = (argc >= 4) ? static_cast<float>(lua_tonumber(state, 4)) : RisingBubbles::default_spread_px;
+   const auto duration_s = (argc == 5) ? static_cast<float>(lua_tonumber(state, 5)) : RisingBubbles::default_duration_s;
+
+   LevelScript::getCurrent()->spawnBubbles(x, y, count, spread_px, duration_s);
    return 0;
 }
 

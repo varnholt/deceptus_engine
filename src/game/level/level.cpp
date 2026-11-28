@@ -495,6 +495,11 @@ BoomEffect& Level::getBoomEffect()
    return _boom_effect;
 }
 
+RisingBubbles& Level::getRisingBubbles()
+{
+   return _rising_bubbles;
+}
+
 bool Level::load()
 {
    const auto level_json_path = std::filesystem::path(_description->_filename);
@@ -1866,6 +1871,7 @@ void Level::draw(const std::shared_ptr<sf::RenderTexture>& window, bool screensh
 
    Gun::drawProjectileHitAnimations(*_render_targets.level.get(), level_view_states);
    AnimationPlayer::getInstance().draw(*_render_targets.level.get(), level_view_states);
+   _rising_bubbles.draw(*_render_targets.level.get(), level_view_states);
    _level_script.draw(*_render_targets.level.get(), level_view_states);
 
 #ifndef DECEPTUS_VRSFML
@@ -1990,6 +1996,7 @@ void Level::update(const sf::Time& dt)
    _boom_effect.update(dt);
 
    AnimationPlayer::getInstance().update(dt);
+   _rising_bubbles.update(dt);
 
    for (auto& tile_map : _tile_maps)
    {

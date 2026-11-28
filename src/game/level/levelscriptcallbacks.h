@@ -73,6 +73,7 @@ int32_t transitionPlayerTo(lua_State* state);
 int32_t setAmbient(lua_State* state);
 int32_t setZoomFactor(lua_State* state);
 int32_t boom(lua_State* state);
+int32_t spawnBubbles(lua_State* state);
 int32_t playEventRecording(lua_State* state);
 int32_t setCameraPosition(lua_State* state);
 int32_t unlockCamera(lua_State* state);

@@ -193,6 +193,14 @@ public:
    /// \param fade_out_share share of the duration, at its end, over which the shake dies down.
    void boom(float x_factor, float y_factor, float intensity, float duration_s, float fade_out_share);
 
+   /// \brief releases a cloud of rising bubbles; they only live under water.
+   /// \param x center x in pixels.
+   /// \param y center y in pixels.
+   /// \param count number of bubbles.
+   /// \param spread_px the bubbles appear up to this far from the center.
+   /// \param duration_s the bubbles are released over this time.
+   void spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s);
+
    /// \brief flashes the whole screen in a given color.
    /// \param red red component 0-255.
    /// \param green green component 0-255.

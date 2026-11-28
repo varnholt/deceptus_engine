@@ -252,6 +252,8 @@ set(GAME_FILES
     src/game/effects/screenflash.cpp
     src/game/effects/screenflash.h
     src/game/effects/screentransition.cpp
+    src/game/effects/risingbubbles.cpp
+    src/game/effects/risingbubbles.h
     src/game/effects/screentransition.h
     src/game/effects/screentransitioneffect.cpp
     src/game/effects/screentransitioneffect.h

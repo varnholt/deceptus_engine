@@ -659,6 +659,24 @@ Set the z layer of this node.
 |1|int32_t|z layer|
 
 
+## `spawnBubbles`
+
+Releases a cloud of bubbles of all sizes that rise at different speeds and pop once they leave the water, e.g. for an explosion under water. Bubbles spawned outside water pop at once.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|float|Center x (in px)|
+|2|float|Center y (in px)|
+|3|int32_t|Number of bubbles|
+|4|float|Optional spread: the bubbles appear up to this far from the center (in px, default 24)|
+|5|float|Optional duration: most bubbles come out at once, the rest trail off over this many seconds (default 0.3)|
+
+```lua
+-- a water mine going off
+spawnBubbles(position:getX(), position:getY(), 40, 64, 1.5)
+```
+
+
 ## `timer`
 
 Starts a timer for a given amount of milliseconds. When the time is elapsed the timeout callback will be called:
