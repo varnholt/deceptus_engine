@@ -11,6 +11,8 @@
 -- be struck from the ledge's edge.
 -- Wherever it crosses the water line it splashes like the player: a splash, waves on the surface, and bubbles when
 -- it goes in. It fades out over the end of every arc.
+-- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
+-- into every pool in a row towards the far end, biting.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -67,8 +69,12 @@ local PHASES = {
    {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2},
    {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0},  -- leaps straight back once
 }
-local START_DEPTH_PX = 40             -- the fish starts and ends a leap this far under the surface
-local EDGE_INSET_PX = 24              -- a leap leaves and enters this far inside the pools' far edges
+local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
+local EDGE_INSET_PX = 24              -- a breach's bubbles rise this far inside its pool's edges
+-- a leap leaves and enters the water almost straight up and down, out of the far half of each pool: the fish is
+-- about as wide as a pool, and a slanted take-off would drag its body over the stone next to it
+local LEAP_DEPTH_PX = 70              -- it starts and ends this far under the surface, already fast
+local LEAP_EDGE_INSET_PX = 30         -- this far inside the pools' far edges, at most half a pool
 local APEX_ABOVE_PLAYER_PX = 40       -- the arc's top over the player: the lure a jump above their head
 local MIN_APEX_PX = 56                -- above the surface, when no player is between the pools
 -- a player on a ledge: it breaches straight up out of the outermost pool to their height and spits at them
@@ -79,10 +85,15 @@ local BREACH_FACE_TILT_DEG = 20       -- facing the player, its head tilted towa
 local SPIT_FROM = 0.4                 -- share of the breach: it spits around its top
 local SPIT_COUNT = 3
 local SPIT_INTERVAL_S = 0.15
-local SPIT_IMPULSE_X = 0.05           -- per 100 px to the player
-local SPIT_IMPULSE_UP = 0.02
+-- every orb is lobbed to land on the player's centre after this long, where they are when it is spat
+local SPIT_FLIGHT_S = 0.55
 local SPIT_GRAVITY = 0.5
 local SPIT_RADIUS_M = 0.1
+-- the engine fires an orb with an impulse: velocity times the orb's mass (a disc, density 1 kg/m^2), and gravity
+-- pulls it down at the world's gravity (data/config/physics.json) times SPIT_GRAVITY
+local SPIT_MASS_KG = math.pi * SPIT_RADIUS_M * SPIT_RADIUS_M
+local WORLD_GRAVITY_M_S2 = 8.0
+local PIXELS_PER_M = 48.0
 local MOUTH_X_PX = 24                 -- where the orb leaves its mouth, from the fish's centre, facing right
 local MOUTH_Y_PX = 4
 -- the high jump: straight up out of the pool next to the player and straight back down into it
@@ -91,6 +102,14 @@ local HIGH_MIN_APEX_PX = 140          -- above the surface at least
 local HIGH_EDGE_GAP_PX = 30           -- its centre this far into the pool from the edge nearest the player
 local HIGH_TILT_DEG = 10              -- a little off vertical, facing the player, so the lure leans their way
 local HIGH_STRIKE_FROM = 0.5          -- the lure can be struck from this share of the jump on: on the way down
+
+-- furious: struck, it answers with a run: the water boils in every pool, then it hops fast out of and
+-- into every pool in a row, towards the far end, biting
+local FURIOUS_TELL_S = 0.6
+local FURIOUS_TELL_BUBBLES = 10
+local FURIOUS_SHAKE = 0.3
+local FURIOUS_HOP_S = 0.6
+local FURIOUS_MIN_APEX_PX = 88        -- above the surface, when no player is between the pools: clears the stones
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -126,9 +145,6 @@ local LURE_PULSE_LOW = 0.7
 local LURE_PULSE_HZ = 4.0
 local LURE_VULNERABLE_ALPHA = 0.5     -- out of the water at least this much, it can be struck
 
--- struck on a leap, it flinches up and away from the player for the rest of it
-local FLINCH_RISE_PX = 70
-
 -- it never vanishes at once: its transparency follows the water at most this fast
 local ARC_FADE_SHARE = 1.0 / 6.0      -- it fades out over this last share of every arc
 local FADE_PER_S = 1.6
@@ -158,13 +174,16 @@ mAttacksSinceHighJump = 0
 mFromPool = 1
 mToPool = 2
 mHighJumpX = 0
+mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
+mFuriousStep = 1                      -- the run's direction through the pools, +1 or -1
 mStruckThisAttack = false
 mHead = v2d.Vector2D(0, 0)            -- the fish's centre
 mHeadAngleDeg = 90.0
 mPreviousHead = v2d.Vector2D(0, 0)
 mMoveFrom = v2d.Vector2D(0, 0)
 mMoveTo = v2d.Vector2D(0, 0)
-mMoveControl = v2d.Vector2D(0, 0)
+mMoveControl1 = v2d.Vector2D(0, 0)
+mMoveControl2 = v2d.Vector2D(0, 0)
 mArcTime = 0                          -- the current arc's duration (a flinch shortens what is left of it)
 mUnderWater = true
 mVisible = false
@@ -270,10 +289,12 @@ end
 -- the other, so it flies rather than humps over what is between them
 local function leapPoints(from, to)
    local a, b = mPools[from], mPools[to]
+   local inset_a = math.min(LEAP_EDGE_INSET_PX, (a.right - a.left) / 2)
+   local inset_b = math.min(LEAP_EDGE_INSET_PX, (b.right - b.left) / 2)
    if ((from == to) or (a.left < b.left)) then
-      return a.left + EDGE_INSET_PX, b.right - EDGE_INSET_PX
+      return a.left + inset_a, b.right - inset_b
    end
-   return a.right - EDGE_INSET_PX, b.left + EDGE_INSET_PX
+   return a.right - inset_a, b.left + inset_b
 end
 
 -- a breach leaves its pool at the side away from the ledge and comes back in at the side nearest it
@@ -332,24 +353,44 @@ local function moveHead(x, y)
    mHead = v2d.Vector2D(x, y)
 end
 
--- along the current arc (a quadratic curve) at an even pace; returns true at its end
+-- along the current arc (a cubic curve) at an even pace; returns true at its end
 local function followArc()
    local t = clamp(mStateTime / mArcTime, 0.0, 1.0)
-   local a, b, c = (1.0 - t) * (1.0 - t), 2.0 * (1.0 - t) * t, t * t
+   local u = 1.0 - t
+   local a, b, c, d = u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t
    moveHead(
-      a * mMoveFrom:getX() + b * mMoveControl:getX() + c * mMoveTo:getX(),
-      a * mMoveFrom:getY() + b * mMoveControl:getY() + c * mMoveTo:getY()
+      a * mMoveFrom:getX() + b * mMoveControl1:getX() + c * mMoveControl2:getX() + d * mMoveTo:getX(),
+      a * mMoveFrom:getY() + b * mMoveControl1:getY() + c * mMoveControl2:getY() + d * mMoveTo:getY()
    )
    return mStateTime >= mArcTime
 end
 
--- an arc from (from_x, from_y) to (to_x, to_y) whose top lies at top_y: a quadratic curve is halfway at
+-- a parabola from the head's position to (to_x, to_y) bending through (control_x, control_y), as a cubic curve
+local function setParabolaTo(control_x, control_y, to_x, to_y)
+   local from_x, from_y = mHead:getX(), mHead:getY()
+   mMoveFrom = v2d.Vector2D(from_x, from_y)
+   mMoveTo = v2d.Vector2D(to_x, to_y)
+   mMoveControl1 = v2d.Vector2D(from_x + 2.0 * (control_x - from_x) / 3.0, from_y + 2.0 * (control_y - from_y) / 3.0)
+   mMoveControl2 = v2d.Vector2D(to_x + 2.0 * (control_x - to_x) / 3.0, to_y + 2.0 * (control_y - to_y) / 3.0)
+end
+
+-- a parabola from (from_x, from_y) to (to_x, to_y) whose top lies at top_y: a parabola is halfway at
 -- (start + 2 control + end) / 4
 local function setArc(from_x, from_y, to_x, to_y, top_y, duration_s)
    mHead = v2d.Vector2D(from_x, from_y)
+   setParabolaTo((from_x + to_x) / 2, 2.0 * top_y - (from_y + to_y) / 2, to_x, to_y)
+   mArcTime = duration_s
+end
+
+-- straight up out of the water at from_x, over, and straight down into it at to_x, topping out at top_y: with
+-- both controls at the same height c the curve tops out at from_y + 3/4 (c - from_y)
+local function setUprightArc(from_x, to_x, from_y, top_y, duration_s)
+   local control_y = from_y + (top_y - from_y) / 0.75
+   mHead = v2d.Vector2D(from_x, from_y)
    mMoveFrom = v2d.Vector2D(from_x, from_y)
-   mMoveTo = v2d.Vector2D(to_x, to_y)
-   mMoveControl = v2d.Vector2D((from_x + to_x) / 2, 2.0 * top_y - (from_y + to_y) / 2)
+   mMoveTo = v2d.Vector2D(to_x, from_y)
+   mMoveControl1 = v2d.Vector2D(from_x, control_y)
+   mMoveControl2 = v2d.Vector2D(to_x, control_y)
    mArcTime = duration_s
 end
 
@@ -363,16 +404,6 @@ local function surface()
    mStruckThisAttack = false
    mVisible = true
    setHittable(true, false)
-end
-
--- struck on a leap: the rest of it bends up, away from the player, into a new arc to the same landing point
-local function flinch()
-   local remaining = math.max(0.2, mArcTime - mStateTime)
-   local from_x, from_y = mHead:getX(), mHead:getY()
-   mMoveFrom = v2d.Vector2D(from_x, from_y)
-   mMoveControl = v2d.Vector2D((from_x + mMoveTo:getX()) / 2, math.min(from_y, mMoveTo:getY()) - FLINCH_RISE_PX)
-   mArcTime = remaining
-   mStateTime = 0
 end
 
 
@@ -418,18 +449,49 @@ local function updateTell(dt)
 end
 
 -- out of one pool, over the player, into the other; the arc's top a jump above the player when they are under it
-local function enterLeap()
-   local from_x, to_x = takeOffPoints()
-   local start_y = surfaceY() + START_DEPTH_PX
-   local top_y = surfaceY() - MIN_APEX_PX
+-- an arc's top: min_apex_px above the surface, and a jump above the player when they are under it
+local function leapTopY(from_x, to_x, min_apex_px)
+   local top_y = surfaceY() - min_apex_px
    local px = mPlayerPosition:getX()
    if ((px > math.min(from_x, to_x)) and (px < math.max(from_x, to_x))) then
       top_y = math.min(top_y, mPlayerPosition:getY() - APEX_ABOVE_PLAYER_PX)
    end
-   setArc(from_x, start_y, to_x, start_y, top_y, phase().leap_s)
+   return top_y
+end
+
+local function enterLeap()
+   local from_x, to_x = takeOffPoints()
+   local start_y = surfaceY() + LEAP_DEPTH_PX
+   setUprightArc(from_x, to_x, start_y, leapTopY(from_x, to_x, MIN_APEX_PX), phase().leap_s)
    mHeadAngleDeg = 90.0
    mJawOpen = math.random() >= JAW_CLOSED_CHANCE
    surface()
+end
+
+-- the run goes towards the end with more pools ahead
+local function enterFuriousTell()
+   mIsFuriousRunDue = false
+   mFuriousStep = ((mFromPool - 1) > (#mPools - mFromPool)) and -1 or 1
+   for _, pool in ipairs(mPools) do
+      spawnBubbles((pool.left + pool.right) / 2, surfaceY() + BUBBLE_DEPTH_PX, FURIOUS_TELL_BUBBLES,
+         (pool.right - pool.left) / 2, FURIOUS_TELL_S)
+   end
+   boom(0.0, 1.0, FURIOUS_SHAKE)
+   playSample("underwater_bubbles.ogg", 1.0)
+end
+
+local function enterFuriousHop()
+   mToPool = mFromPool + mFuriousStep
+   local from_x, to_x = leapPoints(mFromPool, mToPool)
+   local start_y = surfaceY() + LEAP_DEPTH_PX
+   setUprightArc(from_x, to_x, start_y, leapTopY(from_x, to_x, FURIOUS_MIN_APEX_PX), FURIOUS_HOP_S)
+   mJawOpen = true
+   surface()
+end
+
+local function hasFuriousHopAhead()
+   local next_pool = mFromPool + mFuriousStep
+   return (next_pool >= 1) and (next_pool <= #mPools)
 end
 
 -- straight up out of the pool next to the player, very high, and straight back down into it
@@ -467,9 +529,14 @@ end
 
 local function spitAtPlayer()
    local facing = isPlayerRightOf(mHead:getX()) and 1 or -1
-   local dx = mPlayerPosition:getX() - mHead:getX()
-   useWeapon(0, round(mHead:getX() + facing * MOUTH_X_PX), round(mHead:getY() + MOUTH_Y_PX),
-      SPIT_IMPULSE_X * dx / 100.0, -SPIT_IMPULSE_UP)
+   local mouth_x = round(mHead:getX() + facing * MOUTH_X_PX)
+   local mouth_y = round(mHead:getY() + MOUTH_Y_PX)
+   local dx_m = (mPlayerPosition:getX() - mouth_x) / PIXELS_PER_M
+   local dy_m = (mPlayerPosition:getY() - mouth_y) / PIXELS_PER_M
+   local gravity = WORLD_GRAVITY_M_S2 * SPIT_GRAVITY
+   local velocity_x = dx_m / SPIT_FLIGHT_S
+   local velocity_y = dy_m / SPIT_FLIGHT_S - 0.5 * gravity * SPIT_FLIGHT_S
+   useWeapon(0, mouth_x, mouth_y, velocity_x * SPIT_MASS_KG, velocity_y * SPIT_MASS_KG)
    playSample("splash.ogg", 0.4)
 end
 
@@ -538,6 +605,17 @@ local STATES = {
       arc = true,
       isLureOpen = returnTrue
    },
+   furious_tell = {
+      enter = enterFuriousTell,
+      update = function() return mStateTime >= FURIOUS_TELL_S end
+   },
+   furious_hop = {
+      enter = enterFuriousHop,
+      update = followArc,
+      exit = exitArc,
+      arc = true,
+      bites = true
+   },
    sink = {
       update = function() return mStateTime >= SINK_S end
    },
@@ -555,9 +633,18 @@ local function chooseNextState()
    if (mState == "tell") then
       return mAttack
    end
+   if (mState == "furious_tell") then
+      return "furious_hop"
+   end
    if (STATES[mState].arc) then
       if (mPhase > #PHASES) then
          return "sink"
+      end
+      if ((mState == "furious_hop") and hasFuriousHopAhead()) then
+         return "furious_hop"
+      end
+      if (mIsFuriousRunDue and (#mPools > 1)) then
+         return "furious_tell"
       end
       -- a late phase leaps straight on, from the pool it is in, over the player wherever they are now
       if (mLeapsLeft > 1) then
@@ -768,10 +855,8 @@ function hit(damage, hitbox)
    boom(0.0, 1.0, HIT_SHAKE)
    playSample(LURE_HIT_SAMPLE, 1.0)
    mStruckThisAttack = true
+   mIsFuriousRunDue = true
    setHitboxEnabled(mLureHitbox, false)
-   if (mState == "leap") then
-      flinch()
-   end
    mPhaseHits = mPhaseHits + 1
    if (mPhaseHits >= HITS_PER_PHASE) then
       boom(0.0, 1.0, PHASE_SHAKE)
