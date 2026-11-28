@@ -93,6 +93,7 @@ local HIGH_TILT_DEG = 10              -- a little off vertical, facing the playe
 local HIGH_STRIKE_FROM = 0.5          -- the lure can be struck from this share of the jump on: on the way down
 
 -- under the water it sinks on in the direction it went in, slowing down, and fades out towards the floor
+local SINK_SIDE_DRAG_PER_S = 14.0      -- sideways the water stops it within a few frames
 local SINK_DRAG_PER_S = 5.0           -- its speed falls by this factor per second
 local SINK_MIN_SPEED_PX = 18          -- it never stops sinking until it is gone
 local SINK_S = 2.0
@@ -611,11 +612,15 @@ end
 -- under the water it sinks on the way it went in: the water takes its sideways speed and slows its fall, and it
 -- fades out towards the floor; it never swims sideways or comes back up
 local function updateDive(dt)
-   local drag = math.exp(-SINK_DRAG_PER_S * dt)
-   local vx = mSinkVelocity:getX() * drag
-   local vy = math.max(mSinkVelocity:getY() * drag, SINK_MIN_SPEED_PX)
+   -- the water stops it sideways almost at once; it sinks where it went in, and at its depth it only fades
+   local vx = mSinkVelocity:getX() * math.exp(-SINK_SIDE_DRAG_PER_S * dt)
+   local vy = math.max(mSinkVelocity:getY() * math.exp(-SINK_DRAG_PER_S * dt), SINK_MIN_SPEED_PX)
+   local depth = surfaceY() + DIVE_DEPTH_PX
+   if (mHead:getY() >= depth) then
+      vx, vy = 0.0, 0.0
+   end
    mSinkVelocity = v2d.Vector2D(vx, vy)
-   mHead = v2d.Vector2D(mHead:getX() + vx * dt, math.min(mHead:getY() + vy * dt, surfaceY() + DIVE_DEPTH_PX))
+   mHead = v2d.Vector2D(mHead:getX() + vx * dt, math.min(mHead:getY() + vy * dt, depth))
    return mFade <= 0.0
 end
 
