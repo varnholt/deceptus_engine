@@ -43,38 +43,49 @@ local HELMET_RADIUS_M = 19.0 / 48.0
 local HELMET_HITBOX_PX = 36
 local PLATE_HITBOX_PX = 26
 local PLATE_HITBOX_COUNT = 4
-local LURE_HITBOX_PX = 16
+local LURE_HITBOX_PX = 28            -- generous: the sword should not miss it by a pixel
 
 -- the fight
 local HITS_PER_PHASE = 3
 local BITE_DAMAGE = 1                 -- only the lunge hurts: the stuck head must be safe to stand beside
 local PHASES = {
-   {lurk_s = 2.2, tell_s = 0.8, windup_s = 0.5, lunge_px_per_s = 380, stuck_s = 1.6, bites = 1},
-   {lurk_s = 1.7, tell_s = 0.7, windup_s = 0.4, lunge_px_per_s = 460, stuck_s = 1.4, bites = 1},
-   {lurk_s = 1.3, tell_s = 0.6, windup_s = 0.3, lunge_px_per_s = 540, stuck_s = 1.2, bites = 2},
+   {lurk_s = 3.0, tell_s = 1.2, windup_s = 1.0, lunge_px_per_s = 260, stuck_s = 3.0, bites = 1},
+   {lurk_s = 2.5, tell_s = 1.0, windup_s = 0.8, lunge_px_per_s = 320, stuck_s = 2.6, bites = 1},
+   {lurk_s = 2.0, tell_s = 0.9, windup_s = 0.65, lunge_px_per_s = 380, stuck_s = 2.2, bites = 2},
 }
-local RISE_S = 0.6
+local RISE_S = 0.9
 local RISE_SIDE_PX = 70               -- the head comes up this far from the player, towards the pool's middle
 local RISE_HEIGHT_PX = 70             -- above the surface
 local SUBMERGED_DEPTH_PX = 60
 local LUNGE_REACH_PX = 170
 local LUNGE_OVERSHOOT_PX = 16
-local RECOIL_S = 0.3                  -- between the two bites of a double bite
-local RETREAT_S = 0.7
+local RECOIL_S = 0.5                  -- between the two bites of a double bite
+local RETREAT_S = 1.0
 local HURT_S = 0.8
 local SINK_S = 2.5
 local DEFAULT_POOL_WIDTH_PX = 384     -- when the object has no width
 local TELL_BUBBLE_COUNT = 12          -- bubbles where the head will come up
 local TELL_BUBBLE_SPREAD_PX = 24
 local RECOIL_TOWARDS_RISE = 0.6       -- how far back towards where it rose the head draws between two bites
+-- every move is an arc (a curve through a control point), never a straight line
+local RISE_SWING_PX = 45              -- the rise bulges away from the player, then hooks over towards it
+local RISE_HOOK_PX = 15
+local LUNGE_ARC_PX = 40               -- a bite goes up and over and comes down on its target
+local RETREAT_ARC_PX = 60             -- back up and over, diving head first into the water
+local RECOIL_ARC_PX = 30
+local SWAY_RADIUS_PX = 7              -- while it winds up, the head circles as it faces the player
+local SWAY_HZ = 1.4
+local WINDUP_DRAW_BACK_PX = 14
 local THRASH_PX = 3                   -- the head's shake when hurt
 local THRASH_RAD_PER_S = 40.0
 local TRAIL_SPARE_PX = 40             -- recorded beyond the tail's end
 
--- the lure: dimmer with every hit, full before a bite
-local LURE_DIM_PER_HIT = 0.22
-local LURE_MIN_ALPHA = 0.35
-local LURE_PULSE_HZ = 6.0
+-- the lure: dim while it cannot be struck, flaring before a bite, pulsing bright while it can be struck,
+-- a little dimmer with every hit
+local LURE_IDLE_ALPHA = 0.35
+local LURE_DIM_PER_HIT = 0.12
+local LURE_PULSE_LOW = 0.55
+local LURE_PULSE_HZ = 3.0
 
 local CLANK_SAMPLE = "arrow_hit_1.ogg"
 local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
@@ -97,6 +108,8 @@ mHead = v2d.Vector2D(0, 0)
 mHeadAngleDeg = 90.0
 mMoveFrom = v2d.Vector2D(0, 0)
 mMoveTo = v2d.Vector2D(0, 0)
+mMoveControl = v2d.Vector2D(0, 0)
+mWindupAnchor = v2d.Vector2D(0, 0)
 mRiseX = 0
 mTrail = {}
 mElapsed = 0
@@ -235,18 +248,18 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- drawing
 local function lureAlpha()
-   local base = math.max(LURE_MIN_ALPHA, 1.0 - LURE_DIM_PER_HIT * mPhaseHits)
    if ((mState == State.Windup) or (mState == State.Lunge)) then
       return 1.0
    end
    if (mState == State.Stuck) then
-      -- it flickers while it can be struck
-      return base * (0.75 + 0.25 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi))
+      local top = 1.0 - LURE_DIM_PER_HIT * mPhaseHits
+      local wave = 0.5 + 0.5 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi)
+      return lerp(LURE_PULSE_LOW, top, wave)
    end
    if (mState == State.Sink) then
-      return base * (1.0 - clamp(mStateTime / SINK_S, 0.0, 1.0))
+      return LURE_IDLE_ALPHA * (1.0 - clamp(mStateTime / SINK_S, 0.0, 1.0))
    end
-   return base
+   return LURE_IDLE_ALPHA
 end
 
 local function isJawOpen()
@@ -310,15 +323,31 @@ local function moveHead(x, y, keep_angle)
    recordTrail()
 end
 
+-- along the curve from mMoveFrom to mMoveTo through mMoveControl (quadratic Bezier); the head turns along it
 local function glide(duration_s)
    local t = easeInOut(clamp(mStateTime / duration_s, 0.0, 1.0))
-   moveHead(lerp(mMoveFrom:getX(), mMoveTo:getX(), t), lerp(mMoveFrom:getY(), mMoveTo:getY(), t))
+   local a, b, c = (1.0 - t) * (1.0 - t), 2.0 * (1.0 - t) * t, t * t
+   moveHead(
+      a * mMoveFrom:getX() + b * mMoveControl:getX() + c * mMoveTo:getX(),
+      a * mMoveFrom:getY() + b * mMoveControl:getY() + c * mMoveTo:getY()
+   )
    return mStateTime >= duration_s
 end
 
-local function startMove(to_x, to_y)
+local function startCurve(to_x, to_y, control_x, control_y)
    mMoveFrom = v2d.Vector2D(mHead:getX(), mHead:getY())
    mMoveTo = v2d.Vector2D(to_x, to_y)
+   mMoveControl = v2d.Vector2D(control_x, control_y)
+end
+
+-- an arc bulging arc_px above the straight line
+local function startArc(to_x, to_y, arc_px)
+   startCurve(to_x, to_y, (mHead:getX() + to_x) / 2, (mHead:getY() + to_y) / 2 - arc_px)
+end
+
+local function startWindup()
+   mWindupAnchor = v2d.Vector2D(mHead:getX(), mHead:getY())
+   enter(State.Windup)
 end
 
 local function setHittable(body, lure)
@@ -345,7 +374,11 @@ local function startRise()
    mHead = v2d.Vector2D(mRiseX, surfaceY() + SUBMERGED_DEPTH_PX)
    mHeadAngleDeg = 90.0
    resetTrail(mHead:getX(), mHead:getY())
-   startMove(mRiseX, surfaceY() - RISE_HEIGHT_PX)
+   local away = (mPlayerPosition:getX() < mRiseX) and 1 or -1
+   startCurve(
+      mRiseX - away * RISE_HOOK_PX, surfaceY() - RISE_HEIGHT_PX,
+      mRiseX + away * RISE_SWING_PX, surfaceY() - RISE_HEIGHT_PX * 0.4
+   )
    setVisible(true)
    setActive(true)
    setHittable(true, false)
@@ -360,7 +393,7 @@ local function startLunge()
    local dy = mPlayerPosition:getY() - mHead:getY()
    local length = math.max(1.0, math.sqrt(dx * dx + dy * dy))
    local reach = math.min(length + LUNGE_OVERSHOOT_PX, LUNGE_REACH_PX)
-   startMove(mHead:getX() + dx / length * reach, mHead:getY() + dy / length * reach)
+   startArc(mHead:getX() + dx / length * reach, mHead:getY() + dy / length * reach, LUNGE_ARC_PX)
    mBitPlayer = false
    mBitesLeft = mBitesLeft - 1
    setDamage(BITE_DAMAGE)
@@ -369,7 +402,7 @@ end
 
 local function startRetreat()
    -- back the way it came, into the water where it rose, not through the bank it bit
-   startMove(mRiseX, surfaceY() + SUBMERGED_DEPTH_PX)
+   startArc(mRiseX, surfaceY() + SUBMERGED_DEPTH_PX, RETREAT_ARC_PX)
    setHittable(false, false)
    enter(State.Retreat)
 end
@@ -389,14 +422,22 @@ local function updateFight(dt)
 
    elseif (mState == State.Rise) then
       if (glide(RISE_S)) then
-         enter(State.Windup)
+         startWindup()
       end
 
    elseif (mState == State.Windup) then
-      -- the head draws back and turns to the player before it strikes
-      local dx = mPlayerPosition:getX() - mHead:getX()
-      local dy = mPlayerPosition:getY() - mHead:getY()
-      mHeadAngleDeg = math.deg(math.atan(-dy, dx))
+      -- the head draws back from the player, circling, and faces it before it strikes
+      local dx = mPlayerPosition:getX() - mWindupAnchor:getX()
+      local dy = mPlayerPosition:getY() - mWindupAnchor:getY()
+      local length = math.max(1.0, math.sqrt(dx * dx + dy * dy))
+      local back = WINDUP_DRAW_BACK_PX * clamp(mStateTime / phase().windup_s, 0.0, 1.0)
+      local turn = mStateTime * SWAY_HZ * 2.0 * math.pi
+      moveHead(
+         mWindupAnchor:getX() - dx / length * back + SWAY_RADIUS_PX * math.cos(turn),
+         mWindupAnchor:getY() - dy / length * back + SWAY_RADIUS_PX * math.sin(turn),
+         true
+      )
+      mHeadAngleDeg = math.deg(math.atan(-(mPlayerPosition:getY() - mHead:getY()), mPlayerPosition:getX() - mHead:getX()))
       if (mStateTime >= phase().windup_s) then
          startLunge()
       end
@@ -411,9 +452,12 @@ local function updateFight(dt)
          startRetreat()
       elseif (done) then
          if (mBitesLeft > 0) then
-            startMove(lerp(mHead:getX(), mRiseX, RECOIL_TOWARDS_RISE), surfaceY() - RISE_HEIGHT_PX)
+            startArc(lerp(mHead:getX(), mRiseX, RECOIL_TOWARDS_RISE), surfaceY() - RISE_HEIGHT_PX, RECOIL_ARC_PX)
             enter(State.Recoil)
          else
+            -- the head lies flat on the ground, facing the way it struck, so the lure hangs in front of
+            -- its jaws at sword height
+            mHeadAngleDeg = (mMoveTo:getX() >= mMoveFrom:getX()) and 0.0 or 180.0
             setHittable(true, true)
             enter(State.Stuck)
          end
@@ -421,7 +465,7 @@ local function updateFight(dt)
 
    elseif (mState == State.Recoil) then
       if (glide(RECOIL_S)) then
-         enter(State.Windup)
+         startWindup()
       end
 
    elseif (mState == State.Stuck) then
@@ -434,7 +478,7 @@ local function updateFight(dt)
       moveHead(mMoveFrom:getX() + THRASH_PX * math.sin(mStateTime * THRASH_RAD_PER_S), mMoveFrom:getY(), true)
       if (mStateTime >= HURT_S) then
          if (mPhase > #PHASES) then
-            startMove(mHead:getX(), surfaceY() + SUBMERGED_DEPTH_PX * 2)
+            startArc(mHead:getX(), surfaceY() + SUBMERGED_DEPTH_PX * 2, 0)
             enter(State.Sink)
          else
             startRetreat()
