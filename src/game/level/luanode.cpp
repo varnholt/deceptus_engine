@@ -19,12 +19,15 @@
 #include "framework/tools/sfmlcompat.h"
 #include "framework/tools/timer.h"
 #include "game/animation/animationplayer.h"
+#include "game/animation/animationpool.h"
 #include "game/animation/detonationanimation.h"
 #include "game/audio/audio.h"
 #include "game/constants.h"
 #include "game/debug/debugdraw.h"
 #include "game/io/texturepool.h"
 #include "game/level/levelregistry.h"
+#include "game/mechanisms/gamemechanismdeserializerconstants.h"
+#include "game/mechanisms/watersurface.h"
 #include "game/level/luaconstants.h"
 #include "game/level/luainterface.h"
 #include "game/level/luanodecallbacks.h"
@@ -218,6 +221,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "makeStatic", LuaNodeCallbacks::makeStatic);
    lua_register(_lua_state, "playDetonationAnimation", LuaNodeCallbacks::playDetonationAnimation);
    lua_register(_lua_state, "spawnBubbles", LuaNodeCallbacks::spawnBubbles);
+   lua_register(_lua_state, "splashWater", LuaNodeCallbacks::splashWater);
    lua_register(_lua_state, "playSample", LuaNodeCallbacks::playSample);
    lua_register(_lua_state, "queryAABB", LuaNodeCallbacks::queryAABB);
    lua_register(_lua_state, "queryRayCast", LuaNodeCallbacks::queryRayCast);
@@ -847,6 +851,32 @@ void LuaNode::boom(float x, float y, float intensity)
 void LuaNode::spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s)
 {
    LevelRegistry::getCurrent()->getRisingBubbles().burst({x, y}, count, spread_px, duration_s);
+}
+
+void LuaNode::splashWater(float x, float y, float velocity_y_px_per_s)
+{
+   // the player's values: a smaller wave when it leaves the water than when it goes in
+   constexpr auto leaving_velocity_factor = 0.6f;
+   static AnimationPool animation_pool{"data/sprites/animations.json"};
+
+   AnimationPlayer::getInstance().add(animation_pool.create("player_water_splash", x, y, true, false));
+
+   const auto velocity_factor = (velocity_y_px_per_s < 0.0f) ? leaving_velocity_factor : 1.0f;
+   const auto& mechanisms = LevelRegistry::getCurrent()->getMechanismRegistry().getMap();
+   const auto surfaces = mechanisms.find(std::string{layer_name_water_surface});
+   if (surfaces == mechanisms.end())
+   {
+      return;
+   }
+
+   for (const auto& mechanism : *surfaces->second)
+   {
+      auto surface = std::dynamic_pointer_cast<WaterSurface>(mechanism);
+      if (surface)
+      {
+         surface->splashAt({x, y}, velocity_y_px_per_s * MPP, velocity_factor);
+      }
+   }
 }
 
 void LuaNode::playDetonationAnimationHuge(float x, float y)
@@ -1631,7 +1661,8 @@ void LuaNode::drawParts(
 
    if (_hit_time.has_value())
    {
-      const auto hit_duration_s = (std::chrono::high_resolution_clock::now() - _hit_time.value());
+      // in seconds: a bare clock difference counts the clock's ticks, so the flash ended on the frame it began
+      const std::chrono::duration<float> hit_duration_s = std::chrono::high_resolution_clock::now() - _hit_time.value();
       constexpr auto hit_duration_max_s = 0.3f;
       if (hit_duration_s.count() > hit_duration_max_s)
       {
