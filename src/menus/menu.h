@@ -5,7 +5,9 @@
 #include <string>
 #include <vector>
 
+#include "game/effects/screenswaptransition.h"
 #include "menuscreen.h"
+#include "menutransitions.h"
 
 /// \brief owns all menu screens and routes menu input to the currently shown screen.
 class Menu
@@ -51,7 +53,7 @@ public:
    /// \brief hides the current menu screen and removes the main-menu display flag.
    void hide();
 
-   /// \brief forwards a keyboard press to the active menu screen.
+   /// \brief forwards a keyboard press to the active menu screen; ignored while screens are being swapped.
    /// \param key key that was pressed.
    void keyboardKeyPressed(sf::Keyboard::Key key);
 
@@ -94,6 +96,12 @@ public:
    static std::shared_ptr<Menu>& getInstance();
 
 private:
+   /// \brief starts the transition the config gives for a switch between two screens.
+   /// \param from_type the screen that goes.
+   /// \param from_screen its instance, null for no menu.
+   /// \param to_type the screen that comes.
+   void startTransition(MenuType from_type, const std::shared_ptr<MenuScreen>& from_screen, MenuType to_type);
+
    MenuType _current_type = MenuType::None;
    MenuType _previous_type = MenuType::None;
    std::deque<MenuType> _history;
@@ -112,6 +120,9 @@ private:
    std::shared_ptr<MenuScreen> _menu_invalid;
 
    std::vector<std::shared_ptr<MenuScreen>> _menus;
+
+   MenuTransitions _transitions;
+   ScreenSwapTransition _screen_swap;
 
    static std::shared_ptr<Menu> __instance;
 };
