@@ -2,6 +2,7 @@
     "PhysicsConfiguration": {
         "gravity": 8,
         "player_acceleration_ground": 0.5,
+        "player_attack_dash_multiplier": 2.5,
         "player_deceleration_ground": 0.1,
         "player_acceleration_air": 0.5,
         "player_deceleration_air": 0.05,

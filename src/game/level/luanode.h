@@ -160,6 +160,12 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param duration_s the bubbles are released over this time.
    void spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s);
 
+   /// \brief a body crossing the water line: the player's splash animation and a wave on the water surface there.
+   /// \param x crossing x in pixels.
+   /// \param y crossing y in pixels, on the water line.
+   /// \param velocity_y_px_per_s the body's vertical speed in pixels per second (positive: down, into the water).
+   void splashWater(float x, float y, float velocity_y_px_per_s);
+
    /// \brief spawns the predefined large detonation visual effect.
    /// \param x center x in pixels.
    /// \param y center y in pixels.

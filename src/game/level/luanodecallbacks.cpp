@@ -1110,6 +1110,36 @@ int32_t boom(lua_State* state)
 }
 
 /**
+ * @brief splashWater a body crossing the water line: the player's splash animation and a wave on the surface
+ * @param state lua state
+ *    param 1: crossing x in px
+ *    param 2: crossing y in px, on the water line
+ *    param 3: vertical speed in px/s, positive when going into the water
+ * @return error code
+ */
+int32_t splashWater(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto x = static_cast<float>(lua_tonumber(state, 1));
+   const auto y = static_cast<float>(lua_tonumber(state, 2));
+   const auto velocity_y_px_per_s = static_cast<float>(lua_tonumber(state, 3));
+   node->splashWater(x, y, velocity_y_px_per_s);
+
+   return 0;
+}
+
+/**
  * @brief spawnBubbles release a cloud of rising bubbles, they pop once they leave the water
  * @param state lua state
  *    param 1: center x

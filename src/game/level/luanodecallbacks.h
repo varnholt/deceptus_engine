@@ -222,6 +222,11 @@ int32_t boom(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t spawnBubbles(lua_State* state);
 
+/// \brief a body crossing the water line: the player's splash animation and a wave on the water surface there.
+/// \param state active lua state with crossing x, crossing y and the vertical speed in pixels per second.
+/// \return number of lua return values pushed to the stack.
+int32_t splashWater(lua_State* state);
+
 /// \brief plays scripted detonation visuals using either default or ring-based parameters.
 /// \param state active lua state with either center coordinates or ring parameter groups.
 /// \return number of lua return values pushed to the stack.

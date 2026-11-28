@@ -391,6 +391,25 @@ void WaterSurface::splash(int32_t index, float velocity)
    }
 }
 
+bool WaterSurface::splashAt(const sf::Vector2f& position_px, float velocity_y_m_per_s, float velocity_factor)
+{
+   // the crossing point lies on the surface line, which waves move up and down by up to this much
+   constexpr auto surface_tolerance_px = 24.0f;
+
+   const auto inside_x =
+      (position_px.x >= _bounding_box.position.x) && (position_px.x < _bounding_box.position.x + _bounding_box.size.x);
+   const auto near_surface = std::abs(position_px.y - _bounding_box.position.y) <= surface_tolerance_px;
+   if (!inside_x || !near_surface || _segments.empty())
+   {
+      return false;
+   }
+
+   const auto normalized_x = (position_px.x - _bounding_box.position.x) / _bounding_box.size.x;
+   const auto index = static_cast<int32_t>(normalized_x * _segments.size());
+   splash(index, velocity_factor * velocity_y_m_per_s * _config._splash_factor);
+   return true;
+}
+
 void WaterSurface::addEmitter(GameNode* /*parent*/, const GameDeserializeData& data)
 {
    SplashEmitter emitter;

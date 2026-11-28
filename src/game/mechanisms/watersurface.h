@@ -99,6 +99,13 @@ public:
    /// \param velocity velocity impulse applied to the segment.
    void splash(int32_t index, float velocity);
 
+   /// \brief splashes the surface where a body crosses it, as the player does.
+   /// \param position_px where the body crosses the water line, in pixels.
+   /// \param velocity_y_m_per_s the body's vertical speed in meters per second.
+   /// \param velocity_factor scales the wave; the player's leaving splash uses 0.6.
+   /// \return true when this surface lies at the position and was splashed.
+   bool splashAt(const sf::Vector2f& position_px, float velocity_y_m_per_s, float velocity_factor);
+
    /// \brief stores a splash emitter definition to be attached during merge.
    /// \param parent owning game node in the scene graph, unused for emitters.
    /// \param data deserialization data for the emitter object.

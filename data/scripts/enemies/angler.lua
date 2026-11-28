@@ -6,6 +6,11 @@
 -- the player, who can jump and strike it, once per leap. A player on a ledge beyond the outermost pool is attacked
 -- from the water: the fish breaches straight up out of that pool to their height, spits water at them from the top
 -- and falls back in; while it is up, its lure can be struck from the ledge's edge.
+-- Bubbles tell what comes: a few, and it leaps in an arc that cannot be struck; many, and it shoots straight up out
+-- of the pool next to the player, very high, and falls straight back into it, lure first: on the way down the lure
+-- passes the platform's edge and can be struck, while its body stays over its own pool and does no harm.
+-- Wherever it crosses the water line it splashes like the player: a splash, waves on the surface, and bubbles when
+-- it goes in. Under the water it sinks on and fades out towards the pool's floor.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- Level object: a rectangle whose top edge lies on the water surface, over the pools and what is between them.
@@ -35,8 +40,7 @@ local ANGLE_STEP_DEG = 22.5           -- the sheet's angles: -90 to 90 in these 
 local MAX_FRAME_ANGLE_DEG = 90.0
 local LURE_OFFSET_X_PX = 36.8         -- the bulb's centre from the fish's centre, facing right at 0 degrees
 local LURE_OFFSET_Y_PX = -16.0
-local UNDERWATER_FADE_PX = 16         -- below the surface the fish fades towards nothing from this depth on
-local DIVE_DEPTH_PX = 26              -- under the water it swims no deeper than this: pools are shallow
+local DIVE_DEPTH_PX = 26              -- the pools' floor below the surface: the fish is gone by this depth
 local ANGLER_Z = 24                   -- in front of the player, behind the water (26)
 
 -- light: the lure lights the room around it
@@ -53,17 +57,22 @@ local LURE_HITBOX_PX = 28             -- generous: the sword should not miss it 
 -- the fight
 local HITS_PER_PHASE = 3
 local BITE_DAMAGE = 1
+-- the water surface is pinned at the pool's edges: the fish's full speed would drag the whole surface down like a
+-- rubber band, so it passes on only a share of it
+local SURFACE_SPLASH_SHARE = 0.25
 local SPLASH_ZONE_PX = 40             -- the jaws bite only this close above the water, where it breaks the surface
+-- high_every: every this many attacks is a high jump, high_s long
 local PHASES = {
-   {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1},
-   {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1},
-   {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2},  -- leaps straight back once
+   {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4},
+   {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2},
+   {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0},  -- leaps straight back once
 }
 local START_DEPTH_PX = 40             -- the fish starts and ends a leap this far under the surface
 local EDGE_INSET_PX = 24              -- a leap leaves and enters this far inside the pools' far edges
 local APEX_ABOVE_PLAYER_PX = 40       -- the arc's top over the player: the lure a jump above their head
 local MIN_APEX_PX = 56                -- above the surface, when no player is between the pools
 -- a player on a ledge: it breaches straight up out of the outermost pool to their height and spits water at them
+local BREACH_EDGE_INSET_PX = 30         -- it breaches this far into the pool from the edge nearest the player
 local BREACH_S = 1.6
 local BREACH_ABOVE_PLAYER_PX = 8      -- the breach tops out this far above the player's centre
 local BREACH_FACE_TILT_DEG = 20       -- facing the player, its head tilted towards them
@@ -76,16 +85,35 @@ local SPIT_GRAVITY = 0.5
 local SPIT_RADIUS_M = 0.1
 local MOUTH_X_PX = 24                 -- where the water leaves its mouth, from the fish's centre, facing right
 local MOUTH_Y_PX = 4
-local DIVE_LEVEL_DEG_PER_S = 400.0    -- under the water it turns level at this rate until it is out of sight
-local CURVE_SAMPLES = 16              -- to measure a leap's length
+-- the high jump: straight up out of the pool next to the player and straight back down into it
+local HIGH_ABOVE_PLAYER_PX = 110      -- its top over the player's centre: the whole fall passes them
+local HIGH_MIN_APEX_PX = 140          -- above the surface at least
+local HIGH_EDGE_GAP_PX = 30           -- its centre this far into the pool from the edge nearest the player
+local HIGH_TILT_DEG = 10              -- a little off vertical, facing the player, so the lure leans their way
+local HIGH_STRIKE_FROM = 0.5          -- the lure can be struck from this share of the jump on: on the way down
+
+-- under the water it sinks on in the direction it went in, slowing down, and fades out towards the floor
+local SINK_DRAG_PER_S = 5.0           -- its speed falls by this factor per second
+local SINK_MIN_SPEED_PX = 18          -- it never stops sinking until it is gone
 local SINK_S = 2.0
+
+-- crossing the water line: a splash and waves like the player's, and bubbles where it goes in
+local ENTRY_BUBBLES = 8
+local ENTRY_BUBBLE_DEPTH_PX = 10
+local ENTRY_BUBBLE_SPREAD_PX = 10
+local ENTRY_BUBBLE_S = 0.4
 
 -- bubbles: a stream rising from inside the water where it will come out, a thinner one where it will land
 local BUBBLE_DEPTH_PX = 24
 local BUBBLE_INTERVAL_S = 0.2
-local TAKE_OFF_BUBBLES = 4
+local TAKE_OFF_BUBBLES = 3             -- a few: an arc that cannot be struck
+local HIGH_TAKE_OFF_BUBBLES = 12       -- many: a high jump, the chance to strike
 local LANDING_BUBBLES = 2
 local BUBBLE_SPREAD_PX = 14
+local HIGH_BUBBLE_SPREAD_PX = 22
+local TELL_BUBBLES = 6                 -- the first cloud when the tell begins
+local HIGH_TELL_BUBBLES = 24
+local TELL_BUBBLE_SPREAD_PX = 14
 
 -- the lure is always lit out of the water, and can be struck once per leap; struck, it dims for the rest of it
 local LURE_STRUCK_ALPHA = 0.4
@@ -112,7 +140,7 @@ local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
 
 ------------------------------------------------------------------------------------------------------------------------
 -- state
-State = {Lurk = 1, Tell = 2, Leap = 3, Dive = 4, Sink = 5, Breach = 6}
+State = {Lurk = 1, Tell = 2, Leap = 3, Dive = 4, Sink = 5, Breach = 6, HighJump = 7}
 
 mStartPosition = v2d.Vector2D(0, 0)
 mPlayerPosition = v2d.Vector2D(0, 0)
@@ -133,8 +161,13 @@ mMoveTo = v2d.Vector2D(0, 0)
 mMoveControl = v2d.Vector2D(0, 0)
 mFromPool = 1
 mToPool = 2
-mDiveDirection = 1
-mDiveSpeed = 0
+mHigh = false                         -- the coming attack is a high jump
+mHighX = 0
+mAttacks = 0                          -- attacks since the last high jump
+mVelocity = v2d.Vector2D(0, 0)        -- px/s over the last frame
+mPreviousHead = v2d.Vector2D(0, 0)
+mUnderWater = true
+mSinkVelocity = v2d.Vector2D(0, 0)
 mNextBubbles = 0
 mElapsed = 0
 mFade = 0                             -- how visible the fish is, 0..1, following the water gradually
@@ -284,18 +317,28 @@ local function lureAlpha()
 end
 
 local function isJawOpen()
-   local out = (mState == State.Leap) or (mState == State.Breach)
+   local out = (mState == State.Leap) or (mState == State.Breach) or (mState == State.HighJump)
    return out and mJawOpen
+end
+
+-- the lure can be struck only on the high jump's way down and while it breaches at a ledge, once each
+local function lureExposed()
+   if (mStruckThisLeap or (mFade < LURE_VULNERABLE_ALPHA)) then
+      return false
+   end
+   if (mState == State.HighJump) then
+      return mStateTime >= (HIGH_STRIKE_FROM * mLeapTime)
+   end
+   return mState == State.Breach
 end
 
 local function setVisible(visible)
    mVisible = visible
 end
 
--- below the surface the fish fades out, so it comes out of and goes into the water and never shows through a
--- pool's floor
+-- below the surface the fish fades out, more and more towards the pool's floor, so it never shows through it
 local function waterFade(y)
-   return 1.0 - clamp((y - surfaceY()) / UNDERWATER_FADE_PX, 0.0, 1.0)
+   return 1.0 - clamp((y - surfaceY()) / DIVE_DEPTH_PX, 0.0, 1.0)
 end
 
 local function drawAngler()
@@ -318,8 +361,7 @@ local function drawAngler()
    setLightOffset(mLight, bulb_x, bulb_y)
    setLightColor(mLight, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], round(LIGHT_STRENGTH * glow))
    setHitboxOffset(mLureHitbox, round(bulb_x - LURE_HITBOX_PX / 2), round(bulb_y - LURE_HITBOX_PX / 2))
-   local up = (mState == State.Leap) or (mState == State.Breach)
-   setHitboxEnabled(mLureHitbox, up and (not mStruckThisLeap) and (mFade >= LURE_VULNERABLE_ALPHA))
+   setHitboxEnabled(mLureHitbox, lureExposed())
 end
 
 local function updateFade(dt)
@@ -354,10 +396,10 @@ local function setHittable(body, lure)
    setHitboxEnabled(mLureHitbox, lure)
 end
 
--- the jaws bite only near the water, so a player under the arc can strike a lit lure unhurt; up in the air the body
--- is switched off, so it does not shove the player either
+-- a regular arc cannot be struck, and touching it always hurts; the high jump, struck on its way down, neither
+-- hurts nor shoves the player under it
 local function updateBite()
-   local biting = (mState == State.Leap) and (not mStruckThisLeap) and (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX))
+   local biting = (mState == State.Leap)
    setActive(biting)
    setDamage(biting and BITE_DAMAGE or 0)
 end
@@ -401,17 +443,44 @@ local function announce(dt)
    mNextBubbles = BUBBLE_INTERVAL_S
    local from_x, to_x = takeOffPoints()
    local y = surfaceY() + BUBBLE_DEPTH_PX
+   if (mHigh) then
+      spawnBubbles(mHighX, y, HIGH_TAKE_OFF_BUBBLES, HIGH_BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+      return
+   end
    spawnBubbles(from_x, y, TAKE_OFF_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
    if (mStateTime > (phase().tell_s / 2)) then
       spawnBubbles(to_x, y, LANDING_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
    end
 end
 
+-- the high jump comes out of the pool next to the player, at the pool edge nearest them
+local function highJumpX()
+   local px = mPlayerPosition:getX()
+   local best_x, best_distance = nil, nil
+   for _, pool in ipairs(mPools) do
+      for _, edge in ipairs({{pool.left, 1}, {pool.right, -1}}) do
+         local distance = math.abs(px - edge[1])
+         if ((best_distance == nil) or (distance < best_distance)) then
+            best_distance = distance
+            best_x = edge[1] + edge[2] * HIGH_EDGE_GAP_PX
+         end
+      end
+   end
+   return best_x
+end
+
 local function startTell()
    chooseAttack()
-   local from_x = takeOffPoints()
-   spawnBubbles(from_x, surfaceY(), TELL_BUBBLE_COUNT, TELL_BUBBLE_SPREAD_PX, phase().tell_s)
-   playSample("underwater_bubbles.ogg", 0.6)
+   mAttacks = mAttacks + 1
+   mHigh = (not mStrike) and (mAttacks >= phase().high_every)
+   if (mHigh) then
+      mAttacks = 0
+      mHighX = highJumpX()
+   end
+   local from_x = mHigh and mHighX or takeOffPoints()
+   spawnBubbles(from_x, surfaceY() + BUBBLE_DEPTH_PX, mHigh and HIGH_TELL_BUBBLES or TELL_BUBBLES,
+      mHigh and HIGH_BUBBLE_SPREAD_PX or TELL_BUBBLE_SPREAD_PX, phase().tell_s)
+   playSample("underwater_bubbles.ogg", mHigh and 1.0 or 0.6)
    mNextBubbles = 0
    enter(State.Tell)
 end
@@ -443,8 +512,33 @@ local function startLeap()
    mJawOpen = math.random() >= JAW_CLOSED_CHANCE
    setVisible(true)
    setHittable(true, false)
-   playSample("splash.ogg", 0.8)
    enter(State.Leap)
+end
+
+-- straight up out of the pool next to the player, very high, and straight back down into it
+local function startHighJump()
+   local start_y = surfaceY() + START_DEPTH_PX
+   local top = math.min(surfaceY() - HIGH_MIN_APEX_PX, mPlayerPosition:getY() - HIGH_ABOVE_PLAYER_PX)
+   mHead = v2d.Vector2D(mHighX, start_y)
+   mMoveFrom = v2d.Vector2D(mHighX, start_y)
+   mMoveTo = v2d.Vector2D(mHighX, start_y)
+   mMoveControl = v2d.Vector2D(mHighX, 2.0 * top - start_y)
+   mLeapTime = phase().high_s
+   mStruckThisLeap = false
+   mJawOpen = true
+   setVisible(true)
+   setHittable(true, false)
+   enter(State.HighJump)
+end
+
+-- up head first and down head first, a little off vertical towards the player; returns true when it is back in
+local function updateHighJump()
+   local done = glide(mLeapTime)
+   local towards_player = (mPlayerPosition:getX() >= mHead:getX()) and 1 or -1
+   local falling = mStateTime >= (mLeapTime / 2)
+   local angle = falling and (-90 + HIGH_TILT_DEG) or (90 - HIGH_TILT_DEG)
+   mHeadAngleDeg = (towards_player > 0) and angle or (180.0 - angle)
+   return done
 end
 
 -- struck: the rest of the leap bends up, away from the player, into a new arc to the same landing point
@@ -455,20 +549,6 @@ local function flinch()
    mMoveControl = v2d.Vector2D((from_x + mMoveTo:getX()) / 2, math.min(from_y, mMoveTo:getY()) - FLINCH_RISE_PX)
    mLeapTime = remaining
    mStateTime = 0
-end
-
-local function curveLength()
-   local length = 0
-   local previous = mMoveFrom
-   for i = 1, CURVE_SAMPLES do
-      local t = i / CURVE_SAMPLES
-      local a, b, c = (1.0 - t) * (1.0 - t), 2.0 * (1.0 - t) * t, t * t
-      local x = a * mMoveFrom:getX() + b * mMoveControl:getX() + c * mMoveTo:getX()
-      local y = a * mMoveFrom:getY() + b * mMoveControl:getY() + c * mMoveTo:getY()
-      length = length + math.sqrt((x - previous:getX()) ^ 2 + (y - previous:getY()) ^ 2)
-      previous = v2d.Vector2D(x, y)
-   end
-   return length
 end
 
 -- a ballistic arc (a quadratic curve at an even pace) between two points, topping out apex_px above the higher one
@@ -484,7 +564,8 @@ end
 -- a player on a ledge: breach straight up out of the outermost pool to their height, and back into it
 local function startBreach()
    local pool = mPools[mFromPool]
-   local x = (pool.left + pool.right) / 2
+   -- close to the ledge, so the lure, held out in front of its face, comes within the sword's reach there
+   local x = (mPlayerPosition:getX() < pool.left) and (pool.left + BREACH_EDGE_INSET_PX) or (pool.right - BREACH_EDGE_INSET_PX)
    mHead = v2d.Vector2D(x, surfaceY() + START_DEPTH_PX)
    mHeadAngleDeg = 90.0
    local top = math.min(surfaceY() - MIN_APEX_PX, mPlayerPosition:getY() - BREACH_ABOVE_PLAYER_PX)
@@ -495,7 +576,6 @@ local function startBreach()
    mNextSpit = SPIT_FROM * BREACH_S
    setVisible(true)
    setHittable(true, false)
-   playSample("splash.ogg", 0.8)
    enter(State.Breach)
 end
 
@@ -523,25 +603,19 @@ local function updateBreach()
 end
 
 local function startDive()
-   mDiveDirection = (mMoveTo:getX() >= mMoveFrom:getX()) and 1 or -1
-   mDiveSpeed = curveLength() / mLeapTime
+   mSinkVelocity = v2d.Vector2D(mVelocity:getX(), math.max(mVelocity:getY(), SINK_MIN_SPEED_PX))
    setHittable(false, false)
-   playSample("splash.ogg", 0.8)
    enter(State.Dive)
 end
 
--- after the leap it swims on under the water at the speed it flew, turning level, until it is out of sight
+-- under the water it sinks on the way it went in: the water takes its sideways speed and slows its fall, and it
+-- fades out towards the floor; it never swims sideways or comes back up
 local function updateDive(dt)
-   local level = (mDiveDirection > 0) and 0.0 or 180.0
-   local difference = math.fmod(level - mHeadAngleDeg + 540.0, 360.0) - 180.0
-   local turn = clamp(difference, -DIVE_LEVEL_DEG_PER_S * dt, DIVE_LEVEL_DEG_PER_S * dt)
-   local heading = math.rad(mHeadAngleDeg + turn)
-   local step = mDiveSpeed * dt
-   -- it settles at its swimming depth from wherever it entered, turning level, never back up to the surface
-   local depth = surfaceY() + DIVE_DEPTH_PX
-   local y = mHead:getY() + clamp(depth - mHead:getY(), -step, step)
-   mHead = v2d.Vector2D(mHead:getX() + math.cos(heading) * step, y)
-   mHeadAngleDeg = mHeadAngleDeg + turn
+   local drag = math.exp(-SINK_DRAG_PER_S * dt)
+   local vx = mSinkVelocity:getX() * drag
+   local vy = math.max(mSinkVelocity:getY() * drag, SINK_MIN_SPEED_PX)
+   mSinkVelocity = v2d.Vector2D(vx, vy)
+   mHead = v2d.Vector2D(mHead:getX() + vx * dt, math.min(mHead:getY() + vy * dt, surfaceY() + DIVE_DEPTH_PX))
    return mFade <= 0.0
 end
 
@@ -573,16 +647,20 @@ local function updateFight(dt)
       if (mStateTime >= phase().tell_s) then
          if (mStrike) then
             startBreach()
+         elseif (mHigh) then
+            startHighJump()
          else
             startLeap()
          end
       end
 
+   elseif (mState == State.HighJump) then
+      if (updateHighJump()) then
+         startDive()
+      end
+
    elseif (mState == State.Breach) then
       if (updateBreach()) then
-         -- back in head first, so it swims down and out of sight
-         mHeadAngleDeg = -90.0
-         mMoveTo = v2d.Vector2D(mHead:getX() + 1, mHead:getY())
          startDive()
       end
 
@@ -607,6 +685,27 @@ end
 
 
 ------------------------------------------------------------------------------------------------------------------------
+-- the water line: where it crosses it, a splash and waves like the player's, and bubbles where it goes in
+local function updateWaterLine(dt)
+   if (dt <= 0) then
+      return
+   end
+   mVelocity = v2d.Vector2D((mHead:getX() - mPreviousHead:getX()) / dt, (mHead:getY() - mPreviousHead:getY()) / dt)
+   local under = mHead:getY() > surfaceY()
+   local crossed = (under ~= mUnderWater) and mVisible
+   mUnderWater = under
+   if (not crossed) then
+      return
+   end
+   splashWater(mHead:getX(), surfaceY(), mVelocity:getY() * SURFACE_SPLASH_SHARE)
+   playSample("splash.ogg", 0.8)
+   if (under) then
+      spawnBubbles(mHead:getX(), surfaceY() + ENTRY_BUBBLE_DEPTH_PX, ENTRY_BUBBLES, ENTRY_BUBBLE_SPREAD_PX, ENTRY_BUBBLE_S)
+   end
+end
+
+
+------------------------------------------------------------------------------------------------------------------------
 function initialize()
    addShapeCircle(HEAD_RADIUS_M, 0.0, 0.0)
    addSample(CLANK_SAMPLE)
@@ -615,12 +714,15 @@ function initialize()
    addSample("underwater_bubbles.ogg")
    setZ(ANGLER_Z)
    addSprite()   -- sprite 0 (the fish) exists already; this is the bulb, drawn over it
-   -- the water it spits: the bubble frog's bubble frames from the player sheet
+   -- the water it spits glows like its lure, so it shows in the dark: the lit bulb from its own sheet
    addWeapon(WeaponType["Gun"], 1, BITE_DAMAGE, SPIT_GRAVITY, SPIT_RADIUS_M)
-   updateProjectileAnimation(0, "data/sprites/player.png", 24, 24, 12, 12, 0.35, 3, 132, 5173)
+   updateProjectileTexture(0, "data/sprites/enemy_angler.png", frames.bulb_lit.x, frames.bulb_lit.y, frames.bulb_lit.w,
+      frames.bulb_lit.h)
    mLight = addLight(LIGHT_SIZE_PX, LIGHT_SIZE_PX, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], 0)
-   mBodyHitbox = addHitbox(-BODY_HITBOX_W_PX / 2, -BODY_HITBOX_H_PX / 2, BODY_HITBOX_W_PX, BODY_HITBOX_H_PX)
+   -- the lure first: a sword stroke reports the first hitbox it touches, and one that reaches the lure
+   -- usually touches the body as well
    mLureHitbox = addHitbox(0, 0, LURE_HITBOX_PX, LURE_HITBOX_PX)
+   mBodyHitbox = addHitbox(-BODY_HITBOX_W_PX / 2, -BODY_HITBOX_H_PX / 2, BODY_HITBOX_W_PX, BODY_HITBOX_H_PX)
 
    mHead = v2d.Vector2D(mStartPosition:getX(), surfaceY() + START_DEPTH_PX)
    mLeapsLeft = PHASES[1].leaps
@@ -638,7 +740,9 @@ function update(dt)
       parsePools()
    end
    mElapsed = mElapsed + dt
+   mPreviousHead = mHead
    updateFight(dt)
+   updateWaterLine(dt)
    updateFade(dt)
    setTransform(mHead:getX(), mHead:getY(), 0.0)
    drawAngler()
@@ -647,8 +751,7 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function hit(damage, hitbox)
-   local up = (mState == State.Leap) or (mState == State.Breach)
-   if ((hitbox ~= mLureHitbox) or (not up) or mStruckThisLeap) then
+   if ((hitbox ~= mLureHitbox) or (not lureExposed())) then
       playSample(CLANK_SAMPLE, 0.7)
       return
    end
