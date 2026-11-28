@@ -1,11 +1,12 @@
 ------------------------------------------------------------------------------------------------------------------------
--- The atrium serpent: an armoured eel whose head is stuck in a drowned diver's brass helmet. It lurks in the
--- water, rises beside the player and bites. When a bite misses, the head is stuck for a moment and the lure
--- over its jaws (the only weak spot) can be struck; three hits end a phase, three phases kill it. Sword hits on
--- the helmet and the armour plates only clank.
+-- The atrium serpent: an armoured eel whose head is stuck in a drowned diver's brass helmet. It lurks in one
+-- pool, leaps out over the stone or pillar the player stands on in one arc and dives into the pool on the other
+-- side. Its head bites only where it bursts out of or dives into the water; in flight the lure over its jaws (the
+-- only weak spot) passes over the player, who can jump and strike it, once per leap. Three hits end a phase,
+-- three phases kill it. Sword hits on the helmet and the armour plates only clank.
 --
--- Level object: a rectangle over the pool, its top edge on the water surface; the serpent rises anywhere
--- along its width.
+-- Level object: a rectangle whose top edge lies on the water surface, over the pools and what is between them.
+--   pools   the pools' x ranges in level pixels, "x0-x1,x0-x1,..." (default: the rectangle is one pool)
 --
 -- Sprites come from enemy_serpent.png (tools/pixelart, assets/catacombs/serpent.json): the head at nine
 -- angles from -90 to 90 degrees facing right, jaw closed or open, body and tail plates at the same angles, the
@@ -36,52 +37,38 @@ local PLATE_COUNT = 8
 local TAIL_SPACING_PX = 11
 local TAIL_COUNT = 3
 local TRAIL_STEP_PX = 3               -- the head's path is recorded every few pixels; the body follows it
-local SERPENT_Z = 24                  -- in front of the player, behind the water (26), so it is tinted under water
+local TRAIL_SPARE_PX = 40             -- recorded beyond the tail's end
+local BODY_LENGTH_PX = NECK_BACK_PX + PLATE_COUNT * PLATE_SPACING_PX + TAIL_COUNT * TAIL_SPACING_PX
+local UNDERWATER_FADE_PX = 28         -- below the surface a part is gone after this depth
+local SERPENT_Z = 24                  -- in front of the player, behind the water (26)
 
 -- body and hitboxes (pixels, relative to the helmet's centre)
 local HELMET_RADIUS_M = 19.0 / 48.0
 local HELMET_HITBOX_PX = 36
 local PLATE_HITBOX_PX = 26
 local PLATE_HITBOX_COUNT = 4
-local LURE_HITBOX_PX = 28            -- generous: the sword should not miss it by a pixel
+local LURE_HITBOX_PX = 28             -- generous: the sword should not miss it by a pixel
 
 -- the fight
 local HITS_PER_PHASE = 3
-local BITE_DAMAGE = 1                 -- only the lunge hurts: the stuck head must be safe to stand beside
+local BITE_DAMAGE = 1
+local SPLASH_ZONE_PX = 40             -- the head bites only this close above the water, where it breaks the surface
 local PHASES = {
-   {lurk_s = 3.0, tell_s = 1.2, windup_s = 1.0, lunge_px_per_s = 260, stuck_s = 3.0, bites = 1},
-   {lurk_s = 2.5, tell_s = 1.0, windup_s = 0.8, lunge_px_per_s = 320, stuck_s = 2.6, bites = 1},
-   {lurk_s = 2.0, tell_s = 0.9, windup_s = 0.65, lunge_px_per_s = 380, stuck_s = 2.2, bites = 2},
+   {lurk_s = 3.0, tell_s = 1.2, leap_s = 1.8, leaps = 1},
+   {lurk_s = 2.4, tell_s = 1.0, leap_s = 1.5, leaps = 1},
+   {lurk_s = 1.8, tell_s = 0.8, leap_s = 1.3, leaps = 2},  -- leaps straight back once
 }
-local RISE_S = 0.9
-local RISE_SIDE_PX = 70               -- the head comes up this far from the player, towards the pool's middle
-local RISE_HEIGHT_PX = 70             -- above the surface
-local SUBMERGED_DEPTH_PX = 60
-local LUNGE_REACH_PX = 170
-local LUNGE_OVERSHOOT_PX = 16
-local RECOIL_S = 0.5                  -- between the two bites of a double bite
-local RETREAT_S = 1.0
-local HURT_S = 0.8
-local SINK_S = 2.5
-local DEFAULT_POOL_WIDTH_PX = 384     -- when the object has no width
-local TELL_BUBBLE_COUNT = 12          -- bubbles where the head will come up
+local START_DEPTH_PX = 40             -- the head starts and ends a leap this far under the surface
+local EDGE_INSET_PX = 24              -- a leap leaves and enters this far inside the pools' far edges
+local APEX_ABOVE_PLAYER_PX = 56       -- the helmet clears the player's head, the lure a jump above it
+local MIN_APEX_PX = 80                -- above the surface, when no player is between the pools
+local DIVE_LEVEL_DEG_PER_S = 220.0    -- under the water the head turns level at this rate while the tail follows
+local CURVE_SAMPLES = 16              -- to measure a leap's length
+local SINK_S = 2.0
+local TELL_BUBBLE_COUNT = 12          -- bubbles where it will leap out
 local TELL_BUBBLE_SPREAD_PX = 24
-local RECOIL_TOWARDS_RISE = 0.6       -- how far back towards where it rose the head draws between two bites
--- every move is an arc (a curve through a control point), never a straight line
-local RISE_SWING_PX = 45              -- the rise bulges away from the player, then hooks over towards it
-local RISE_HOOK_PX = 15
-local LUNGE_ARC_PX = 40               -- a bite goes up and over and comes down on its target
-local RETREAT_ARC_PX = 60             -- back up and over, diving head first into the water
-local RECOIL_ARC_PX = 30
-local SWAY_RADIUS_PX = 7              -- while it winds up, the head circles as it faces the player
-local SWAY_HZ = 1.4
-local WINDUP_DRAW_BACK_PX = 14
-local THRASH_PX = 3                   -- the head's shake when hurt
-local THRASH_RAD_PER_S = 40.0
-local TRAIL_SPARE_PX = 40             -- recorded beyond the tail's end
 
--- the lure: dim while it cannot be struck, flaring before a bite, pulsing bright while it can be struck,
--- a little dimmer with every hit
+-- the lure: dim, pulsing bright while it can be struck, a little dimmer with every hit
 local LURE_IDLE_ALPHA = 0.35
 local LURE_DIM_PER_HIT = 0.12
 local LURE_PULSE_LOW = 0.55
@@ -93,24 +80,28 @@ local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
 
 ------------------------------------------------------------------------------------------------------------------------
 -- state
-State = {Lurk = 1, Tell = 2, Rise = 3, Windup = 4, Lunge = 5, Recoil = 6, Stuck = 7, Retreat = 8, Hurt = 9, Sink = 10}
+State = {Lurk = 1, Tell = 2, Leap = 3, Dive = 4, Sink = 5}
 
 mStartPosition = v2d.Vector2D(0, 0)
 mPlayerPosition = v2d.Vector2D(0, 0)
-mPoolWidthPx = DEFAULT_POOL_WIDTH_PX
+mPools = {}
+mPoolsText = nil
+mWidthPx = 0
 mState = State.Lurk
 mStateTime = 0
 mPhase = 1
 mPhaseHits = 0
-mBitesLeft = 0
-mBitPlayer = false
+mLeapsLeft = 0
+mStruckThisLeap = false
 mHead = v2d.Vector2D(0, 0)
 mHeadAngleDeg = 90.0
 mMoveFrom = v2d.Vector2D(0, 0)
 mMoveTo = v2d.Vector2D(0, 0)
 mMoveControl = v2d.Vector2D(0, 0)
-mWindupAnchor = v2d.Vector2D(0, 0)
-mRiseX = 0
+mFromPool = 1
+mToPool = 2
+mDiveDirection = 1
+mDiveSpeed = 0
 mTrail = {}
 mElapsed = 0
 mVisible = false
@@ -136,10 +127,6 @@ local function lerp(a, b, t)
    return a + (b - a) * t
 end
 
-local function easeInOut(t)
-   return t * t * (3.0 - 2.0 * t)
-end
-
 local function round(value)
    return math.floor(value + 0.5)
 end
@@ -149,25 +136,65 @@ local function surfaceY()
    return mStartPosition:getY()
 end
 
-local function poolLeft()
-   return mStartPosition:getX()
-end
-
-local function poolRight()
-   return mStartPosition:getX() + mPoolWidthPx
-end
-
-local function poolMiddle()
-   return mStartPosition:getX() + mPoolWidthPx / 2
-end
-
+-- the last leap after the final hit still flies at the last phase's pace
 local function phase()
-   return PHASES[mPhase]
+   return PHASES[math.min(mPhase, #PHASES)]
 end
 
 local function enter(state)
    mState = state
    mStateTime = 0
+end
+
+
+------------------------------------------------------------------------------------------------------------------------
+-- pools
+local function parsePools()
+   mPools = {}
+   if (mPoolsText ~= nil) then
+      for x0, x1 in string.gmatch(mPoolsText, "(%d+)%s*%-%s*(%d+)") do
+         table.insert(mPools, {left = tonumber(x0), right = tonumber(x1)})
+      end
+   end
+   if (#mPools == 0) then
+      table.insert(mPools, {left = mStartPosition:getX(), right = mStartPosition:getX() + math.max(mWidthPx, 48)})
+   end
+   table.sort(mPools, function(a, b) return a.left < b.left end)
+end
+
+-- the pools on either side of the player, so the leap passes over them; at an end, the two nearest
+local function choosePools()
+   local count = #mPools
+   if (count == 1) then
+      return 1, 1
+   end
+   local px = mPlayerPosition:getX()
+   local right = count
+   for i = 1, count do
+      if (mPools[i].left > px) then
+         right = i
+         break
+      end
+   end
+   local left = math.max(1, right - 1)
+   if (left == right) then
+      right = math.min(count, left + 1)
+   end
+   -- leave from the pool it is in, when it is one of the two
+   if (mFromPool == right) then
+      return right, left
+   end
+   return left, right
+end
+
+-- where a leap leaves pool `from` and where it enters pool `to`: from the far side of one to the far side of
+-- the other, so it flies rather than humps over what is between them
+local function leapPoints(from, to)
+   local a, b = mPools[from], mPools[to]
+   if ((from == to) or (a.left < b.left)) then
+      return a.left + EDGE_INSET_PX, b.right - EDGE_INSET_PX
+   end
+   return a.right - EDGE_INSET_PX, b.left + EDGE_INSET_PX
 end
 
 
@@ -248,37 +275,38 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- drawing
 local function lureAlpha()
-   if ((mState == State.Windup) or (mState == State.Lunge)) then
-      return 1.0
-   end
-   if (mState == State.Stuck) then
+   if ((mState == State.Leap) and (not mStruckThisLeap)) then
       local top = 1.0 - LURE_DIM_PER_HIT * mPhaseHits
       local wave = 0.5 + 0.5 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi)
       return lerp(LURE_PULSE_LOW, top, wave)
-   end
-   if (mState == State.Sink) then
-      return LURE_IDLE_ALPHA * (1.0 - clamp(mStateTime / SINK_S, 0.0, 1.0))
    end
    return LURE_IDLE_ALPHA
 end
 
 local function isJawOpen()
-   return (mState == State.Windup) or (mState == State.Lunge) or (mState == State.Hurt)
+   -- jaws open where it bites: bursting out of and diving into the water
+   return (mState == State.Leap) and (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX))
 end
 
 local function setVisible(visible)
    mVisible = visible
-   for _, id in ipairs(mBodySpriteIds) do
-      setSpriteVisible(id, visible)
-   end
-   setSpriteVisible(mHeadSpriteId, visible)
-   setSpriteVisible(mBulbSpriteId, visible)
+end
+
+-- parts below the surface fade out, so the serpent comes out of and goes into the water and never shows
+-- through a pool's floor
+local function waterFade(y)
+   return 1.0 - clamp((y - surfaceY()) / UNDERWATER_FADE_PX, 0.0, 1.0)
+end
+
+local function fadeUnderWater(sprite_id, y)
+   setSpriteColor(sprite_id, 255, 255, 255, mVisible and round(255 * waterFade(y)) or 0)
 end
 
 local function drawSerpent()
    local head_angle, head_left = frameAngle(mHeadAngleDeg)
    local jaw = isJawOpen() and "open" or "closed"
    showFrame(mHeadSpriteId, string.format("head_%s_out_%s", jaw, angleTag(head_angle)), head_left, 0, 0)
+   fadeUnderWater(mHeadSpriteId, mHead:getY())
 
    -- the bulb at the lure's end, turned with the head frame (not the exact angle, so it stays on the stalk)
    local a = math.rad(head_angle)
@@ -289,7 +317,8 @@ local function drawSerpent()
    end
    showFrame(mBulbSpriteId, "bulb_lit", false, bulb_x, bulb_y)
    -- the bulb's brightness is its alpha, so it decides its visibility too
-   setSpriteColor(mBulbSpriteId, 255, 255, 255, mVisible and round(255 * lureAlpha()) or 0)
+   local bulb_alpha = lureAlpha() * waterFade(mHead:getY() + bulb_y)
+   setSpriteColor(mBulbSpriteId, 255, 255, 255, mVisible and round(255 * bulb_alpha) or 0)
    setHitboxOffset(mLureHitbox, round(bulb_x - LURE_HITBOX_PX / 2), round(bulb_y - LURE_HITBOX_PX / 2))
 
    for k, id in ipairs(mBodySpriteIds) do
@@ -304,6 +333,7 @@ local function drawSerpent()
       local offset_x = x - mHead:getX()
       local offset_y = y - mHead:getY()
       showFrame(id, string.format("%s_%s", part, angleTag(angle)), left, offset_x, offset_y)
+      fadeUnderWater(id, y)
       if (k <= PLATE_HITBOX_COUNT) then
          setHitboxOffset(mPlateHitboxes[k], round(offset_x - PLATE_HITBOX_PX / 2), round(offset_y - PLATE_HITBOX_PX / 2))
       end
@@ -313,10 +343,10 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 -- moving the head
-local function moveHead(x, y, keep_angle)
+local function moveHead(x, y)
    local dx = x - mHead:getX()
    local dy = y - mHead:getY()
-   if ((not keep_angle) and ((dx * dx + dy * dy) > 0.25)) then
+   if ((dx * dx + dy * dy) > 0.25) then
       mHeadAngleDeg = math.deg(math.atan(-dy, dx))
    end
    mHead = v2d.Vector2D(x, y)
@@ -325,29 +355,13 @@ end
 
 -- along the curve from mMoveFrom to mMoveTo through mMoveControl (quadratic Bezier); the head turns along it
 local function glide(duration_s)
-   local t = easeInOut(clamp(mStateTime / duration_s, 0.0, 1.0))
+   local t = clamp(mStateTime / duration_s, 0.0, 1.0)
    local a, b, c = (1.0 - t) * (1.0 - t), 2.0 * (1.0 - t) * t, t * t
    moveHead(
       a * mMoveFrom:getX() + b * mMoveControl:getX() + c * mMoveTo:getX(),
       a * mMoveFrom:getY() + b * mMoveControl:getY() + c * mMoveTo:getY()
    )
    return mStateTime >= duration_s
-end
-
-local function startCurve(to_x, to_y, control_x, control_y)
-   mMoveFrom = v2d.Vector2D(mHead:getX(), mHead:getY())
-   mMoveTo = v2d.Vector2D(to_x, to_y)
-   mMoveControl = v2d.Vector2D(control_x, control_y)
-end
-
--- an arc bulging arc_px above the straight line
-local function startArc(to_x, to_y, arc_px)
-   startCurve(to_x, to_y, (mHead:getX() + to_x) / 2, (mHead:getY() + to_y) / 2 - arc_px)
-end
-
-local function startWindup()
-   mWindupAnchor = v2d.Vector2D(mHead:getX(), mHead:getY())
-   enter(State.Windup)
 end
 
 local function setHittable(body, lure)
@@ -358,53 +372,98 @@ local function setHittable(body, lure)
    setHitboxEnabled(mLureHitbox, lure)
 end
 
+-- the head bites only near the water, so a player under the arc can strike the lure unhurt; up in the air its
+-- body is switched off, so it does not shove the player either
+local function updateBite()
+   local biting = (mState == State.Leap) and (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX))
+   setActive(biting)
+   setDamage(biting and BITE_DAMAGE or 0)
+end
+
 
 ------------------------------------------------------------------------------------------------------------------------
--- the fight, one function per state; each returns when its state is over
+-- the fight
 local function startTell()
-   -- rise beside the player, on the side towards the pool's middle
-   local towards_middle = (mPlayerPosition:getX() < poolMiddle()) and 1 or -1
-   mRiseX = clamp(mPlayerPosition:getX() + towards_middle * RISE_SIDE_PX, poolLeft(), poolRight())
-   spawnBubbles(mRiseX, surfaceY(), TELL_BUBBLE_COUNT, TELL_BUBBLE_SPREAD_PX, phase().tell_s)
+   mFromPool, mToPool = choosePools()
+   local from_x = leapPoints(mFromPool, mToPool)
+   spawnBubbles(from_x, surfaceY(), TELL_BUBBLE_COUNT, TELL_BUBBLE_SPREAD_PX, phase().tell_s)
    playSample("underwater_bubbles.ogg", 0.6)
    enter(State.Tell)
 end
 
-local function startRise()
-   mHead = v2d.Vector2D(mRiseX, surfaceY() + SUBMERGED_DEPTH_PX)
+local function startLeap()
+   local from_x, to_x = leapPoints(mFromPool, mToPool)
+   local start_y = surfaceY() + START_DEPTH_PX
+   mHead = v2d.Vector2D(from_x, start_y)
    mHeadAngleDeg = 90.0
-   resetTrail(mHead:getX(), mHead:getY())
-   local away = (mPlayerPosition:getX() < mRiseX) and 1 or -1
-   startCurve(
-      mRiseX - away * RISE_HOOK_PX, surfaceY() - RISE_HEIGHT_PX,
-      mRiseX + away * RISE_SWING_PX, surfaceY() - RISE_HEIGHT_PX * 0.4
-   )
+   resetTrail(from_x, start_y)
+
+   -- the top of the arc: over the player when they stand between the two points, else a plain leap
+   local apex_y = surfaceY() - MIN_APEX_PX
+   local px = mPlayerPosition:getX()
+   if ((px > math.min(from_x, to_x)) and (px < math.max(from_x, to_x))) then
+      apex_y = math.min(apex_y, mPlayerPosition:getY() - APEX_ABOVE_PLAYER_PX)
+   end
+   -- a quadratic curve peaks halfway, at (start + 2 control + end) / 4
+   mMoveFrom = v2d.Vector2D(from_x, start_y)
+   mMoveTo = v2d.Vector2D(to_x, start_y)
+   mMoveControl = v2d.Vector2D((from_x + to_x) / 2, 2.0 * apex_y - start_y)
+
+   mStruckThisLeap = false
    setVisible(true)
-   setActive(true)
-   setHittable(true, false)
+   setHittable(true, true)
    playSample("splash.ogg", 0.8)
-   mBitesLeft = phase().bites
-   enter(State.Rise)
+   enter(State.Leap)
 end
 
-local function startLunge()
-   -- at where the player is now, a little beyond, but not further than the neck reaches
-   local dx = mPlayerPosition:getX() - mHead:getX()
-   local dy = mPlayerPosition:getY() - mHead:getY()
-   local length = math.max(1.0, math.sqrt(dx * dx + dy * dy))
-   local reach = math.min(length + LUNGE_OVERSHOOT_PX, LUNGE_REACH_PX)
-   startArc(mHead:getX() + dx / length * reach, mHead:getY() + dy / length * reach, LUNGE_ARC_PX)
-   mBitPlayer = false
-   mBitesLeft = mBitesLeft - 1
-   setDamage(BITE_DAMAGE)
-   enter(State.Lunge)
+local function curveLength()
+   local length = 0
+   local previous = mMoveFrom
+   for i = 1, CURVE_SAMPLES do
+      local t = i / CURVE_SAMPLES
+      local a, b, c = (1.0 - t) * (1.0 - t), 2.0 * (1.0 - t) * t, t * t
+      local x = a * mMoveFrom:getX() + b * mMoveControl:getX() + c * mMoveTo:getX()
+      local y = a * mMoveFrom:getY() + b * mMoveControl:getY() + c * mMoveTo:getY()
+      length = length + math.sqrt((x - previous:getX()) ^ 2 + (y - previous:getY()) ^ 2)
+      previous = v2d.Vector2D(x, y)
+   end
+   return length
 end
 
-local function startRetreat()
-   -- back the way it came, into the water where it rose, not through the bank it bit
-   startArc(mRiseX, surfaceY() + SUBMERGED_DEPTH_PX, RETREAT_ARC_PX)
+local function startDive()
+   mDiveDirection = (mMoveTo:getX() >= mMoveFrom:getX()) and 1 or -1
+   mDiveSpeed = curveLength() / phase().leap_s
    setHittable(false, false)
-   enter(State.Retreat)
+   playSample("splash.ogg", 0.8)
+   enter(State.Dive)
+end
+
+-- after the leap the head swims on under the water at the speed it flew, turning level, until the tail is in
+local function updateDive(dt)
+   local level = (mDiveDirection > 0) and 0.0 or 180.0
+   -- the shortest way round to level
+   local difference = math.fmod(level - mHeadAngleDeg + 540.0, 360.0) - 180.0
+   local turn = clamp(difference, -DIVE_LEVEL_DEG_PER_S * dt, DIVE_LEVEL_DEG_PER_S * dt)
+   local heading = math.rad(mHeadAngleDeg + turn)
+   local step = mDiveSpeed * dt
+   moveHead(mHead:getX() + math.cos(heading) * step, mHead:getY() - math.sin(heading) * step)
+   local _, tail_y = trailPoint(BODY_LENGTH_PX)
+   return tail_y > (surfaceY() + UNDERWATER_FADE_PX)
+end
+
+local function finishDive()
+   setVisible(false)
+   mFromPool = mToPool
+   if (mPhase > #PHASES) then
+      enter(State.Sink)
+   elseif (mLeapsLeft > 1) then
+      mLeapsLeft = mLeapsLeft - 1
+      mFromPool, mToPool = choosePools()
+      startLeap()
+   else
+      mLeapsLeft = phase().leaps
+      enter(State.Lurk)
+   end
 end
 
 local function updateFight(dt)
@@ -417,86 +476,26 @@ local function updateFight(dt)
 
    elseif (mState == State.Tell) then
       if (mStateTime >= phase().tell_s) then
-         startRise()
+         startLeap()
       end
 
-   elseif (mState == State.Rise) then
-      if (glide(RISE_S)) then
-         startWindup()
+   elseif (mState == State.Leap) then
+      if (glide(phase().leap_s)) then
+         startDive()
       end
 
-   elseif (mState == State.Windup) then
-      -- the head draws back from the player, circling, and faces it before it strikes
-      local dx = mPlayerPosition:getX() - mWindupAnchor:getX()
-      local dy = mPlayerPosition:getY() - mWindupAnchor:getY()
-      local length = math.max(1.0, math.sqrt(dx * dx + dy * dy))
-      local back = WINDUP_DRAW_BACK_PX * clamp(mStateTime / phase().windup_s, 0.0, 1.0)
-      local turn = mStateTime * SWAY_HZ * 2.0 * math.pi
-      moveHead(
-         mWindupAnchor:getX() - dx / length * back + SWAY_RADIUS_PX * math.cos(turn),
-         mWindupAnchor:getY() - dy / length * back + SWAY_RADIUS_PX * math.sin(turn),
-         true
-      )
-      mHeadAngleDeg = math.deg(math.atan(-(mPlayerPosition:getY() - mHead:getY()), mPlayerPosition:getX() - mHead:getX()))
-      if (mStateTime >= phase().windup_s) then
-         startLunge()
-      end
-
-   elseif (mState == State.Lunge) then
-      local distance = math.sqrt((mMoveTo:getX() - mMoveFrom:getX()) ^ 2 + (mMoveTo:getY() - mMoveFrom:getY()) ^ 2)
-      local done = glide(math.max(0.1, distance / phase().lunge_px_per_s))
-      if (mBitPlayer or done) then
-         setDamage(0)
-      end
-      if (mBitPlayer) then
-         startRetreat()
-      elseif (done) then
-         if (mBitesLeft > 0) then
-            startArc(lerp(mHead:getX(), mRiseX, RECOIL_TOWARDS_RISE), surfaceY() - RISE_HEIGHT_PX, RECOIL_ARC_PX)
-            enter(State.Recoil)
-         else
-            -- the head lies flat on the ground, facing the way it struck, so the lure hangs in front of
-            -- its jaws at sword height
-            mHeadAngleDeg = (mMoveTo:getX() >= mMoveFrom:getX()) and 0.0 or 180.0
-            setHittable(true, true)
-            enter(State.Stuck)
-         end
-      end
-
-   elseif (mState == State.Recoil) then
-      if (glide(RECOIL_S)) then
-         startWindup()
-      end
-
-   elseif (mState == State.Stuck) then
-      if (mStateTime >= phase().stuck_s) then
-         startRetreat()
-      end
-
-   elseif (mState == State.Hurt) then
-      -- it thrashes, then dives
-      moveHead(mMoveFrom:getX() + THRASH_PX * math.sin(mStateTime * THRASH_RAD_PER_S), mMoveFrom:getY(), true)
-      if (mStateTime >= HURT_S) then
-         if (mPhase > #PHASES) then
-            startArc(mHead:getX(), surfaceY() + SUBMERGED_DEPTH_PX * 2, 0)
-            enter(State.Sink)
-         else
-            startRetreat()
-         end
-      end
-
-   elseif (mState == State.Retreat) then
-      if (glide(RETREAT_S)) then
-         setVisible(false)
-         setActive(false)
-         enter(State.Lurk)
+   elseif (mState == State.Dive) then
+      if (updateDive(dt)) then
+         finishDive()
       end
 
    elseif (mState == State.Sink) then
-      if (glide(SINK_S)) then
+      if (mStateTime >= SINK_S) then
          die()
       end
    end
+
+   updateBite()
 end
 
 
@@ -527,8 +526,9 @@ function initialize()
    end
    mLureHitbox = addHitbox(0, 0, LURE_HITBOX_PX, LURE_HITBOX_PX)
 
-   mHead = v2d.Vector2D(poolMiddle(), surfaceY() + SUBMERGED_DEPTH_PX)
+   mHead = v2d.Vector2D(mStartPosition:getX(), surfaceY() + START_DEPTH_PX)
    resetTrail(mHead:getX(), mHead:getY())
+   mLeapsLeft = PHASES[1].leaps
    setHittable(false, false)
    setVisible(false)
    setActive(false)
@@ -538,6 +538,10 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function update(dt)
+   if (#mPools == 0) then
+      -- the properties arrive after initialize
+      parsePools()
+   end
    mElapsed = mElapsed + dt
    updateFight(dt)
    setTransform(mHead:getX(), mHead:getY(), 0.0)
@@ -547,35 +551,33 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function hit(damage, hitbox)
-   if ((hitbox ~= mLureHitbox) or (mState ~= State.Stuck)) then
+   if ((hitbox ~= mLureHitbox) or (mState ~= State.Leap) or mStruckThisLeap) then
       playSample(CLANK_SAMPLE, 0.7)
       return
    end
 
    playSample(LURE_HIT_SAMPLE, 1.0)
+   mStruckThisLeap = true
+   setHitboxEnabled(mLureHitbox, false)
    mPhaseHits = mPhaseHits + 1
    if (mPhaseHits >= HITS_PER_PHASE) then
       mPhase = mPhase + 1
       mPhaseHits = 0
-      mMoveFrom = v2d.Vector2D(mHead:getX(), mHead:getY())
-      setHittable(false, false)
-      enter(State.Hurt)
-   end
-end
-
-
-------------------------------------------------------------------------------------------------------------------------
-function collisionWithPlayer()
-   if (mState == State.Lunge) then
-      mBitPlayer = true
+      if (mPhase <= #PHASES) then
+         mLeapsLeft = phase().leaps
+      end
    end
 end
 
 
 ------------------------------------------------------------------------------------------------------------------------
 function writeProperty(parameter, value)
-   if ((parameter == "region_width_px") and (tonumber(value) > 0)) then
-      mPoolWidthPx = tonumber(value)
+   if (parameter == "pools") then
+      mPoolsText = value
+      mPools = {}
+   elseif ((parameter == "region_width_px") and (tonumber(value) ~= nil)) then
+      mWidthPx = tonumber(value)
+      mPools = {}
    end
 end
 
