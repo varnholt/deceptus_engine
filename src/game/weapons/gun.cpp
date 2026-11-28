@@ -14,7 +14,8 @@
 
 namespace
 {
-uint16_t category_bits = CategoryEnemyCollideWith;                  // I am a ...
+// projectiles are too small to throw a shadow; CategoryNoCastShadow is in no mask, so collisions stay the same
+uint16_t category_bits = CategoryEnemyCollideWith | CategoryNoCastShadow;  // I am a ...
 uint16_t mask_bits_standing = CategoryBoundary | CategoryFriendly;  // I collide with ...
 int16_t group_index = 0;                                            // 0 is default
 }  // namespace
