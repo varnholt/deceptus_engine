@@ -740,10 +740,9 @@ function initialize()
    addSample("underwater_bubbles.ogg")
    setZ(ANGLER_Z)
    addSprite()   -- sprite 0 (the fish) exists already; this is the bulb, drawn over it
-   -- the water it spits glows like its lure, so it shows in the dark: the lit bulb from its own sheet
+   -- it spits glowing orbs, so they show in the dark (the engine's orb sprite, 24 x 24)
    addWeapon(WeaponType["Gun"], 1, BITE_DAMAGE, SPIT_GRAVITY, SPIT_RADIUS_M)
-   updateProjectileTexture(0, "data/sprites/enemy_angler.png", frames.bulb_lit.x, frames.bulb_lit.y, frames.bulb_lit.w,
-      frames.bulb_lit.h)
+   updateProjectileTexture(0, "data/sprites/orb.png", 0, 0, 24, 24)
    mLight = addLight(LIGHT_SIZE_PX, LIGHT_SIZE_PX, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], 0)
    -- the lure first: a sword stroke reports the first hitbox it touches, and one that reaches the lure
    -- usually touches the body as well
