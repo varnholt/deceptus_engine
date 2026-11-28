@@ -60,6 +60,14 @@ local LURE_HITBOX_PX = 44             -- generous: the sword's stroke is short
 -- the fight
 local HITS_PER_PHASE = 3
 local BITE_DAMAGE = 1
+-- a bite on an arc kicks the player up and on in the fish's direction, off their stone into the pool it dives into
+local BITE_REACH_W_PX = 56            -- the biting part of the fish, around its centre
+local BITE_REACH_H_PX = 40
+local BITE_KNOCK_BACK_X_M_S = 3.5
+local BITE_KNOCK_BACK_UP_M_S = 3.0
+local BITE_KNOCK_BACK_S = 0.5         -- the player's own control is suspended this long
+local BITE_SHAKE = 0.3
+local BITE_MIN_VISIBILITY = 0.5       -- it bites only once it is this far out of the water
 -- the water surface is pinned at the pool's edges: the fish's full speed would drag the whole surface down like a
 -- rubber band, so it passes on only a share of it
 local SURFACE_SPLASH_SHARE = 0.25
@@ -179,6 +187,7 @@ mHighJumpX = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
 mFuriousStep = 1                      -- the run's direction through the pools, +1 or -1
 mStruckThisAttack = false
+mBitThisAttack = false
 mHead = v2d.Vector2D(0, 0)            -- the fish's centre
 mHeadAngleDeg = 90.0
 mPreviousHead = v2d.Vector2D(0, 0)
@@ -404,6 +413,7 @@ end
 -- out of the water for an attack, the lure struck at most once
 local function surface()
    mStruckThisAttack = false
+   mBitThisAttack = false
    mVisible = true
    setHittable(true, false)
 end
@@ -705,12 +715,33 @@ local function isLureExposed()
    return (isLureOpen ~= nil) and isLureOpen()
 end
 
--- a leap cannot be struck, and touching it always hurts; the high jump and the breach neither hurt nor shove the
--- player
+-- bitten once per attack: hurt, and kicked on the way the fish flies
+local function bitePlayer()
+   mBitThisAttack = true
+   local direction = mMoveTo:getX() - mMoveFrom:getX()
+   if (direction == 0) then
+      direction = mPlayerPosition:getX() - mHead:getX()
+   end
+   local sign = (direction >= 0) and 1 or -1
+   damage(BITE_DAMAGE, 0, 0)
+   knockBackPlayer(sign * BITE_KNOCK_BACK_X_M_S, -BITE_KNOCK_BACK_UP_M_S, BITE_KNOCK_BACK_S)
+   boom(0.0, 1.0, BITE_SHAKE)
+end
+
+-- a leap or a furious hop bites whoever it touches while it is out of the water; the high jump and the breach
+-- neither hurt nor shove the player
 local function updateBite()
    local biting = (STATES[mState].bites == true)
    setActive(biting)
-   setDamage(biting and BITE_DAMAGE or 0)
+   setDamage(0)
+   if ((not biting) or mBitThisAttack or (mFade < BITE_MIN_VISIBILITY)) then
+      return
+   end
+   local x = mHead:getX() - BITE_REACH_W_PX / 2
+   local y = mHead:getY() - BITE_REACH_H_PX / 2
+   if (intersectsWithPlayer(x, y, BITE_REACH_W_PX, BITE_REACH_H_PX)) then
+      bitePlayer()
+   end
 end
 
 local function updateFight(dt)
