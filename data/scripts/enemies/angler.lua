@@ -106,7 +106,9 @@ local HIGH_STRIKE_FROM = 0.5          -- the lure can be struck from this share 
 -- furious: struck, it answers with a run: the water boils in every pool, then it hops fast out of and
 -- into every pool in a row, towards the far end, biting
 local FURIOUS_TELL_S = 1.0
-local FURIOUS_TELL_BUBBLES = 10
+-- the pools it will come out of bubble like before a high jump, all of them before the run, then those still
+-- ahead of it; the bubbles stay this far inside a pool's edges, as bubbles outside the water pop
+local FURIOUS_BUBBLE_EDGE_PX = 8
 local FURIOUS_SHAKE = 0.3
 local FURIOUS_HOP_S = 1.2               -- about a leap's pace: the rage is in the hops following each other without a pause
 local FURIOUS_MIN_APEX_PX = 88        -- above the surface, when no player is between the pools: clears the stones
@@ -472,12 +474,37 @@ end
 local function enterFuriousTell()
    mIsFuriousRunDue = false
    mFuriousStep = ((mFromPool - 1) > (#mPools - mFromPool)) and -1 or 1
-   for _, pool in ipairs(mPools) do
-      spawnBubbles((pool.left + pool.right) / 2, surfaceY() + BUBBLE_DEPTH_PX, FURIOUS_TELL_BUBBLES,
-         (pool.right - pool.left) / 2, FURIOUS_TELL_S)
-   end
+   mNextBubbles = 0
    boom(0.0, 1.0, FURIOUS_SHAKE)
    playSample("underwater_bubbles.ogg", 1.0)
+end
+
+-- a stream of bubbles in the pools from first_pool on, in the run's direction
+local function streamFuriousBubbles(dt, first_pool)
+   mNextBubbles = mNextBubbles - dt
+   if (mNextBubbles > 0) then
+      return
+   end
+   mNextBubbles = BUBBLE_INTERVAL_S
+   local pool_index = first_pool
+   while ((pool_index >= 1) and (pool_index <= #mPools)) do
+      local pool = mPools[pool_index]
+      local spread = math.max(0, (pool.right - pool.left) / 2 - FURIOUS_BUBBLE_EDGE_PX)
+      spawnBubbles((pool.left + pool.right) / 2, surfaceY() + BUBBLE_DEPTH_PX, HIGH_TAKE_OFF_BUBBLES, spread,
+         BUBBLE_INTERVAL_S)
+      pool_index = pool_index + mFuriousStep
+   end
+end
+
+local function updateFuriousTell(dt)
+   local first_pool = (mFuriousStep > 0) and 1 or #mPools
+   streamFuriousBubbles(dt, first_pool)
+   return mStateTime >= FURIOUS_TELL_S
+end
+
+local function updateFuriousHop(dt)
+   streamFuriousBubbles(dt, mToPool)
+   return followArc()
 end
 
 local function enterFuriousHop()
@@ -607,11 +634,11 @@ local STATES = {
    },
    furious_tell = {
       enter = enterFuriousTell,
-      update = function() return mStateTime >= FURIOUS_TELL_S end
+      update = updateFuriousTell
    },
    furious_hop = {
       enter = enterFuriousHop,
-      update = followArc,
+      update = updateFuriousHop,
       exit = exitArc,
       arc = true,
       bites = true
