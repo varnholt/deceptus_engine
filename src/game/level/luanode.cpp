@@ -204,6 +204,10 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "damage", LuaNodeCallbacks::damage);
    lua_register(_lua_state, "damageRadius", LuaNodeCallbacks::damageRadius);
    lua_register(_lua_state, "die", LuaNodeCallbacks::die);
+   lua_register(_lua_state, "flash", LuaNodeCallbacks::flash);
+   lua_register(_lua_state, "addLight", LuaNodeCallbacks::addLight);
+   lua_register(_lua_state, "setLightOffset", LuaNodeCallbacks::setLightOffset);
+   lua_register(_lua_state, "setLightColor", LuaNodeCallbacks::setLightColor);
    lua_register(_lua_state, "getLinearVelocity", LuaNodeCallbacks::getLinearVelocity);
    lua_register(_lua_state, "getGravity", LuaNodeCallbacks::getGravity);
    lua_register(_lua_state, "intersectsWithPlayer", LuaNodeCallbacks::intersectsWithPlayer);
@@ -367,7 +371,11 @@ void LuaNode::luaWriteProperty(const std::string& key, const std::string& value)
  */
 void LuaNode::luaHit(int32_t damage, std::optional<size_t> hitbox_index)
 {
-   _hit_time = std::chrono::high_resolution_clock::now();
+   // an enemy that only takes damage at a weak spot turns this off and calls flash() when a hit counts
+   if (getPropertyBool("flash_on_hit", true))
+   {
+      flash();
+   }
    _damage_from_player = damage;
 
    lua_getglobal(_lua_state, FUNCTION_HIT);
@@ -449,9 +457,70 @@ void LuaNode::luaSendPatrolPath()
 /**
  * @brief LuaNode::luaDie lua script is told to die
  */
+void LuaNode::flash()
+{
+   _hit_time = std::chrono::high_resolution_clock::now();
+}
+
+int32_t LuaNode::addLight(int32_t width_px, int32_t height_px, const sf::Color& color)
+{
+   nlohmann::json config;
+   config["width_px"] = width_px;
+   config["height_px"] = height_px;
+   config["color_r"] = color.r;
+   config["color_g"] = color.g;
+   config["color_b"] = color.b;
+   config["color_a"] = color.a;
+   auto light = LightSystem::createLightInstance(this, config);
+
+   // the node's own body would shadow its light
+   if (_body)
+   {
+      light->_excluded_bodies.insert(_body);
+   }
+
+   LevelRegistry::getCurrent()->getLightSystem()->_lights.push_back(light);
+   _lights.push_back(light);
+   _light_offsets_px.emplace_back();
+   return static_cast<int32_t>(_lights.size()) - 1;
+}
+
+void LuaNode::setLightOffset(int32_t id, float x_px, float y_px)
+{
+   if ((id < 0) || (id >= static_cast<int32_t>(_lights.size())))
+   {
+      return;
+   }
+
+   _light_offsets_px[id] = {x_px, y_px};
+}
+
+void LuaNode::setLightColor(int32_t id, const sf::Color& color)
+{
+   if ((id < 0) || (id >= static_cast<int32_t>(_lights.size())))
+   {
+      return;
+   }
+
+   _lights[id]->_color = color;
+}
+
+void LuaNode::removeLights()
+{
+   auto& lights = LevelRegistry::getCurrent()->getLightSystem()->_lights;
+   for (const auto& light : _lights)
+   {
+      lights.erase(std::remove(lights.begin(), lights.end(), light), lights.end());
+   }
+
+   _lights.clear();
+   _light_offsets_px.clear();
+}
+
 void LuaNode::die()
 {
    _dead = true;
+   removeLights();
 
    // resetting the body will get it removed from the luainterface class
    LevelRegistry::getCurrent()->getWorld()->DestroyBody(_body);
@@ -1171,6 +1240,13 @@ void LuaNode::updateSpritePositions()
       const auto center = sf::Vector2f(sprite->getTextureRect().size.x / 2.0f, sprite->getTextureRect().size.y / 2.0f);
       sprite->setPosition(interpolated_position_px - center + offset);
 #endif
+   }
+
+   for (auto i = 0u; i < _lights.size(); i++)
+   {
+      const auto light_px = interpolated_position_px + _light_offsets_px[i];
+      _lights[i]->_pos_m = b2Vec2(light_px.x * MPP, light_px.y * MPP);
+      _lights[i]->updateSpritePosition();
    }
 }
 

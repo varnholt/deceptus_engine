@@ -232,6 +232,26 @@ int32_t playDetonationAnimation(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t die(lua_State* state);
 
+/// \brief flashes the node's sprites white, as a hit does.
+/// \param state active lua state.
+/// \return number of lua return values pushed to the stack.
+int32_t flash(lua_State* state);
+
+/// \brief adds a light that moves with the node; returns its index.
+/// \param state active lua state with width, height (px) and color r, g, b, a.
+/// \return number of lua return values pushed to the stack.
+int32_t addLight(lua_State* state);
+
+/// \brief places a light relative to the node.
+/// \param state active lua state with the light's index and x, y offset (px).
+/// \return number of lua return values pushed to the stack.
+int32_t setLightOffset(lua_State* state);
+
+/// \brief sets a light's color; alpha is its strength.
+/// \param state active lua state with the light's index and color r, g, b, a.
+/// \return number of lua return values pushed to the stack.
+int32_t setLightColor(lua_State* state);
+
 // shapes
 /// \brief adds a circular fixture shape to the node body definition.
 /// \param state active lua state with radius and center.

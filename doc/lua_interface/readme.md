@@ -312,6 +312,46 @@ Switches a hitbox on or off. A disabled hitbox cannot be struck, e.g. a weak spo
 |2|bool|`true` to make it hittable|
 
 
+## `addLight`
+
+Adds a light that moves with the node, e.g. a glowing lure. Returns its index.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|width of the light in px|
+|2|int32_t|height of the light in px|
+|3-6|int32_t|color r, g, b, a (alpha is its strength)|
+|return|int32_t|index of the new light, counted from 0 in the order the lights were added|
+
+
+## `setLightOffset`
+
+Places a light relative to the node's position.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|index `addLight` returned|
+|2|float|x offset in px|
+|3|float|y offset in px|
+
+
+## `setLightColor`
+
+Sets a light's color; alpha is its strength, 0 turns it off.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|index `addLight` returned|
+|2-5|int32_t|color r, g, b, a|
+
+
+## `flash`
+
+Flashes the node's sprites white, as a hit does. Every hit flashes the node unless its `properties` set
+`flash_on_hit = false`; an enemy that only takes damage at a weak spot does that and calls `flash()` when a hit
+counts.
+
+
 ## `addSample`
 
 Preload a sample to be played later

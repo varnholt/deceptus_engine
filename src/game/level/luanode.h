@@ -16,6 +16,7 @@
 
 // game
 #include "game/animation/detonationanimation.h"
+#include "game/effects/lightsystem.h"
 #include "game/level/enemydescription.h"
 #include "game/level/gamenode.h"
 #include "game/level/hitbox.h"
@@ -460,6 +461,27 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \brief marks this node dead and destroys its physics body.
    void die();
 
+   /// \brief flashes the node's sprites white for a moment, as a hit does.
+   void flash();
+
+   /// \brief adds a light that moves with this node, e.g. a glowing lure.
+   /// \param width_px width of the light's texture in pixels.
+   /// \param height_px height of the light's texture in pixels.
+   /// \param color light color; alpha is its strength.
+   /// \return index of the new light, counted from 0 in the order the lights were added.
+   int32_t addLight(int32_t width_px, int32_t height_px, const sf::Color& color);
+
+   /// \brief places a light relative to this node's position.
+   /// \param id index addLight returned.
+   /// \param x_px x offset in pixels.
+   /// \param y_px y offset in pixels.
+   void setLightOffset(int32_t id, float x_px, float y_px);
+
+   /// \brief sets a light's color; alpha is its strength, 0 turns it off.
+   /// \param id index addLight returned.
+   /// \param color new color.
+   void setLightColor(int32_t id, const sf::Color& color);
+
    /// \brief loads collision shapes from an auxiliary TMX file.
    /// \param tmxFile path to the TMX file.
    void loadShapesFromTmx(const std::string& tmxFile);
@@ -566,6 +588,11 @@ struct LuaNode : public GameMechanism, public GameNode
    std::shared_ptr<sf::Texture> _texture;
    std::vector<std::unique_ptr<sf::Sprite>> _sprites;
    std::vector<sf::Vector2f> _sprite_offsets_px;
+   /// \brief takes this node's lights out of the level's light system.
+   void removeLights();
+
+   std::vector<std::shared_ptr<LightSystem::LightInstance>> _lights;
+   std::vector<sf::Vector2f> _light_offsets_px;
    std::vector<std::optional<int32_t>> _sprite_z_indices;
 
    //!< z indices explicitly assigned to sprite layers or weapons; kept as a flat lookup so the

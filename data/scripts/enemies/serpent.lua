@@ -2,8 +2,9 @@
 -- The atrium serpent: an armoured eel whose head is stuck in a drowned diver's brass helmet. It lurks in one
 -- pool, leaps out over the stone or pillar the player stands on in one arc and dives into the pool on the other
 -- side. Its head bites only where it bursts out of or dives into the water; in flight the lure over its jaws (the
--- only weak spot) passes over the player, who can jump and strike it, once per leap. Three hits end a phase,
--- three phases kill it. Sword hits on the helmet and the armour plates only clank.
+-- only weak spot) passes over the player, who can jump and strike it, once per leap. A player on a ledge beyond
+-- the outermost pool is struck at instead: it lunges out of that pool towards them and curls back into it. Three
+-- hits end a phase, three phases kill it. Sword hits on the helmet and the armour plates only clank.
 --
 -- Level object: a rectangle whose top edge lies on the water surface, over the pools and what is between them.
 --   pools   the pools' x ranges in level pixels, "x0-x1,x0-x1,..." (default: the rectangle is one pool)
@@ -62,6 +63,8 @@ local START_DEPTH_PX = 40             -- the head starts and ends a leap this fa
 local EDGE_INSET_PX = 24              -- a leap leaves and enters this far inside the pools' far edges
 local APEX_ABOVE_PLAYER_PX = 56       -- the helmet clears the player's head, the lure a jump above it
 local MIN_APEX_PX = 80                -- above the surface, when no player is between the pools
+local STRIKE_REACH_PX = 120           -- how far over a ledge a strike reaches from its pool's edge
+local STRIKE_DURATION_SHARE = 0.8     -- of a leap's time
 local DIVE_LEVEL_DEG_PER_S = 220.0    -- under the water the head turns level at this rate while the tail follows
 local CURVE_SAMPLES = 16              -- to measure a leap's length
 local SINK_S = 2.0
@@ -93,6 +96,7 @@ mPhase = 1
 mPhaseHits = 0
 mLeapsLeft = 0
 mStruckThisLeap = false
+mStrike = false                       -- this leap is a strike at a player on a ledge
 mHead = v2d.Vector2D(0, 0)
 mHeadAngleDeg = 90.0
 mMoveFrom = v2d.Vector2D(0, 0)
@@ -160,6 +164,19 @@ local function parsePools()
       table.insert(mPools, {left = mStartPosition:getX(), right = mStartPosition:getX() + math.max(mWidthPx, 48)})
    end
    table.sort(mPools, function(a, b) return a.left < b.left end)
+end
+
+-- the outermost pool on the side of a player who stands beyond it, on a ledge; nil when the player is between
+-- pools
+local function ledgePool()
+   local px = mPlayerPosition:getX()
+   if (px < mPools[1].left) then
+      return 1
+   end
+   if (px > mPools[#mPools].right) then
+      return #mPools
+   end
+   return nil
 end
 
 -- the pools on either side of the player, so the leap passes over them; at an end, the two nearest
@@ -284,8 +301,8 @@ local function lureAlpha()
 end
 
 local function isJawOpen()
-   -- jaws open where it bites: bursting out of and diving into the water
-   return (mState == State.Leap) and (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX))
+   -- jaws open where it bites: bursting out of and diving into the water, and all through a strike
+   return (mState == State.Leap) and (mStrike or (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX)))
 end
 
 local function setVisible(visible)
@@ -375,7 +392,7 @@ end
 -- the head bites only near the water, so a player under the arc can strike the lure unhurt; up in the air its
 -- body is switched off, so it does not shove the player either
 local function updateBite()
-   local biting = (mState == State.Leap) and (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX))
+   local biting = (mState == State.Leap) and (mStrike or (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX)))
    setActive(biting)
    setDamage(biting and BITE_DAMAGE or 0)
 end
@@ -383,32 +400,69 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 -- the fight
+-- a strike leaves its pool at the side away from the ledge and comes back in at the side nearest it
+local function strikePoints(pool)
+   local p = mPools[pool]
+   if (mPlayerPosition:getX() < p.left) then
+      return p.right - EDGE_INSET_PX, p.left + EDGE_INSET_PX
+   end
+   return p.left + EDGE_INSET_PX, p.right - EDGE_INSET_PX
+end
+
+local function takeOffPoints()
+   if (mStrike) then
+      return strikePoints(mFromPool)
+   end
+   return leapPoints(mFromPool, mToPool)
+end
+
+-- a strike at a player on a ledge, else a leap over them
+local function chooseAttack()
+   local ledge = ledgePool()
+   mStrike = (ledge ~= nil)
+   if (mStrike) then
+      mFromPool, mToPool = ledge, ledge
+   else
+      mFromPool, mToPool = choosePools()
+   end
+end
+
 local function startTell()
-   mFromPool, mToPool = choosePools()
-   local from_x = leapPoints(mFromPool, mToPool)
+   chooseAttack()
+   local from_x = takeOffPoints()
    spawnBubbles(from_x, surfaceY(), TELL_BUBBLE_COUNT, TELL_BUBBLE_SPREAD_PX, phase().tell_s)
    playSample("underwater_bubbles.ogg", 0.6)
    enter(State.Tell)
 end
 
-local function startLeap()
-   local from_x, to_x = leapPoints(mFromPool, mToPool)
-   local start_y = surfaceY() + START_DEPTH_PX
-   mHead = v2d.Vector2D(from_x, start_y)
-   mHeadAngleDeg = 90.0
-   resetTrail(from_x, start_y)
-
-   -- the top of the arc: over the player when they stand between the two points, else a plain leap
+-- a quadratic curve is halfway at (start + 2 control + end) / 4: a leap's top lies over the player, a strike's
+-- on the player, as far as the neck reaches over the ledge
+local function leapControl(from_x, to_x, start_y)
+   if (mStrike) then
+      local target_x = clamp(mPlayerPosition:getX(), to_x - STRIKE_REACH_PX, to_x + STRIKE_REACH_PX)
+      return 2.0 * target_x - (from_x + to_x) / 2, 2.0 * mPlayerPosition:getY() - start_y
+   end
    local apex_y = surfaceY() - MIN_APEX_PX
    local px = mPlayerPosition:getX()
    if ((px > math.min(from_x, to_x)) and (px < math.max(from_x, to_x))) then
       apex_y = math.min(apex_y, mPlayerPosition:getY() - APEX_ABOVE_PLAYER_PX)
    end
-   -- a quadratic curve peaks halfway, at (start + 2 control + end) / 4
+   return (from_x + to_x) / 2, 2.0 * apex_y - start_y
+end
+
+local function leapDuration()
+   return phase().leap_s * (mStrike and STRIKE_DURATION_SHARE or 1.0)
+end
+
+local function startLeap()
+   local from_x, to_x = takeOffPoints()
+   local start_y = surfaceY() + START_DEPTH_PX
+   mHead = v2d.Vector2D(from_x, start_y)
+   mHeadAngleDeg = 90.0
+   resetTrail(from_x, start_y)
    mMoveFrom = v2d.Vector2D(from_x, start_y)
    mMoveTo = v2d.Vector2D(to_x, start_y)
-   mMoveControl = v2d.Vector2D((from_x + to_x) / 2, 2.0 * apex_y - start_y)
-
+   mMoveControl = v2d.Vector2D(leapControl(from_x, to_x, start_y))
    mStruckThisLeap = false
    setVisible(true)
    setHittable(true, true)
@@ -432,7 +486,7 @@ end
 
 local function startDive()
    mDiveDirection = (mMoveTo:getX() >= mMoveFrom:getX()) and 1 or -1
-   mDiveSpeed = curveLength() / phase().leap_s
+   mDiveSpeed = curveLength() / leapDuration()
    setHittable(false, false)
    playSample("splash.ogg", 0.8)
    enter(State.Dive)
@@ -458,7 +512,7 @@ local function finishDive()
       enter(State.Sink)
    elseif (mLeapsLeft > 1) then
       mLeapsLeft = mLeapsLeft - 1
-      mFromPool, mToPool = choosePools()
+      chooseAttack()
       startLeap()
    else
       mLeapsLeft = phase().leaps
@@ -480,7 +534,7 @@ local function updateFight(dt)
       end
 
    elseif (mState == State.Leap) then
-      if (glide(phase().leap_s)) then
+      if (glide(leapDuration())) then
          startDive()
       end
 

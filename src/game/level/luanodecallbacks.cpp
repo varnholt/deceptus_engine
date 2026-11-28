@@ -1789,6 +1789,118 @@ int32_t die(lua_State* state)
 }
 
 /**
+ * @brief flash flash the node's sprites white, e.g. when a hit did damage
+ * @param state lua state
+ * @return error code
+ */
+int32_t flash(lua_State* state)
+{
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   node->flash();
+   return 0;
+}
+
+/**
+ * @brief addLight add a light that moves with the node
+ * @param state lua state
+ *    param 1: width in px
+ *    param 2: height in px
+ *    param 3-6: color r, g, b, a
+ * @return the light's index
+ */
+int32_t addLight(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 6)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto width_px = static_cast<int32_t>(lua_tointeger(state, 1));
+   const auto height_px = static_cast<int32_t>(lua_tointeger(state, 2));
+   const sf::Color color{
+      static_cast<uint8_t>(lua_tointeger(state, 3)),
+      static_cast<uint8_t>(lua_tointeger(state, 4)),
+      static_cast<uint8_t>(lua_tointeger(state, 5)),
+      static_cast<uint8_t>(lua_tointeger(state, 6))
+   };
+   lua_pushinteger(state, static_cast<lua_Integer>(node->addLight(width_px, height_px, color)));
+   return 1;
+}
+
+/**
+ * @brief setLightOffset place a light relative to the node
+ * @param state lua state
+ *    param 1: light index
+ *    param 2: x offset in px
+ *    param 3: y offset in px
+ * @return error code
+ */
+int32_t setLightOffset(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto id = static_cast<int32_t>(lua_tointeger(state, 1));
+   const auto x_px = static_cast<float>(lua_tonumber(state, 2));
+   const auto y_px = static_cast<float>(lua_tonumber(state, 3));
+   node->setLightOffset(id, x_px, y_px);
+   return 0;
+}
+
+/**
+ * @brief setLightColor set a light's color, alpha is its strength
+ * @param state lua state
+ *    param 1: light index
+ *    param 2-5: color r, g, b, a
+ * @return error code
+ */
+int32_t setLightColor(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 5)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto id = static_cast<int32_t>(lua_tointeger(state, 1));
+   const sf::Color color{
+      static_cast<uint8_t>(lua_tointeger(state, 2)),
+      static_cast<uint8_t>(lua_tointeger(state, 3)),
+      static_cast<uint8_t>(lua_tointeger(state, 4)),
+      static_cast<uint8_t>(lua_tointeger(state, 5))
+   };
+   node->setLightColor(id, color);
+   return 0;
+}
+
+/**
  * @brief addPlayerSkill add a skill to the player
  * @param state lua state
  *    param 1: skill to add
