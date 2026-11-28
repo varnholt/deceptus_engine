@@ -82,14 +82,14 @@ local TAKE_OFF_BUBBLES = 4
 local LANDING_BUBBLES = 2
 local BUBBLE_SPREAD_PX = 14
 
--- some leaps come with the lure lit, some dark; only a lit lure can be struck
-local LIT_CHANCE = 0.5
-local MAX_DARK_LEAPS = 2              -- never more dark leaps in a row than this
-local LURE_FADE_SHARE = 0.12          -- a lit lure fades in over this share of the leap as it leaves the water
+-- the lure is always lit out of the water, and can be struck once per leap; struck, it dims for the rest of it
+local LURE_STRUCK_ALPHA = 0.4
+-- its mouth is wide open as it comes out, now and then closed
+local JAW_CLOSED_CHANCE = 0.25
 local LURE_DIM_PER_HIT = 0.12         -- a little dimmer with every hit
 local LURE_PULSE_LOW = 0.7
 local LURE_PULSE_HZ = 4.0
-local LURE_VULNERABLE_ALPHA = 0.5     -- lit at least this much, it can be struck
+local LURE_VULNERABLE_ALPHA = 0.5     -- out of the water at least this much, it can be struck
 
 -- struck, it flinches up and away from the player for the rest of the leap, and does not bite until it is back
 local FLINCH_RISE_PX = 70
@@ -130,8 +130,7 @@ mNextBubbles = 0
 mElapsed = 0
 mFade = 0                             -- how visible the fish is, 0..1, following the water gradually
 mBeachedAngleDeg = 0
-mLureLit = false                      -- this leap's lure is lit, and can be struck
-mDarkLeaps = 0
+mJawOpen = true                       -- this leap comes with the mouth open
 mLeapTime = 0                         -- the current leap's duration (a flinch shortens what is left of it)
 mVisible = false
 
@@ -268,25 +267,15 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- drawing
 local function lureAlpha()
-   if ((mState == State.Beached) and (not mStruckThisLeap)) then
-      return lerp(LURE_PULSE_LOW, 1.0, 0.5 + 0.5 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi))
-   end
-   if ((mState ~= State.Leap) or mStruckThisLeap) then
-      return 0.0
-   end
-   if (not mLureLit) then
-      return 0.0
-   end
-   local window = clamp((mStateTime / mLeapTime) / LURE_FADE_SHARE, 0.0, 1.0)
-   local top = 1.0 - LURE_DIM_PER_HIT * mPhaseHits
    local wave = 0.5 + 0.5 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi)
-   return window * lerp(LURE_PULSE_LOW * top, top, wave)
+   local top = 1.0 - LURE_DIM_PER_HIT * mPhaseHits
+   local glow = lerp(LURE_PULSE_LOW * top, top, wave)
+   return mStruckThisLeap and (glow * LURE_STRUCK_ALPHA) or glow
 end
 
 local function isJawOpen()
-   -- jaws open where it bites: bursting out of and diving into the water, and all through a strike
-   return (mState == State.Lunge) or (mState == State.Beached)
-      or ((mState == State.Leap) and (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX)))
+   local out = (mState == State.Leap) or (mState == State.Lunge) or (mState == State.Beached)
+   return out and mJawOpen
 end
 
 local function setVisible(visible)
@@ -319,7 +308,8 @@ local function drawAngler()
    setLightOffset(mLight, bulb_x, bulb_y)
    setLightColor(mLight, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], round(LIGHT_STRENGTH * glow))
    setHitboxOffset(mLureHitbox, round(bulb_x - LURE_HITBOX_PX / 2), round(bulb_y - LURE_HITBOX_PX / 2))
-   setHitboxEnabled(mLureHitbox, glow >= LURE_VULNERABLE_ALPHA)
+   local up = (mState == State.Leap) or (mState == State.Beached)
+   setHitboxEnabled(mLureHitbox, up and (not mStruckThisLeap) and (mFade >= LURE_VULNERABLE_ALPHA))
 end
 
 local function updateFade(dt)
@@ -441,8 +431,7 @@ local function startLeap()
    mMoveControl = v2d.Vector2D(leapControl(from_x, to_x, start_y))
    mStruckThisLeap = false
    mLeapTime = leapDuration()
-   mLureLit = (math.random() < LIT_CHANCE) or (mDarkLeaps >= MAX_DARK_LEAPS)
-   mDarkLeaps = mLureLit and 0 or (mDarkLeaps + 1)
+   mJawOpen = math.random() >= JAW_CLOSED_CHANCE
    setVisible(true)
    setHittable(true, false)
    playSample("splash.ogg", 0.8)
@@ -491,6 +480,7 @@ local function startLunge()
    mHeadAngleDeg = 90.0
    startArcTo(mPlayerPosition:getX(), mPlayerPosition:getY() - LEDGE_LIE_PX, LUNGE_APEX_PX, LUNGE_S)
    mStruckThisLeap = false
+   mJawOpen = math.random() >= JAW_CLOSED_CHANCE
    setVisible(true)
    setHittable(true, false)
    playSample("splash.ogg", 0.8)
