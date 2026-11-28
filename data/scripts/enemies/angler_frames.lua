@@ -1,0 +1,22 @@
+-- written by tools/pixelart/pixelart/sheet.py: the sprite sheet's frame rectangles
+return {
+   angler_closed_m0900 = {x = 0, y = 0, w = 144, h = 144},
+   angler_open_m0900 = {x = 144, y = 0, w = 144, h = 144},
+   angler_closed_m0675 = {x = 288, y = 0, w = 144, h = 144},
+   angler_open_m0675 = {x = 432, y = 0, w = 144, h = 144},
+   angler_closed_m0450 = {x = 576, y = 0, w = 144, h = 144},
+   angler_open_m0450 = {x = 720, y = 0, w = 144, h = 144},
+   angler_closed_m0225 = {x = 864, y = 0, w = 144, h = 144},
+   angler_open_m0225 = {x = 0, y = 144, w = 144, h = 144},
+   angler_closed_p0000 = {x = 144, y = 144, w = 144, h = 144},
+   angler_open_p0000 = {x = 288, y = 144, w = 144, h = 144},
+   angler_closed_p0225 = {x = 432, y = 144, w = 144, h = 144},
+   angler_open_p0225 = {x = 576, y = 144, w = 144, h = 144},
+   angler_closed_p0450 = {x = 720, y = 144, w = 144, h = 144},
+   angler_open_p0450 = {x = 864, y = 144, w = 144, h = 144},
+   angler_closed_p0675 = {x = 0, y = 288, w = 144, h = 144},
+   angler_open_p0675 = {x = 144, y = 288, w = 144, h = 144},
+   angler_closed_p0900 = {x = 288, y = 288, w = 144, h = 144},
+   angler_open_p0900 = {x = 432, y = 288, w = 144, h = 144},
+   bulb_lit = {x = 0, y = 432, w = 16, h = 16},
+}

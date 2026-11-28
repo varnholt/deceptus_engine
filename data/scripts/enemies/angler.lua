@@ -1,28 +1,30 @@
 ------------------------------------------------------------------------------------------------------------------------
--- The atrium serpent: an armoured eel whose head is stuck in a drowned diver's brass helmet. It lurks in one
--- pool, leaps out over the stone or pillar the player stands on in one arc and dives into the pool on the other
--- side. Its head bites only where it bursts out of or dives into the water; in flight the lure over its jaws (the
--- only weak spot) passes over the player, who can jump and strike it, once per leap. A player on a ledge beyond
--- the outermost pool is struck at instead: it lunges out of that pool towards them and curls back into it. Three
--- hits end a phase, three phases kill it. Sword hits on the helmet and the armour plates only clank.
+-- The atrium anglerfish: a deep-sea angler in the flooded atrium. It lurks in one pool, leaps out over the stone or
+-- platform the player stands on in one arc and dives into the pool on the other side; bubbles rising where it will
+-- come out and where it will land announce each leap. Its jaws bite only where it bursts out of or dives into the
+-- water; in flight the glowing lure in front of its face (the only weak spot, and a light in the room) passes over
+-- the player, who can jump and strike it, once per leap. A player on a ledge beyond the outermost pool is struck at
+-- instead: it lunges out of that pool towards them and curls back into it. Three hits end a phase, three phases
+-- kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- Level object: a rectangle whose top edge lies on the water surface, over the pools and what is between them.
 --   pools   the pools' x ranges in level pixels, "x0-x1,x0-x1,..." (default: the rectangle is one pool)
 --
--- Sprites come from enemy_serpent.png (tools/pixelart, assets/catacombs/serpent.json): the head at nine
--- angles from -90 to 90 degrees facing right, jaw closed or open, body and tail plates at the same angles, the
--- lit bulb on its own. Left-facing frames are the right-facing ones mirrored.
+-- Sprites come from enemy_angler.png (tools/pixelart, assets/catacombs/angler.json): the fish at nine angles from
+-- -90 to 90 degrees facing right, jaw closed or open, its bulb dark, and the lit bulb on its own. Left-facing frames
+-- are the right-facing ones mirrored.
 ------------------------------------------------------------------------------------------------------------------------
 require "data/scripts/enemies/constants"
 v2d = require "data/scripts/enemies/vectorial2"
-local frames = require "data/scripts/enemies/serpent_frames"
+local frames = require "data/scripts/enemies/angler_frames"
 
 
 ------------------------------------------------------------------------------------------------------------------------
 properties = {
    static_body = true,
-   sprite = "data/sprites/enemy_serpent.png",
-   damage = 0
+   sprite = "data/sprites/enemy_angler.png",
+   damage = 0,
+   flash_on_hit = false
 }
 
 
@@ -30,46 +32,47 @@ properties = {
 -- look
 local ANGLE_STEP_DEG = 22.5           -- the sheet's angles: -90 to 90 in these steps
 local MAX_FRAME_ANGLE_DEG = 90.0
-local LURE_OFFSET_X_PX = 30.0         -- the bulb's centre from the helmet's centre, head facing right at 0 degrees
-local LURE_OFFSET_Y_PX = -21.5
-local NECK_BACK_PX = 34               -- how far behind the helmet's centre the first plate sits
-local PLATE_SPACING_PX = 15           -- plates overlap, each covers the front of the one behind it
-local PLATE_COUNT = 8
-local TAIL_SPACING_PX = 11
-local TAIL_COUNT = 3
-local TRAIL_STEP_PX = 3               -- the head's path is recorded every few pixels; the body follows it
-local TRAIL_SPARE_PX = 40             -- recorded beyond the tail's end
-local BODY_LENGTH_PX = NECK_BACK_PX + PLATE_COUNT * PLATE_SPACING_PX + TAIL_COUNT * TAIL_SPACING_PX
-local UNDERWATER_FADE_PX = 28         -- below the surface a part is gone after this depth
-local SERPENT_Z = 24                  -- in front of the player, behind the water (26)
+local LURE_OFFSET_X_PX = 36.8         -- the bulb's centre from the fish's centre, facing right at 0 degrees
+local LURE_OFFSET_Y_PX = -16.0
+local UNDERWATER_FADE_PX = 40         -- below the surface the fish is gone after this depth
+local ANGLER_Z = 24                   -- in front of the player, behind the water (26)
 
--- body and hitboxes (pixels, relative to the helmet's centre)
-local HELMET_RADIUS_M = 19.0 / 48.0
-local HELMET_HITBOX_PX = 36
-local PLATE_HITBOX_PX = 26
-local PLATE_HITBOX_COUNT = 4
+-- light: the lure lights the room around it
+local LIGHT_SIZE_PX = 192
+local LIGHT_COLOUR = {255, 236, 196}
+local LIGHT_STRENGTH = 140
+
+-- body and hitboxes (pixels, relative to the fish's centre)
+local HEAD_RADIUS_M = 22.0 / 48.0
+local BODY_HITBOX_W_PX = 64
+local BODY_HITBOX_H_PX = 48
 local LURE_HITBOX_PX = 28             -- generous: the sword should not miss it by a pixel
 
 -- the fight
 local HITS_PER_PHASE = 3
 local BITE_DAMAGE = 1
-local SPLASH_ZONE_PX = 40             -- the head bites only this close above the water, where it breaks the surface
+local SPLASH_ZONE_PX = 40             -- the jaws bite only this close above the water, where it breaks the surface
 local PHASES = {
-   {lurk_s = 3.0, tell_s = 1.2, leap_s = 1.8, leaps = 1},
-   {lurk_s = 2.4, tell_s = 1.0, leap_s = 1.5, leaps = 1},
-   {lurk_s = 1.8, tell_s = 0.8, leap_s = 1.3, leaps = 2},  -- leaps straight back once
+   {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1},
+   {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1},
+   {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2},  -- leaps straight back once
 }
-local START_DEPTH_PX = 40             -- the head starts and ends a leap this far under the surface
+local START_DEPTH_PX = 40             -- the fish starts and ends a leap this far under the surface
 local EDGE_INSET_PX = 24              -- a leap leaves and enters this far inside the pools' far edges
-local APEX_ABOVE_PLAYER_PX = 56       -- the helmet clears the player's head, the lure a jump above it
+local APEX_ABOVE_PLAYER_PX = 56       -- the fish clears the player's head, the lure a jump above it
 local MIN_APEX_PX = 80                -- above the surface, when no player is between the pools
 local STRIKE_REACH_PX = 120           -- how far over a ledge a strike reaches from its pool's edge
 local STRIKE_DURATION_SHARE = 0.8     -- of a leap's time
-local DIVE_LEVEL_DEG_PER_S = 220.0    -- under the water the head turns level at this rate while the tail follows
+local DIVE_LEVEL_DEG_PER_S = 220.0    -- under the water it turns level at this rate until it is out of sight
 local CURVE_SAMPLES = 16              -- to measure a leap's length
 local SINK_S = 2.0
-local TELL_BUBBLE_COUNT = 12          -- bubbles where it will leap out
-local TELL_BUBBLE_SPREAD_PX = 24
+
+-- bubbles: a stream rising from inside the water where it will come out, a thinner one where it will land
+local BUBBLE_DEPTH_PX = 24
+local BUBBLE_INTERVAL_S = 0.2
+local TAKE_OFF_BUBBLES = 4
+local LANDING_BUBBLES = 2
+local BUBBLE_SPREAD_PX = 14
 
 -- the lure: dim, pulsing bright while it can be struck, a little dimmer with every hit
 local LURE_IDLE_ALPHA = 0.35
@@ -97,7 +100,7 @@ mPhaseHits = 0
 mLeapsLeft = 0
 mStruckThisLeap = false
 mStrike = false                       -- this leap is a strike at a player on a ledge
-mHead = v2d.Vector2D(0, 0)
+mHead = v2d.Vector2D(0, 0)            -- the fish's centre
 mHeadAngleDeg = 90.0
 mMoveFrom = v2d.Vector2D(0, 0)
 mMoveTo = v2d.Vector2D(0, 0)
@@ -106,19 +109,15 @@ mFromPool = 1
 mToPool = 2
 mDiveDirection = 1
 mDiveSpeed = 0
-mTrail = {}
+mNextBubbles = 0
 mElapsed = 0
 mVisible = false
 
--- sprite ids: the tail's end is drawn first, the head and its bulb last
-mBodySpriteIds = {}
-mHeadSpriteId = 0
-mBulbSpriteId = 0
-
--- hitbox ids
-mHelmetHitbox = 0
+FISH_SPRITE = 0
+BULB_SPRITE = 1
+mLight = 0
+mBodyHitbox = 0
 mLureHitbox = 0
-mPlateHitboxes = {}
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -215,8 +214,6 @@ local function leapPoints(from, to)
 end
 
 
-------------------------------------------------------------------------------------------------------------------------
--- frames
 local function angleTag(angle_deg)
    local tenths = round(math.abs(angle_deg) * 10)
    return string.format("%s%04d", (angle_deg < 0) and "m" or "p", tenths)
@@ -247,49 +244,6 @@ end
 
 
 ------------------------------------------------------------------------------------------------------------------------
--- the body follows the path the head took
-local function resetTrail(from_x, from_y)
-   -- the body hangs straight down into the water below the head
-   mTrail = {}
-   local length = NECK_BACK_PX + PLATE_COUNT * PLATE_SPACING_PX + TAIL_COUNT * TAIL_SPACING_PX + TRAIL_SPARE_PX
-   for d = 0, length, TRAIL_STEP_PX do
-      table.insert(mTrail, v2d.Vector2D(from_x, from_y + d))
-   end
-end
-
-local function recordTrail()
-   local newest = mTrail[1]
-   local dx = mHead:getX() - newest:getX()
-   local dy = mHead:getY() - newest:getY()
-   if ((dx * dx + dy * dy) >= (TRAIL_STEP_PX * TRAIL_STEP_PX)) then
-      table.insert(mTrail, 1, v2d.Vector2D(mHead:getX(), mHead:getY()))
-      table.remove(mTrail)
-   end
-end
-
--- the point on the head's path at distance px behind the head, and the body's heading there (screen degrees)
-local function trailPoint(distance_px)
-   local previous = mHead
-   local travelled = 0
-   for i = 1, #mTrail do
-      local point = mTrail[i]
-      local dx = previous:getX() - point:getX()
-      local dy = previous:getY() - point:getY()
-      local step = math.sqrt(dx * dx + dy * dy)
-      if ((step > 0.0) and ((travelled + step) >= distance_px)) then
-         local t = (distance_px - travelled) / step
-         local x = previous:getX() - dx * t
-         local y = previous:getY() - dy * t
-         return x, y, math.deg(math.atan(-dy, dx))
-      end
-      travelled = travelled + step
-      previous = point
-   end
-   return previous:getX(), previous:getY(), 90.0
-end
-
-
-------------------------------------------------------------------------------------------------------------------------
 -- drawing
 local function lureAlpha()
    if ((mState == State.Leap) and (not mStruckThisLeap)) then
@@ -309,57 +263,37 @@ local function setVisible(visible)
    mVisible = visible
 end
 
--- parts below the surface fade out, so the serpent comes out of and goes into the water and never shows
--- through a pool's floor
+-- below the surface the fish fades out, so it comes out of and goes into the water and never shows through a
+-- pool's floor
 local function waterFade(y)
    return 1.0 - clamp((y - surfaceY()) / UNDERWATER_FADE_PX, 0.0, 1.0)
 end
 
-local function fadeUnderWater(sprite_id, y)
-   setSpriteColor(sprite_id, 255, 255, 255, mVisible and round(255 * waterFade(y)) or 0)
-end
-
-local function drawSerpent()
-   local head_angle, head_left = frameAngle(mHeadAngleDeg)
+local function drawAngler()
+   local angle, left = frameAngle(mHeadAngleDeg)
    local jaw = isJawOpen() and "open" or "closed"
-   showFrame(mHeadSpriteId, string.format("head_%s_out_%s", jaw, angleTag(head_angle)), head_left, 0, 0)
-   fadeUnderWater(mHeadSpriteId, mHead:getY())
+   local fade = mVisible and waterFade(mHead:getY()) or 0.0
+   showFrame(FISH_SPRITE, string.format("angler_%s_%s", jaw, angleTag(angle)), left, 0, 0)
+   setSpriteColor(FISH_SPRITE, 255, 255, 255, round(255 * fade))
 
-   -- the bulb at the lure's end, turned with the head frame (not the exact angle, so it stays on the stalk)
-   local a = math.rad(head_angle)
+   -- the bulb at the lure's end, turned with the frame (not the exact angle, so it stays on the drawn stalk)
+   local a = math.rad(angle)
    local bulb_x = LURE_OFFSET_X_PX * math.cos(a) + LURE_OFFSET_Y_PX * math.sin(a)
    local bulb_y = -LURE_OFFSET_X_PX * math.sin(a) + LURE_OFFSET_Y_PX * math.cos(a)
-   if (head_left) then
+   if (left) then
       bulb_x = -bulb_x
    end
-   showFrame(mBulbSpriteId, "bulb_lit", false, bulb_x, bulb_y)
-   -- the bulb's brightness is its alpha, so it decides its visibility too
-   local bulb_alpha = lureAlpha() * waterFade(mHead:getY() + bulb_y)
-   setSpriteColor(mBulbSpriteId, 255, 255, 255, mVisible and round(255 * bulb_alpha) or 0)
+   local glow = lureAlpha() * (mVisible and waterFade(mHead:getY() + bulb_y) or 0.0)
+   showFrame(BULB_SPRITE, "bulb_lit", false, bulb_x, bulb_y)
+   setSpriteColor(BULB_SPRITE, 255, 255, 255, round(255 * glow))
+   setLightOffset(mLight, bulb_x, bulb_y)
+   setLightColor(mLight, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], round(LIGHT_STRENGTH * glow))
    setHitboxOffset(mLureHitbox, round(bulb_x - LURE_HITBOX_PX / 2), round(bulb_y - LURE_HITBOX_PX / 2))
-
-   for k, id in ipairs(mBodySpriteIds) do
-      local is_tail = k > PLATE_COUNT
-      local distance = NECK_BACK_PX + math.min(k - 1, PLATE_COUNT) * PLATE_SPACING_PX
-      if (is_tail) then
-         distance = distance + (k - 1 - PLATE_COUNT) * TAIL_SPACING_PX
-      end
-      local x, y, heading = trailPoint(distance)
-      local angle, left = frameAngle(heading)
-      local part = is_tail and "tail" or "segment"
-      local offset_x = x - mHead:getX()
-      local offset_y = y - mHead:getY()
-      showFrame(id, string.format("%s_%s", part, angleTag(angle)), left, offset_x, offset_y)
-      fadeUnderWater(id, y)
-      if (k <= PLATE_HITBOX_COUNT) then
-         setHitboxOffset(mPlateHitboxes[k], round(offset_x - PLATE_HITBOX_PX / 2), round(offset_y - PLATE_HITBOX_PX / 2))
-      end
-   end
 end
 
 
 ------------------------------------------------------------------------------------------------------------------------
--- moving the head
+-- moving the fish
 local function moveHead(x, y)
    local dx = x - mHead:getX()
    local dy = y - mHead:getY()
@@ -367,10 +301,8 @@ local function moveHead(x, y)
       mHeadAngleDeg = math.deg(math.atan(-dy, dx))
    end
    mHead = v2d.Vector2D(x, y)
-   recordTrail()
 end
 
--- along the curve from mMoveFrom to mMoveTo through mMoveControl (quadratic Bezier); the head turns along it
 local function glide(duration_s)
    local t = clamp(mStateTime / duration_s, 0.0, 1.0)
    local a, b, c = (1.0 - t) * (1.0 - t), 2.0 * (1.0 - t) * t, t * t
@@ -382,15 +314,12 @@ local function glide(duration_s)
 end
 
 local function setHittable(body, lure)
-   setHitboxEnabled(mHelmetHitbox, body)
-   for _, id in ipairs(mPlateHitboxes) do
-      setHitboxEnabled(id, body)
-   end
+   setHitboxEnabled(mBodyHitbox, body)
    setHitboxEnabled(mLureHitbox, lure)
 end
 
--- the head bites only near the water, so a player under the arc can strike the lure unhurt; up in the air its
--- body is switched off, so it does not shove the player either
+-- the jaws bite only near the water, so a player under the arc can strike the lure unhurt; up in the air the body
+-- is switched off, so it does not shove the player either
 local function updateBite()
    local biting = (mState == State.Leap) and (mStrike or (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX)))
    setActive(biting)
@@ -427,11 +356,27 @@ local function chooseAttack()
    end
 end
 
+-- bubbles rise from inside the water where it will come out and, thinner, where it will land
+local function announce(dt)
+   mNextBubbles = mNextBubbles - dt
+   if (mNextBubbles > 0) then
+      return
+   end
+   mNextBubbles = BUBBLE_INTERVAL_S
+   local from_x, to_x = takeOffPoints()
+   local y = surfaceY() + BUBBLE_DEPTH_PX
+   spawnBubbles(from_x, y, TAKE_OFF_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+   if (mStateTime > (phase().tell_s / 2)) then
+      spawnBubbles(to_x, y, LANDING_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+   end
+end
+
 local function startTell()
    chooseAttack()
    local from_x = takeOffPoints()
    spawnBubbles(from_x, surfaceY(), TELL_BUBBLE_COUNT, TELL_BUBBLE_SPREAD_PX, phase().tell_s)
    playSample("underwater_bubbles.ogg", 0.6)
+   mNextBubbles = 0
    enter(State.Tell)
 end
 
@@ -459,7 +404,6 @@ local function startLeap()
    local start_y = surfaceY() + START_DEPTH_PX
    mHead = v2d.Vector2D(from_x, start_y)
    mHeadAngleDeg = 90.0
-   resetTrail(from_x, start_y)
    mMoveFrom = v2d.Vector2D(from_x, start_y)
    mMoveTo = v2d.Vector2D(to_x, start_y)
    mMoveControl = v2d.Vector2D(leapControl(from_x, to_x, start_y))
@@ -492,17 +436,15 @@ local function startDive()
    enter(State.Dive)
 end
 
--- after the leap the head swims on under the water at the speed it flew, turning level, until the tail is in
+-- after the leap it swims on under the water at the speed it flew, turning level, until it is out of sight
 local function updateDive(dt)
    local level = (mDiveDirection > 0) and 0.0 or 180.0
-   -- the shortest way round to level
    local difference = math.fmod(level - mHeadAngleDeg + 540.0, 360.0) - 180.0
    local turn = clamp(difference, -DIVE_LEVEL_DEG_PER_S * dt, DIVE_LEVEL_DEG_PER_S * dt)
    local heading = math.rad(mHeadAngleDeg + turn)
    local step = mDiveSpeed * dt
    moveHead(mHead:getX() + math.cos(heading) * step, mHead:getY() - math.sin(heading) * step)
-   local _, tail_y = trailPoint(BODY_LENGTH_PX)
-   return tail_y > (surfaceY() + UNDERWATER_FADE_PX)
+   return mHead:getY() > (surfaceY() + UNDERWATER_FADE_PX)
 end
 
 local function finishDive()
@@ -529,6 +471,7 @@ local function updateFight(dt)
       end
 
    elseif (mState == State.Tell) then
+      announce(dt)
       if (mStateTime >= phase().tell_s) then
          startLeap()
       end
@@ -555,33 +498,18 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function initialize()
-   addShapeCircle(HELMET_RADIUS_M, 0.0, 0.0)
+   addShapeCircle(HEAD_RADIUS_M, 0.0, 0.0)
    addSample(CLANK_SAMPLE)
    addSample(LURE_HIT_SAMPLE)
    addSample("splash.ogg")
    addSample("underwater_bubbles.ogg")
-   setZ(SERPENT_Z)
-
-   -- sprite 0 exists already; the body's last tail plate is drawn first
-   local body_count = PLATE_COUNT + TAIL_COUNT
-   for _ = 1, body_count + 1 do
-      addSprite()
-   end
-   for k = 1, body_count do
-      mBodySpriteIds[k] = body_count - k
-   end
-   mHeadSpriteId = body_count
-   mBulbSpriteId = body_count + 1
-
-   local half = HELMET_HITBOX_PX / 2
-   mHelmetHitbox = addHitbox(-half, -half, HELMET_HITBOX_PX, HELMET_HITBOX_PX)
-   for k = 1, PLATE_HITBOX_COUNT do
-      mPlateHitboxes[k] = addHitbox(0, 0, PLATE_HITBOX_PX, PLATE_HITBOX_PX)
-   end
+   setZ(ANGLER_Z)
+   addSprite()   -- sprite 0 (the fish) exists already; this is the bulb, drawn over it
+   mLight = addLight(LIGHT_SIZE_PX, LIGHT_SIZE_PX, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], 0)
+   mBodyHitbox = addHitbox(-BODY_HITBOX_W_PX / 2, -BODY_HITBOX_H_PX / 2, BODY_HITBOX_W_PX, BODY_HITBOX_H_PX)
    mLureHitbox = addHitbox(0, 0, LURE_HITBOX_PX, LURE_HITBOX_PX)
 
    mHead = v2d.Vector2D(mStartPosition:getX(), surfaceY() + START_DEPTH_PX)
-   resetTrail(mHead:getX(), mHead:getY())
    mLeapsLeft = PHASES[1].leaps
    setHittable(false, false)
    setVisible(false)
@@ -599,7 +527,7 @@ function update(dt)
    mElapsed = mElapsed + dt
    updateFight(dt)
    setTransform(mHead:getX(), mHead:getY(), 0.0)
-   drawSerpent()
+   drawAngler()
 end
 
 
@@ -610,6 +538,7 @@ function hit(damage, hitbox)
       return
    end
 
+   flash()
    playSample(LURE_HIT_SAMPLE, 1.0)
    mStruckThisLeap = true
    setHitboxEnabled(mLureHitbox, false)
