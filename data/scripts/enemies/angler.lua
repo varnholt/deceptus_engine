@@ -102,6 +102,10 @@ local FLINCH_RISE_PX = 70
 -- it never vanishes at once: its transparency follows the water at most this fast
 local FADE_PER_S = 1.6
 
+-- a hit that counts shakes the screen a little, the last hit of a phase more
+local HIT_SHAKE = 0.25
+local PHASE_SHAKE = 0.6
+
 local CLANK_SAMPLE = "arrow_hit_1.ogg"
 local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
 
@@ -533,8 +537,11 @@ local function updateDive(dt)
    local turn = clamp(difference, -DIVE_LEVEL_DEG_PER_S * dt, DIVE_LEVEL_DEG_PER_S * dt)
    local heading = math.rad(mHeadAngleDeg + turn)
    local step = mDiveSpeed * dt
-   local y = math.min(mHead:getY() - math.sin(heading) * step, surfaceY() + DIVE_DEPTH_PX)
-   moveHead(mHead:getX() + math.cos(heading) * step, y)
+   -- it settles at its swimming depth from wherever it entered, turning level, never back up to the surface
+   local depth = surfaceY() + DIVE_DEPTH_PX
+   local y = mHead:getY() + clamp(depth - mHead:getY(), -step, step)
+   mHead = v2d.Vector2D(mHead:getX() + math.cos(heading) * step, y)
+   mHeadAngleDeg = mHeadAngleDeg + turn
    return mFade <= 0.0
 end
 
@@ -647,6 +654,7 @@ function hit(damage, hitbox)
    end
 
    flash()
+   boom(0.0, 1.0, HIT_SHAKE)
    playSample(LURE_HIT_SAMPLE, 1.0)
    mStruckThisLeap = true
    setHitboxEnabled(mLureHitbox, false)
@@ -655,6 +663,7 @@ function hit(damage, hitbox)
    end
    mPhaseHits = mPhaseHits + 1
    if (mPhaseHits >= HITS_PER_PHASE) then
+      boom(0.0, 1.0, PHASE_SHAKE)
       mPhase = mPhase + 1
       mPhaseHits = 0
       if (mPhase <= #PHASES) then
