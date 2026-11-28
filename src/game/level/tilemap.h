@@ -24,7 +24,7 @@ class TileMap : public sf::Drawable, public sf::Transformable
 public:
    TileMap() = default;
 
-   /// \brief releases dynamic animation frame storage.
+   /// \brief releases the vertex caches.
    ~TileMap() override;
 
    /// \brief loads tile geometry, textures, and animation metadata from TMX layer data.
@@ -35,7 +35,7 @@ public:
    virtual bool
    load(const std::shared_ptr<TmxLayer>& layer, const std::shared_ptr<TmxTileSet>& tileSet, const std::filesystem::path& basePath);
 
-   /// \brief advances visible animated tiles and rebuilds animated vertex data.
+   /// \brief advances the tile animations and rebuilds the animated vertices when a frame changed.
    /// \param dt elapsed frame time.
    virtual void update(const sf::Time& dt);
 
@@ -135,29 +135,39 @@ private:
    /// \param parallax_scale layer parallax factor used for block lookup.
    void storeStaticVertices(const std::array<sf::Vertex, 4>& quad, float parallax_scale);
 
-   /// \brief one animation frame entry inside an animated tile.
-   struct AnimatedTileFrame
+   /// \brief returns the index of the tile animation playing a TMX animation, adding it on first use.
+   /// \param animation TMX animation description.
+   /// \return index into _tile_animations.
+   size_t tileAnimationIndex(const std::shared_ptr<TmxAnimation>& animation);
+
+   /// \brief advances every tile animation by one update.
+   /// \param dt elapsed frame time.
+   /// \return true when at least one animation moved to another frame.
+   bool advanceTileAnimations(const sf::Time& dt);
+
+   /// \brief rebuilds the animated vertices from the tiles within range of a block.
+   /// \param player_block block the player is in.
+   void rebuildAnimatedVertices(const std::array<int32_t, 2>& player_block);
+
+   /// \brief one TMX animation of this layer. every tile that plays it shares its clock, so the frame is found
+   /// once per update rather than once per tile, and all those tiles stay in phase.
+   struct TileAnimation
    {
-      int32_t _x_px = 0;
-      int32_t _y_px = 0;
-      int32_t _duration_ms = 0;
+      std::vector<sf::Vector2u> _frame_tiles;  //!< column and row of each frame's tile in the tileset
+      std::vector<float> _frame_ends_ms;       //!< time at which each frame ends, counted from the first frame's start
+      float _duration_ms = 0.0f;
+      float _elapsed_ms = 0.0f;
+      size_t _current_frame = 0;
    };
 
-   /// \brief runtime state for one animated tile instance.
+   /// \brief one tile of the layer that plays a tile animation.
    struct AnimatedTile
    {
-      /// \brief releases owned animation frame pointers.
-      virtual ~AnimatedTile();
-
       int32_t _x_tl = 0;
       int32_t _y_tl = 0;
-      std::vector<AnimatedTileFrame*> _frames;
-      int32_t _current_frame = 0;
-      float _elapsed_ms = 0.0f;
-      float _duration = 0.0f;
-      sf::Vertex _vertices[4];
+      size_t _animation_index = 0;
+      std::array<sf::Vertex, 4> _vertices;
       bool _visible = true;
-      std::shared_ptr<TmxAnimation> _animation;
    };
 
    sf::Vector2u _tile_size_px;
@@ -173,7 +183,14 @@ private:
    std::shared_ptr<sf::Texture> _texture_map;
    std::shared_ptr<sf::Texture> _normal_map;
 
-   std::vector<AnimatedTile*> _animations;
+   std::vector<TileAnimation> _tile_animations;
+   std::map<const TmxAnimation*, size_t> _tile_animation_indices;
+   std::vector<AnimatedTile> _animated_tiles;
+
+   //!< the animated vertices only need rebuilding when a frame changes, the player enters another block or a
+   //!< tile gets hidden
+   std::optional<std::array<int32_t, 2>> _animated_vertices_block;
+   bool _animated_vertices_outdated = true;
 
    int32_t _z_index = 0;
    bool _visible = true;
