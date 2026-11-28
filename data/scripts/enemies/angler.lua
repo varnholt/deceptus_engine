@@ -105,10 +105,10 @@ local HIGH_STRIKE_FROM = 0.5          -- the lure can be struck from this share 
 
 -- furious: struck, it answers with a run: the water boils in every pool, then it hops fast out of and
 -- into every pool in a row, towards the far end, biting
-local FURIOUS_TELL_S = 0.6
+local FURIOUS_TELL_S = 1.0
 local FURIOUS_TELL_BUBBLES = 10
 local FURIOUS_SHAKE = 0.3
-local FURIOUS_HOP_S = 0.6
+local FURIOUS_HOP_S = 1.2               -- about a leap's pace: the rage is in the hops following each other without a pause
 local FURIOUS_MIN_APEX_PX = 88        -- above the surface, when no player is between the pools: clears the stones
 
 -- beaten, it stays down this long before it is gone
