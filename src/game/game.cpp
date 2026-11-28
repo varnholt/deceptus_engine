@@ -1384,6 +1384,14 @@ int32_t Game::loop()
    {
       processPendingLevelLoad();
       processEvents();
+
+      // a Closed event or the main menu's exit closes the window, and its GL context goes with it. the menu
+      // background draws with raw GL calls that do not check for a context, so the frame must stop here.
+      if (!_window->isOpen())
+      {
+         break;
+      }
+
       timedUpdate();
       timedDraw();
    }
