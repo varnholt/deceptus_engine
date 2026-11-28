@@ -2,7 +2,7 @@
 
 #include <ranges>
 
-#include <math.h>
+#include <cmath>
 #include <algorithm>
 #include <iostream>
 #include <map>
@@ -67,34 +67,37 @@ void TileMap::setVisible(bool visible)
    _visible = visible;
 }
 
-void TileMap::storeAnimation(const std::array<sf::Vertex, 4>& quad, int32_t tx, int32_t ty, const std::shared_ptr<TmxAnimation>& animation)
+size_t TileMap::tileAnimationIndex(const std::shared_ptr<TmxAnimation>& animation)
 {
-   const auto& frames = animation->_frames;
-
-   auto animated_tile = new AnimatedTile();
-   animated_tile->_x_tl = tx;
-   animated_tile->_y_tl = ty;
-   animated_tile->_animation = animation;
-
-   auto duration = 0.0f;
-   for (const auto& frame : frames)
+   const auto known = _tile_animation_indices.find(animation.get());
+   if (known != _tile_animation_indices.end())
    {
-      auto offset_frame = new AnimatedTileFrame();
-      offset_frame->_x_px = frame->_tile_id % (_texture_map->getSize().x / _tile_size_px.x);
-      offset_frame->_y_px = frame->_tile_id / (_texture_map->getSize().x / _tile_size_px.x);
-      offset_frame->_duration_ms = frame->_duration_ms;
-      animated_tile->_frames.push_back(offset_frame);
-      duration += frame->_duration_ms;
+      return known->second;
    }
 
-   animated_tile->_duration = duration;
+   const auto tiles_per_row = _texture_map->getSize().x / _tile_size_px.x;
 
-   animated_tile->_vertices[0] = quad[0];
-   animated_tile->_vertices[1] = quad[1];
-   animated_tile->_vertices[2] = quad[2];
-   animated_tile->_vertices[3] = quad[3];
+   TileAnimation tile_animation;
+   for (const auto& frame : animation->_frames)
+   {
+      tile_animation._frame_tiles.emplace_back(frame->_tile_id % tiles_per_row, frame->_tile_id / tiles_per_row);
+      tile_animation._duration_ms += static_cast<float>(frame->_duration_ms);
+      tile_animation._frame_ends_ms.push_back(tile_animation._duration_ms);
+   }
 
-   _animations.push_back(animated_tile);
+   _tile_animations.push_back(std::move(tile_animation));
+   _tile_animation_indices[animation.get()] = _tile_animations.size() - 1;
+   return _tile_animations.size() - 1;
+}
+
+void TileMap::storeAnimation(const std::array<sf::Vertex, 4>& quad, int32_t tx, int32_t ty, const std::shared_ptr<TmxAnimation>& animation)
+{
+   AnimatedTile animated_tile;
+   animated_tile._x_tl = tx;
+   animated_tile._y_tl = ty;
+   animated_tile._animation_index = tileAnimationIndex(animation);
+   animated_tile._vertices = quad;
+   _animated_tiles.push_back(animated_tile);
 }
 
 void TileMap::storeStaticVertices(const std::array<sf::Vertex, 4>& quad, float parallax_scale)
@@ -231,7 +234,7 @@ bool TileMap::load(
          // clang-format on
 
          auto it = tile_map.find(tile_number - tileset->_first_gid);
-         if (it != tile_map.end() && it->second->_animation)
+         if (it != tile_map.end() && it->second->_animation && !it->second->_animation->_frames.empty())
          {
             storeAnimation(quad, tx, ty, it->second->_animation);
          }
@@ -245,64 +248,86 @@ bool TileMap::load(
    return true;
 }
 
-void TileMap::update(const sf::Time& dt)
+bool TileMap::advanceTileAnimations(const sf::Time& dt)
+{
+   auto frame_changed = false;
+   for (auto& animation : _tile_animations)
+   {
+      if (animation._duration_ms <= 0.0f)
+      {
+         continue;
+      }
+
+      animation._elapsed_ms = std::fmod(animation._elapsed_ms + dt.asSeconds() * 1000.0f, animation._duration_ms);
+
+      // the current frame is the first one that has not ended yet
+      const auto frame_end = std::ranges::upper_bound(animation._frame_ends_ms, animation._elapsed_ms);
+      const auto frame =
+         std::min(static_cast<size_t>(std::distance(animation._frame_ends_ms.begin(), frame_end)), animation._frame_ends_ms.size() - 1);
+
+      if (frame != animation._current_frame)
+      {
+         animation._current_frame = frame;
+         frame_changed = true;
+      }
+   }
+
+   return frame_changed;
+}
+
+void TileMap::rebuildAnimatedVertices(const std::array<int32_t, 2>& player_block)
 {
    _vertices_animated.clear();
 
-   const auto player_block = getPlayerBlock();
-
-   for (auto& anim : _animations)
+   for (auto& tile : _animated_tiles)
    {
-      if (!anim->_visible)
+      if (!tile._visible)
       {
          continue;
       }
 
       // only add those that are close enough to the player
-      const auto bx = static_cast<int32_t>((anim->_x_tl) / tile_count_per_block);
-      const auto by = static_cast<int32_t>((anim->_y_tl) / tile_count_per_block);
+      const auto bx = static_cast<int32_t>(tile._x_tl / tile_count_per_block);
+      const auto by = static_cast<int32_t>(tile._y_tl / tile_count_per_block);
       if (std::abs(player_block[0] - bx) > block_range_half_x || std::abs(player_block[1] - by) > block_range_half_y)
       {
          continue;
       }
 
-      anim->_elapsed_ms += dt.asMilliseconds();
-      anim->_elapsed_ms = fmod(anim->_elapsed_ms, anim->_duration);
-
-      auto index = 0u;
-      float frame_duration = 0.0f;
-      for (auto* frame : anim->_frames)
-      {
-         frame_duration += frame->_duration_ms;
-
-         if (frame_duration > anim->_elapsed_ms)
-         {
-            break;
-         }
-
-         index++;
-      }
-
-      auto frame = anim->_frames.at(index);
-
-      const auto tu = static_cast<uint32_t>(frame->_x_px);
-      const auto tv = static_cast<uint32_t>(frame->_y_px);
+      const auto& animation = _tile_animations[tile._animation_index];
+      const auto tu = animation._frame_tiles[animation._current_frame].x;
+      const auto tv = animation._frame_tiles[animation._current_frame].y;
 
       // re-define its 4 texture coordinates
-      anim->_vertices[0].texCoords = sf::Vector2f(static_cast<float>(tu * _tile_size_px.x), static_cast<float>(tv * _tile_size_px.y));
-      anim->_vertices[1].texCoords = sf::Vector2f(static_cast<float>((tu + 1) * _tile_size_px.x), static_cast<float>(tv * _tile_size_px.y));
-      anim->_vertices[2].texCoords =
+      tile._vertices[0].texCoords = sf::Vector2f(static_cast<float>(tu * _tile_size_px.x), static_cast<float>(tv * _tile_size_px.y));
+      tile._vertices[1].texCoords = sf::Vector2f(static_cast<float>((tu + 1) * _tile_size_px.x), static_cast<float>(tv * _tile_size_px.y));
+      tile._vertices[2].texCoords =
          sf::Vector2f(static_cast<float>((tu + 1) * _tile_size_px.x), static_cast<float>((tv + 1) * _tile_size_px.y));
-      anim->_vertices[3].texCoords = sf::Vector2f(static_cast<float>(tu * _tile_size_px.x), static_cast<float>((tv + 1) * _tile_size_px.y));
+      tile._vertices[3].texCoords = sf::Vector2f(static_cast<float>(tu * _tile_size_px.x), static_cast<float>((tv + 1) * _tile_size_px.y));
 
-      _vertices_animated.append(anim->_vertices[0]);
-      _vertices_animated.append(anim->_vertices[1]);
-      _vertices_animated.append(anim->_vertices[2]);
+      _vertices_animated.append(tile._vertices[0]);
+      _vertices_animated.append(tile._vertices[1]);
+      _vertices_animated.append(tile._vertices[2]);
 
-      _vertices_animated.append(anim->_vertices[0]);
-      _vertices_animated.append(anim->_vertices[2]);
-      _vertices_animated.append(anim->_vertices[3]);
+      _vertices_animated.append(tile._vertices[0]);
+      _vertices_animated.append(tile._vertices[2]);
+      _vertices_animated.append(tile._vertices[3]);
    }
+}
+
+void TileMap::update(const sf::Time& dt)
+{
+   const auto frame_changed = advanceTileAnimations(dt);
+   const auto player_block = getPlayerBlock();
+
+   if (!frame_changed && !_animated_vertices_outdated && (_animated_vertices_block == player_block))
+   {
+      return;
+   }
+
+   rebuildAnimatedVertices(player_block);
+   _animated_vertices_block = player_block;
+   _animated_vertices_outdated = false;
 }
 
 void TileMap::drawVertices(sf::RenderTarget& target, sf::RenderStates states, const std::vector<sf::FloatRect>& clip_rects_px) const
@@ -681,12 +706,14 @@ void TileMap::setZ(int32_t z)
 
 void TileMap::hideTile(int32_t x, int32_t y)
 {
-   const auto& it =
-      std::find_if(std::begin(_animations), std::end(_animations), [x, y](auto* tile) { return (tile->_x_tl == x && tile->_y_tl == y); });
+   const auto& it = std::find_if(
+      std::begin(_animated_tiles), std::end(_animated_tiles), [x, y](const auto& tile) { return (tile._x_tl == x && tile._y_tl == y); }
+   );
 
-   if (it != _animations.end())
+   if (it != _animated_tiles.end())
    {
-      (*it)->_visible = false;
+      it->_visible = false;
+      _animated_vertices_outdated = true;
    }
    else
    {
@@ -771,9 +798,4 @@ const std::shared_ptr<sf::Texture>& TileMap::getTextureMap() const
 const std::shared_ptr<sf::Texture>& TileMap::getNormalMap() const
 {
    return _normal_map;
-}
-
-TileMap::AnimatedTile::~AnimatedTile()
-{
-   _frames.clear();
 }
