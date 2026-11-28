@@ -41,7 +41,7 @@ local MAX_FRAME_ANGLE_DEG = 90.0
 local LURE_OFFSET_X_PX = 36.8         -- the bulb's centre from the fish's centre, facing right at 0 degrees
 local LURE_OFFSET_Y_PX = -16.0
 local UNDERWATER_FADE_PX = 26         -- rising out of the water it fades in over this depth
-local ANGLER_Z = 24                   -- in front of the player, behind the water (26)
+local ANGLER_Z = 20                    -- the player's layer; behind the water (26), so it is tinted in it
 
 -- light: the lure lights the room around it
 local LIGHT_SIZE_PX = 192
