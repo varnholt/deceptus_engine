@@ -129,6 +129,7 @@ local LURE_VULNERABLE_ALPHA = 0.5     -- out of the water at least this much, it
 local FLINCH_RISE_PX = 70
 
 -- it never vanishes at once: its transparency follows the water at most this fast
+local ARC_FADE_SHARE = 1.0 / 6.0      -- it fades out over this last share of every arc
 local FADE_PER_S = 1.6
 
 -- a hit that counts shakes the screen a little, the last hit of a phase more
@@ -365,9 +366,18 @@ local function drawAngler()
    setHitboxEnabled(mLureHitbox, lureExposed())
 end
 
+-- out of the water it fades in; on every arc it fades out over the last part of the path, wherever that ends
 local function updateFade(dt)
    local target = mVisible and waterFade(mHead:getY()) or 0.0
-   mFade = mFade + clamp(target - mFade, -FADE_PER_S * dt, FADE_PER_S * dt)
+   local fade = mFade + clamp(target - mFade, -FADE_PER_S * dt, FADE_PER_S * dt)
+   local on_arc = (mState == State.Leap) or (mState == State.HighJump) or (mState == State.Breach)
+   if (on_arc and (mLeapTime > 0)) then
+      local t = mStateTime / mLeapTime
+      fade = math.min(fade, clamp((1.0 - t) / ARC_FADE_SHARE, 0.0, 1.0))
+   elseif (mState == State.Dive) then
+      fade = 0.0
+   end
+   mFade = fade
 end
 
 
@@ -611,17 +621,9 @@ end
 
 -- under the water it sinks on the way it went in: the water takes its sideways speed and slows its fall, and it
 -- fades out towards the floor; it never swims sideways or comes back up
+-- the arc has already faded it out; the dive only ends the attack
 local function updateDive(dt)
-   -- the water stops it sideways almost at once; it sinks where it went in, and at its depth it only fades
-   local vx = mSinkVelocity:getX() * math.exp(-SINK_SIDE_DRAG_PER_S * dt)
-   local vy = math.max(mSinkVelocity:getY() * math.exp(-SINK_DRAG_PER_S * dt), SINK_MIN_SPEED_PX)
-   local depth = surfaceY() + DIVE_DEPTH_PX
-   if (mHead:getY() >= depth) then
-      vx, vy = 0.0, 0.0
-   end
-   mSinkVelocity = v2d.Vector2D(vx, vy)
-   mHead = v2d.Vector2D(mHead:getX() + vx * dt, math.min(mHead:getY() + vy * dt, depth))
-   return mFade <= 0.0
+   return true
 end
 
 local function finishDive()
