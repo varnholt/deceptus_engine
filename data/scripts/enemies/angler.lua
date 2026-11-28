@@ -59,8 +59,8 @@ local PHASES = {
 }
 local START_DEPTH_PX = 40             -- the fish starts and ends a leap this far under the surface
 local EDGE_INSET_PX = 24              -- a leap leaves and enters this far inside the pools' far edges
-local APEX_ABOVE_PLAYER_PX = 56       -- the fish clears the player's head, the lure a jump above it
-local MIN_APEX_PX = 80                -- above the surface, when no player is between the pools
+local APEX_ABOVE_PLAYER_PX = 40       -- the arc's top over the player: the lure a jump above their head
+local MIN_APEX_PX = 56                -- above the surface, when no player is between the pools
 local STRIKE_REACH_PX = 120           -- how far over a ledge a strike reaches from its pool's edge
 local STRIKE_DURATION_SHARE = 0.8     -- of a leap's time
 local DIVE_LEVEL_DEG_PER_S = 220.0    -- under the water it turns level at this rate until it is out of sight
@@ -74,11 +74,20 @@ local TAKE_OFF_BUBBLES = 4
 local LANDING_BUBBLES = 2
 local BUBBLE_SPREAD_PX = 14
 
--- the lure: dim, pulsing bright while it can be struck, a little dimmer with every hit
-local LURE_IDLE_ALPHA = 0.35
-local LURE_DIM_PER_HIT = 0.12
-local LURE_PULSE_LOW = 0.55
-local LURE_PULSE_HZ = 3.0
+-- some leaps come with the lure lit, some dark; only a lit lure can be struck
+local LIT_CHANCE = 0.5
+local MAX_DARK_LEAPS = 2              -- never more dark leaps in a row than this
+local LURE_FADE_SHARE = 0.12          -- a lit lure fades in over this share of the leap as it leaves the water
+local LURE_DIM_PER_HIT = 0.12         -- a little dimmer with every hit
+local LURE_PULSE_LOW = 0.7
+local LURE_PULSE_HZ = 4.0
+local LURE_VULNERABLE_ALPHA = 0.5     -- lit at least this much, it can be struck
+
+-- struck, it flinches up and away from the player for the rest of the leap, and does not bite until it is back
+local FLINCH_RISE_PX = 70
+
+-- it never vanishes at once: its transparency follows the water at most this fast
+local FADE_PER_S = 3.0
 
 local CLANK_SAMPLE = "arrow_hit_1.ogg"
 local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
@@ -111,6 +120,10 @@ mDiveDirection = 1
 mDiveSpeed = 0
 mNextBubbles = 0
 mElapsed = 0
+mFade = 0                             -- how visible the fish is, 0..1, following the water gradually
+mLureLit = false                      -- this leap's lure is lit, and can be struck
+mDarkLeaps = 0
+mLeapTime = 0                         -- the current leap's duration (a flinch shortens what is left of it)
 mVisible = false
 
 FISH_SPRITE = 0
@@ -246,12 +259,16 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- drawing
 local function lureAlpha()
-   if ((mState == State.Leap) and (not mStruckThisLeap)) then
-      local top = 1.0 - LURE_DIM_PER_HIT * mPhaseHits
-      local wave = 0.5 + 0.5 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi)
-      return lerp(LURE_PULSE_LOW, top, wave)
+   if ((mState ~= State.Leap) or mStruckThisLeap) then
+      return 0.0
    end
-   return LURE_IDLE_ALPHA
+   if (not mLureLit) then
+      return 0.0
+   end
+   local window = clamp((mStateTime / mLeapTime) / LURE_FADE_SHARE, 0.0, 1.0)
+   local top = 1.0 - LURE_DIM_PER_HIT * mPhaseHits
+   local wave = 0.5 + 0.5 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi)
+   return window * lerp(LURE_PULSE_LOW * top, top, wave)
 end
 
 local function isJawOpen()
@@ -272,7 +289,7 @@ end
 local function drawAngler()
    local angle, left = frameAngle(mHeadAngleDeg)
    local jaw = isJawOpen() and "open" or "closed"
-   local fade = mVisible and waterFade(mHead:getY()) or 0.0
+   local fade = mFade
    showFrame(FISH_SPRITE, string.format("angler_%s_%s", jaw, angleTag(angle)), left, 0, 0)
    setSpriteColor(FISH_SPRITE, 255, 255, 255, round(255 * fade))
 
@@ -283,12 +300,18 @@ local function drawAngler()
    if (left) then
       bulb_x = -bulb_x
    end
-   local glow = lureAlpha() * (mVisible and waterFade(mHead:getY() + bulb_y) or 0.0)
+   local glow = lureAlpha() * mFade
    showFrame(BULB_SPRITE, "bulb_lit", false, bulb_x, bulb_y)
    setSpriteColor(BULB_SPRITE, 255, 255, 255, round(255 * glow))
    setLightOffset(mLight, bulb_x, bulb_y)
    setLightColor(mLight, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], round(LIGHT_STRENGTH * glow))
    setHitboxOffset(mLureHitbox, round(bulb_x - LURE_HITBOX_PX / 2), round(bulb_y - LURE_HITBOX_PX / 2))
+   setHitboxEnabled(mLureHitbox, glow >= LURE_VULNERABLE_ALPHA)
+end
+
+local function updateFade(dt)
+   local target = mVisible and waterFade(mHead:getY()) or 0.0
+   mFade = mFade + clamp(target - mFade, -FADE_PER_S * dt, FADE_PER_S * dt)
 end
 
 
@@ -318,10 +341,11 @@ local function setHittable(body, lure)
    setHitboxEnabled(mLureHitbox, lure)
 end
 
--- the jaws bite only near the water, so a player under the arc can strike the lure unhurt; up in the air the body
+-- the jaws bite only near the water, so a player under the arc can strike a lit lure unhurt; up in the air the body
 -- is switched off, so it does not shove the player either
 local function updateBite()
-   local biting = (mState == State.Leap) and (mStrike or (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX)))
+   local biting = (mState == State.Leap) and (not mStruckThisLeap)
+      and (mStrike or (mHead:getY() > (surfaceY() - SPLASH_ZONE_PX)))
    setActive(biting)
    setDamage(biting and BITE_DAMAGE or 0)
 end
@@ -408,10 +432,23 @@ local function startLeap()
    mMoveTo = v2d.Vector2D(to_x, start_y)
    mMoveControl = v2d.Vector2D(leapControl(from_x, to_x, start_y))
    mStruckThisLeap = false
+   mLeapTime = leapDuration()
+   mLureLit = (math.random() < LIT_CHANCE) or (mDarkLeaps >= MAX_DARK_LEAPS)
+   mDarkLeaps = mLureLit and 0 or (mDarkLeaps + 1)
    setVisible(true)
-   setHittable(true, true)
+   setHittable(true, false)
    playSample("splash.ogg", 0.8)
    enter(State.Leap)
+end
+
+-- struck: the rest of the leap bends up, away from the player, into a new arc to the same landing point
+local function flinch()
+   local remaining = math.max(0.2, mLeapTime - mStateTime)
+   local from_x, from_y = mHead:getX(), mHead:getY()
+   mMoveFrom = v2d.Vector2D(from_x, from_y)
+   mMoveControl = v2d.Vector2D((from_x + mMoveTo:getX()) / 2, math.min(from_y, mMoveTo:getY()) - FLINCH_RISE_PX)
+   mLeapTime = remaining
+   mStateTime = 0
 end
 
 local function curveLength()
@@ -430,7 +467,7 @@ end
 
 local function startDive()
    mDiveDirection = (mMoveTo:getX() >= mMoveFrom:getX()) and 1 or -1
-   mDiveSpeed = curveLength() / leapDuration()
+   mDiveSpeed = curveLength() / mLeapTime
    setHittable(false, false)
    playSample("splash.ogg", 0.8)
    enter(State.Dive)
@@ -444,7 +481,7 @@ local function updateDive(dt)
    local heading = math.rad(mHeadAngleDeg + turn)
    local step = mDiveSpeed * dt
    moveHead(mHead:getX() + math.cos(heading) * step, mHead:getY() - math.sin(heading) * step)
-   return mHead:getY() > (surfaceY() + UNDERWATER_FADE_PX)
+   return (mHead:getY() > (surfaceY() + UNDERWATER_FADE_PX)) and (mFade <= 0.0)
 end
 
 local function finishDive()
@@ -477,7 +514,7 @@ local function updateFight(dt)
       end
 
    elseif (mState == State.Leap) then
-      if (glide(leapDuration())) then
+      if (glide(mLeapTime)) then
          startDive()
       end
 
@@ -526,6 +563,7 @@ function update(dt)
    end
    mElapsed = mElapsed + dt
    updateFight(dt)
+   updateFade(dt)
    setTransform(mHead:getX(), mHead:getY(), 0.0)
    drawAngler()
 end
@@ -542,6 +580,7 @@ function hit(damage, hitbox)
    playSample(LURE_HIT_SAMPLE, 1.0)
    mStruckThisLeap = true
    setHitboxEnabled(mLureHitbox, false)
+   flinch()
    mPhaseHits = mPhaseHits + 1
    if (mPhaseHits >= HITS_PER_PHASE) then
       mPhase = mPhase + 1
