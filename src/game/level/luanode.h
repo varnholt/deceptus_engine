@@ -24,6 +24,7 @@
 #include "game/weapons/weapon.h"
 
 struct lua_State;
+struct ProjectileGuidance;
 
 /// \brief scripted enemy node that bridges Lua behavior, rendering, physics, audio, and weapons.
 struct LuaNode : public GameMechanism, public GameNode
@@ -215,6 +216,13 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param from origin in box2d world units.
    /// \param to direction or target vector expected by the weapon implementation.
    void useWeapon(size_t index, b2Vec2 from, b2Vec2 to);
+
+   /// \brief fires a gun like useWeapon, then steers the projectile onto the parabola to a target.
+   /// \param index weapon index inside the internal weapon list.
+   /// \param from origin in box2d world units.
+   /// \param impulse impulse applied when it is fired.
+   /// \param guidance target, arrival time and steering time.
+   void useWeaponGuided(size_t index, b2Vec2 from, b2Vec2 impulse, const ProjectileGuidance& guidance);
 
    /// \brief grants a skill flag to the player save state.
    /// \param skill_type skill bitmask to add.

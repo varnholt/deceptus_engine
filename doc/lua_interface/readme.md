@@ -483,19 +483,6 @@ Output a debug message to stdout
 This will let the enemy instance die. The object gets deleted and will no longer be called.
 
 
-## `fireWeapon`
-
-This will fire a weapon from a given position into a given direction.
-
-|Parameter Position|Type|Description|
-|-|-|-|
-|1|int32_t|Index of the weapon|
-|2|int32_t|x-position where the shot comes from (in px)|
-|3|int32_t|y-position where the shot comes from (in px)|
-|4|float|x-direction (in meters)|
-|5|float|y-direction (in meters)|
-
-
 ## `getLinearVelocity`
 
 Reads the linear velocity of this object.
@@ -838,6 +825,38 @@ Update a number of properties by providing a key and value.
 |2|variant|value|
 |n|string|key|
 |n + 1|variant|value|
+
+
+## `useWeapon`
+
+This will fire a weapon from a given position into a given direction.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|Index of the weapon|
+|2|int32_t|x-position where the shot comes from (in px)|
+|3|int32_t|y-position where the shot comes from (in px)|
+|4|float|x-direction (in meters)|
+|5|float|y-direction (in meters)|
+
+
+## `useWeaponGuided`
+
+Fires a gun like `useWeapon`, then steers the projectile: it flies freely at first, and its velocity is blended more and
+more towards the parabola that reaches the target at the arrival time, until it follows that parabola exactly at the
+steering time. Past the arrival time it flies on freely.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|Index of the weapon|
+|2|int32_t|x-position where the shot comes from (in px)|
+|3|int32_t|y-position where the shot comes from (in px)|
+|4|float|x-impulse when it is fired|
+|5|float|y-impulse when it is fired|
+|6|float|x-position of the target (in px)|
+|7|float|y-position of the target (in px)|
+|8|float|arrival time (seconds after the shot)|
+|9|float|steering time (seconds after the shot), at most the arrival time|
 
 
 ## `updateSpriteRect`

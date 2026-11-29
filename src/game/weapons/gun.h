@@ -49,6 +49,13 @@ public:
    /// \param dir impulse vector applied immediately after spawn.
    virtual void use(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir);
 
+   /// \brief fires one projectile like use(), then steers it onto the parabola to a target.
+   /// \param world box2d world that receives the projectile body.
+   /// \param pos spawn position in box2d world units.
+   /// \param dir impulse vector applied immediately after spawn.
+   /// \param guidance target, arrival time and steering time.
+   void useGuided(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileGuidance& guidance);
+
    /// \brief draws all active projectile animations.
    /// \param target render target used for projectile rendering.
    /// \param states render states applied while drawing (used in WASM to carry the level view).

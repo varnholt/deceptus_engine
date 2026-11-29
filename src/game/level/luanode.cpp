@@ -254,6 +254,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "updateProperties", LuaNodeCallbacks::updateProperties);
    lua_register(_lua_state, "updateSpriteRect", LuaNodeCallbacks::updateSpriteRect);
    lua_register(_lua_state, "useWeapon", LuaNodeCallbacks::useWeapon);
+   lua_register(_lua_state, "useWeaponGuided", LuaNodeCallbacks::useWeaponGuided);
 
    // make standard libraries available in the Lua object
    luaL_openlibs(_lua_state);
@@ -1142,6 +1143,13 @@ void LuaNode::useWeapon(size_t index, b2Vec2 from, b2Vec2 to)
    auto& gun = dynamic_cast<Gun&>(*_weapons[index]);
    gun.setParentAudioUpdateData(_audio_update_data);
    gun.useInIntervals(LevelRegistry::getCurrent()->getWorld(), from, to);
+}
+
+void LuaNode::useWeaponGuided(size_t index, b2Vec2 from, b2Vec2 impulse, const ProjectileGuidance& guidance)
+{
+   auto& gun = dynamic_cast<Gun&>(*_weapons[index]);
+   gun.setParentAudioUpdateData(_audio_update_data);
+   gun.useGuided(LevelRegistry::getCurrent()->getWorld(), from, impulse, guidance);
 }
 
 void LuaNode::addPlayerSkill(int32_t skill_type)

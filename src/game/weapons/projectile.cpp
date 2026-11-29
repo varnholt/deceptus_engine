@@ -8,6 +8,7 @@
 
 #include "box2d/box2d.h"
 
+#include <algorithm>
 #include <iostream>
 #include <memory>
 
@@ -227,9 +228,53 @@ void Projectile::update(const sf::Time& dt)
       }
    }
 
+   for (auto& projectile : _projectiles)
+   {
+      projectile->steerTowardsTarget();
+   }
+
    collectHitInformation();
    processHitInformation();
    ProjectileHitAnimation::updateHitAnimations(dt);
+}
+
+void Projectile::setGuidance(const ProjectileGuidance& guidance)
+{
+   _guidance = guidance;
+}
+
+void Projectile::steerTowardsTarget()
+{
+   if (!_guidance.has_value() || !_body || _hit_something)
+   {
+      return;
+   }
+
+   const auto elapsed_s = _time_alive.asSeconds();
+   const auto& guidance = _guidance.value();
+
+   // past its arrival it flies on freely; a velocity aimed at a time already gone would fling it away
+   if (elapsed_s >= guidance._arrival_s)
+   {
+      _guidance.reset();
+      return;
+   }
+
+   // the velocity of the parabola from here to the target in the time left: gravity bends it down by
+   // g t^2 / 2 on the way, so it starts that much higher
+   const auto remaining_s = guidance._arrival_s - elapsed_s;
+   const auto gravity = _body->GetWorld()->GetGravity().y * _body->GetGravityScale();
+   const auto position = _body->GetPosition();
+   const b2Vec2 on_parabola{
+      (guidance._target_m.x - position.x) / remaining_s,
+      (guidance._target_m.y - position.y) / remaining_s - 0.5f * gravity * remaining_s
+   };
+
+   // free at first, then eased onto the parabola; once fully on it, it stays on it and lands on the target
+   const auto share = (guidance._steer_s > 0.0f) ? std::clamp(elapsed_s / guidance._steer_s, 0.0f, 1.0f) : 1.0f;
+   const auto weight = share * share * (3.0f - 2.0f * share);
+   const auto velocity = _body->GetLinearVelocity();
+   _body->SetLinearVelocity(velocity + weight * (on_parabola - velocity));
 }
 
 std::set<Projectile*>& Projectile::getProjectiles()

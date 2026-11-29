@@ -13,6 +13,7 @@
 #include "game/constants.h"
 #include "game/effects/risingbubbles.h"
 #include "game/level/luainterface.h"
+#include "game/weapons/projectile.h"
 
 #define OBJINSTANCE LuaInterface::instance().getObject(state)
 
@@ -1441,6 +1442,47 @@ int32_t addWeapon(lua_State* state)
    const auto radius = argc == 5 ? static_cast<float>(lua_tonumber(state, 5)) : 0.0f;
 
    node->addWeaponFromScript(weapon_type, fire_interval, damage_value, gravity_scale, radius, polygon_points);
+
+   return 0;
+}
+
+/**
+ * @brief useWeaponGuided fire a gun, then steer the projectile onto the parabola that reaches a target
+ * @param state lua state
+ *    param 1: index of the weapon
+ *    param 2: x position where the shot comes from (px)
+ *    param 3: y position where the shot comes from (px)
+ *    param 4: impulse x
+ *    param 5: impulse y
+ *    param 6: target x (px)
+ *    param 7: target y (px)
+ *    param 8: arrival time in seconds after the shot
+ *    param 9: steering time in seconds after the shot, from then on it follows the parabola exactly
+ * @return error code
+ */
+int32_t useWeaponGuided(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 9)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto index = static_cast<size_t>(lua_tointeger(state, 1));
+   const b2Vec2 from{static_cast<float>(lua_tonumber(state, 2)) * MPP, static_cast<float>(lua_tonumber(state, 3)) * MPP};
+   const b2Vec2 impulse{static_cast<float>(lua_tonumber(state, 4)), static_cast<float>(lua_tonumber(state, 5))};
+
+   ProjectileGuidance guidance;
+   guidance._target_m = {static_cast<float>(lua_tonumber(state, 6)) * MPP, static_cast<float>(lua_tonumber(state, 7)) * MPP};
+   guidance._arrival_s = static_cast<float>(lua_tonumber(state, 8));
+   guidance._steer_s = static_cast<float>(lua_tonumber(state, 9));
+   node->useWeaponGuided(index, from, impulse, guidance);
 
    return 0;
 }

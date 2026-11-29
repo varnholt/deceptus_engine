@@ -11,9 +11,18 @@
 #include <functional>
 #include <list>
 #include <map>
+#include <optional>
 #include <set>
 
 class b2Body;
+
+/// \brief steers a projectile from its free flight onto the parabola that reaches a target at a given time.
+struct ProjectileGuidance
+{
+   b2Vec2 _target_m{0.0f, 0.0f};  //!< where the projectile lands, in box2d world units
+   float _arrival_s = 0.0f;       //!< when it lands, in seconds after it was fired
+   float _steer_s = 0.0f;         //!< from this many seconds after it was fired on it follows the parabola exactly
+};
 
 /// \brief base class for live projectile entities with physics, animation, and hit effects.
 class Projectile : public FixtureNode
@@ -75,6 +84,10 @@ public:
    /// \param isScheduledForRemoval true to schedule deletion.
    void setScheduledForRemoval(bool isScheduledForRemoval);
 
+   /// \brief lets the projectile fly freely at first and then steers it onto the parabola to a target.
+   /// \param guidance target, arrival time and steering time.
+   void setGuidance(const ProjectileGuidance& guidance);
+
    /// \brief checks whether this projectile should be disabled instead of removed.
    /// \return true when inactive scheduling is enabled.
    bool isScheduledForInactivity() const;
@@ -134,6 +147,9 @@ protected:
    /// \brief spawns hit animations and optionally plays hit audio for collected impacts.
    static void processHitInformation();
 
+   /// \brief blends the velocity towards the parabola that reaches the guidance target in the time left.
+   void steerTowardsTarget();
+
    static constexpr auto default_projectile_identifier = "default";
 
    bool _scheduled_for_removal = false;
@@ -147,6 +163,7 @@ protected:
    std::string _projectile_identifier;
    std::vector<DestroyedCallback> _destroyed_callbacks;
    sf::Time _time_alive;
+   std::optional<ProjectileGuidance> _guidance;
 
    Animation _animation;
    sf::Rect<int32_t> _animation_texture_rect;
