@@ -22,4 +22,8 @@ return {
    angler_closed_p0900 = {x = 576, y = 312, w = 144, h = 144},
    angler_open_p0900 = {x = 720, y = 312, w = 144, h = 144},
    bulb_lit = {x = 0, y = 456, w = 16, h = 16},
+   bones_p0000 = {x = 0, y = 472, w = 144, h = 144},
+   bones_loose1 = {x = 144, y = 472, w = 144, h = 144},
+   bones_loose2 = {x = 288, y = 472, w = 144, h = 144},
+   bones_loose3 = {x = 432, y = 472, w = 144, h = 144},
 }

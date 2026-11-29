@@ -97,13 +97,15 @@ local TELL_LAST_HIT_S = 0.7
 -- the fight opens with an ambush: the fish lies dormant, unseen, until the player enters the water; then bubbles
 -- rise beneath them, following them, and it shoots straight up at where they are, biting; then the fight goes on
 -- the first warning is long and builds up: a few bubbles beneath the player at first, a boil at the end
-local AMBUSH_TELL_S = 3.0
-local AMBUSH_BUBBLES_FIRST = 2
-local AMBUSH_BUBBLES_LAST = 16
-local AMBUSH_S = 1.4
-local AMBUSH_DEPTH_PX = 70            -- it comes from this far under the surface
-local AMBUSH_ABOVE_SURFACE_PX = 80    -- and tops out this far above it
-local AMBUSH_POOL_INSET_PX = 20       -- it stays this far inside the pool's edges
+local AMBUSH = {
+   tell_s = 3.0,
+   bubbles_first = 2,
+   bubbles_last = 16,
+   s = 1.4,
+   depth_px = 70,  -- it comes from this far under the surface
+   above_surface_px = 80,  -- and tops out this far above it
+   pool_inset_px = 20,  -- it stays this far inside the pool's edges
+}
 local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
 -- a leap leaves and enters the water almost straight up and down, out of the far half of each pool: the fish is
 -- about as wide as a pool, and a slanted take-off would drag its body over the stone next to it
@@ -180,19 +182,31 @@ local GUIDED_ORB = {speed_m_s = 1.9, turn_rate_deg_s = 120, hunt_s = 3.5, lifeti
 -- a surprise, badly hurt: now and then, instead of a leap, it shoots straight up out of the pool next to the player,
 -- turns a somersault at the top and fires two rings of orbs in all directions, the second offset into the first's
 -- gaps; they fly straight out, so the player steps into a gap
-local SOMERSAULT_FROM_INJURY = 0.6
-local SOMERSAULT_CHANCE = 0.3
-local SOMERSAULT_S = 2.4
-local SOMERSAULT_ABOVE_PLAYER_PX = 120
-local SOMERSAULT_SPIN_FROM = 0.4      -- the spin takes this share of the jump to SOMERSAULT_SPIN_TO
-local SOMERSAULT_SPIN_TO = 0.6
-local SOMERSAULT_TURN_DEG = 540
-local RING_ORBS = 16
-local RING_SPEED_M_S = 2.2
-local RING_LIFETIME_S = 3.5
-
--- beaten, it stays down this long before it is gone
-local SINK_S = 2.0
+local SOMERSAULT = {
+   from_injury = 0.6,
+   chance = 0.3,
+   s = 2.4,
+   above_player_px = 120,
+   spin_from = 0.4,  -- the spin takes this share of the jump to SOMERSAULT.spin_to
+   spin_to = 0.6,
+   turn_deg = 540,
+}
+local RING = {
+   orbs = 16,
+   speed_m_s = 2.2,
+   lifetime_s = 3.5,  -- beaten, it stops in the air and flashes, then it is gone in a bang and leaves its bones, which fall, sink through
+}
+-- the water and stay on the bottom; the node stays (die() would take the bones with it)
+local DYING = {seconds = 0.9, flash_interval_s = 0.15}
+local BONES = {
+   gravity_px_s2 = 600,
+   sink_px_s = 18,                    -- under the water they sink slowly
+   floor_depth_px = 80,               -- and come to rest this far under the surface
+   tumble_deg_s = 50,
+   under_water_alpha = 0.75,
+   shake = 0.8,
+   frames = {"bones_p0000", "bones_loose1", "bones_loose2", "bones_loose3"},  -- coming apart as they sink
+}
 
 -- crossing the water line: a splash and waves like the player's, and bubbles where it goes in
 local ENTRY_BUBBLES = 8
@@ -290,6 +304,10 @@ mStruckAt = -100                      -- when the lure was last struck (mElapsed
 GREY_SPRITE = 0                       -- the fish unhurt, grey; the red one fades in over it as it is hurt
 FISH_SPRITE = 1
 BULB_SPRITE = 2
+BONES_SPRITE = 3
+mBonesVelocityY = 0
+mBonesAngleDeg = 0
+mNextFlash = 0
 mLight = 0
 mBodyHitbox = 0
 mLureHitbox = 0
@@ -523,7 +541,7 @@ local function enterTell()
          mAttack = "high_jump"
          mHighJumpX = highJumpX()
       end
-   elseif ((mAttack == "leap") and (injuryShare() >= SOMERSAULT_FROM_INJURY) and (math.random() < SOMERSAULT_CHANCE)) then
+   elseif ((mAttack == "leap") and (injuryShare() >= SOMERSAULT.from_injury) and (math.random() < SOMERSAULT.chance)) then
       mAttack = "somersault"
       mHighJumpX = highJumpX()
    end
@@ -553,7 +571,7 @@ local function ambushX()
    local px = mPlayerPosition:getX()
    for _, pool in ipairs(mPools) do
       if ((px >= pool.left) and (px <= pool.right)) then
-         return clamp(px, pool.left + AMBUSH_POOL_INSET_PX, pool.right - AMBUSH_POOL_INSET_PX)
+         return clamp(px, pool.left + AMBUSH.pool_inset_px, pool.right - AMBUSH.pool_inset_px)
       end
    end
    return mAmbushX
@@ -571,15 +589,15 @@ local function updateAmbushTell(dt)
    mNextBubbles = mNextBubbles - dt
    if (mNextBubbles <= 0) then
       mNextBubbles = BUBBLE_INTERVAL_S
-      local count = round(lerp(AMBUSH_BUBBLES_FIRST, AMBUSH_BUBBLES_LAST, mStateTime / AMBUSH_TELL_S))
+      local count = round(lerp(AMBUSH.bubbles_first, AMBUSH.bubbles_last, mStateTime / AMBUSH.tell_s))
       spawnBubbles(mAmbushX, surfaceY() + BUBBLE_DEPTH_PX, count, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
    end
-   return mStateTime >= AMBUSH_TELL_S
+   return mStateTime >= AMBUSH.tell_s
 end
 
 local function enterAmbush()
-   local start_y = surfaceY() + AMBUSH_DEPTH_PX
-   setArc(mAmbushX, start_y, mAmbushX, start_y, surfaceY() - AMBUSH_ABOVE_SURFACE_PX, AMBUSH_S)
+   local start_y = surfaceY() + AMBUSH.depth_px
+   setArc(mAmbushX, start_y, mAmbushX, start_y, surfaceY() - AMBUSH.above_surface_px, AMBUSH.s)
    mHeadAngleDeg = 90.0
    mJawOpen = true
    surface()
@@ -776,8 +794,8 @@ end
 -- up head first and down head first, a little off vertical towards the player
 local function enterSomersault()
    local start_y = surfaceY() + START_DEPTH_PX
-   local top_y = math.min(surfaceY() - HIGH_MIN_APEX_PX, mPlayerPosition:getY() - SOMERSAULT_ABOVE_PLAYER_PX)
-   setArc(mHighJumpX, start_y, mHighJumpX, start_y, top_y, SOMERSAULT_S)
+   local top_y = math.min(surfaceY() - HIGH_MIN_APEX_PX, mPlayerPosition:getY() - SOMERSAULT.above_player_px)
+   setArc(mHighJumpX, start_y, mHighJumpX, start_y, top_y, SOMERSAULT.s)
    mHeadAngleDeg = 90.0
    mJawOpen = true
    mSpinFacingLeft = not isPlayerRightOf(mHighJumpX)
@@ -787,10 +805,10 @@ end
 
 -- a ring of orbs flying straight out from the fish in all directions, turned by offset_deg
 local function fireRing(offset_deg)
-   for i = 0, RING_ORBS - 1 do
-      local angle = math.rad(offset_deg + i * 360.0 / RING_ORBS)
-      useWeaponHoming(0, mHead:getX(), mHead:getY(), math.cos(angle) * RING_SPEED_M_S * SPIT_MASS_KG,
-         -math.sin(angle) * RING_SPEED_M_S * SPIT_MASS_KG, 0, 0, 0, 0, RING_LIFETIME_S)
+   for i = 0, RING.orbs - 1 do
+      local angle = math.rad(offset_deg + i * 360.0 / RING.orbs)
+      useWeaponHoming(0, mHead:getX(), mHead:getY(), math.cos(angle) * RING.speed_m_s * SPIT_MASS_KG,
+         -math.sin(angle) * RING.speed_m_s * SPIT_MASS_KG, 0, 0, 0, 0, RING.lifetime_s)
    end
    playSample("splash.ogg", 0.8)
 end
@@ -799,10 +817,10 @@ end
 local function updateSomersault()
    local done = followArc()
    local t = mStateTime / mArcTime
-   local spin = clamp((t - SOMERSAULT_SPIN_FROM) / (SOMERSAULT_SPIN_TO - SOMERSAULT_SPIN_FROM), 0.0, 1.0)
+   local spin = clamp((t - SOMERSAULT.spin_from) / (SOMERSAULT.spin_to - SOMERSAULT.spin_from), 0.0, 1.0)
    -- one and a half turns: from head up at the top round to head down for the fall
-   mSpinAngleDeg = 90.0 + SOMERSAULT_TURN_DEG * spin
-   local half_step = 180.0 / RING_ORBS
+   mSpinAngleDeg = 90.0 + SOMERSAULT.turn_deg * spin
+   local half_step = 180.0 / RING.orbs
    if ((mRingsFired == 0) and (spin >= 0.25)) then
       fireRing(0.0)
       mRingsFired = 1
@@ -862,6 +880,44 @@ local function updateBreach()
       mNextSpit = mStateTime + SPIT_INTERVAL_S
    end
    return done
+end
+
+-- struck for the last time: it stops in the air, seen in full, and flashes
+local function enterDying()
+   mVisible = true
+   mFade = 1.0
+   mNextFlash = 0
+   setHittable(false, false)
+end
+
+local function updateDying()
+   if (mStateTime >= mNextFlash) then
+      flash()
+      mNextFlash = mStateTime + DYING.flash_interval_s
+   end
+   return mStateTime >= DYING.seconds
+end
+
+local function enterBones()
+   boom(0.0, 1.0, BONES.shake)
+   playSample("splash.ogg", 1.0)
+   mBonesVelocityY = 0
+   mBonesAngleDeg = mHeadAngleDeg
+end
+
+-- the bones fall, sink slowly through the water and stay on the bottom, tumbling until they rest
+local function updateBones(dt)
+   local floor_y = surfaceY() + BONES.floor_depth_px
+   if (mHead:getY() < floor_y) then
+      if (mHead:getY() < surfaceY()) then
+         mBonesVelocityY = mBonesVelocityY + BONES.gravity_px_s2 * dt
+      else
+         mBonesVelocityY = BONES.sink_px_s
+      end
+      mHead = v2d.Vector2D(mHead:getX(), math.min(floor_y, mHead:getY() + mBonesVelocityY * dt))
+      mBonesAngleDeg = mBonesAngleDeg + BONES.tumble_deg_s * dt
+   end
+   return false
 end
 
 -- back in the water at the end of an arc, gone from sight: the next attack starts from the pool it went into
@@ -951,12 +1007,13 @@ local STATES = {
       arc = true,
       bites = true
    },
-   sink = {
-      update = function() return mStateTime >= SINK_S end
+   dying = {
+      enter = enterDying,
+      update = updateDying
    },
-   dead = {
-      enter = function() die() end,
-      update = returnFalse
+   bones = {
+      enter = enterBones,
+      update = updateBones
    },
 }
 
@@ -979,7 +1036,7 @@ local function chooseNextState()
    end
    if (STATES[mState].arc) then
       if (mPhase > #PHASES) then
-         return "sink"
+         return "dying"
       end
       if ((mState == "furious_hop") and hasFuriousHopAhead()) then
          return "furious_hop"
@@ -989,7 +1046,7 @@ local function chooseNextState()
       end
       return "lurk"
    end
-   return "dead"
+   return "bones"
 end
 
 local function moveToNextState()
@@ -1051,18 +1108,15 @@ local function updateBite()
    end
 end
 
--- die() destroys the fish's body: nothing may touch it afterwards
-local function isDead()
-   return mState == "dead"
+local function isBeaten()
+   return mPhase > #PHASES
 end
 
 local function updateFight(dt)
    mStateTime = mStateTime + dt
-   if (STATES[mState].update(dt)) then
+   -- beaten, it leaves its arc at once, to die where it was struck
+   if (STATES[mState].update(dt) or (STATES[mState].arc and isBeaten())) then
       moveToNextState()
-   end
-   if (isDead()) then
-      return
    end
    updateBite()
 end
@@ -1104,6 +1158,28 @@ local function updateFade(dt)
       fade = math.min(fade, clamp((1.0 - t) / ARC_FADE_SHARE, 0.0, 1.0))
    end
    mFade = fade
+end
+
+-- the bones, once it is beaten: in its place, tumbling, coming apart as they sink, dimmer under the water; the fish,
+-- its bulb and its light are gone
+function drawBones(left)
+   if (mState ~= "bones") then
+      setSpriteColor(BONES_SPRITE, 255, 255, 255, 0)
+      return
+   end
+   setSpriteColor(GREY_SPRITE, 255, 255, 255, 0)
+   setSpriteColor(FISH_SPRITE, 255, 255, 255, 0)
+   setSpriteColor(BULB_SPRITE, 255, 255, 255, 0)
+   setLightColor(mLight, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], 0)
+   local sunk = clamp((mHead:getY() - surfaceY()) / BONES.floor_depth_px, 0.0, 1.0)
+   local rect = frames[BONES.frames[1 + math.floor(sunk * (#BONES.frames - 1) + 0.5)]]
+   updateSpriteRect(BONES_SPRITE, rect.x, rect.y, rect.w, rect.h)
+   setSpriteOrigin(BONES_SPRITE, rect.w / 2, rect.h / 2)
+   setSpriteScale(BONES_SPRITE, left and -1.0 or 1.0, 1.0)
+   setSpriteRotation(BONES_SPRITE, left and mBonesAngleDeg or -mBonesAngleDeg)
+   setSpriteOffset(BONES_SPRITE, round(rect.w / 2), round(rect.h / 2))
+   local alpha = (mHead:getY() > surfaceY()) and BONES.under_water_alpha or 1.0
+   setSpriteColor(BONES_SPRITE, 255, 255, 255, round(255 * alpha))
 end
 
 local function drawAngler()
@@ -1148,6 +1224,7 @@ local function drawAngler()
    setLightColor(mLight, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], round(LIGHT_STRENGTH * glow))
    setHitboxOffset(mLureHitbox, round(bulb_x - LURE_HITBOX_PX / 2), round(bulb_y - LURE_HITBOX_PX / 2))
    setHitboxEnabled(mLureHitbox, isLureExposed())
+   drawBones(left)
 end
 
 
@@ -1182,7 +1259,8 @@ function initialize()
    addSample("splash.ogg")
    addSample("underwater_bubbles.ogg")
    setZ(ANGLER_Z)
-   addSprite()   -- sprite 0 (the grey fish) exists already; then the red fish over it, and the bulb over both
+   addSprite()   -- sprite 0 (the grey fish) exists already; then the red fish over it, the bulb over both, the bones
+   addSprite()
    addSprite()
    -- it spits glowing orbs, so they show in the dark
    addWeapon(WeaponType["Gun"], 1, BITE_DAMAGE, SPIT_GRAVITY, SPIT_RADIUS_M)
@@ -1204,9 +1282,6 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function update(dt)
-   if (isDead()) then
-      return
-   end
    if (#mPools == 0) then
       -- the properties arrive after initialize
       parsePools()
@@ -1214,9 +1289,6 @@ function update(dt)
    mElapsed = mElapsed + dt
    mPreviousHead = mHead
    updateFight(dt)
-   if (isDead()) then
-      return
-   end
    updateWaterLine(dt)
    updateFade(dt)
    setTransform(mHead:getX(), mHead:getY(), 0.0)
@@ -1226,7 +1298,7 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function hit(damage, hitbox)
-   if (isDead()) then
+   if (isBeaten()) then
       return
    end
    if ((hitbox ~= mLureHitbox) or (not isLureExposed())) then
