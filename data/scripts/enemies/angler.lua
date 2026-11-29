@@ -15,8 +15,8 @@
 -- it goes in. It fades out over the end of every arc.
 -- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
 -- into every pool in a row towards the far end, biting. Struck from a ledge, it rises out of the pool by the ledge
--- instead and flings a storm of orbs in all directions, which then hunt the player like rockets until they burn
--- out. From the second phase on it throws such orbs at the top of every leap, high jump and furious hop too.
+-- instead and flings a storm of orbs away from the player, which then lock on to them and streak on. Orbs come only
+-- at a ledge: its showers and this storm.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -147,12 +147,10 @@ local FURIOUS_SPIT_ABOVE_PLAYER_PX = 64
 local FURIOUS_SPIT_FROM = 0.25        -- share of the rise: it starts spitting on the way up
 local FURIOUS_SPIT_COUNT = 80
 local FURIOUS_SPIT_DURATION_S = 1.0   -- all of them within this time, several per frame
--- hurt, it throws such orbs at the top of every leap, high jump and furious hop as well, all at once
-local APEX_BURST_COUNTS = {0, 12, 24}  -- per phase
--- every orb: thrown out in a random direction (all upwards and a little below level), flying and falling apart for a
--- moment, then it locks on to the player and streaks on: a player who keeps moving lets it pass behind
-local ORB_FROM_DEG = -20
-local ORB_TO_DEG = 200
+-- every orb: thrown out away from the player and upwards, never at them, flying and falling apart for a moment, then
+-- it locks on to the player and streaks on: nothing hits at once, and a player who keeps moving lets it pass behind
+local ORB_AWAY_FROM_DEG = -20         -- the directions for a player on the left (0 is right, 90 up); mirrored for one
+local ORB_AWAY_TO_DEG = 120           -- on the right
 local ORB_LAUNCH_M_S = 4.5
 local ORB_FREE_MIN_S = 0.5
 local ORB_FREE_MAX_S = 1.0
@@ -235,7 +233,6 @@ mFuriousStep = 1                      -- the run's direction through the pools, 
 mFuriousAttack = "furious_hop"        -- the rage: furious_hop (a run through the pools) or furious_spit (from a ledge)
 mStruckThisAttack = false
 mBitThisAttack = false
-mBurstThisAttack = false
 mHead = v2d.Vector2D(0, 0)            -- the fish's centre
 mHeadAngleDeg = 90.0
 mPreviousHead = v2d.Vector2D(0, 0)
@@ -454,7 +451,6 @@ end
 local function surface()
    mStruckThisAttack = false
    mBitThisAttack = false
-   mBurstThisAttack = false
    mVisible = true
    setHittable(true, false)
 end
@@ -618,22 +614,18 @@ local function enterFuriousSpit()
    mNextSpit = FURIOUS_SPIT_FROM * FURIOUS_SPIT_S
 end
 
--- an orb thrown out in a random direction; it locks on to the player after its own short free flight
+-- an orb thrown out in a random direction away from the player; it locks on to them after its own short free flight
 local function spitHomingOrb()
    local mouth_x, mouth_y = mouthPosition()
-   local angle = math.rad(lerp(ORB_FROM_DEG, ORB_TO_DEG, math.random()))
+   local away_deg = lerp(ORB_AWAY_FROM_DEG, ORB_AWAY_TO_DEG, math.random())
+   if (isPlayerRightOf(mHead:getX())) then
+      away_deg = 180.0 - away_deg
+   end
+   local angle = math.rad(away_deg)
    local impulse_x = math.cos(angle) * ORB_LAUNCH_M_S * SPIT_MASS_KG
    local impulse_y = -math.sin(angle) * ORB_LAUNCH_M_S * SPIT_MASS_KG
    useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, lerp(ORB_FREE_MIN_S, ORB_FREE_MAX_S, math.random()),
       ORB_SPEED_M_S, ORB_TURN_RATE_DEG_S, ORB_HUNT_S, ORB_LIFETIME_S)
-end
-
--- all at once, one splash for the whole burst: a sound per orb would take every free sound slot
-local function spitHomingBurst(count)
-   playSample("splash.ogg", 0.8)
-   for _ = 1, count do
-      spitHomingOrb()
-   end
 end
 
 local function updateFuriousSpit()
@@ -744,7 +736,6 @@ end
 -- enter/update/exit: update(dt) returns true when the state is done
 -- arc: it is out of the water on an arc (fades out at its end, shows its jaw); bites: touching it hurts (its body,
 -- or with bites_with_jaws only its jaws)
--- bursts_at_top: badly hurt, it bursts homing orbs at the top of the arc
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
    lurk = {
@@ -759,15 +750,13 @@ local STATES = {
       update = followArc,
       exit = exitArc,
       arc = true,
-      bites = true,
-      bursts_at_top = true
+      bites = true
    },
    high_jump = {
       enter = enterHighJump,
       update = updateHighJump,
       exit = exitArc,
       arc = true,
-      bursts_at_top = true,
       isLureOpen = function() return mStateTime >= (HIGH_STRIKE_FROM * mArcTime) end
    },
    breach = {
@@ -794,8 +783,7 @@ local STATES = {
       update = updateFuriousHop,
       exit = exitArc,
       arc = true,
-      bites = true,
-      bursts_at_top = true
+      bites = true
    },
    sink = {
       update = function() return mStateTime >= SINK_S end
@@ -896,18 +884,6 @@ local function isDead()
    return mState == "dead"
 end
 
--- badly hurt, once per attack at the top of the arc
-local function updateApexBurst()
-   local count = APEX_BURST_COUNTS[math.min(mPhase, #APEX_BURST_COUNTS)]
-   if ((not STATES[mState].bursts_at_top) or mBurstThisAttack or (count == 0)) then
-      return
-   end
-   if (mStateTime >= (mArcTime / 2)) then
-      mBurstThisAttack = true
-      spitHomingBurst(count)
-   end
-end
-
 local function updateFight(dt)
    mStateTime = mStateTime + dt
    if (STATES[mState].update(dt)) then
@@ -917,7 +893,6 @@ local function updateFight(dt)
       return
    end
    updateBite()
-   updateApexBurst()
 end
 
 
