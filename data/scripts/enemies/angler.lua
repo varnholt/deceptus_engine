@@ -15,8 +15,9 @@
 -- it goes in. It fades out over the end of every arc.
 -- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
 -- into every pool in a row towards the far end, biting. Struck from a ledge, it rises out of the pool by the ledge
--- instead and flings a storm of orbs away from the player, which then lock on to them and streak on. Orbs come only
--- at a ledge: its showers and this storm.
+-- instead and flings a storm of orbs away from the player, which then lock on to them and streak on. Angry (from
+-- its third hit on), it throws a guided burst every time it comes out of the water, which chases the player slower
+-- than they walk.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -107,11 +108,13 @@ local BREACH_FACE_TILT_DEG = 20       -- facing the player, its head tilted towa
 local SPIT_FROM = 0.42                -- share of the breach: it spits near its top
 local BREACH_STRIKE_FROM = 0.5        -- the lure can be struck from this share of the breach on: on the way down
 local SPIT_COUNT = 3                  -- showers per breach
-local SPIT_INTERVAL_S = 0.1
-local SHOWER_ORBS = 12                -- a shower: this many orbs at once, lobbed all around where the player stands
-local SHOWER_SPREAD_PX = 18          -- tight: standing still is hit, a step aside dodges it
-local SHOWER_FLIGHT_MIN_S = 0.35
-local SHOWER_FLIGHT_MAX_S = 0.6
+local SPIT_INTERVAL_S = 0.3
+-- a shower: this many orbs at once, lobbed around where the player stands at that moment and slow to land, so
+-- standing still is hit and a step aside or a jump down onto the stone dodges it
+local SHOWER_ORBS = 12
+local SHOWER_SPREAD_PX = 12
+local SHOWER_FLIGHT_MIN_S = 0.8
+local SHOWER_FLIGHT_MAX_S = 1.1
 local LOBBED_ORB_LIFETIME_S = 4.0     -- a lobbed orb that hits nothing is gone after this long
 -- every orb is lobbed to land on the player's centre after this long, where they are when it is spat
 local SPIT_GRAVITY = 0.5
@@ -154,10 +157,13 @@ local ORB_AWAY_TO_DEG = 120           -- on the right
 local ORB_LAUNCH_M_S = 4.5
 local ORB_FREE_MIN_S = 0.5
 local ORB_FREE_MAX_S = 1.0
-local ORB_SPEED_M_S = 2.2
-local ORB_TURN_RATE_DEG_S = 400
-local ORB_HUNT_S = 0.45
-local ORB_LIFETIME_S = 4.5
+-- the storm's orbs lock on once and streak on: keep moving and they pass behind
+local STORM_ORB = {speed_m_s = 2.2, turn_rate_deg_s = 400, hunt_s = 0.45, lifetime_s = 4.5}
+-- angry, every time it surfaces it throws a guided burst that chases the player: slower than they walk (2.5 m/s) and
+-- turning slowly, so they can outrun it or jump over it and let it overshoot; standing still, it gets them
+local ANGRY_FROM_INJURY = 0.3         -- share of all its hits taken: from the third hit on
+local GUIDED_BURST_ORBS = {6, 14}     -- when it gets angry .. at its last hit
+local GUIDED_ORB = {speed_m_s = 1.9, turn_rate_deg_s = 120, hunt_s = 3.5, lifetime_s = 4.0}
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -615,7 +621,7 @@ local function enterFuriousSpit()
 end
 
 -- an orb thrown out in a random direction away from the player; it locks on to them after its own short free flight
-local function spitHomingOrb()
+local function spitHomingOrb(kind)
    local mouth_x, mouth_y = mouthPosition()
    local away_deg = lerp(ORB_AWAY_FROM_DEG, ORB_AWAY_TO_DEG, math.random())
    if (isPlayerRightOf(mHead:getX())) then
@@ -625,7 +631,15 @@ local function spitHomingOrb()
    local impulse_x = math.cos(angle) * ORB_LAUNCH_M_S * SPIT_MASS_KG
    local impulse_y = -math.sin(angle) * ORB_LAUNCH_M_S * SPIT_MASS_KG
    useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, lerp(ORB_FREE_MIN_S, ORB_FREE_MAX_S, math.random()),
-      ORB_SPEED_M_S, ORB_TURN_RATE_DEG_S, ORB_HUNT_S, ORB_LIFETIME_S)
+      kind.speed_m_s, kind.turn_rate_deg_s, kind.hunt_s, kind.lifetime_s)
+end
+
+-- angry: a guided burst each time it comes out of the water, more orbs the more it is hurt
+local function spitGuidedBurst()
+   local share = (injuryShare() - ANGRY_FROM_INJURY) / (1.0 - ANGRY_FROM_INJURY)
+   for _ = 1, round(lerp(GUIDED_BURST_ORBS[1], GUIDED_BURST_ORBS[2], clamp(share, 0.0, 1.0))) do
+      spitHomingOrb(GUIDED_ORB)
+   end
 end
 
 local function updateFuriousSpit()
@@ -636,7 +650,7 @@ local function updateFuriousSpit()
       if (mSpitsLeft == FURIOUS_SPIT_COUNT) then
          playSample("splash.ogg", 0.8)
       end
-      spitHomingOrb()
+      spitHomingOrb(STORM_ORB)
       mSpitsLeft = mSpitsLeft - 1
       mNextSpit = mNextSpit + FURIOUS_SPIT_DURATION_S / FURIOUS_SPIT_COUNT
    end
@@ -992,6 +1006,8 @@ local function updateWaterLine(dt)
    playSample("splash.ogg", 0.8)
    if (under) then
       spawnBubbles(mHead:getX(), surfaceY() + ENTRY_BUBBLE_DEPTH_PX, ENTRY_BUBBLES, ENTRY_BUBBLE_SPREAD_PX, ENTRY_BUBBLE_S)
+   elseif ((mState ~= "furious_spit") and (injuryShare() >= ANGRY_FROM_INJURY)) then
+      spitGuidedBurst()
    end
 end
 
