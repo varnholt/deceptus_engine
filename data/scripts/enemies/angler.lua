@@ -48,37 +48,50 @@ properties = {
 
 
 ------------------------------------------------------------------------------------------------------------------------
--- look
-local LURE_OFFSET_X_PX = 36.8         -- the bulb's centre from the fish's centre, facing right at 0 degrees
-local LURE_OFFSET_Y_PX = -16.0
-local UNDERWATER_FADE_PX = 26         -- rising out of the water it fades in over this depth
-local ANGLER_Z = 20                    -- the player's layer; behind the water (26), so it is tinted in it
+-- the constants are grouped into tables by what they tune: a Lua chunk holds at most 200 locals
 
--- light: the lure lights the room around it
-local LIGHT_SIZE_PX = 192
-local LIGHT_COLOUR = {255, 236, 196}
-local LIGHT_STRENGTH = 140
+-- the fish's body and hitboxes (pixels, relative to the fish's centre)
+local BODY = {
+   z = 20,                            -- the player's layer; behind the water (26), so it is tinted in it
+   head_radius_m = 22.0 / 48.0,
+   hitbox_w_px = 64,
+   hitbox_h_px = 48,
+}
 
--- body and hitboxes (pixels, relative to the fish's centre)
-local HEAD_RADIUS_M = 22.0 / 48.0
-local BODY_HITBOX_W_PX = 64
-local BODY_HITBOX_H_PX = 48
-local LURE_HITBOX_PX = 44             -- generous: the sword's stroke is short
+-- the lure: the bulb in front of its face, the only weak spot and a light in the room
+-- it is always lit out of the water, and can be struck once per attack; struck, it goes out for a moment, flickers
+-- back on and stays dim for the rest of the attack
+local LURE = {
+   offset_x_px = 36.8,                -- the bulb's centre from the fish's centre, facing right at 0 degrees
+   offset_y_px = -16.0,
+   hitbox_px = 44,                    -- generous: the sword's stroke is short
+   out_s = 0.4,
+   flicker_s = 0.8,
+   flicker_hz = 12.0,
+   struck_alpha = 0.4,
+   dim_per_hit = 0.12,                -- a little dimmer with every hit
+   pulse_low = 0.7,
+   pulse_hz = 4.0,
+   vulnerable_alpha = 0.5,            -- out of the water at least this much, it can be struck
+}
+local LIGHT = {size_px = 192, colour = {255, 236, 196}, strength = 140}
 
 -- the fight
 local HITS_PER_PHASE = 3
-local BITE_DAMAGE = 1
--- a bite on an arc kicks the player up and on in the fish's direction, off their stone into the pool it dives into
-local BITE_REACH_W_PX = 56            -- the biting part of the fish, around its centre
-local BITE_REACH_H_PX = 40
+-- a bite on an arc kicks the player up and on in the fish's direction, off their stone into the pool it dives into;
 -- a breach bites with its jaws only: a player at the very edge of the ledge is bitten and kicked back against the
 -- wall, one a step back, where the lure is struck from, is not
-local JAW_BITE_PX = 24
-local BITE_KNOCK_BACK_X_M_S = 3.5
-local BITE_KNOCK_BACK_UP_M_S = 3.0
-local BITE_KNOCK_BACK_S = 0.5         -- the player's own control is suspended this long
-local BITE_SHAKE = 0.3
-local BITE_MIN_VISIBILITY = 0.5       -- it bites only once it is this far out of the water
+local BITE = {
+   damage = 1,
+   reach_w_px = 56,                   -- the biting part of the fish, around its centre
+   reach_h_px = 40,
+   jaw_px = 24,
+   knock_back_x_m_s = 3.5,
+   knock_back_up_m_s = 3.0,
+   knock_back_s = 0.5,                -- the player's own control is suspended this long
+   shake = 0.3,
+   min_visibility = 0.5,              -- it bites only once it is this far out of the water
+}
 -- the water surface is pinned at the pool's edges: the fish's full speed would drag the whole surface down like a
 -- rubber band, so it passes on only a share of it
 local SURFACE_SPLASH_SHARE = 0.25
@@ -90,10 +103,12 @@ local PHASES = {
 }
 -- the more it is hurt, the sooner it comes back: the lurk between attacks and the warning bubbles shrink with every
 -- hit, from unhurt to its last hit; the warning never gets too short to read
-local LURK_UNHURT_S = 2.0
-local LURK_LAST_HIT_S = 0.4
-local TELL_UNHURT_S = 1.4
-local TELL_LAST_HIT_S = 0.7
+local PACE = {
+   lurk_unhurt_s = 2.0,
+   lurk_last_hit_s = 0.4,
+   tell_unhurt_s = 1.4,
+   tell_last_hit_s = 0.7,
+}
 -- the fight opens with an ambush: the fish lies dormant, unseen, until the player enters the water; then bubbles
 -- rise beneath them, following them, and it shoots straight up at where they are, biting; then the fight goes on
 -- the first warning is long and builds up: a few bubbles beneath the player at first, a boil at the end
@@ -109,75 +124,90 @@ local AMBUSH = {
 local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
 -- a leap leaves and enters the water almost straight up and down, out of the far half of each pool: the fish is
 -- about as wide as a pool, and a slanted take-off would drag its body over the stone next to it
-local LEAP_DEPTH_PX = 70              -- it starts and ends this far under the surface, already fast
-local LEAP_EDGE_INSET_PX = 30         -- this far inside the pools' far edges, at most half a pool
--- a leap skims over the stone at head height: the bite reaches 8 px below a standing player's head (24 px above
--- their position), so standing they are bitten; a ducking player is never bitten by a leap or a hop
-local APEX_ABOVE_PLAYER_PX = 36
-local MIN_APEX_PX = 56                -- above the surface, when no player is between the pools
+-- it skims over the stone at head height: the bite reaches 8 px below a standing player's head (24 px above their
+-- position), so standing they are bitten; a ducking player is never bitten by a leap or a hop
+local LEAP = {
+   depth_px = 70,                     -- it starts and ends this far under the surface, already fast
+   edge_inset_px = 30,                -- this far inside the pools' far edges, at most half a pool
+   apex_above_player_px = 36,
+   min_apex_px = 56,                  -- above the surface, when no player is between the pools
+}
 -- a player on a ledge: it breaches straight up out of the outermost pool to their height and spits at them
-local BREACH_EDGE_INSET_PX = 30         -- it breaches this far into the pool from the edge nearest the player
-local BREACH_S = 1.9
-local BREACH_ABOVE_PLAYER_PX = 100    -- the breach tops out high above the player, so its showers rain down on the ledge
-local BREACH_FACE_TILT_DEG = 20       -- facing the player, its head tilted towards them
-local SPIT_FROM = 0.42                -- share of the breach: it spits near its top
-local BREACH_STRIKE_FROM = 0.5        -- the lure can be struck from this share of the breach on: on the way down
-local SPIT_COUNT = 3                  -- showers per breach
-local SPIT_INTERVAL_S = 0.3
+local BREACH = {
+   edge_inset_px = 30,                -- it breaches this far into the pool from the edge nearest the player
+   s = 1.9,
+   above_player_px = 100,             -- it tops out high above the player, so its showers rain down on the ledge
+   face_tilt_deg = 20,                -- facing the player, its head tilted towards them
+   spit_from = 0.42,                  -- share of the breach: it spits near its top
+   strike_from = 0.5,                 -- the lure can be struck from this share of the breach on: on the way down
+   spit_count = 3,                    -- showers per breach
+   spit_interval_s = 0.3,
+}
 -- a shower: this many orbs at once, lobbed around where the player stands at that moment and slow to land, so
 -- standing still is hit and a step aside or a jump down onto the stone dodges it
-local SHOWER_ORBS = 12
-local SHOWER_SPREAD_PX = 12
-local SHOWER_FLIGHT_MIN_S = 0.8
-local SHOWER_FLIGHT_MAX_S = 1.1
-local LOBBED_ORB_LIFETIME_S = 4.0     -- a lobbed orb that hits nothing is gone after this long
--- every orb is lobbed to land on the player's centre after this long, where they are when it is spat
-local SPIT_GRAVITY = 0.5
-local SPIT_RADIUS_M = 0.1
+local SHOWER = {
+   orbs = 12,
+   spread_px = 12,
+   flight_min_s = 0.8,
+   flight_max_s = 1.1,
+   orb_lifetime_s = 4.0,              -- a lobbed orb that hits nothing is gone after this long
+}
+-- every orb is lobbed to land on the player's centre after its flight time, where they are when it is spat
 -- the engine fires an orb with an impulse: velocity times the orb's mass (a disc, density 1 kg/m^2), and gravity
--- pulls it down at the world's gravity (data/config/physics.json) times SPIT_GRAVITY
-local SPIT_MASS_KG = math.pi * SPIT_RADIUS_M * SPIT_RADIUS_M
-local WORLD_GRAVITY_M_S2 = 8.0
-local PIXELS_PER_M = 48.0
-local MOUTH_X_PX = 24                 -- where the orb leaves its mouth, from the fish's centre, facing right
-local MOUTH_Y_PX = 4
+-- pulls it down at the world's gravity (data/config/physics.json) times gravity_scale
+local LOBBED_ORB = {
+   gravity_scale = 0.5,
+   radius_m = 0.1,
+   world_gravity_m_s2 = 8.0,
+   pixels_per_m = 48.0,
+}
+LOBBED_ORB.mass_kg = math.pi * LOBBED_ORB.radius_m * LOBBED_ORB.radius_m
+local MOUTH = {x_px = 24, y_px = 4}   -- where an orb leaves its mouth, from the fish's centre, facing right
 -- the high jump: straight up out of the pool next to the player and straight back down into it
-local HIGH_ABOVE_PLAYER_PX = 110      -- its top over the player's centre: the whole fall passes them
-local HIGH_MIN_APEX_PX = 140          -- above the surface at least
-local HIGH_EDGE_GAP_PX = 30           -- its centre this far into the pool from the edge nearest the player
-local HIGH_TILT_DEG = 10              -- a little off vertical, facing the player, so the lure leans their way
-local HIGH_STRIKE_FROM = 0.5          -- the lure can be struck from this share of the jump on: on the way down
+local HIGH = {
+   above_player_px = 110,             -- its top over the player's centre: the whole fall passes them
+   min_apex_px = 140,                 -- above the surface at least
+   edge_gap_px = 30,                  -- its centre this far into the pool from the edge nearest the player
+   tilt_deg = 10,                     -- a little off vertical, facing the player, so the lure leans their way
+   strike_from = 0.5,                 -- the lure can be struck from this share of the jump on: on the way down
+}
 
 -- furious: struck, it answers with a run: the water boils in every pool, then it hops out of and into every pool
 -- in a row, from one end to the other, biting; between the pools the player ducks as it passes over
-local FURIOUS_TELL_S = 1.0
 -- the pools it will come out of bubble like before a high jump, all of them before the run, then those still
--- ahead of it; the bubbles stay this far inside a pool's edges, as bubbles outside the water pop
-local FURIOUS_BUBBLE_EDGE_PX = 8
-local FURIOUS_SHAKE = 0.3
-local FURIOUS_HOP_S = 1.2               -- about a leap's pace: the rage is in the hops following each other without a pause
-local FURIOUS_MIN_APEX_PX = 88        -- above the surface, when no player is between the pools: clears the stones
+-- ahead of it; the bubbles stay bubble_edge_px inside a pool's edges, as bubbles outside the water pop
 -- struck from a ledge, a run would miss the player: it rises out of the pool by the ledge instead and flings a
 -- storm of orbs in all directions; they fly and fall apart, then each locks on to the player for a moment and streaks
 -- on: there is always a way out, keep moving and they pass behind
-local FURIOUS_SPIT_S = 2.4
-local FURIOUS_SPIT_ABOVE_PLAYER_PX = 64
-local FURIOUS_SPIT_FROM = 0.25        -- share of the rise: it starts spitting on the way up
-local FURIOUS_SPIT_COUNT = 80
-local FURIOUS_SPIT_DURATION_S = 1.0   -- all of them within this time, several per frame
--- every orb: thrown out away from the player and upwards, never at them, flying and falling apart for a moment, then
--- it locks on to the player and streaks on: nothing hits at once, and a player who keeps moving lets it pass behind
-local ORB_AWAY_FROM_DEG = -20         -- the directions for a player on the left (0 is right, 90 up); mirrored for one
-local ORB_AWAY_TO_DEG = 120           -- on the right
-local ORB_LAUNCH_M_S = 4.5
-local ORB_FREE_MIN_S = 0.5
-local ORB_FREE_MAX_S = 1.0
+local FURIOUS = {
+   tell_s = 1.0,
+   bubble_edge_px = 8,
+   shake = 0.3,
+   hop_s = 1.2,                       -- about a leap's pace: the rage is in the hops following each other without a pause
+   min_apex_px = 88,                  -- above the surface, when no player is between the pools: clears the stones
+   spit_s = 2.4,
+   spit_above_player_px = 64,
+   spit_from = 0.25,                  -- share of the rise: it starts spitting on the way up
+   spit_count = 80,
+   spit_duration_s = 1.0,             -- all of them within this time, several per frame
+}
+-- every storm orb: thrown out away from the player and upwards, never at them, flying and falling apart for a moment,
+-- then it locks on to the player and streaks on: nothing hits at once, and a player who keeps moving lets it pass behind
+local STORM_THROW = {
+   away_from_deg = -20,               -- the directions for a player on the left (0 is right, 90 up); mirrored for one
+   away_to_deg = 120,                 -- on the right
+   launch_m_s = 4.5,
+   free_min_s = 0.5,
+   free_max_s = 1.0,
+}
 -- the storm's orbs lock on once and streak on: keep moving and they pass behind
 local STORM_ORB = {speed_m_s = 2.2, turn_rate_deg_s = 400, hunt_s = 0.45, lifetime_s = 4.5}
 -- angry, every time it surfaces it throws a guided burst that chases the player: slower than they walk (2.5 m/s) and
 -- turning slowly, so they can outrun it or jump over it and let it overshoot; standing still, it gets them
-local ANGRY_FROM_INJURY = 0.3         -- share of all its hits taken: from the third hit on
-local GUIDED_BURST_ORBS = {6, 14}     -- when it gets angry .. at its last hit
+local ANGER = {
+   from_injury = 0.3,                 -- share of all its hits taken: from the third hit on
+   burst_orbs = {6, 14},              -- when it gets angry .. at its last hit
+}
 local GUIDED_ORB = {speed_m_s = 1.9, turn_rate_deg_s = 120, hunt_s = 3.5, lifetime_s = 4.0}
 -- a surprise, badly hurt: now and then, instead of a leap, it shoots straight up out of the pool next to the player,
 -- turns a somersault at the top and fires two rings of orbs in all directions, the second offset into the first's
@@ -194,8 +224,9 @@ local SOMERSAULT = {
 local RING = {
    orbs = 16,
    speed_m_s = 2.2,
-   lifetime_s = 3.5,  -- beaten, it stops in the air and flashes, then it is gone in a bang and leaves its bones, which fall, sink through
+   lifetime_s = 3.5,
 }
+-- beaten, it stops in the air and flashes, then it is gone in a bang and leaves its bones, which fall, sink through
 -- the water and stay on the bottom; the node stays (die() would take the bones with it)
 local DYING = {seconds = 0.9, flash_interval_s = 0.15}
 local BONES = {
@@ -209,52 +240,39 @@ local BONES = {
 }
 
 -- crossing the water line: a splash and waves like the player's, and bubbles where it goes in
-local ENTRY_BUBBLES = 8
-local ENTRY_BUBBLE_DEPTH_PX = 10
-local ENTRY_BUBBLE_SPREAD_PX = 10
-local ENTRY_BUBBLE_S = 0.4
+local WATER_ENTRY = {bubbles = 8, bubble_depth_px = 10, bubble_spread_px = 10, bubble_s = 0.4}
 
 -- bubbles: a stream rising from inside the water where it will come out, a thinner one where it will land
-local BUBBLE_DEPTH_PX = 24
-local BUBBLE_INTERVAL_S = 0.2
-local TAKE_OFF_BUBBLES = 3             -- a few: an arc that cannot be struck
-local HIGH_TAKE_OFF_BUBBLES = 12       -- many: a high jump, the chance to strike
-local LANDING_BUBBLES = 2
-local BUBBLE_SPREAD_PX = 14
-local HIGH_BUBBLE_SPREAD_PX = 22
-local TELL_BUBBLES = 6                 -- the first cloud when the tell begins
-local HIGH_TELL_BUBBLES = 24
-local TELL_BUBBLE_SPREAD_PX = 14
+local BUBBLES = {
+   depth_px = 24,
+   interval_s = 0.2,
+   take_off = 3,                      -- a few: an arc that cannot be struck
+   high_take_off = 12,                -- many: a high jump, the chance to strike
+   landing = 2,
+   spread_px = 14,
+   high_spread_px = 22,
+   tell = 6,                          -- the first cloud when the tell begins
+   high_tell = 24,
+   tell_spread_px = 14,
+}
 
--- the lure is always lit out of the water, and can be struck once per attack; struck, it goes out for a moment,
--- flickers back on and stays dim for the rest of the attack
-local LURE_OUT_S = 0.4
-local LURE_FLICKER_S = 0.8
-local LURE_FLICKER_HZ = 12.0
-local LURE_STRUCK_ALPHA = 0.4
 -- its mouth is wide open as it comes out, now and then closed
 local JAW_CLOSED_CHANCE = 0.25
-local LURE_DIM_PER_HIT = 0.12         -- a little dimmer with every hit
-local LURE_PULSE_LOW = 0.7
-local LURE_PULSE_HZ = 4.0
-local LURE_VULNERABLE_ALPHA = 0.5     -- out of the water at least this much, it can be struck
 
--- it never vanishes at once: its transparency follows the water at most this fast
-local ARC_FADE_SHARE = 1.0 / 6.0      -- it fades out over this last share of every arc
-local FADE_PER_S = 1.6
+-- it never vanishes at once: its transparency follows the water at most per_s fast
+local FADE = {
+   underwater_px = 26,                -- rising out of the water it fades in over this depth
+   arc_share = 1.0 / 6.0,             -- it fades out over this last share of every arc
+   per_s = 1.6,
+}
 
 -- a hit that counts shakes the screen a little, the last hit of a phase more
-local HIT_SHAKE = 0.25
-local PHASE_SHAKE = 0.6
+local SHAKE = {hit = 0.25, phase = 0.6}
 
 -- the orbs it spits glow and pulse (tools/pixelart: python -m pixelart.glow_orb)
-local ORB_SPRITE = "data/sprites/enemy_angler_orb.png"
-local ORB_FRAME_PX = 24
-local ORB_FRAME_COUNT = 4
-local ORB_FRAME_S = 0.08
+local ORB_LOOK = {sprite = "data/sprites/enemy_angler_orb.png", frame_px = 24, frame_count = 4, frame_s = 0.08}
 
-local CLANK_SAMPLE = "arrow_hit_1.ogg"
-local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
+local SAMPLES = {clank = "arrow_hit_1.ogg", lure_hit = "arrow_hit_2.ogg"}
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -399,8 +417,8 @@ end
 -- the other, so it flies rather than humps over what is between them
 local function leapPoints(from, to)
    local a, b = mPools[from], mPools[to]
-   local inset_a = math.min(LEAP_EDGE_INSET_PX, (a.right - a.left) / 2)
-   local inset_b = math.min(LEAP_EDGE_INSET_PX, (b.right - b.left) / 2)
+   local inset_a = math.min(LEAP.edge_inset_px, (a.right - a.left) / 2)
+   local inset_b = math.min(LEAP.edge_inset_px, (b.right - b.left) / 2)
    if ((from == to) or (a.left < b.left)) then
       return a.left + inset_a, b.right - inset_b
    end
@@ -410,7 +428,7 @@ end
 -- a breach rises straight up out of the pool by the ledge, close to it
 local function breachX()
    local pool = mPools[mFromPool]
-   return (mPlayerPosition:getX() < pool.left) and (pool.left + BREACH_EDGE_INSET_PX) or (pool.right - BREACH_EDGE_INSET_PX)
+   return (mPlayerPosition:getX() < pool.left) and (pool.left + BREACH.edge_inset_px) or (pool.right - BREACH.edge_inset_px)
 end
 
 local function takeOffPoints()
@@ -432,7 +450,7 @@ local function highJumpX()
          local distance = math.abs(px - edge[1])
          if ((best_distance == nil) or (distance < best_distance)) then
             best_distance = distance
-            best_x = edge[1] + edge[2] * HIGH_EDGE_GAP_PX
+            best_x = edge[1] + edge[2] * HIGH.edge_gap_px
          end
       end
    end
@@ -522,11 +540,11 @@ local function injuryShare()
 end
 
 local function lurkTime()
-   return lerp(LURK_UNHURT_S, LURK_LAST_HIT_S, injuryShare())
+   return lerp(PACE.lurk_unhurt_s, PACE.lurk_last_hit_s, injuryShare())
 end
 
 local function tellTime()
-   return lerp(TELL_UNHURT_S, TELL_LAST_HIT_S, injuryShare())
+   return lerp(PACE.tell_unhurt_s, PACE.tell_last_hit_s, injuryShare())
 end
 
 -- every high_every-th attack is a chance to strike, announced by many bubbles: between the pools a high jump, at a
@@ -546,8 +564,8 @@ local function enterTell()
       mHighJumpX = highJumpX()
    end
    local from_x = (mAttack == "high_jump") and mHighJumpX or takeOffPoints()
-   spawnBubbles(from_x, surfaceY() + BUBBLE_DEPTH_PX, mIsChance and HIGH_TELL_BUBBLES or TELL_BUBBLES,
-      mIsChance and HIGH_BUBBLE_SPREAD_PX or TELL_BUBBLE_SPREAD_PX, tellTime())
+   spawnBubbles(from_x, surfaceY() + BUBBLES.depth_px, mIsChance and BUBBLES.high_tell or BUBBLES.tell,
+      mIsChance and BUBBLES.high_spread_px or BUBBLES.tell_spread_px, tellTime())
    playSample("underwater_bubbles.ogg", mIsChance and 1.0 or 0.6)
    mNextBubbles = 0
 end
@@ -588,9 +606,9 @@ local function updateAmbushTell(dt)
    mAmbushX = ambushX()
    mNextBubbles = mNextBubbles - dt
    if (mNextBubbles <= 0) then
-      mNextBubbles = BUBBLE_INTERVAL_S
+      mNextBubbles = BUBBLES.interval_s
       local count = round(lerp(AMBUSH.bubbles_first, AMBUSH.bubbles_last, mStateTime / AMBUSH.tell_s))
-      spawnBubbles(mAmbushX, surfaceY() + BUBBLE_DEPTH_PX, count, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+      spawnBubbles(mAmbushX, surfaceY() + BUBBLES.depth_px, count, BUBBLES.spread_px, BUBBLES.interval_s)
    end
    return mStateTime >= AMBUSH.tell_s
 end
@@ -613,16 +631,16 @@ end
 local function updateTell(dt)
    mNextBubbles = mNextBubbles - dt
    if (mNextBubbles <= 0) then
-      mNextBubbles = BUBBLE_INTERVAL_S
+      mNextBubbles = BUBBLES.interval_s
       local from_x, to_x = takeOffPoints()
-      local y = surfaceY() + BUBBLE_DEPTH_PX
+      local y = surfaceY() + BUBBLES.depth_px
       if (mIsChance) then
          local chance_x = (mAttack == "high_jump") and mHighJumpX or from_x
-         spawnBubbles(chance_x, y, HIGH_TAKE_OFF_BUBBLES, HIGH_BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+         spawnBubbles(chance_x, y, BUBBLES.high_take_off, BUBBLES.high_spread_px, BUBBLES.interval_s)
       else
-         spawnBubbles(from_x, y, TAKE_OFF_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+         spawnBubbles(from_x, y, BUBBLES.take_off, BUBBLES.spread_px, BUBBLES.interval_s)
          if (mStateTime > (tellTime() / 2)) then
-            spawnBubbles(to_x, y, LANDING_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+            spawnBubbles(to_x, y, BUBBLES.landing, BUBBLES.spread_px, BUBBLES.interval_s)
          end
       end
    end
@@ -635,15 +653,15 @@ local function leapTopY(from_x, to_x, min_apex_px)
    local top_y = surfaceY() - min_apex_px
    local px = mPlayerPosition:getX()
    if ((px > math.min(from_x, to_x)) and (px < math.max(from_x, to_x))) then
-      top_y = math.min(top_y, mPlayerPosition:getY() - APEX_ABOVE_PLAYER_PX)
+      top_y = math.min(top_y, mPlayerPosition:getY() - LEAP.apex_above_player_px)
    end
    return top_y
 end
 
 local function enterLeap()
    local from_x, to_x = takeOffPoints()
-   local start_y = surfaceY() + LEAP_DEPTH_PX
-   setUprightArc(from_x, to_x, start_y, leapTopY(from_x, to_x, MIN_APEX_PX), phase().leap_s)
+   local start_y = surfaceY() + LEAP.depth_px
+   setUprightArc(from_x, to_x, start_y, leapTopY(from_x, to_x, LEAP.min_apex_px), phase().leap_s)
    mHeadAngleDeg = 90.0
    mJawOpen = math.random() >= JAW_CLOSED_CHANCE
    surface()
@@ -653,7 +671,7 @@ end
 local function riseByLedge(above_player_px, duration_s)
    local x = breachX()
    local start_y = surfaceY() + START_DEPTH_PX
-   local top_y = math.min(surfaceY() - MIN_APEX_PX, mPlayerPosition:getY() - above_player_px)
+   local top_y = math.min(surfaceY() - LEAP.min_apex_px, mPlayerPosition:getY() - above_player_px)
    setArc(x, start_y, x, start_y, top_y, duration_s)
    mHeadAngleDeg = 90.0
    mJawOpen = true
@@ -662,12 +680,12 @@ end
 
 local function mouthPosition()
    local facing = isPlayerRightOf(mHead:getX()) and 1 or -1
-   return round(mHead:getX() + facing * MOUTH_X_PX), round(mHead:getY() + MOUTH_Y_PX)
+   return round(mHead:getX() + facing * MOUTH.x_px), round(mHead:getY() + MOUTH.y_px)
 end
 
 -- facing the player while rising and falling, head tilted towards them
 local function facePlayerFromPool()
-   local tilt = (mPlayerPosition:getY() < mHead:getY()) and BREACH_FACE_TILT_DEG or -BREACH_FACE_TILT_DEG
+   local tilt = (mPlayerPosition:getY() < mHead:getY()) and BREACH.face_tilt_deg or -BREACH.face_tilt_deg
    mHeadAngleDeg = isPlayerRightOf(mHead:getX()) and tilt or (180.0 - tilt)
 end
 
@@ -686,7 +704,7 @@ local function enterFuriousTell()
       mFromPool = (mFuriousStep > 0) and 1 or #mPools
    end
    mNextBubbles = 0
-   boom(0.0, 1.0, FURIOUS_SHAKE)
+   boom(0.0, 1.0, FURIOUS.shake)
    playSample("underwater_bubbles.ogg", 1.0)
 end
 
@@ -696,13 +714,13 @@ local function streamFuriousBubbles(dt, first_pool, last_pool)
    if (mNextBubbles > 0) then
       return
    end
-   mNextBubbles = BUBBLE_INTERVAL_S
+   mNextBubbles = BUBBLES.interval_s
    local pool_index = first_pool
    while ((pool_index >= 1) and (pool_index <= #mPools)) do
       local pool = mPools[pool_index]
-      local spread = math.max(0, (pool.right - pool.left) / 2 - FURIOUS_BUBBLE_EDGE_PX)
-      spawnBubbles((pool.left + pool.right) / 2, surfaceY() + BUBBLE_DEPTH_PX, HIGH_TAKE_OFF_BUBBLES, spread,
-         BUBBLE_INTERVAL_S)
+      local spread = math.max(0, (pool.right - pool.left) / 2 - FURIOUS.bubble_edge_px)
+      spawnBubbles((pool.left + pool.right) / 2, surfaceY() + BUBBLES.depth_px, BUBBLES.high_take_off, spread,
+         BUBBLES.interval_s)
       if (pool_index == last_pool) then
          return
       end
@@ -717,7 +735,7 @@ local function updateFuriousTell(dt)
    else
       streamFuriousBubbles(dt, (mFuriousStep > 0) and 1 or #mPools, nil)
    end
-   return mStateTime >= FURIOUS_TELL_S
+   return mStateTime >= FURIOUS.tell_s
 end
 
 local function updateFuriousHop(dt)
@@ -726,29 +744,29 @@ local function updateFuriousHop(dt)
 end
 
 local function enterFuriousSpit()
-   riseByLedge(FURIOUS_SPIT_ABOVE_PLAYER_PX, FURIOUS_SPIT_S)
-   mSpitsLeft = FURIOUS_SPIT_COUNT
-   mNextSpit = FURIOUS_SPIT_FROM * FURIOUS_SPIT_S
+   riseByLedge(FURIOUS.spit_above_player_px, FURIOUS.spit_s)
+   mSpitsLeft = FURIOUS.spit_count
+   mNextSpit = FURIOUS.spit_from * FURIOUS.spit_s
 end
 
 -- an orb thrown out in a random direction away from the player; it locks on to them after its own short free flight
 local function spitHomingOrb(kind)
    local mouth_x, mouth_y = mouthPosition()
-   local away_deg = lerp(ORB_AWAY_FROM_DEG, ORB_AWAY_TO_DEG, math.random())
+   local away_deg = lerp(STORM_THROW.away_from_deg, STORM_THROW.away_to_deg, math.random())
    if (isPlayerRightOf(mHead:getX())) then
       away_deg = 180.0 - away_deg
    end
    local angle = math.rad(away_deg)
-   local impulse_x = math.cos(angle) * ORB_LAUNCH_M_S * SPIT_MASS_KG
-   local impulse_y = -math.sin(angle) * ORB_LAUNCH_M_S * SPIT_MASS_KG
-   useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, lerp(ORB_FREE_MIN_S, ORB_FREE_MAX_S, math.random()),
+   local impulse_x = math.cos(angle) * STORM_THROW.launch_m_s * LOBBED_ORB.mass_kg
+   local impulse_y = -math.sin(angle) * STORM_THROW.launch_m_s * LOBBED_ORB.mass_kg
+   useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, lerp(STORM_THROW.free_min_s, STORM_THROW.free_max_s, math.random()),
       kind.speed_m_s, kind.turn_rate_deg_s, kind.hunt_s, kind.lifetime_s)
 end
 
 -- angry: a guided burst each time it comes out of the water, more orbs the more it is hurt
 local function spitGuidedBurst()
-   local share = (injuryShare() - ANGRY_FROM_INJURY) / (1.0 - ANGRY_FROM_INJURY)
-   for _ = 1, round(lerp(GUIDED_BURST_ORBS[1], GUIDED_BURST_ORBS[2], clamp(share, 0.0, 1.0))) do
+   local share = (injuryShare() - ANGER.from_injury) / (1.0 - ANGER.from_injury)
+   for _ = 1, round(lerp(ANGER.burst_orbs[1], ANGER.burst_orbs[2], clamp(share, 0.0, 1.0))) do
       spitHomingOrb(GUIDED_ORB)
    end
 end
@@ -758,12 +776,12 @@ local function updateFuriousSpit()
    facePlayerFromPool()
    while ((mSpitsLeft > 0) and (mStateTime >= mNextSpit)) do
       -- one splash for the whole storm: a sound per orb would take every free sound slot
-      if (mSpitsLeft == FURIOUS_SPIT_COUNT) then
+      if (mSpitsLeft == FURIOUS.spit_count) then
          playSample("splash.ogg", 0.8)
       end
       spitHomingOrb(STORM_ORB)
       mSpitsLeft = mSpitsLeft - 1
-      mNextSpit = mNextSpit + FURIOUS_SPIT_DURATION_S / FURIOUS_SPIT_COUNT
+      mNextSpit = mNextSpit + FURIOUS.spit_duration_s / FURIOUS.spit_count
    end
    return done
 end
@@ -771,8 +789,8 @@ end
 local function enterFuriousHop()
    mToPool = mFromPool + mFuriousStep
    local from_x, to_x = leapPoints(mFromPool, mToPool)
-   local start_y = surfaceY() + LEAP_DEPTH_PX
-   setUprightArc(from_x, to_x, start_y, leapTopY(from_x, to_x, FURIOUS_MIN_APEX_PX), FURIOUS_HOP_S)
+   local start_y = surfaceY() + LEAP.depth_px
+   setUprightArc(from_x, to_x, start_y, leapTopY(from_x, to_x, FURIOUS.min_apex_px), FURIOUS.hop_s)
    mJawOpen = true
    surface()
 end
@@ -785,7 +803,7 @@ end
 -- straight up out of the pool next to the player, very high, and straight back down into it
 local function enterHighJump()
    local start_y = surfaceY() + START_DEPTH_PX
-   local top_y = math.min(surfaceY() - HIGH_MIN_APEX_PX, mPlayerPosition:getY() - HIGH_ABOVE_PLAYER_PX)
+   local top_y = math.min(surfaceY() - HIGH.min_apex_px, mPlayerPosition:getY() - HIGH.above_player_px)
    setArc(mHighJumpX, start_y, mHighJumpX, start_y, top_y, phase().high_s)
    mJawOpen = true
    surface()
@@ -794,7 +812,7 @@ end
 -- up head first and down head first, a little off vertical towards the player
 local function enterSomersault()
    local start_y = surfaceY() + START_DEPTH_PX
-   local top_y = math.min(surfaceY() - HIGH_MIN_APEX_PX, mPlayerPosition:getY() - SOMERSAULT.above_player_px)
+   local top_y = math.min(surfaceY() - HIGH.min_apex_px, mPlayerPosition:getY() - SOMERSAULT.above_player_px)
    setArc(mHighJumpX, start_y, mHighJumpX, start_y, top_y, SOMERSAULT.s)
    mHeadAngleDeg = 90.0
    mJawOpen = true
@@ -807,8 +825,8 @@ end
 local function fireRing(offset_deg)
    for i = 0, RING.orbs - 1 do
       local angle = math.rad(offset_deg + i * 360.0 / RING.orbs)
-      useWeaponHoming(0, mHead:getX(), mHead:getY(), math.cos(angle) * RING.speed_m_s * SPIT_MASS_KG,
-         -math.sin(angle) * RING.speed_m_s * SPIT_MASS_KG, 0, 0, 0, 0, RING.lifetime_s)
+      useWeaponHoming(0, mHead:getX(), mHead:getY(), math.cos(angle) * RING.speed_m_s * LOBBED_ORB.mass_kg,
+         -math.sin(angle) * RING.speed_m_s * LOBBED_ORB.mass_kg, 0, 0, 0, 0, RING.lifetime_s)
    end
    playSample("splash.ogg", 0.8)
 end
@@ -834,7 +852,7 @@ end
 local function updateHighJump()
    local done = followArc()
    local falling = mStateTime >= (mArcTime / 2)
-   local angle = falling and (-90 + HIGH_TILT_DEG) or (90 - HIGH_TILT_DEG)
+   local angle = falling and (-90 + HIGH.tilt_deg) or (90 - HIGH.tilt_deg)
    mHeadAngleDeg = isPlayerRightOf(mHead:getX()) and angle or (180.0 - angle)
    return done
 end
@@ -842,30 +860,30 @@ end
 -- a player on a ledge: straight up out of the outermost pool, close to the ledge, to their height, and back in;
 -- the lure, held out in front of its face, comes within the sword's reach there
 local function enterBreach()
-   riseByLedge(BREACH_ABOVE_PLAYER_PX, BREACH_S)
-   mSpitsLeft = SPIT_COUNT
-   mNextSpit = SPIT_FROM * BREACH_S
+   riseByLedge(BREACH.above_player_px, BREACH.s)
+   mSpitsLeft = BREACH.spit_count
+   mNextSpit = BREACH.spit_from * BREACH.s
 end
 
 -- an orb lobbed to land on (target_x, target_y) after flight_s
 local function lobOrbAt(target_x, target_y, flight_s)
    local mouth_x, mouth_y = mouthPosition()
-   local dx_m = (target_x - mouth_x) / PIXELS_PER_M
-   local dy_m = (target_y - mouth_y) / PIXELS_PER_M
-   local gravity = WORLD_GRAVITY_M_S2 * SPIT_GRAVITY
+   local dx_m = (target_x - mouth_x) / LOBBED_ORB.pixels_per_m
+   local dy_m = (target_y - mouth_y) / LOBBED_ORB.pixels_per_m
+   local gravity = LOBBED_ORB.world_gravity_m_s2 * LOBBED_ORB.gravity_scale
    local velocity_x = dx_m / flight_s
    local velocity_y = dy_m / flight_s - 0.5 * gravity * flight_s
    -- through the homing call, never hunting: useWeapon fires at most one shot per millisecond, so a shower of orbs
    -- in one frame would be a single orb
-   useWeaponHoming(0, mouth_x, mouth_y, velocity_x * SPIT_MASS_KG, velocity_y * SPIT_MASS_KG, LOBBED_ORB_LIFETIME_S,
-      0, 0, 0, LOBBED_ORB_LIFETIME_S)
+   useWeaponHoming(0, mouth_x, mouth_y, velocity_x * LOBBED_ORB.mass_kg, velocity_y * LOBBED_ORB.mass_kg, SHOWER.orb_lifetime_s,
+      0, 0, 0, SHOWER.orb_lifetime_s)
 end
 
 -- a shower of orbs lobbed all around where the player stands, each landing at its own time
 local function spitShowerAtPlayer()
-   for _ = 1, SHOWER_ORBS do
-      local target_x = mPlayerPosition:getX() + (math.random() * 2.0 - 1.0) * SHOWER_SPREAD_PX
-      lobOrbAt(target_x, mPlayerPosition:getY(), lerp(SHOWER_FLIGHT_MIN_S, SHOWER_FLIGHT_MAX_S, math.random()))
+   for _ = 1, SHOWER.orbs do
+      local target_x = mPlayerPosition:getX() + (math.random() * 2.0 - 1.0) * SHOWER.spread_px
+      lobOrbAt(target_x, mPlayerPosition:getY(), lerp(SHOWER.flight_min_s, SHOWER.flight_max_s, math.random()))
    end
    playSample("splash.ogg", 0.6)
 end
@@ -877,7 +895,7 @@ local function updateBreach()
    if ((not mStruckThisAttack) and (mSpitsLeft > 0) and (mStateTime >= mNextSpit)) then
       spitShowerAtPlayer()
       mSpitsLeft = mSpitsLeft - 1
-      mNextSpit = mStateTime + SPIT_INTERVAL_S
+      mNextSpit = mStateTime + BREACH.spit_interval_s
    end
    return done
 end
@@ -979,7 +997,7 @@ local STATES = {
       update = updateHighJump,
       exit = exitArc,
       arc = true,
-      isLureOpen = function() return mStateTime >= (HIGH_STRIKE_FROM * mArcTime) end
+      isLureOpen = function() return mStateTime >= (HIGH.strike_from * mArcTime) end
    },
    breach = {
       enter = enterBreach,
@@ -988,7 +1006,7 @@ local STATES = {
       arc = true,
       bites = true,
       bites_with_jaws = true,
-      isLureOpen = function() return mIsChance and (mStateTime >= (BREACH_STRIKE_FROM * mArcTime)) end
+      isLureOpen = function() return mIsChance and (mStateTime >= (BREACH.strike_from * mArcTime)) end
    },
    furious_tell = {
       enter = enterFuriousTell,
@@ -1063,7 +1081,7 @@ local function moveToNextState()
 end
 
 local function isLureExposed()
-   if (mStruckThisAttack or (mFade < LURE_VULNERABLE_ALPHA)) then
+   if (mStruckThisAttack or (mFade < LURE.vulnerable_alpha)) then
       return false
    end
    local isLureOpen = STATES[mState].isLureOpen
@@ -1078,9 +1096,9 @@ local function bitePlayer()
       direction = mPlayerPosition:getX() - mHead:getX()
    end
    local sign = (direction >= 0) and 1 or -1
-   damage(BITE_DAMAGE, 0, 0)
-   knockBackPlayer(sign * BITE_KNOCK_BACK_X_M_S, -BITE_KNOCK_BACK_UP_M_S, BITE_KNOCK_BACK_S)
-   boom(0.0, 1.0, BITE_SHAKE)
+   damage(BITE.damage, 0, 0)
+   knockBackPlayer(sign * BITE.knock_back_x_m_s, -BITE.knock_back_up_m_s, BITE.knock_back_s)
+   boom(0.0, 1.0, BITE.shake)
 end
 
 -- a leap or a furious hop bites whoever its body touches while it is out of the water, a breach whoever its jaws
@@ -1091,17 +1109,17 @@ local function updateBite()
    -- the body never shoves the player: the bite is all the script's
    setActive(false)
    setDamage(0)
-   if ((not biting) or mBitThisAttack or (mFade < BITE_MIN_VISIBILITY)) then
+   if ((not biting) or mBitThisAttack or (mFade < BITE.min_visibility)) then
       return
    end
    -- ducking always lets an arc pass
    if ((not state.bites_with_jaws) and isPlayerCrouching()) then
       return
    end
-   local centre_x, centre_y, width, height = mHead:getX(), mHead:getY(), BITE_REACH_W_PX, BITE_REACH_H_PX
+   local centre_x, centre_y, width, height = mHead:getX(), mHead:getY(), BITE.reach_w_px, BITE.reach_h_px
    if (state.bites_with_jaws) then
       centre_x, centre_y = mouthPosition()
-      width, height = JAW_BITE_PX, JAW_BITE_PX
+      width, height = BITE.jaw_px, BITE.jaw_px
    end
    if (intersectsWithPlayer(centre_x - width / 2, centre_y - height / 2, width, height)) then
       bitePlayer()
@@ -1125,37 +1143,37 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- drawing
 local function lureAlpha()
-   local wave = 0.5 + 0.5 * math.sin(mElapsed * LURE_PULSE_HZ * 2.0 * math.pi)
-   local top = 1.0 - LURE_DIM_PER_HIT * mPhaseHits
-   local glow = lerp(LURE_PULSE_LOW * top, top, wave)
+   local wave = 0.5 + 0.5 * math.sin(mElapsed * LURE.pulse_hz * 2.0 * math.pi)
+   local top = 1.0 - LURE.dim_per_hit * mPhaseHits
+   local glow = lerp(LURE.pulse_low * top, top, wave)
    local since = mElapsed - mStruckAt
-   if (since < LURE_OUT_S) then
+   if (since < LURE.out_s) then
       return 0.0
    end
-   if (since < (LURE_OUT_S + LURE_FLICKER_S)) then
+   if (since < (LURE.out_s + LURE.flicker_s)) then
       -- on and off at random, more often on as it recovers
-      local recovered = (since - LURE_OUT_S) / LURE_FLICKER_S
-      local slot = math.floor(since * LURE_FLICKER_HZ)
-      return ((((slot * 7919) % 13) / 13.0) < recovered) and (glow * LURE_STRUCK_ALPHA) or 0.0
+      local recovered = (since - LURE.out_s) / LURE.flicker_s
+      local slot = math.floor(since * LURE.flicker_hz)
+      return ((((slot * 7919) % 13) / 13.0) < recovered) and (glow * LURE.struck_alpha) or 0.0
    end
    -- struck, or a breach that is no chance: dim
    local is_dim = mStruckThisAttack or ((mState == "breach") and (not mIsChance))
-   return is_dim and (glow * LURE_STRUCK_ALPHA) or glow
+   return is_dim and (glow * LURE.struck_alpha) or glow
 end
 
 -- under the water it is hidden, fading in as it rises to the surface
 local function waterFade(y)
-   return 1.0 - clamp((y - surfaceY()) / UNDERWATER_FADE_PX, 0.0, 1.0)
+   return 1.0 - clamp((y - surfaceY()) / FADE.underwater_px, 0.0, 1.0)
 end
 
 -- out of the water it fades in; on every arc it fades out over the last part of the path, wherever that ends
 local function updateFade(dt)
    local target = mVisible and waterFade(mHead:getY()) or 0.0
-   local fade = mFade + clamp(target - mFade, -FADE_PER_S * dt, FADE_PER_S * dt)
+   local fade = mFade + clamp(target - mFade, -FADE.per_s * dt, FADE.per_s * dt)
    local state = STATES[mState]
    if (state.arc and (mArcTime > 0)) then
       local t = mStateTime / mArcTime
-      fade = math.min(fade, clamp((1.0 - t) / ARC_FADE_SHARE, 0.0, 1.0))
+      fade = math.min(fade, clamp((1.0 - t) / FADE.arc_share, 0.0, 1.0))
    end
    mFade = fade
 end
@@ -1170,7 +1188,7 @@ function drawBones(left)
    setSpriteColor(GREY_SPRITE, 255, 255, 255, 0)
    setSpriteColor(FISH_SPRITE, 255, 255, 255, 0)
    setSpriteColor(BULB_SPRITE, 255, 255, 255, 0)
-   setLightColor(mLight, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], 0)
+   setLightColor(mLight, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], 0)
    local sunk = clamp((mHead:getY() - surfaceY()) / BONES.floor_depth_px, 0.0, 1.0)
    local rect = frames[BONES.frames[1 + math.floor(sunk * (#BONES.frames - 1) + 0.5)]]
    updateSpriteRect(BONES_SPRITE, rect.x, rect.y, rect.w, rect.h)
@@ -1208,8 +1226,8 @@ local function drawAngler()
 
    -- the bulb at the lure's end, turned with the fish
    local a = math.rad(angle)
-   local bulb_x = LURE_OFFSET_X_PX * math.cos(a) + LURE_OFFSET_Y_PX * math.sin(a)
-   local bulb_y = -LURE_OFFSET_X_PX * math.sin(a) + LURE_OFFSET_Y_PX * math.cos(a)
+   local bulb_x = LURE.offset_x_px * math.cos(a) + LURE.offset_y_px * math.sin(a)
+   local bulb_y = -LURE.offset_x_px * math.sin(a) + LURE.offset_y_px * math.cos(a)
    if (left) then
       bulb_x = -bulb_x
    end
@@ -1221,8 +1239,8 @@ local function drawAngler()
    setSpriteOffset(BULB_SPRITE, round(bulb_x), round(bulb_y))
    setSpriteColor(BULB_SPRITE, 255, 255, 255, round(255 * glow))
    setLightOffset(mLight, bulb_x, bulb_y)
-   setLightColor(mLight, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], round(LIGHT_STRENGTH * glow))
-   setHitboxOffset(mLureHitbox, round(bulb_x - LURE_HITBOX_PX / 2), round(bulb_y - LURE_HITBOX_PX / 2))
+   setLightColor(mLight, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], round(LIGHT.strength * glow))
+   setHitboxOffset(mLureHitbox, round(bulb_x - LURE.hitbox_px / 2), round(bulb_y - LURE.hitbox_px / 2))
    setHitboxEnabled(mLureHitbox, isLureExposed())
    drawBones(left)
 end
@@ -1244,8 +1262,8 @@ local function updateWaterLine(dt)
    splashWater(mHead:getX(), surfaceY(), velocity_y * SURFACE_SPLASH_SHARE)
    playSample("splash.ogg", 0.8)
    if (under) then
-      spawnBubbles(mHead:getX(), surfaceY() + ENTRY_BUBBLE_DEPTH_PX, ENTRY_BUBBLES, ENTRY_BUBBLE_SPREAD_PX, ENTRY_BUBBLE_S)
-   elseif ((mState ~= "furious_spit") and (mState ~= "somersault") and (injuryShare() >= ANGRY_FROM_INJURY)) then
+      spawnBubbles(mHead:getX(), surfaceY() + WATER_ENTRY.bubble_depth_px, WATER_ENTRY.bubbles, WATER_ENTRY.bubble_spread_px, WATER_ENTRY.bubble_s)
+   elseif ((mState ~= "furious_spit") and (mState ~= "somersault") and (injuryShare() >= ANGER.from_injury)) then
       spitGuidedBurst()
    end
 end
@@ -1253,24 +1271,24 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function initialize()
-   addShapeCircle(HEAD_RADIUS_M, 0.0, 0.0)
-   addSample(CLANK_SAMPLE)
-   addSample(LURE_HIT_SAMPLE)
+   addShapeCircle(BODY.head_radius_m, 0.0, 0.0)
+   addSample(SAMPLES.clank)
+   addSample(SAMPLES.lure_hit)
    addSample("splash.ogg")
    addSample("underwater_bubbles.ogg")
-   setZ(ANGLER_Z)
+   setZ(BODY.z)
    addSprite()   -- sprite 0 (the grey fish) exists already; then the red fish over it, the bulb over both, the bones
    addSprite()
    addSprite()
    -- it spits glowing orbs, so they show in the dark
-   addWeapon(WeaponType["Gun"], 1, BITE_DAMAGE, SPIT_GRAVITY, SPIT_RADIUS_M)
-   updateProjectileAnimation(0, ORB_SPRITE, ORB_FRAME_PX, ORB_FRAME_PX, ORB_FRAME_PX / 2, ORB_FRAME_PX / 2,
-      ORB_FRAME_S, ORB_FRAME_COUNT, ORB_FRAME_COUNT, 0)
-   mLight = addLight(LIGHT_SIZE_PX, LIGHT_SIZE_PX, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], 0)
+   addWeapon(WeaponType["Gun"], 1, BITE.damage, LOBBED_ORB.gravity_scale, LOBBED_ORB.radius_m)
+   updateProjectileAnimation(0, ORB_LOOK.sprite, ORB_LOOK.frame_px, ORB_LOOK.frame_px, ORB_LOOK.frame_px / 2, ORB_LOOK.frame_px / 2,
+      ORB_LOOK.frame_s, ORB_LOOK.frame_count, ORB_LOOK.frame_count, 0)
+   mLight = addLight(LIGHT.size_px, LIGHT.size_px, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], 0)
    -- the lure first: a sword stroke reports the first hitbox it touches, and one that reaches the lure
    -- usually touches the body as well
-   mLureHitbox = addHitbox(0, 0, LURE_HITBOX_PX, LURE_HITBOX_PX)
-   mBodyHitbox = addHitbox(-BODY_HITBOX_W_PX / 2, -BODY_HITBOX_H_PX / 2, BODY_HITBOX_W_PX, BODY_HITBOX_H_PX)
+   mLureHitbox = addHitbox(0, 0, LURE.hitbox_px, LURE.hitbox_px)
+   mBodyHitbox = addHitbox(-BODY.hitbox_w_px / 2, -BODY.hitbox_h_px / 2, BODY.hitbox_w_px, BODY.hitbox_h_px)
 
    mHead = v2d.Vector2D(mStartPosition:getX(), surfaceY() + START_DEPTH_PX)
    setHittable(false, false)
@@ -1302,20 +1320,20 @@ function hit(damage, hitbox)
       return
    end
    if ((hitbox ~= mLureHitbox) or (not isLureExposed())) then
-      playSample(CLANK_SAMPLE, 0.7)
+      playSample(SAMPLES.clank, 0.7)
       return
    end
 
    flash()
    mStruckAt = mElapsed
-   boom(0.0, 1.0, HIT_SHAKE)
-   playSample(LURE_HIT_SAMPLE, 1.0)
+   boom(0.0, 1.0, SHAKE.hit)
+   playSample(SAMPLES.lure_hit, 1.0)
    mStruckThisAttack = true
    mIsFuriousRunDue = true
    setHitboxEnabled(mLureHitbox, false)
    mPhaseHits = mPhaseHits + 1
    if (mPhaseHits >= HITS_PER_PHASE) then
-      boom(0.0, 1.0, PHASE_SHAKE)
+      boom(0.0, 1.0, SHAKE.phase)
       mPhase = mPhase + 1
       mPhaseHits = 0
    end
