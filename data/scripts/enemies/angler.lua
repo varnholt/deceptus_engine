@@ -88,7 +88,7 @@ local MIN_APEX_PX = 56                -- above the surface, when no player is be
 -- a player on a ledge: it breaches straight up out of the outermost pool to their height and spits at them
 local BREACH_EDGE_INSET_PX = 30         -- it breaches this far into the pool from the edge nearest the player
 local BREACH_S = 1.6
-local BREACH_ABOVE_PLAYER_PX = 8      -- the breach tops out this far above the player's centre
+local BREACH_ABOVE_PLAYER_PX = 36     -- the breach tops out this far above the player's centre: its head clears theirs
 local BREACH_FACE_TILT_DEG = 20       -- facing the player, its head tilted towards them
 local SPIT_FROM = 0.4                 -- share of the breach: it spits around its top
 local SPIT_COUNT = 3
