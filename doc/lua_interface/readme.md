@@ -847,8 +847,7 @@ This will fire a weapon from a given position into a given direction.
 
 ## `useWeaponHoming`
 
-Fires a gun like `useWeapon`; for the free flight time the projectile is thrown and falls with its gravity, or, given
-a drag, glides out without gravity and slows down, so a burst spreads into a pattern and hovers. Then it hunts the
+Fires a gun like `useWeapon`; for the free flight time the projectile is thrown and falls with its gravity. Then it hunts the
 player like a rocket for the hunt time: without gravity, at a fixed speed, turning towards the player at most at the turn
 rate, so a player who keeps moving can outrun or outturn it. Then it flies straight on: a short hunt locks on once. It is
 gone at the end of its lifetime.
@@ -865,7 +864,6 @@ gone at the end of its lifetime.
 |8|float|turn rate (degrees per second)|
 |9|float|hunt time (seconds after the free flight), then it flies straight on|
 |10|float|lifetime (seconds after the shot)|
-|11|float|drag while it glides out without gravity (per second); 0 throws it, falling with its gravity|
 
 
 ## `updateSpriteRect`
