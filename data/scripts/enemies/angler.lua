@@ -70,7 +70,6 @@ local BITE_REACH_H_PX = 40
 -- a breach bites with its jaws only: a player at the very edge of the ledge is bitten and kicked back against the
 -- wall, one a step back, where the lure is struck from, is not
 local JAW_BITE_PX = 24
-local DUCK_CLEARANCE_PX = 26          -- ducking, the bite's lowest part passes over them, also where the arc dips 9 px
 local BITE_KNOCK_BACK_X_M_S = 3.5
 local BITE_KNOCK_BACK_UP_M_S = 3.0
 local BITE_KNOCK_BACK_S = 0.5         -- the player's own control is suspended this long
@@ -98,22 +97,23 @@ local EDGE_INSET_PX = 24              -- a breach's bubbles rise this far inside
 local LEAP_DEPTH_PX = 70              -- it starts and ends this far under the surface, already fast
 local LEAP_EDGE_INSET_PX = 30         -- this far inside the pools' far edges, at most half a pool
 -- a leap skims over the stone at head height: the bite reaches 8 px below a standing player's head (24 px above
--- their position), so standing they are bitten; ducking takes their head DUCK_CLEARANCE_PX lower and lets it pass
+-- their position), so standing they are bitten; a ducking player is never bitten by a leap or a hop
 local APEX_ABOVE_PLAYER_PX = 36
 local MIN_APEX_PX = 56                -- above the surface, when no player is between the pools
 -- a player on a ledge: it breaches straight up out of the outermost pool to their height and spits at them
 local BREACH_EDGE_INSET_PX = 30         -- it breaches this far into the pool from the edge nearest the player
-local BREACH_S = 1.6
-local BREACH_ABOVE_PLAYER_PX = 36     -- the breach tops out this far above the player's centre: its head clears theirs
+local BREACH_S = 1.9
+local BREACH_ABOVE_PLAYER_PX = 100    -- the breach tops out high above the player, so its showers rain down on the ledge
 local BREACH_FACE_TILT_DEG = 20       -- facing the player, its head tilted towards them
-local SPIT_FROM = 0.1                 -- share of the breach: it spits on the way up, so the orbs land before the lure opens
+local SPIT_FROM = 0.42                -- share of the breach: it spits near its top
 local BREACH_STRIKE_FROM = 0.5        -- the lure can be struck from this share of the breach on: on the way down
 local SPIT_COUNT = 3                  -- showers per breach
 local SPIT_INTERVAL_S = 0.1
 local SHOWER_ORBS = 12                -- a shower: this many orbs at once, lobbed all around where the player stands
-local SHOWER_SPREAD_PX = 40
+local SHOWER_SPREAD_PX = 18          -- tight: standing still is hit, a step aside dodges it
 local SHOWER_FLIGHT_MIN_S = 0.35
 local SHOWER_FLIGHT_MAX_S = 0.6
+local LOBBED_ORB_LIFETIME_S = 4.0     -- a lobbed orb that hits nothing is gone after this long
 -- every orb is lobbed to land on the player's centre after this long, where they are when it is spat
 local SPIT_GRAVITY = 0.5
 local SPIT_RADIUS_M = 0.1
@@ -141,8 +141,8 @@ local FURIOUS_SHAKE = 0.3
 local FURIOUS_HOP_S = 1.2               -- about a leap's pace: the rage is in the hops following each other without a pause
 local FURIOUS_MIN_APEX_PX = 88        -- above the surface, when no player is between the pools: clears the stones
 -- struck from a ledge, a run would miss the player: it rises out of the pool by the ledge instead and flings a
--- storm of orbs in all directions; they fly and fall apart, then hunt the player until they burn out, slower than the
--- player walks (2.5 m/s) and jumps (2.4 m/s)
+-- storm of orbs in all directions; they fly and fall apart, then each locks on to the player for a moment and streaks
+-- on: there is always a way out, keep moving and they pass behind
 local FURIOUS_SPIT_S = 2.4
 local FURIOUS_SPIT_ABOVE_PLAYER_PX = 64
 local FURIOUS_SPIT_FROM = 0.25        -- share of the rise: it starts spitting on the way up
@@ -153,16 +153,16 @@ local FURIOUS_SPIT_TO_DEG = 200
 local FURIOUS_SPIT_FREE_MIN_S = 0.7   -- they fly apart this long before they hunt
 local FURIOUS_SPIT_FREE_MAX_S = 1.0
 -- thrown (no drag): they fly and fall with their gravity until the hunt
-local LEDGE_RAGE_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 1.6, turn_rate_deg_s = 110, hunt_s = 5.0,
+local LEDGE_RAGE_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 2.2, turn_rate_deg_s = 400, hunt_s = 0.45,
    lifetime_s = 5.0}
 -- hurt, it bursts orbs at the top of every leap, high jump and furious hop: thrown out in all directions like the
--- ledge storm, they fly and fall apart and then hunt the player, never standing still
+-- ledge storm, they fly and fall apart, lock on for a moment and streak on, never standing still
 local APEX_BURST_COUNTS = {0, 12, 24}  -- per phase
 local APEX_FROM_DEG = -15
 local APEX_TO_DEG = 195
 local APEX_FREE_MIN_S = 0.5
 local APEX_FREE_MAX_S = 0.8
-local APEX_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 1.7, turn_rate_deg_s = 130, hunt_s = 3.0, lifetime_s = 3.5}
+local APEX_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 2.2, turn_rate_deg_s = 400, hunt_s = 0.45, lifetime_s = 4.0}
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -721,7 +721,10 @@ local function lobOrbAt(target_x, target_y, flight_s)
    local gravity = WORLD_GRAVITY_M_S2 * SPIT_GRAVITY
    local velocity_x = dx_m / flight_s
    local velocity_y = dy_m / flight_s - 0.5 * gravity * flight_s
-   useWeapon(0, mouth_x, mouth_y, velocity_x * SPIT_MASS_KG, velocity_y * SPIT_MASS_KG)
+   -- through the homing call, never hunting: useWeapon fires at most one shot per millisecond, so a shower of orbs
+   -- in one frame would be a single orb
+   useWeaponHoming(0, mouth_x, mouth_y, velocity_x * SPIT_MASS_KG, velocity_y * SPIT_MASS_KG, LOBBED_ORB_LIFETIME_S,
+      0, 0, 0, LOBBED_ORB_LIFETIME_S, 0)
 end
 
 -- a shower of orbs lobbed all around where the player stands, each landing at its own time
@@ -901,20 +904,20 @@ end
 local function updateBite()
    local state = STATES[mState]
    local biting = (state.bites == true)
-   setActive(biting)
+   -- the body never shoves the player: the bite is all the script's
+   setActive(false)
    setDamage(0)
    if ((not biting) or mBitThisAttack or (mFade < BITE_MIN_VISIBILITY)) then
+      return
+   end
+   -- ducking always lets an arc pass
+   if ((not state.bites_with_jaws) and isPlayerCrouching()) then
       return
    end
    local centre_x, centre_y, width, height = mHead:getX(), mHead:getY(), BITE_REACH_W_PX, BITE_REACH_H_PX
    if (state.bites_with_jaws) then
       centre_x, centre_y = mouthPosition()
       width, height = JAW_BITE_PX, JAW_BITE_PX
-   end
-   if (isPlayerCrouching()) then
-      -- ducking: the bite's lowest part passes over them
-      height = math.max(0, height - DUCK_CLEARANCE_PX)
-      centre_y = centre_y - DUCK_CLEARANCE_PX / 2
    end
    if (intersectsWithPlayer(centre_x - width / 2, centre_y - height / 2, width, height)) then
       bitePlayer()
