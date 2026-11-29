@@ -1457,13 +1457,14 @@ int32_t addWeapon(lua_State* state)
  *    param 6: free flight time in seconds
  *    param 7: hunting speed in meters per second
  *    param 8: turn rate in degrees per second
- *    param 9: lifetime in seconds
+ *    param 9: hunt time in seconds after the free flight, then it flies straight on
+ *    param 10: lifetime in seconds
  * @return error code
  */
 int32_t useWeaponHoming(lua_State* state)
 {
    const auto argc = lua_gettop(state);
-   if (argc != 9)
+   if (argc != 10)
    {
       return 0;
    }
@@ -1482,7 +1483,8 @@ int32_t useWeaponHoming(lua_State* state)
    homing._free_flight_s = static_cast<float>(lua_tonumber(state, 6));
    homing._speed_m_s = static_cast<float>(lua_tonumber(state, 7));
    homing._turn_rate_rad_s = static_cast<float>(lua_tonumber(state, 8)) * b2_pi / 180.0f;
-   homing._lifetime_s = static_cast<float>(lua_tonumber(state, 9));
+   homing._hunt_s = static_cast<float>(lua_tonumber(state, 9));
+   homing._lifetime_s = static_cast<float>(lua_tonumber(state, 10));
    node->useWeaponHoming(index, from, impulse, homing);
 
    return 0;
