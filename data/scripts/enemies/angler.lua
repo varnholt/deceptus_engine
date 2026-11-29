@@ -744,10 +744,18 @@ local function updateBite()
    end
 end
 
+-- die() destroys the fish's body: nothing may touch it afterwards
+local function isDead()
+   return mState == "dead"
+end
+
 local function updateFight(dt)
    mStateTime = mStateTime + dt
    if (STATES[mState].update(dt)) then
       moveToNextState()
+   end
+   if (isDead()) then
+      return
    end
    updateBite()
 end
@@ -887,6 +895,9 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function update(dt)
+   if (isDead()) then
+      return
+   end
    if (#mPools == 0) then
       -- the properties arrive after initialize
       parsePools()
@@ -894,6 +905,9 @@ function update(dt)
    mElapsed = mElapsed + dt
    mPreviousHead = mHead
    updateFight(dt)
+   if (isDead()) then
+      return
+   end
    updateWaterLine(dt)
    updateFade(dt)
    setTransform(mHead:getX(), mHead:getY(), 0.0)
@@ -903,6 +917,9 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function hit(damage, hitbox)
+   if (isDead()) then
+      return
+   end
    if ((hitbox ~= mLureHitbox) or (not isLureExposed())) then
       playSample(CLANK_SAMPLE, 0.7)
       return
