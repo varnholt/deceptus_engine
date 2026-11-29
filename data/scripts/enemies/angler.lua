@@ -80,9 +80,9 @@ local BITE_MIN_VISIBILITY = 0.5       -- it bites only once it is this far out o
 local SURFACE_SPLASH_SHARE = 0.25
 -- high_every: every this many attacks is a high jump, high_s long
 local PHASES = {
-   {leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4},
-   {leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2},
-   {leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0},  -- leaps straight back once
+   {leap_s = 1.8, high_every = 3, high_s = 2.4},
+   {leap_s = 1.5, high_every = 2, high_s = 2.2},
+   {leap_s = 1.3, high_every = 2, high_s = 2.0},
 }
 -- the more it is hurt, the sooner it comes back: the lurk between attacks and the warning bubbles shrink with every
 -- hit, from unhurt to its last hit; the warning never gets too short to read
@@ -91,7 +91,6 @@ local LURK_LAST_HIT_S = 0.4
 local TELL_UNHURT_S = 1.4
 local TELL_LAST_HIT_S = 0.7
 local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
-local EDGE_INSET_PX = 24              -- a breach's bubbles rise this far inside its pool's edges
 -- a leap leaves and enters the water almost straight up and down, out of the far half of each pool: the fish is
 -- about as wide as a pool, and a slanted take-off would drag its body over the stone next to it
 local LEAP_DEPTH_PX = 70              -- it starts and ends this far under the surface, already fast
@@ -148,21 +147,19 @@ local FURIOUS_SPIT_ABOVE_PLAYER_PX = 64
 local FURIOUS_SPIT_FROM = 0.25        -- share of the rise: it starts spitting on the way up
 local FURIOUS_SPIT_COUNT = 80
 local FURIOUS_SPIT_DURATION_S = 1.0   -- all of them within this time, several per frame
-local FURIOUS_SPIT_FROM_DEG = -20     -- the directions: at random, all upwards and a little below level on both sides
-local FURIOUS_SPIT_TO_DEG = 200
-local FURIOUS_SPIT_FREE_MIN_S = 0.7   -- they fly apart this long before they hunt
-local FURIOUS_SPIT_FREE_MAX_S = 1.0
--- thrown (no drag): they fly and fall with their gravity until the hunt
-local LEDGE_RAGE_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 2.2, turn_rate_deg_s = 400, hunt_s = 0.45,
-   lifetime_s = 5.0}
--- hurt, it bursts orbs at the top of every leap, high jump and furious hop: thrown out in all directions like the
--- ledge storm, they fly and fall apart, lock on for a moment and streak on, never standing still
+-- hurt, it throws such orbs at the top of every leap, high jump and furious hop as well, all at once
 local APEX_BURST_COUNTS = {0, 12, 24}  -- per phase
-local APEX_FROM_DEG = -15
-local APEX_TO_DEG = 195
-local APEX_FREE_MIN_S = 0.5
-local APEX_FREE_MAX_S = 0.8
-local APEX_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 2.2, turn_rate_deg_s = 400, hunt_s = 0.45, lifetime_s = 4.0}
+-- every orb: thrown out in a random direction (all upwards and a little below level), flying and falling apart for a
+-- moment, then it locks on to the player and streaks on: a player who keeps moving lets it pass behind
+local ORB_FROM_DEG = -20
+local ORB_TO_DEG = 200
+local ORB_LAUNCH_M_S = 4.5
+local ORB_FREE_MIN_S = 0.5
+local ORB_FREE_MAX_S = 1.0
+local ORB_SPEED_M_S = 2.2
+local ORB_TURN_RATE_DEG_S = 400
+local ORB_HUNT_S = 0.45
+local ORB_LIFETIME_S = 4.5
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -227,7 +224,6 @@ mPoolsText = nil
 mWidthPx = 0
 mPhase = 1
 mPhaseHits = 0
-mLeapsLeft = 0
 mAttack = "leap"                      -- the coming attack: leap, high_jump or breach
 mAttacksSinceChance = 0
 mIsChance = false                     -- the coming attack is a chance to strike: a high jump or a near breach
@@ -360,18 +356,15 @@ local function leapPoints(from, to)
    return a.right - inset_a, b.left + inset_b
 end
 
--- a breach leaves its pool at the side away from the ledge and comes back in at the side nearest it
-local function breachPoints(pool)
-   local p = mPools[pool]
-   if (mPlayerPosition:getX() < p.left) then
-      return p.right - EDGE_INSET_PX, p.left + EDGE_INSET_PX
-   end
-   return p.left + EDGE_INSET_PX, p.right - EDGE_INSET_PX
+-- a breach rises straight up out of the pool by the ledge, close to it
+local function breachX()
+   local pool = mPools[mFromPool]
+   return (mPlayerPosition:getX() < pool.left) and (pool.left + BREACH_EDGE_INSET_PX) or (pool.right - BREACH_EDGE_INSET_PX)
 end
 
 local function takeOffPoints()
    if (mAttack == "breach") then
-      return breachPoints(mFromPool)
+      return breachX(), breachX()
    end
    return leapPoints(mFromPool, mToPool)
 end
@@ -428,20 +421,15 @@ local function followArc()
    return mStateTime >= mArcTime
 end
 
--- a parabola from the head's position to (to_x, to_y) bending through (control_x, control_y), as a cubic curve
-local function setParabolaTo(control_x, control_y, to_x, to_y)
-   local from_x, from_y = mHead:getX(), mHead:getY()
+-- a parabola from (from_x, from_y) to (to_x, to_y) whose top lies at top_y, as a cubic curve: a parabola is halfway
+-- at (start + 2 control + end) / 4, and its cubic controls lie 2/3 of the way to the control
+local function setArc(from_x, from_y, to_x, to_y, top_y, duration_s)
+   local control_x, control_y = (from_x + to_x) / 2, 2.0 * top_y - (from_y + to_y) / 2
+   mHead = v2d.Vector2D(from_x, from_y)
    mMoveFrom = v2d.Vector2D(from_x, from_y)
    mMoveTo = v2d.Vector2D(to_x, to_y)
    mMoveControl1 = v2d.Vector2D(from_x + 2.0 * (control_x - from_x) / 3.0, from_y + 2.0 * (control_y - from_y) / 3.0)
    mMoveControl2 = v2d.Vector2D(to_x + 2.0 * (control_x - to_x) / 3.0, to_y + 2.0 * (control_y - to_y) / 3.0)
-end
-
--- a parabola from (from_x, from_y) to (to_x, to_y) whose top lies at top_y: a parabola is halfway at
--- (start + 2 control + end) / 4
-local function setArc(from_x, from_y, to_x, to_y, top_y, duration_s)
-   mHead = v2d.Vector2D(from_x, from_y)
-   setParabolaTo((from_x + to_x) / 2, 2.0 * top_y - (from_y + to_y) / 2, to_x, to_y)
    mArcTime = duration_s
 end
 
@@ -474,10 +462,6 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 -- the states' work
-local function enterLurk()
-   mLeapsLeft = phase().leaps
-end
-
 -- how hurt it is, 0 (unhurt, grey) .. 1 (its last hit, full red)
 local function injuryShare()
    local hits = (math.min(mPhase, #PHASES + 1) - 1) * HITS_PER_PHASE + mPhaseHits
@@ -554,8 +538,7 @@ end
 
 -- straight up out of the pool by the ledge, close to it, above_player_px over the player, and back in
 local function riseByLedge(above_player_px, duration_s)
-   local pool = mPools[mFromPool]
-   local x = (mPlayerPosition:getX() < pool.left) and (pool.left + BREACH_EDGE_INSET_PX) or (pool.right - BREACH_EDGE_INSET_PX)
+   local x = breachX()
    local start_y = surfaceY() + START_DEPTH_PX
    local top_y = math.min(surfaceY() - MIN_APEX_PX, mPlayerPosition:getY() - above_player_px)
    setArc(x, start_y, x, start_y, top_y, duration_s)
@@ -635,24 +618,21 @@ local function enterFuriousSpit()
    mNextSpit = FURIOUS_SPIT_FROM * FURIOUS_SPIT_S
 end
 
--- an orb gliding out at angle_deg (counter-clockwise, 0 is right); after free_flight_s it hunts the player as the
--- kind says
-local function spitHomingOrb(kind, angle_deg, free_flight_s)
+-- an orb thrown out in a random direction; it locks on to the player after its own short free flight
+local function spitHomingOrb()
    local mouth_x, mouth_y = mouthPosition()
-   local angle = math.rad(angle_deg)
-   local impulse_x = math.cos(angle) * kind.launch_m_s * SPIT_MASS_KG
-   local impulse_y = -math.sin(angle) * kind.launch_m_s * SPIT_MASS_KG
-   useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, free_flight_s, kind.speed_m_s, kind.turn_rate_deg_s,
-      kind.hunt_s, kind.lifetime_s, kind.drag)
+   local angle = math.rad(lerp(ORB_FROM_DEG, ORB_TO_DEG, math.random()))
+   local impulse_x = math.cos(angle) * ORB_LAUNCH_M_S * SPIT_MASS_KG
+   local impulse_y = -math.sin(angle) * ORB_LAUNCH_M_S * SPIT_MASS_KG
+   useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, lerp(ORB_FREE_MIN_S, ORB_FREE_MAX_S, math.random()),
+      ORB_SPEED_M_S, ORB_TURN_RATE_DEG_S, ORB_HUNT_S, ORB_LIFETIME_S)
 end
 
--- all at once, one splash for the whole burst
--- an even fan, all at once, one splash for the whole burst
--- thrown out at once in random directions, one splash for the whole burst
-local function spitHomingBurst(count, kind)
+-- all at once, one splash for the whole burst: a sound per orb would take every free sound slot
+local function spitHomingBurst(count)
    playSample("splash.ogg", 0.8)
    for _ = 1, count do
-      spitHomingOrb(kind, lerp(APEX_FROM_DEG, APEX_TO_DEG, math.random()), lerp(APEX_FREE_MIN_S, APEX_FREE_MAX_S, math.random()))
+      spitHomingOrb()
    end
 end
 
@@ -660,13 +640,11 @@ local function updateFuriousSpit()
    local done = followArc()
    facePlayerFromPool()
    while ((mSpitsLeft > 0) and (mStateTime >= mNextSpit)) do
-      -- one splash for the whole burst: a sound per orb would take every free sound slot
+      -- one splash for the whole storm: a sound per orb would take every free sound slot
       if (mSpitsLeft == FURIOUS_SPIT_COUNT) then
          playSample("splash.ogg", 0.8)
       end
-      -- the storm: each orb off in a random direction, flying apart for its own time before it hunts
-      spitHomingOrb(LEDGE_RAGE_ORB, lerp(FURIOUS_SPIT_FROM_DEG, FURIOUS_SPIT_TO_DEG, math.random()),
-         lerp(FURIOUS_SPIT_FREE_MIN_S, FURIOUS_SPIT_FREE_MAX_S, math.random()))
+      spitHomingOrb()
       mSpitsLeft = mSpitsLeft - 1
       mNextSpit = mNextSpit + FURIOUS_SPIT_DURATION_S / FURIOUS_SPIT_COUNT
    end
@@ -724,7 +702,7 @@ local function lobOrbAt(target_x, target_y, flight_s)
    -- through the homing call, never hunting: useWeapon fires at most one shot per millisecond, so a shower of orbs
    -- in one frame would be a single orb
    useWeaponHoming(0, mouth_x, mouth_y, velocity_x * SPIT_MASS_KG, velocity_y * SPIT_MASS_KG, LOBBED_ORB_LIFETIME_S,
-      0, 0, 0, LOBBED_ORB_LIFETIME_S, 0)
+      0, 0, 0, LOBBED_ORB_LIFETIME_S)
 end
 
 -- a shower of orbs lobbed all around where the player stands, each landing at its own time
@@ -756,10 +734,6 @@ local function exitArc()
    mFromPool = mToPool
 end
 
-local function returnTrue()
-   return true
-end
-
 local function returnFalse()
    return false
 end
@@ -774,7 +748,6 @@ end
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
    lurk = {
-      enter = enterLurk,
       update = function() return mStateTime >= lurkTime() end
    },
    tell = {
@@ -854,12 +827,6 @@ local function chooseNextState()
       if (mIsFuriousRunDue and (#mPools > 1)) then
          return "furious_tell"
       end
-      -- a late phase leaps straight on, from the pool it is in, over the player wherever they are now
-      if (mLeapsLeft > 1) then
-         mLeapsLeft = mLeapsLeft - 1
-         chooseAttackAndPools()
-         return "leap"
-      end
       return "lurk"
    end
    return "dead"
@@ -937,7 +904,7 @@ local function updateApexBurst()
    end
    if (mStateTime >= (mArcTime / 2)) then
       mBurstThisAttack = true
-      spitHomingBurst(count, APEX_ORB)
+      spitHomingBurst(count)
    end
 end
 
@@ -1079,7 +1046,6 @@ function initialize()
    setActive(false)
    mState = "lurk"
    mStateTime = 0
-   enterLurk()
 end
 
 
@@ -1127,9 +1093,6 @@ function hit(damage, hitbox)
       boom(0.0, 1.0, PHASE_SHAKE)
       mPhase = mPhase + 1
       mPhaseHits = 0
-      if (mPhase <= #PHASES) then
-         mLeapsLeft = phase().leaps
-      end
    end
 end
 
