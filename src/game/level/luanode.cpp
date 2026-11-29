@@ -216,6 +216,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "intersectsWithPlayer", LuaNodeCallbacks::intersectsWithPlayer);
    lua_register(_lua_state, "isPhsyicsPathClear", LuaNodeCallbacks::isPhsyicsPathClear);
    lua_register(_lua_state, "isPlayerDead", LuaNodeCallbacks::isPlayerDead);
+   lua_register(_lua_state, "isPlayerCrouching", LuaNodeCallbacks::isPlayerCrouching);
    lua_register(_lua_state, "knockBackPlayer", LuaNodeCallbacks::knockBackPlayer);
    lua_register(_lua_state, "log", LuaNodeCallbacks::debug);
    lua_register(_lua_state, "makeDynamic", LuaNodeCallbacks::makeDynamic);
@@ -1452,6 +1453,12 @@ bool LuaNode::checkPlayerDead() const
 {
    const auto player = PlayerRegistry::getFirst();
    return player ? player->isDead() : false;
+}
+
+bool LuaNode::checkPlayerCrouching() const
+{
+   const auto player = PlayerRegistry::getFirst();
+   return player ? player->getBend().isCrouching() : false;
 }
 
 bool LuaNode::isPhysicsPathClear(int32_t x0, int32_t y0, int32_t x1, int32_t y1) const

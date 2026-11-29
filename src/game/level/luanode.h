@@ -379,6 +379,10 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \return true when player death state is active.
    bool checkPlayerDead() const;
 
+   /// \brief checks whether the player is bending down.
+   /// \return true while the player ducks.
+   bool checkPlayerCrouching() const;
+
    /// \brief checks occupancy grid collision along a line segment.
    /// \param x0 start x in physics-grid coordinates.
    /// \param y0 start y in physics-grid coordinates.

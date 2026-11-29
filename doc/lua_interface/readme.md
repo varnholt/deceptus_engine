@@ -507,6 +507,11 @@ Use `queryRayCast` instead.
 |Return|bool|Returns `true` on collision|
 
 
+## `isPlayerCrouching`
+
+Returns `true` while the player is bending down, e.g. to let an enemy pass over them.
+
+
 ## `knockBackPlayer`
 
 Throws the player with a velocity. Their own movement control is suspended for the given time, as it would otherwise

@@ -430,6 +430,25 @@ int32_t isPlayerDead(lua_State* state)
 }
 
 /**
+ * @brief isPlayerCrouching check whether the player is bending down
+ * @param state lua state
+ *    return true while the player ducks
+ * @return 1
+ */
+int32_t isPlayerCrouching(lua_State* state)
+{
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      lua_pushboolean(state, false);
+      return 1;
+   }
+
+   lua_pushboolean(state, node->checkPlayerCrouching());
+   return 1;
+}
+
+/**
  * @brief queryAABB do an aabb query
  * @param state lua state
  *    param 1: aabb x1
