@@ -120,6 +120,11 @@ void Gun::useHoming(const std::shared_ptr<b2World>& world, const b2Vec2& pos, co
 {
    use(world, pos, dir);
    _projectiles.back()->setHoming(homing);
+
+   // it glides out and slows down to a hover, a pattern rather than a throw
+   auto* body = _projectiles.back()->getBody();
+   body->SetGravityScale(0.0f);
+   body->SetLinearDamping(homing._free_flight_drag);
 }
 
 int32_t Gun::getUseIntervalMs() const

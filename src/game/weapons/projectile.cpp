@@ -266,7 +266,7 @@ void Projectile::homeOnPlayer(const sf::Time& dt)
    }
 
    // after the hunt it flies straight on: a short hunt locks on once, and a player who keeps moving lets it pass
-   _body->SetGravityScale(0.0f);
+   _body->SetLinearDamping(0.0f);
    if (elapsed_s >= (homing._free_flight_s + homing._hunt_s))
    {
       return;

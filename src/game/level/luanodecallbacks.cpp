@@ -1473,17 +1473,18 @@ int32_t addWeapon(lua_State* state)
  *    param 3: y position where the shot comes from (px)
  *    param 4: impulse x
  *    param 5: impulse y
- *    param 6: free flight time in seconds
+ *    param 6: free flight time in seconds, gliding out without gravity
  *    param 7: hunting speed in meters per second
  *    param 8: turn rate in degrees per second
  *    param 9: hunt time in seconds after the free flight, then it flies straight on
  *    param 10: lifetime in seconds
+ *    param 11: drag while it glides out, per second
  * @return error code
  */
 int32_t useWeaponHoming(lua_State* state)
 {
    const auto argc = lua_gettop(state);
-   if (argc != 10)
+   if (argc != 11)
    {
       return 0;
    }
@@ -1504,6 +1505,7 @@ int32_t useWeaponHoming(lua_State* state)
    homing._turn_rate_rad_s = static_cast<float>(lua_tonumber(state, 8)) * b2_pi / 180.0f;
    homing._hunt_s = static_cast<float>(lua_tonumber(state, 9));
    homing._lifetime_s = static_cast<float>(lua_tonumber(state, 10));
+   homing._free_flight_drag = static_cast<float>(lua_tonumber(state, 11));
    node->useWeaponHoming(index, from, impulse, homing);
 
    return 0;

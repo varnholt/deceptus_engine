@@ -20,7 +20,8 @@ class b2Body;
 ///        on until it burns out.
 struct ProjectileHoming
 {
-   float _free_flight_s = 0.0f;    //!< it flies freely, with its gravity, this long after it was fired
+   float _free_flight_s = 0.0f;    //!< it glides out, without gravity, this long after it was fired
+   float _free_flight_drag = 0.0f; //!< slowing it down while it glides out, per second (box2d linear damping)
    float _speed_m_s = 0.0f;        //!< then it flies at this speed, without gravity, towards the player
    float _turn_rate_rad_s = 0.0f;  //!< turning towards the player at most this fast
    float _hunt_s = 0.0f;           //!< it turns this long after its free flight, then flies straight on
