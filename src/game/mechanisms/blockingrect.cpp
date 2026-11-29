@@ -18,6 +18,7 @@ static constexpr std::array blocking_rect_properties{
    PropertyInfo{.name = "texture_offset_y_px", .type = "int", .default_value = int32_t{0}},
    PropertyInfo{.name = "collapse_layers", .type = "string", .default_value = std::string_view{}},
    PropertyInfo{.name = "collapse_extend_up_px", .type = "int", .default_value = int32_t{0}},
+   PropertyInfo{.name = "casts_shadow", .type = "bool", .default_value = true},
 };
 static constexpr MechanismSchema blocking_rect_schema{
    .type_name = "BlockingRect",
@@ -89,6 +90,12 @@ void BlockingRect::setup(const GameDeserializeData& data)
          _texture_offset_y_px = static_cast<float>(offset_it->second->_value_int.value_or(0));
       }
 
+      const auto casts_shadow_it = data._tmx_object->_properties->_map.find("casts_shadow");
+      if (casts_shadow_it != data._tmx_object->_properties->_map.end())
+      {
+         _casts_shadow = casts_shadow_it->second->_value_bool.value_or(true);
+      }
+
       const auto collapse_it = data._tmx_object->_properties->_map.find("collapse_when_disabled");
       if (collapse_it != data._tmx_object->_properties->_map.end())
       {
@@ -158,6 +165,12 @@ void BlockingRect::setup(const GameDeserializeData& data)
    b2FixtureDef boundaryFixtureDef;
    boundaryFixtureDef.shape = &_shape_bounds;
    boundaryFixtureDef.density = 1.0f;
+
+   // CategoryNoCastShadow is in no collision mask and only the light system reads it, so collisions stay the same
+   if (!_casts_shadow)
+   {
+      boundaryFixtureDef.filter.categoryBits = CategoryBoundary | CategoryNoCastShadow;
+   }
 
    _body->CreateFixture(&boundaryFixtureDef);
    _body->SetEnabled(isEnabled());

@@ -71,6 +71,7 @@ private:
    float _texture_offset_y_px{0.0f};  //!< draws the texture above the rectangle, e.g. for grass that sticks out of the ground
 
    // collapsing
+   bool _casts_shadow{true};                                   //!< a barrier under water must not block the light
    bool _collapse_when_disabled{false};                        //!< disabling the rectangle once it has been seen lets its texture fall away
    bool _drawn{false};                                         //!< whether the rectangle has been drawn at least once
    TextureCollapse _collapse;                                  //!< the pieces the texture breaks into once the rectangle is disabled
