@@ -28,6 +28,9 @@
 --
 -- Level object: a rectangle whose top edge lies on the water surface, over the pools and what is between them.
 --   pools   the pools' x ranges in level pixels, "x0-x1,x0-x1,..." (default: the rectangle is one pool)
+--   drop    optional: the name of an extra (spawn_required) that appears above its bones once they lie still
+-- The level script can write the property beaten = "true" (writeLuaNodeProperty) while the fish is still dormant: it
+-- was beaten on an earlier visit, so it stays gone and never wakes.
 --
 -- Sprites come from enemy_angler.png (tools/pixelart, assets/catacombs/angler.json): the fish facing right with its
 -- jaw closed or open, red and in grey, its bulb dark, and the lit bulb on its own. The engine turns the fish along its
@@ -238,6 +241,12 @@ local BONES = {
    shake = 0.8,
    frames = {"bones_p0000", "bones_loose1", "bones_loose2", "bones_loose3"},  -- coming apart as they sink
 }
+-- what it swallowed comes out of its bones and floats above them, inside the pool, where the player can reach it:
+-- the bones lie deeper than a player may swim during the fight
+local DROP = {
+   depth_px = 30,                     -- its centre under the surface
+   pool_margin_px = 20,               -- its centre stays this far inside the pool's edges: about half the extra
+}
 
 -- crossing the water line: a splash and waves like the player's, and bubbles where it goes in
 local WATER_ENTRY = {bubbles = 8, bubble_depth_px = 10, bubble_spread_px = 10, bubble_s = 0.4}
@@ -325,6 +334,7 @@ BULB_SPRITE = 2
 BONES_SPRITE = 3
 mBonesVelocityY = 0
 mBonesAngleDeg = 0
+mDrop = nil                           -- the extra it leaves next to its bones (level property drop)
 mNextFlash = 0
 mLight = 0
 mBodyHitbox = 0
@@ -924,8 +934,25 @@ local function enterBones()
 end
 
 -- the bones fall, sink slowly through the water and stay on the bottom, tumbling until they rest
+local function leaveDrop()
+   local x = mHead:getX()
+   local nearest = nil
+   for _, pool in ipairs(mPools) do
+      local centre = (pool.left + pool.right) / 2
+      if ((nearest == nil) or (math.abs(centre - x) < math.abs((nearest.left + nearest.right) / 2 - x))) then
+         nearest = pool
+      end
+   end
+   x = clamp(x, nearest.left + DROP.pool_margin_px, nearest.right - DROP.pool_margin_px)
+   spawnExtra(mDrop, x, surfaceY() + DROP.depth_px)
+   mDrop = nil
+end
+
 local function updateBones(dt)
    local floor_y = surfaceY() + BONES.floor_depth_px
+   if ((mHead:getY() >= floor_y) and (mDrop ~= nil)) then
+      leaveDrop()
+   end
    if (mHead:getY() < floor_y) then
       if (mHead:getY() < surfaceY()) then
          mBonesVelocityY = mBonesVelocityY + BONES.gravity_px_s2 * dt
@@ -960,6 +987,9 @@ end
 local STATES = {
    dormant = {
       update = isPlayerInWater
+   },
+   gone = {
+      update = returnFalse
    },
    ambush_tell = {
       enter = enterAmbushTell,
@@ -1345,6 +1375,10 @@ function writeProperty(parameter, value)
    if (parameter == "pools") then
       mPoolsText = value
       mPools = {}
+   elseif ((parameter == "beaten") and (value == "true") and (mState == "dormant")) then
+      mState = "gone"
+   elseif (parameter == "drop") then
+      mDrop = value
    elseif ((parameter == "region_width_px") and (tonumber(value) ~= nil)) then
       mWidthPx = tonumber(value)
       mPools = {}
