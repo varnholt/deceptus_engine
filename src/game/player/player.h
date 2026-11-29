@@ -265,6 +265,12 @@ public:
    /// \param force knockback vector in pixel units converted to physics impulse.
    void damage(int32_t damage, const sf::Vector2f& force = sf::Vector2f{0.0f, 0.0f}) override;
 
+   /// \brief throws the player with a given velocity; their own movement control is suspended meanwhile, as it
+   ///        would otherwise brake a sideways throw away within a few frames.
+   /// \param velocity_m_s the player's new velocity in meters per second.
+   /// \param duration_s how long the throw keeps control.
+   void knockBack(const b2Vec2& velocity_m_s, float duration_s) override;
+
    /// \brief kills the player by forcing lethal damage and optionally overriding death reason.
    /// \param death_reason optional explicit death reason to persist for animation and logic.
    void kill(std::optional<DeathReason> death_reason = std::nullopt) override;
@@ -368,6 +374,7 @@ private:
 
    /// \brief computes desired movement velocity and applies horizontal impulses and speed clamping.
    void updateVelocity();
+   void updateKnockBack(const sf::Time& dt);
 
    /// \brief refreshes all owned weapons with current frame context.
    /// \param dt elapsed frame time.
@@ -502,6 +509,7 @@ private:
    sf::Clock _clock;
    sf::Clock _damage_clock;
    bool _damage_initialized{false};
+   float _knock_back_remaining_s{0.0f};
 
    bool _points_to_left{false};
    bool _visible{true};

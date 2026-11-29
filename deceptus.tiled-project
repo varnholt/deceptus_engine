@@ -13,6 +13,11 @@
             "id": 1,
             "members": [
                 {
+                    "name": "casts_shadow",
+                    "type": "bool",
+                    "value": true
+                },
+                {
                     "name": "collapse_extend_up_px",
                     "type": "int",
                     "value": 0

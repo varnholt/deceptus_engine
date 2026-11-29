@@ -14,7 +14,8 @@
 
 namespace
 {
-uint16_t category_bits = CategoryEnemyCollideWith;                  // I am a ...
+// projectiles are too small to throw a shadow; CategoryNoCastShadow is in no mask, so collisions stay the same
+uint16_t category_bits = CategoryEnemyCollideWith | CategoryNoCastShadow;  // I am a ...
 uint16_t mask_bits_standing = CategoryBoundary | CategoryFriendly;  // I collide with ...
 int16_t group_index = 0;                                            // 0 is default
 }  // namespace
@@ -113,6 +114,12 @@ void Gun::useInIntervals(const std::shared_ptr<b2World>& world, const b2Vec2& po
 
       _fire_clock.restart();
    }
+}
+
+void Gun::useHoming(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileHoming& homing)
+{
+   use(world, pos, dir);
+   _projectiles.back()->setHoming(homing);
 }
 
 int32_t Gun::getUseIntervalMs() const

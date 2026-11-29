@@ -312,6 +312,46 @@ Switches a hitbox on or off. A disabled hitbox cannot be struck, e.g. a weak spo
 |2|bool|`true` to make it hittable|
 
 
+## `addLight`
+
+Adds a light that moves with the node, e.g. a glowing lure. Returns its index.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|width of the light in px|
+|2|int32_t|height of the light in px|
+|3-6|int32_t|color r, g, b, a (alpha is its strength)|
+|return|int32_t|index of the new light, counted from 0 in the order the lights were added|
+
+
+## `setLightOffset`
+
+Places a light relative to the node's position.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|index `addLight` returned|
+|2|float|x offset in px|
+|3|float|y offset in px|
+
+
+## `setLightColor`
+
+Sets a light's color; alpha is its strength, 0 turns it off.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|index `addLight` returned|
+|2-5|int32_t|color r, g, b, a|
+
+
+## `flash`
+
+Flashes the node's sprites white, as a hit does. Every hit flashes the node unless its `properties` set
+`flash_on_hit = false`; an enemy that only takes damage at a weak spot does that and calls `flash()` when a hit
+counts.
+
+
 ## `addSample`
 
 Preload a sample to be played later
@@ -443,19 +483,6 @@ Output a debug message to stdout
 This will let the enemy instance die. The object gets deleted and will no longer be called.
 
 
-## `fireWeapon`
-
-This will fire a weapon from a given position into a given direction.
-
-|Parameter Position|Type|Description|
-|-|-|-|
-|1|int32_t|Index of the weapon|
-|2|int32_t|x-position where the shot comes from (in px)|
-|3|int32_t|y-position where the shot comes from (in px)|
-|4|float|x-direction (in meters)|
-|5|float|y-direction (in meters)|
-
-
 ## `getLinearVelocity`
 
 Reads the linear velocity of this object.
@@ -478,6 +505,23 @@ Use `queryRayCast` instead.
 |3|int32_t|Ray stop x-position (in px)|
 |4|int32_t|Ray stop y-position (in px)|
 |Return|bool|Returns `true` on collision|
+
+
+## `isPlayerCrouching`
+
+Returns `true` while the player is bending down, e.g. to let an enemy pass over them.
+
+
+## `knockBackPlayer`
+
+Throws the player with a velocity. Their own movement control is suspended for the given time, as it would otherwise
+brake a sideways throw away within a few frames. It does no damage; combine it with `damage`.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|float|velocity x (meters per second)|
+|2|float|velocity y (meters per second, negative is up)|
+|3|float|duration in seconds|
 
 
 ## `makeDynamic`
@@ -719,6 +763,23 @@ spawnBubbles(position:getX(), position:getY(), 40, 64, 1.5)
 ```
 
 
+
+## `spawnExtra`
+
+Makes an extra appear that waits for its spawn (`spawn_required` in the level), centred on a level position, e.g. the
+item a beaten enemy leaves behind. Its pickup then works like any other extra's.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|string|Object name of the extra|
+|2|float|Center x (in px)|
+|3|float|Center y (in px)|
+
+```lua
+-- the anglerfish's bones have come to rest: the wetsuit it swallowed lies next to them
+spawnExtra("wetsuit", bones_x + 32, floor_y - 16)
+```
+
 ## `timer`
 
 Starts a timer for a given amount of milliseconds. When the time is elapsed the timeout callback will be called:
@@ -786,6 +847,40 @@ Update a number of properties by providing a key and value.
 |2|variant|value|
 |n|string|key|
 |n + 1|variant|value|
+
+
+## `useWeapon`
+
+This will fire a weapon from a given position into a given direction.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|Index of the weapon|
+|2|int32_t|x-position where the shot comes from (in px)|
+|3|int32_t|y-position where the shot comes from (in px)|
+|4|float|x-direction (in meters)|
+|5|float|y-direction (in meters)|
+
+
+## `useWeaponHoming`
+
+Fires a gun like `useWeapon`; for the free flight time the projectile is thrown and falls with its gravity. Then it hunts the
+player like a rocket for the hunt time: without gravity, at a fixed speed, turning towards the player at most at the turn
+rate, so a player who keeps moving can outrun or outturn it. Then it flies straight on: a short hunt locks on once. It is
+gone at the end of its lifetime.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|Index of the weapon|
+|2|int32_t|x-position where the shot comes from (in px)|
+|3|int32_t|y-position where the shot comes from (in px)|
+|4|float|x-impulse when it is fired|
+|5|float|y-impulse when it is fired|
+|6|float|free flight time (seconds after the shot)|
+|7|float|hunting speed (meters per second)|
+|8|float|turn rate (degrees per second)|
+|9|float|hunt time (seconds after the free flight), then it flies straight on|
+|10|float|lifetime (seconds after the shot)|
 
 
 ## `updateSpriteRect`

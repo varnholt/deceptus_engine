@@ -118,6 +118,17 @@ int32_t intersectsWithPlayer(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t isPlayerDead(lua_State* state);
 
+/// \brief reports whether the player is bending down.
+/// \param state active lua state.
+/// \return number of lua return values pushed to the stack.
+int32_t isPlayerCrouching(lua_State* state);
+
+/// \brief throws the player with a velocity, suspending their movement control meanwhile.
+/// \param state active lua state.
+/// \return number of lua return values pushed to the stack.
+int32_t knockBackPlayer(lua_State* state);
+int32_t spawnExtra(lua_State* state);
+
 /// \brief runs a box2d aabb query and returns hit count.
 /// \param state active lua state with query bounds in pixels.
 /// \return number of lua return values pushed to the stack.
@@ -222,6 +233,11 @@ int32_t boom(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t spawnBubbles(lua_State* state);
 
+/// \brief a body crossing the water line: the player's splash animation and a wave on the water surface there.
+/// \param state active lua state with crossing x, crossing y and the vertical speed in pixels per second.
+/// \return number of lua return values pushed to the stack.
+int32_t splashWater(lua_State* state);
+
 /// \brief plays scripted detonation visuals using either default or ring-based parameters.
 /// \param state active lua state with either center coordinates or ring parameter groups.
 /// \return number of lua return values pushed to the stack.
@@ -231,6 +247,31 @@ int32_t playDetonationAnimation(lua_State* state);
 /// \param state active lua state.
 /// \return number of lua return values pushed to the stack.
 int32_t die(lua_State* state);
+
+/// \brief flashes the node's sprites white, as a hit does.
+/// \param state active lua state.
+/// \return number of lua return values pushed to the stack.
+int32_t flash(lua_State* state);
+
+/// \brief turns a sprite about its origin, clockwise on screen.
+/// \param state active lua state with the sprite id and the rotation in degrees.
+/// \return number of lua return values pushed to the stack.
+int32_t setSpriteRotation(lua_State* state);
+
+/// \brief adds a light that moves with the node; returns its index.
+/// \param state active lua state with width, height (px) and color r, g, b, a.
+/// \return number of lua return values pushed to the stack.
+int32_t addLight(lua_State* state);
+
+/// \brief places a light relative to the node.
+/// \param state active lua state with the light's index and x, y offset (px).
+/// \return number of lua return values pushed to the stack.
+int32_t setLightOffset(lua_State* state);
+
+/// \brief sets a light's color; alpha is its strength.
+/// \param state active lua state with the light's index and color r, g, b, a.
+/// \return number of lua return values pushed to the stack.
+int32_t setLightColor(lua_State* state);
 
 // shapes
 /// \brief adds a circular fixture shape to the node body definition.
@@ -263,6 +304,11 @@ int32_t addWeapon(lua_State* state);
 /// \param state active lua state with weapon index, origin, and direction.
 /// \return number of lua return values pushed to the stack.
 int32_t useWeapon(lua_State* state);
+
+/// \brief fires a gun like useWeapon; the projectile hunts the player after its free flight.
+/// \param state active lua state with weapon index, origin, impulse and the homing values.
+/// \return number of lua return values pushed to the stack.
+int32_t useWeaponHoming(lua_State* state);
 
 /// \brief sets projectile sprite texture and optional sub-rectangle for one weapon.
 /// \param state active lua state with weapon index, path, and optional rect.

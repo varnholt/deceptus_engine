@@ -49,6 +49,13 @@ public:
    /// \param dir impulse vector applied immediately after spawn.
    virtual void use(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir);
 
+   /// \brief fires one projectile like use(), which then hunts the player after its free flight.
+   /// \param world box2d world that receives the projectile body.
+   /// \param pos spawn position in box2d world units.
+   /// \param dir impulse vector applied immediately after spawn.
+   /// \param homing free flight time, hunting speed, turn rate and lifetime.
+   void useHoming(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileHoming& homing);
+
    /// \brief draws all active projectile animations.
    /// \param target render target used for projectile rendering.
    /// \param states render states applied while drawing (used in WASM to carry the level view).

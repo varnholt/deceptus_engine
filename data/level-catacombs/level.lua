@@ -3,6 +3,8 @@ local cutscene = require "data/scripts/cutscene"
 local music_zones = require "data/scripts/music_zones"
 local lever_camera_paths = require "data/level-catacombs/lever_camera_paths"
 local rift_puzzle = require "data/level-catacombs/rift_puzzle"
+local atrium = require "data/level-catacombs/atrium"
+local water_barriers = require "data/level-catacombs/water_barriers"
 
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -229,7 +231,7 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function updateSwimAllowed(dt)
-   if (_player_intersected_with_water_block_sensor) then
+   if (_player_intersected_with_water_block_sensor and (not water_barriers.hasWetsuit())) then
       _delay_to_show_dive_dialogue = _delay_to_show_dive_dialogue - dt
       if (not _player_wont_dive_dialogue_shown and _delay_to_show_dive_dialogue <= 0.0) then
          _player_wont_dive_dialogue_shown = true
@@ -389,6 +391,8 @@ function update(dt)
       initLockedBox()
       lever_camera_paths.init()
       rift_puzzle.init()
+      water_barriers.init()
+      atrium.init()
    end
 
    lever_camera_paths.update(dt)
@@ -431,6 +435,7 @@ function mechanismEvent(object_id, group_id, event_name, value)
 
    lever_camera_paths.mechanismEvent(object_id, event_name)
    rift_puzzle.mechanismEvent(object_id, event_name)
+   atrium.mechanismEvent(object_id, event_name, value)
 
    -- treasure chest is locked
    if (object_id == "locked_box" and event_name == "state" and value == "locked") then
@@ -496,6 +501,10 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function playerReceivedExtra(extra)
+   if (water_barriers.playerReceivedExtra(extra)) then
+      return
+   end
+
    -- log(string.format("player received extra: %s", extra))
    
    -- enable all blocking rects once player picked up diving suit
@@ -546,6 +555,10 @@ function playerCollidesWithSensorRect(rect_id)
    end
 
    if (rift_puzzle.playerCollidesWithSensorRect(rect_id)) then
+      return
+   end
+
+   if (atrium.playerCollidesWithSensorRect(rect_id)) then
       return
    end
 

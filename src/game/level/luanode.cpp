@@ -19,12 +19,15 @@
 #include "framework/tools/sfmlcompat.h"
 #include "framework/tools/timer.h"
 #include "game/animation/animationplayer.h"
+#include "game/animation/animationpool.h"
 #include "game/animation/detonationanimation.h"
 #include "game/audio/audio.h"
 #include "game/constants.h"
 #include "game/debug/debugdraw.h"
 #include "game/io/texturepool.h"
 #include "game/level/levelregistry.h"
+#include "game/mechanisms/gamemechanismdeserializerconstants.h"
+#include "game/mechanisms/watersurface.h"
 #include "game/level/luaconstants.h"
 #include "game/level/luainterface.h"
 #include "game/level/luanodecallbacks.h"
@@ -204,16 +207,24 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "damage", LuaNodeCallbacks::damage);
    lua_register(_lua_state, "damageRadius", LuaNodeCallbacks::damageRadius);
    lua_register(_lua_state, "die", LuaNodeCallbacks::die);
+   lua_register(_lua_state, "flash", LuaNodeCallbacks::flash);
+   lua_register(_lua_state, "addLight", LuaNodeCallbacks::addLight);
+   lua_register(_lua_state, "setLightOffset", LuaNodeCallbacks::setLightOffset);
+   lua_register(_lua_state, "setLightColor", LuaNodeCallbacks::setLightColor);
    lua_register(_lua_state, "getLinearVelocity", LuaNodeCallbacks::getLinearVelocity);
    lua_register(_lua_state, "getGravity", LuaNodeCallbacks::getGravity);
    lua_register(_lua_state, "intersectsWithPlayer", LuaNodeCallbacks::intersectsWithPlayer);
    lua_register(_lua_state, "isPhsyicsPathClear", LuaNodeCallbacks::isPhsyicsPathClear);
    lua_register(_lua_state, "isPlayerDead", LuaNodeCallbacks::isPlayerDead);
+   lua_register(_lua_state, "isPlayerCrouching", LuaNodeCallbacks::isPlayerCrouching);
+   lua_register(_lua_state, "knockBackPlayer", LuaNodeCallbacks::knockBackPlayer);
+   lua_register(_lua_state, "spawnExtra", LuaNodeCallbacks::spawnExtra);
    lua_register(_lua_state, "log", LuaNodeCallbacks::debug);
    lua_register(_lua_state, "makeDynamic", LuaNodeCallbacks::makeDynamic);
    lua_register(_lua_state, "makeStatic", LuaNodeCallbacks::makeStatic);
    lua_register(_lua_state, "playDetonationAnimation", LuaNodeCallbacks::playDetonationAnimation);
    lua_register(_lua_state, "spawnBubbles", LuaNodeCallbacks::spawnBubbles);
+   lua_register(_lua_state, "splashWater", LuaNodeCallbacks::splashWater);
    lua_register(_lua_state, "playSample", LuaNodeCallbacks::playSample);
    lua_register(_lua_state, "queryAABB", LuaNodeCallbacks::queryAABB);
    lua_register(_lua_state, "queryRayCast", LuaNodeCallbacks::queryRayCast);
@@ -231,6 +242,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "setSpriteOffset", LuaNodeCallbacks::setSpriteOffset);
    lua_register(_lua_state, "setSpriteOrigin", LuaNodeCallbacks::setSpriteOrigin);
    lua_register(_lua_state, "setSpriteScale", LuaNodeCallbacks::setSpriteScale);
+   lua_register(_lua_state, "setSpriteRotation", LuaNodeCallbacks::setSpriteRotation);
    lua_register(_lua_state, "setSpriteVisible", LuaNodeCallbacks::setSpriteVisible);
    lua_register(_lua_state, "setSpriteZ", LuaNodeCallbacks::setSpriteZIndex);
    lua_register(_lua_state, "setTransform", LuaNodeCallbacks::setTransform);
@@ -244,6 +256,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "updateProperties", LuaNodeCallbacks::updateProperties);
    lua_register(_lua_state, "updateSpriteRect", LuaNodeCallbacks::updateSpriteRect);
    lua_register(_lua_state, "useWeapon", LuaNodeCallbacks::useWeapon);
+   lua_register(_lua_state, "useWeaponHoming", LuaNodeCallbacks::useWeaponHoming);
 
    // make standard libraries available in the Lua object
    luaL_openlibs(_lua_state);
@@ -367,7 +380,11 @@ void LuaNode::luaWriteProperty(const std::string& key, const std::string& value)
  */
 void LuaNode::luaHit(int32_t damage, std::optional<size_t> hitbox_index)
 {
-   _hit_time = std::chrono::high_resolution_clock::now();
+   // an enemy that only takes damage at a weak spot turns this off and calls flash() when a hit counts
+   if (getPropertyBool("flash_on_hit", true))
+   {
+      flash();
+   }
    _damage_from_player = damage;
 
    lua_getglobal(_lua_state, FUNCTION_HIT);
@@ -449,9 +466,70 @@ void LuaNode::luaSendPatrolPath()
 /**
  * @brief LuaNode::luaDie lua script is told to die
  */
+void LuaNode::flash()
+{
+   _hit_time = std::chrono::high_resolution_clock::now();
+}
+
+int32_t LuaNode::addLight(int32_t width_px, int32_t height_px, const sf::Color& color)
+{
+   nlohmann::json config;
+   config["width_px"] = width_px;
+   config["height_px"] = height_px;
+   config["color_r"] = color.r;
+   config["color_g"] = color.g;
+   config["color_b"] = color.b;
+   config["color_a"] = color.a;
+   auto light = LightSystem::createLightInstance(this, config);
+
+   // the node's own body would shadow its light
+   if (_body)
+   {
+      light->_excluded_bodies.insert(_body);
+   }
+
+   LevelRegistry::getCurrent()->getLightSystem()->_lights.push_back(light);
+   _lights.push_back(light);
+   _light_offsets_px.emplace_back();
+   return static_cast<int32_t>(_lights.size()) - 1;
+}
+
+void LuaNode::setLightOffset(int32_t id, float x_px, float y_px)
+{
+   if ((id < 0) || (id >= static_cast<int32_t>(_lights.size())))
+   {
+      return;
+   }
+
+   _light_offsets_px[id] = {x_px, y_px};
+}
+
+void LuaNode::setLightColor(int32_t id, const sf::Color& color)
+{
+   if ((id < 0) || (id >= static_cast<int32_t>(_lights.size())))
+   {
+      return;
+   }
+
+   _lights[id]->_color = color;
+}
+
+void LuaNode::removeLights()
+{
+   auto& lights = LevelRegistry::getCurrent()->getLightSystem()->_lights;
+   for (const auto& light : _lights)
+   {
+      lights.erase(std::remove(lights.begin(), lights.end(), light), lights.end());
+   }
+
+   _lights.clear();
+   _light_offsets_px.clear();
+}
+
 void LuaNode::die()
 {
    _dead = true;
+   removeLights();
 
    // resetting the body will get it removed from the luainterface class
    LevelRegistry::getCurrent()->getWorld()->DestroyBody(_body);
@@ -727,6 +805,11 @@ void LuaNode::damagePlayer(int32_t damage, float forceX, float forceY)
    PlayerRegistry::getFirst()->damage(damage, sf::Vector2f(forceX, forceY));
 }
 
+void LuaNode::knockBackPlayer(float velocity_x_m_s, float velocity_y_m_s, float duration_s)
+{
+   PlayerRegistry::getFirst()->knockBack({velocity_x_m_s, velocity_y_m_s}, duration_s);
+}
+
 b2Vec2 LuaNode::getLinearVelocity() const
 {
    b2Vec2 velocity;
@@ -778,6 +861,32 @@ void LuaNode::boom(float x, float y, float intensity)
 void LuaNode::spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s)
 {
    LevelRegistry::getCurrent()->getRisingBubbles().burst({x, y}, count, spread_px, duration_s);
+}
+
+void LuaNode::splashWater(float x, float y, float velocity_y_px_per_s)
+{
+   // the player's values: a smaller wave when it leaves the water than when it goes in
+   constexpr auto leaving_velocity_factor = 0.6f;
+   static AnimationPool animation_pool{"data/sprites/animations.json"};
+
+   AnimationPlayer::getInstance().add(animation_pool.create("player_water_splash", x, y, true, false));
+
+   const auto velocity_factor = (velocity_y_px_per_s < 0.0f) ? leaving_velocity_factor : 1.0f;
+   const auto& mechanisms = LevelRegistry::getCurrent()->getMechanismRegistry().getMap();
+   const auto surfaces = mechanisms.find(std::string{layer_name_water_surface});
+   if (surfaces == mechanisms.end())
+   {
+      return;
+   }
+
+   for (const auto& mechanism : *surfaces->second)
+   {
+      auto surface = std::dynamic_pointer_cast<WaterSurface>(mechanism);
+      if (surface)
+      {
+         surface->splashAt({x, y}, velocity_y_px_per_s * MPP, velocity_factor);
+      }
+   }
 }
 
 void LuaNode::playDetonationAnimationHuge(float x, float y)
@@ -1038,6 +1147,13 @@ void LuaNode::useWeapon(size_t index, b2Vec2 from, b2Vec2 to)
    gun.useInIntervals(LevelRegistry::getCurrent()->getWorld(), from, to);
 }
 
+void LuaNode::useWeaponHoming(size_t index, b2Vec2 from, b2Vec2 impulse, const ProjectileHoming& homing)
+{
+   auto& gun = dynamic_cast<Gun&>(*_weapons[index]);
+   gun.setParentAudioUpdateData(_audio_update_data);
+   gun.useHoming(LevelRegistry::getCurrent()->getWorld(), from, impulse, homing);
+}
+
 void LuaNode::addPlayerSkill(int32_t skill_type)
 {
    SaveState::getPlayerInfo()._extra_table._skills._skills |= static_cast<int32_t>(skill_type);
@@ -1172,11 +1288,23 @@ void LuaNode::updateSpritePositions()
       sprite->setPosition(interpolated_position_px - center + offset);
 #endif
    }
+
+   for (auto i = 0u; i < _lights.size(); i++)
+   {
+      const auto light_px = interpolated_position_px + _light_offsets_px[i];
+      _lights[i]->_pos_m = b2Vec2(light_px.x * MPP, light_px.y * MPP);
+      _lights[i]->updateSpritePosition();
+   }
 }
 
 void LuaNode::updateSpriteRect(int32_t id, int32_t x_px, int32_t y_px, int32_t w_px, int32_t h_px)
 {
    sfcompat::setTextureRect(*_sprites[id], sf::IntRect({x_px, y_px}, {w_px, h_px}));
+}
+
+void LuaNode::setSpriteRotation(int32_t id, float degrees)
+{
+   sfcompat::setRotation(*_sprites[id], sf::degrees(degrees));
 }
 
 void LuaNode::setSpriteScale(int32_t id, float x_scale, float y_scale)
@@ -1326,6 +1454,12 @@ bool LuaNode::checkPlayerDead() const
 {
    const auto player = PlayerRegistry::getFirst();
    return player ? player->isDead() : false;
+}
+
+bool LuaNode::checkPlayerCrouching() const
+{
+   const auto player = PlayerRegistry::getFirst();
+   return player ? player->getBend().isCrouching() : false;
 }
 
 bool LuaNode::isPhysicsPathClear(int32_t x0, int32_t y0, int32_t x1, int32_t y1) const
@@ -1555,7 +1689,8 @@ void LuaNode::drawParts(
 
    if (_hit_time.has_value())
    {
-      const auto hit_duration_s = (std::chrono::high_resolution_clock::now() - _hit_time.value());
+      // in seconds: a bare clock difference counts the clock's ticks, so the flash ended on the frame it began
+      const std::chrono::duration<float> hit_duration_s = std::chrono::high_resolution_clock::now() - _hit_time.value();
       constexpr auto hit_duration_max_s = 0.3f;
       if (hit_duration_s.count() > hit_duration_max_s)
       {

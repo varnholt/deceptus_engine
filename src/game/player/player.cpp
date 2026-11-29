@@ -1046,6 +1046,12 @@ void Player::updateVelocity()
       return;
    }
 
+   // a knock-back throws the player; the input-driven velocity below would brake it away within a few frames
+   if (_knock_back_remaining_s > 0.0f)
+   {
+      return;
+   }
+
    auto desired_velocity = readDesiredVelocity();
    auto current_velocity = _body->GetLinearVelocity();
 
@@ -1092,6 +1098,22 @@ void Player::updateVelocity()
    }
 
    _body->SetLinearVelocity({std::clamp(linear_velocity.x, -max_velocity_horizontal, max_velocity_horizontal), linear_velocity_y});
+}
+
+void Player::knockBack(const b2Vec2& velocity_m_s, float duration_s)
+{
+   if (isDead())
+   {
+      return;
+   }
+
+   _body->SetLinearVelocity(velocity_m_s);
+   _knock_back_remaining_s = duration_s;
+}
+
+void Player::updateKnockBack(const sf::Time& dt)
+{
+   _knock_back_remaining_s = std::max(0.0f, _knock_back_remaining_s - dt.asSeconds());
 }
 
 const Chunk& Player::getChunk() const
@@ -1670,6 +1692,7 @@ void Player::update(const sf::Time& dt)
    updateAttackDash(dt);
    updateHarpoon(dt);
    updateRope(dt);
+   updateKnockBack(dt);
    updateVelocity();
    updateOrientation();
    updateOneWayWallDrop();

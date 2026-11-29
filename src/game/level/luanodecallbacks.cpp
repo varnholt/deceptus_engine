@@ -13,6 +13,8 @@
 #include "game/constants.h"
 #include "game/effects/risingbubbles.h"
 #include "game/level/luainterface.h"
+#include "game/mechanisms/extrawrapper.h"
+#include "game/weapons/projectile.h"
 
 #define OBJINSTANCE LuaInterface::instance().getObject(state)
 
@@ -425,6 +427,25 @@ int32_t isPlayerDead(lua_State* state)
    }
 
    lua_pushboolean(state, node->checkPlayerDead());
+   return 1;
+}
+
+/**
+ * @brief isPlayerCrouching check whether the player is bending down
+ * @param state lua state
+ *    return true while the player ducks
+ * @return 1
+ */
+int32_t isPlayerCrouching(lua_State* state)
+{
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      lua_pushboolean(state, false);
+      return 1;
+   }
+
+   lua_pushboolean(state, node->checkPlayerCrouching());
    return 1;
 }
 
@@ -883,6 +904,63 @@ int32_t damage(lua_State* state)
 }
 
 /**
+ * @brief knockBackPlayer throws the player with a velocity; their movement control is suspended meanwhile
+ * @param state lua state
+ *    param 1: velocity x in meters per second
+ *    param 2: velocity y in meters per second
+ *    param 3: duration in seconds
+ * @return error code
+ */
+int32_t knockBackPlayer(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto velocity_x = static_cast<float>(lua_tonumber(state, 1));
+   const auto velocity_y = static_cast<float>(lua_tonumber(state, 2));
+   const auto duration_s = static_cast<float>(lua_tonumber(state, 3));
+   node->knockBackPlayer(velocity_x, velocity_y, duration_s);
+
+   return 0;
+}
+
+/**
+ * @brief spawnExtra makes an extra that waits for its spawn (spawn_required) appear, centred on a level position
+ * @param state lua state
+ *    param 1: object name of the extra
+ *    param 2: x position of its centre in level pixels
+ *    param 3: y position of its centre in level pixels
+ * @return error code
+ */
+int32_t spawnExtra(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   const auto name = std::string{lua_tostring(state, 1)};
+   const auto x_px = static_cast<float>(lua_tonumber(state, 2));
+   const auto y_px = static_cast<float>(lua_tonumber(state, 3));
+   if (!ExtraWrapper::spawnExtraAt(name, {x_px, y_px}))
+   {
+      Log::Error() << "spawnExtra: no extra named " << name;
+   }
+
+   return 0;
+}
+
+/**
  * @brief damage the node damages the palyer if he's within a given radius
  * @param state lua state
  *    param 1: amount of damage from 0..100
@@ -1105,6 +1183,36 @@ int32_t boom(lua_State* state)
    const auto y = static_cast<float>(lua_tonumber(state, 2));
    const auto intensity = static_cast<float>(lua_tonumber(state, 3));
    node->boom(x, y, intensity);
+
+   return 0;
+}
+
+/**
+ * @brief splashWater a body crossing the water line: the player's splash animation and a wave on the surface
+ * @param state lua state
+ *    param 1: crossing x in px
+ *    param 2: crossing y in px, on the water line
+ *    param 3: vertical speed in px/s, positive when going into the water
+ * @return error code
+ */
+int32_t splashWater(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto x = static_cast<float>(lua_tonumber(state, 1));
+   const auto y = static_cast<float>(lua_tonumber(state, 2));
+   const auto velocity_y_px_per_s = static_cast<float>(lua_tonumber(state, 3));
+   node->splashWater(x, y, velocity_y_px_per_s);
 
    return 0;
 }
@@ -1381,6 +1489,50 @@ int32_t addWeapon(lua_State* state)
    const auto radius = argc == 5 ? static_cast<float>(lua_tonumber(state, 5)) : 0.0f;
 
    node->addWeaponFromScript(weapon_type, fire_interval, damage_value, gravity_scale, radius, polygon_points);
+
+   return 0;
+}
+
+/**
+ * @brief useWeaponHoming fire a gun; the projectile flies freely for a while, then hunts the player until it burns out
+ * @param state lua state
+ *    param 1: index of the weapon
+ *    param 2: x position where the shot comes from (px)
+ *    param 3: y position where the shot comes from (px)
+ *    param 4: impulse x
+ *    param 5: impulse y
+ *    param 6: free flight time in seconds, thrown and falling with its gravity
+ *    param 7: hunting speed in meters per second
+ *    param 8: turn rate in degrees per second
+ *    param 9: hunt time in seconds after the free flight, then it flies straight on
+ *    param 10: lifetime in seconds
+ * @return error code
+ */
+int32_t useWeaponHoming(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 10)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto index = static_cast<size_t>(lua_tointeger(state, 1));
+   const b2Vec2 from{static_cast<float>(lua_tonumber(state, 2)) * MPP, static_cast<float>(lua_tonumber(state, 3)) * MPP};
+   const b2Vec2 impulse{static_cast<float>(lua_tonumber(state, 4)), static_cast<float>(lua_tonumber(state, 5))};
+
+   ProjectileHoming homing;
+   homing._free_flight_s = static_cast<float>(lua_tonumber(state, 6));
+   homing._speed_m_s = static_cast<float>(lua_tonumber(state, 7));
+   homing._turn_rate_rad_s = static_cast<float>(lua_tonumber(state, 8)) * b2_pi / 180.0f;
+   homing._hunt_s = static_cast<float>(lua_tonumber(state, 9));
+   homing._lifetime_s = static_cast<float>(lua_tonumber(state, 10));
+   node->useWeaponHoming(index, from, impulse, homing);
 
    return 0;
 }
@@ -1785,6 +1937,143 @@ int32_t die(lua_State* state)
    }
 
    node->die();
+   return 0;
+}
+
+/**
+ * @brief setSpriteRotation turn a sprite about its origin, clockwise on screen
+ * @param state lua state
+ *    param 1: sprite id
+ *    param 2: rotation in degrees
+ * @return error code
+ */
+int32_t setSpriteRotation(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 2)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   node->setSpriteRotation(static_cast<int32_t>(lua_tointeger(state, 1)), static_cast<float>(lua_tonumber(state, 2)));
+   return 0;
+}
+
+/**
+ * @brief flash flash the node's sprites white, e.g. when a hit did damage
+ * @param state lua state
+ * @return error code
+ */
+int32_t flash(lua_State* state)
+{
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   node->flash();
+   return 0;
+}
+
+/**
+ * @brief addLight add a light that moves with the node
+ * @param state lua state
+ *    param 1: width in px
+ *    param 2: height in px
+ *    param 3-6: color r, g, b, a
+ * @return the light's index
+ */
+int32_t addLight(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 6)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto width_px = static_cast<int32_t>(lua_tointeger(state, 1));
+   const auto height_px = static_cast<int32_t>(lua_tointeger(state, 2));
+   const sf::Color color{
+      static_cast<uint8_t>(lua_tointeger(state, 3)),
+      static_cast<uint8_t>(lua_tointeger(state, 4)),
+      static_cast<uint8_t>(lua_tointeger(state, 5)),
+      static_cast<uint8_t>(lua_tointeger(state, 6))
+   };
+   lua_pushinteger(state, static_cast<lua_Integer>(node->addLight(width_px, height_px, color)));
+   return 1;
+}
+
+/**
+ * @brief setLightOffset place a light relative to the node
+ * @param state lua state
+ *    param 1: light index
+ *    param 2: x offset in px
+ *    param 3: y offset in px
+ * @return error code
+ */
+int32_t setLightOffset(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto id = static_cast<int32_t>(lua_tointeger(state, 1));
+   const auto x_px = static_cast<float>(lua_tonumber(state, 2));
+   const auto y_px = static_cast<float>(lua_tonumber(state, 3));
+   node->setLightOffset(id, x_px, y_px);
+   return 0;
+}
+
+/**
+ * @brief setLightColor set a light's color, alpha is its strength
+ * @param state lua state
+ *    param 1: light index
+ *    param 2-5: color r, g, b, a
+ * @return error code
+ */
+int32_t setLightColor(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 5)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto id = static_cast<int32_t>(lua_tointeger(state, 1));
+   const sf::Color color{
+      static_cast<uint8_t>(lua_tointeger(state, 2)),
+      static_cast<uint8_t>(lua_tointeger(state, 3)),
+      static_cast<uint8_t>(lua_tointeger(state, 4)),
+      static_cast<uint8_t>(lua_tointeger(state, 5))
+   };
+   node->setLightColor(id, color);
    return 0;
 }
 
