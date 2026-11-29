@@ -153,7 +153,7 @@ local FURIOUS_SPIT_TO_DEG = 200
 local FURIOUS_SPIT_FREE_MIN_S = 0.7   -- they fly apart this long before they hunt
 local FURIOUS_SPIT_FREE_MAX_S = 1.0
 -- thrown (no drag): they fly and fall with their gravity until the hunt
-local LEDGE_RAGE_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 2.0, turn_rate_deg_s = 140, hunt_s = 5.0,
+local LEDGE_RAGE_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 1.6, turn_rate_deg_s = 110, hunt_s = 5.0,
    lifetime_s = 5.0}
 -- hurt, it bursts orbs at the top of every leap, high jump and furious hop: thrown out in all directions like the
 -- ledge storm, they fly and fall apart and then hunt the player, never standing still
@@ -162,7 +162,7 @@ local APEX_FROM_DEG = -15
 local APEX_TO_DEG = 195
 local APEX_FREE_MIN_S = 0.5
 local APEX_FREE_MAX_S = 0.8
-local APEX_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 2.2, turn_rate_deg_s = 180, hunt_s = 3.0, lifetime_s = 3.5}
+local APEX_ORB = {launch_m_s = 4.5, drag = 0.0, speed_m_s = 1.7, turn_rate_deg_s = 130, hunt_s = 3.0, lifetime_s = 3.5}
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
