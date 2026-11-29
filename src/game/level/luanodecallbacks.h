@@ -127,6 +127,7 @@ int32_t isPlayerCrouching(lua_State* state);
 /// \param state active lua state.
 /// \return number of lua return values pushed to the stack.
 int32_t knockBackPlayer(lua_State* state);
+int32_t spawnExtra(lua_State* state);
 
 /// \brief runs a box2d aabb query and returns hit count.
 /// \param state active lua state with query bounds in pixels.

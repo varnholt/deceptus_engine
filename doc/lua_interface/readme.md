@@ -763,6 +763,23 @@ spawnBubbles(position:getX(), position:getY(), 40, 64, 1.5)
 ```
 
 
+
+## `spawnExtra`
+
+Makes an extra appear that waits for its spawn (`spawn_required` in the level), centred on a level position, e.g. the
+item a beaten enemy leaves behind. Its pickup then works like any other extra's.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|string|Object name of the extra|
+|2|float|Center x (in px)|
+|3|float|Center y (in px)|
+
+```lua
+-- the anglerfish's bones have come to rest: the wetsuit it swallowed lies next to them
+spawnExtra("wetsuit", bones_x + 32, floor_y - 16)
+```
+
 ## `timer`
 
 Starts a timer for a given amount of milliseconds. When the time is elapsed the timeout callback will be called:

@@ -218,6 +218,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "isPlayerDead", LuaNodeCallbacks::isPlayerDead);
    lua_register(_lua_state, "isPlayerCrouching", LuaNodeCallbacks::isPlayerCrouching);
    lua_register(_lua_state, "knockBackPlayer", LuaNodeCallbacks::knockBackPlayer);
+   lua_register(_lua_state, "spawnExtra", LuaNodeCallbacks::spawnExtra);
    lua_register(_lua_state, "log", LuaNodeCallbacks::debug);
    lua_register(_lua_state, "makeDynamic", LuaNodeCallbacks::makeDynamic);
    lua_register(_lua_state, "makeStatic", LuaNodeCallbacks::makeStatic);

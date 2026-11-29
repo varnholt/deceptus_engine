@@ -13,6 +13,7 @@
 #include "game/constants.h"
 #include "game/effects/risingbubbles.h"
 #include "game/level/luainterface.h"
+#include "game/mechanisms/extrawrapper.h"
 #include "game/weapons/projectile.h"
 
 #define OBJINSTANCE LuaInterface::instance().getObject(state)
@@ -928,6 +929,33 @@ int32_t knockBackPlayer(lua_State* state)
    const auto velocity_y = static_cast<float>(lua_tonumber(state, 2));
    const auto duration_s = static_cast<float>(lua_tonumber(state, 3));
    node->knockBackPlayer(velocity_x, velocity_y, duration_s);
+
+   return 0;
+}
+
+/**
+ * @brief spawnExtra makes an extra that waits for its spawn (spawn_required) appear, centred on a level position
+ * @param state lua state
+ *    param 1: object name of the extra
+ *    param 2: x position of its centre in level pixels
+ *    param 3: y position of its centre in level pixels
+ * @return error code
+ */
+int32_t spawnExtra(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 3)
+   {
+      return 0;
+   }
+
+   const auto name = std::string{lua_tostring(state, 1)};
+   const auto x_px = static_cast<float>(lua_tonumber(state, 2));
+   const auto y_px = static_cast<float>(lua_tonumber(state, 3));
+   if (!ExtraWrapper::spawnExtraAt(name, {x_px, y_px}))
+   {
+      Log::Error() << "spawnExtra: no extra named " << name;
+   }
 
    return 0;
 }
