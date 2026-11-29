@@ -16,8 +16,9 @@
 -- it goes in. It fades out over the end of every arc.
 -- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
 -- into every pool in a row towards the far end, biting. Struck from a ledge, it rises out of the pool by the ledge
--- instead and spits a burst of orbs that fly apart, then hunt the player like rockets until they burn out. From the
--- second phase on it bursts hunting orbs at the top of every leap, high jump and furious hop too.
+-- instead and sprays its orbs like a sprinkler, sweeping across the sky; they hover, then all hunt the player like
+-- rockets until they burn out. From the second phase on it fans hunting orbs out over its back at the top of every
+-- leap, high jump and furious hop too.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -137,26 +138,29 @@ local FURIOUS_BUBBLE_EDGE_PX = 8
 local FURIOUS_SHAKE = 0.3
 local FURIOUS_HOP_S = 1.2               -- about a leap's pace: the rage is in the hops following each other without a pause
 local FURIOUS_MIN_APEX_PX = 88        -- above the surface, when no player is between the pools: clears the stones
--- struck from a ledge, a run would miss the player: it rises out of the pool by the ledge instead and spits a burst
--- of orbs; they fly apart in all directions first, then hunt the player like rockets, slower than the player walks
--- and with a limited turn, so a player who keeps moving can get away; standing still, they get them
+-- the orbs are a show, not physics: they glide out in a pattern without gravity, slow down to a hover, and then all
+-- of a pattern turn on the player at the same moment and dart in as a swarm
+-- struck from a ledge, a run would miss the player: it rises out of the pool by the ledge instead and sprays its orbs
+-- like a sprinkler, sweeping back and forth across the sky three times; they hunt the player until they burn out,
+-- slower than the player walks (2.5 m/s) and jumps (2.4 m/s)
 local FURIOUS_SPIT_S = 2.4
 local FURIOUS_SPIT_ABOVE_PLAYER_PX = 64
 local FURIOUS_SPIT_FROM = 0.25        -- share of the rise: it starts spitting on the way up
 local FURIOUS_SPIT_COUNT = 80
 local FURIOUS_SPIT_DURATION_S = 1.0   -- all of them within this time, several per frame
-local FURIOUS_SPIT_SPEED_M_S = 4.5    -- how fast an orb leaves the mouth, in its own direction
-local FURIOUS_SPIT_MIN_ANGLE_DEG = -20 -- the directions: all upwards, and a little below level on both sides
-local FURIOUS_SPIT_MAX_ANGLE_DEG = 200
-local FURIOUS_SPIT_FREE_MIN_S = 0.7   -- they fly apart this long before they hunt
-local FURIOUS_SPIT_FREE_MAX_S = 1.0
--- the ledge rage's orbs hunt the player until they burn out, slower than the player walks (2.5 m/s) and jumps
--- (2.4 m/s): on the ledge there is room to outrun them
-local LEDGE_RAGE_ORB = {speed_m_s = 2.0, turn_rate_deg_s = 140, hunt_s = 5.0, lifetime_s = 5.0}
--- hurt, it bursts orbs at the top of every leap, high jump and furious hop: a burst flies apart, then the orbs hunt
--- the player hard for a while and streak on; a player who keeps moving makes them miss
+local FURIOUS_SPIT_SWEEPS = 3         -- back and forth across the sky this many times
+local FURIOUS_SPIT_FROM_DEG = -20     -- the sweep's ends: all upwards, and a little below level on both sides
+local FURIOUS_SPIT_TO_DEG = 200
+local FURIOUS_SPIT_HOVER_S = 0.4      -- after the last orb they all hover this long, then turn on the player together
+local LEDGE_RAGE_ORB = {launch_m_s = 6.0, drag = 2.2, speed_m_s = 2.0, turn_rate_deg_s = 140, hunt_s = 5.0,
+   lifetime_s = 6.0}
+-- hurt, it bursts orbs at the top of every leap, high jump and furious hop: an even fan over its back that glides
+-- out, hovers, and then hunts the player hard for a moment and streaks on; a player who keeps moving makes them miss
 local APEX_BURST_COUNTS = {0, 12, 24}  -- per phase
-local APEX_ORB = {speed_m_s = 2.6, turn_rate_deg_s = 360, hunt_s = 0.6, lifetime_s = 3.5}
+local APEX_FAN_FROM_DEG = -15
+local APEX_FAN_TO_DEG = 195
+local APEX_HOVER_S = 0.9              -- gliding out and hovering until they all turn on the player
+local APEX_ORB = {launch_m_s = 5.0, drag = 2.4, speed_m_s = 2.6, turn_rate_deg_s = 360, hunt_s = 0.6, lifetime_s = 4.0}
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -614,22 +618,24 @@ local function enterFuriousSpit()
    mNextSpit = FURIOUS_SPIT_FROM * FURIOUS_SPIT_S
 end
 
--- an orb off in a random direction; after its free flight it hunts the player as the kind says
-local function spitHomingOrb(kind)
+-- an orb gliding out at angle_deg (counter-clockwise, 0 is right); after free_flight_s it hunts the player as the
+-- kind says
+local function spitHomingOrb(kind, angle_deg, free_flight_s)
    local mouth_x, mouth_y = mouthPosition()
-   local angle = math.rad(lerp(FURIOUS_SPIT_MIN_ANGLE_DEG, FURIOUS_SPIT_MAX_ANGLE_DEG, math.random()))
-   local impulse_x = math.cos(angle) * FURIOUS_SPIT_SPEED_M_S * SPIT_MASS_KG
-   local impulse_y = -math.sin(angle) * FURIOUS_SPIT_SPEED_M_S * SPIT_MASS_KG
-   local free_flight_s = lerp(FURIOUS_SPIT_FREE_MIN_S, FURIOUS_SPIT_FREE_MAX_S, math.random())
+   local angle = math.rad(angle_deg)
+   local impulse_x = math.cos(angle) * kind.launch_m_s * SPIT_MASS_KG
+   local impulse_y = -math.sin(angle) * kind.launch_m_s * SPIT_MASS_KG
    useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, free_flight_s, kind.speed_m_s, kind.turn_rate_deg_s,
-      kind.hunt_s, kind.lifetime_s)
+      kind.hunt_s, kind.lifetime_s, kind.drag)
 end
 
 -- all at once, one splash for the whole burst
-local function spitHomingBurst(count, kind)
+-- an even fan, all at once, one splash for the whole burst
+local function spitHomingFan(count, kind)
    playSample("splash.ogg", 0.8)
-   for _ = 1, count do
-      spitHomingOrb(kind)
+   for i = 1, count do
+      local share = (i - 0.5) / count
+      spitHomingOrb(kind, lerp(APEX_FAN_FROM_DEG, APEX_FAN_TO_DEG, share), APEX_HOVER_S)
    end
 end
 
@@ -641,7 +647,14 @@ local function updateFuriousSpit()
       if (mSpitsLeft == FURIOUS_SPIT_COUNT) then
          playSample("splash.ogg", 0.8)
       end
-      spitHomingOrb(LEDGE_RAGE_ORB)
+      -- the sprinkler: the angle sweeps back and forth; each orb hovers until the last one is out, plus a beat, so
+      -- they all turn on the player together
+      local index = FURIOUS_SPIT_COUNT - mSpitsLeft
+      local sweep = (index * FURIOUS_SPIT_SWEEPS / FURIOUS_SPIT_COUNT) % 1.0
+      local across = 1.0 - math.abs(2.0 * sweep - 1.0)
+      local spat_at_s = index * FURIOUS_SPIT_DURATION_S / FURIOUS_SPIT_COUNT
+      spitHomingOrb(LEDGE_RAGE_ORB, lerp(FURIOUS_SPIT_FROM_DEG, FURIOUS_SPIT_TO_DEG, across),
+         (FURIOUS_SPIT_DURATION_S - spat_at_s) + FURIOUS_SPIT_HOVER_S)
       mSpitsLeft = mSpitsLeft - 1
       mNextSpit = mNextSpit + FURIOUS_SPIT_DURATION_S / FURIOUS_SPIT_COUNT
    end
@@ -911,7 +924,7 @@ local function updateApexBurst()
    end
    if (mStateTime >= (mArcTime / 2)) then
       mBurstThisAttack = true
-      spitHomingBurst(count, APEX_ORB)
+      spitHomingFan(count, APEX_ORB)
    end
 end
 
