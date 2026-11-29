@@ -3,6 +3,8 @@
 -- platform the player stands on in one arc and dives into the pool on the other side; bubbles rising where it will
 -- come out and where it will land announce each leap. Its jaws bite only on these leaps. The glowing lure in front of
 -- its face is the only weak spot and a light in the room.
+-- Every leap skims over the stones at head height, so the player ducks to let it pass, and spits orbs at them from
+-- its top, aimed where they are, so nobody can wait it out in one spot.
 -- Bubbles tell what comes: a few, and it leaps in an arc that cannot be struck; many, and it shoots straight up out
 -- of the pool next to the player, very high, and falls straight back into it, lure first: on the way down the lure
 -- passes the platform's edge and can be struck, while its body stays over its own pool and does no harm.
@@ -14,8 +16,8 @@
 -- it goes in. It fades out over the end of every arc.
 -- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
 -- into every pool in a row towards the far end, biting. Struck from a ledge, it rises out of the pool by the ledge
--- instead and spits a burst of orbs that fly apart, then hunt the player like rockets until they burn out. Badly
--- hurt, it bursts a few orbs at the top of every high jump too, which lock on once and streak on straight.
+-- instead and spits a burst of orbs that fly apart, then hunt the player like rockets until they burn out. From the
+-- second phase on it bursts hunting orbs at the top of every leap, high jump and furious hop too.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -66,6 +68,10 @@ local BITE_DAMAGE = 1
 -- a bite on an arc kicks the player up and on in the fish's direction, off their stone into the pool it dives into
 local BITE_REACH_W_PX = 56            -- the biting part of the fish, around its centre
 local BITE_REACH_H_PX = 40
+-- a breach bites with its jaws only: a player at the very edge of the ledge is bitten and kicked back against the
+-- wall, one a step back, where the lure is struck from, is not
+local JAW_BITE_PX = 24
+local DUCK_CLEARANCE_PX = 26          -- ducking, the bite's lowest part passes over them, also where the arc dips 9 px
 local BITE_KNOCK_BACK_X_M_S = 3.5
 local BITE_KNOCK_BACK_UP_M_S = 3.0
 local BITE_KNOCK_BACK_S = 0.5         -- the player's own control is suspended this long
@@ -75,10 +81,12 @@ local BITE_MIN_VISIBILITY = 0.5       -- it bites only once it is this far out o
 -- rubber band, so it passes on only a share of it
 local SURFACE_SPLASH_SHARE = 0.25
 -- high_every: every this many attacks is a high jump, high_s long
+-- leap_spits: a leap spits this many orbs at the player from the top of its arc, aimed where they stand: whoever
+-- stands still is hit, a step aside dodges them
 local PHASES = {
-   {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4},
-   {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2},
-   {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0},  -- leaps straight back once
+   {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4, leap_spits = 1},
+   {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2, leap_spits = 1},
+   {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0, leap_spits = 2},  -- leaps straight back once
 }
 local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
 local EDGE_INSET_PX = 24              -- a breach's bubbles rise this far inside its pool's edges
@@ -86,7 +94,9 @@ local EDGE_INSET_PX = 24              -- a breach's bubbles rise this far inside
 -- about as wide as a pool, and a slanted take-off would drag its body over the stone next to it
 local LEAP_DEPTH_PX = 70              -- it starts and ends this far under the surface, already fast
 local LEAP_EDGE_INSET_PX = 30         -- this far inside the pools' far edges, at most half a pool
-local APEX_ABOVE_PLAYER_PX = 72       -- the arc's top over the player's position (their head is 24 px up): the 56 px wide bite clears a standing head by 19 px even at its corner, a jump meets it
+-- a leap skims over the stone at head height: the bite reaches 8 px below a standing player's head (24 px above
+-- their position), so standing they are bitten; ducking takes their head DUCK_CLEARANCE_PX lower and lets it pass
+local APEX_ABOVE_PLAYER_PX = 36
 local MIN_APEX_PX = 56                -- above the surface, when no player is between the pools
 -- a player on a ledge: it breaches straight up out of the outermost pool to their height and spits at them
 local BREACH_EDGE_INSET_PX = 30         -- it breaches this far into the pool from the edge nearest the player
@@ -99,6 +109,9 @@ local SPIT_COUNT = 3
 local SPIT_INTERVAL_S = 0.1
 -- every orb is lobbed to land on the player's centre after this long, where they are when it is spat
 local SPIT_FLIGHT_S = 0.45            -- the breach's orbs land by 0.8 s, before its lure opens on the way down
+-- a leap's orbs fly slower and further apart: a player who starts moving when one leaves the mouth gets away
+local LEAP_SPIT_FLIGHT_S = 0.75
+local LEAP_SPIT_INTERVAL_S = 0.25
 local SPIT_GRAVITY = 0.5
 local SPIT_RADIUS_M = 0.1
 -- the engine fires an orb with an impulse: velocity times the orb's mass (a disc, density 1 kg/m^2), and gravity
@@ -140,11 +153,10 @@ local FURIOUS_SPIT_FREE_MAX_S = 1.0
 -- the ledge rage's orbs hunt the player until they burn out, slower than the player walks (2.5 m/s) and jumps
 -- (2.4 m/s): on the ledge there is room to outrun them
 local LEDGE_RAGE_ORB = {speed_m_s = 2.0, turn_rate_deg_s = 140, hunt_s = 5.0, lifetime_s = 5.0}
--- badly hurt, it bursts orbs at the top of every high jump too, the moment the player strikes; on a stone there is no
--- room to outrun hunting orbs, so these lock on once and streak on straight: a player who keeps moving lets most pass
-local APEX_BURST_FROM_INJURY = 0.6    -- share of all its hits taken: from the start of the last phase on (6 of 9)
-local APEX_BURST_COUNT = 8
-local APEX_ORB = {speed_m_s = 3.0, turn_rate_deg_s = 720, hunt_s = 0.25, lifetime_s = 3.0}
+-- hurt, it bursts orbs at the top of every leap, high jump and furious hop: a burst flies apart, then the orbs hunt
+-- the player hard for a while and streak on; a player who keeps moving makes them miss
+local APEX_BURST_COUNTS = {0, 12, 24}  -- per phase
+local APEX_ORB = {speed_m_s = 2.6, turn_rate_deg_s = 360, hunt_s = 0.6, lifetime_s = 3.5}
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -511,6 +523,8 @@ local function enterLeap()
    setUprightArc(from_x, to_x, start_y, leapTopY(from_x, to_x, MIN_APEX_PX), phase().leap_s)
    mHeadAngleDeg = 90.0
    mJawOpen = math.random() >= JAW_CLOSED_CHANCE
+   mSpitsLeft = phase().leap_spits
+   mNextSpit = mArcTime / 2
    surface()
 end
 
@@ -674,13 +688,13 @@ local function enterBreach()
    mNextSpit = SPIT_FROM * BREACH_S
 end
 
-local function spitAtPlayer()
+local function spitAtPlayer(flight_s)
    local mouth_x, mouth_y = mouthPosition()
    local dx_m = (mPlayerPosition:getX() - mouth_x) / PIXELS_PER_M
    local dy_m = (mPlayerPosition:getY() - mouth_y) / PIXELS_PER_M
    local gravity = WORLD_GRAVITY_M_S2 * SPIT_GRAVITY
-   local velocity_x = dx_m / SPIT_FLIGHT_S
-   local velocity_y = dy_m / SPIT_FLIGHT_S - 0.5 * gravity * SPIT_FLIGHT_S
+   local velocity_x = dx_m / flight_s
+   local velocity_y = dy_m / flight_s - 0.5 * gravity * flight_s
    useWeapon(0, mouth_x, mouth_y, velocity_x * SPIT_MASS_KG, velocity_y * SPIT_MASS_KG)
    playSample("splash.ogg", 0.4)
 end
@@ -690,9 +704,20 @@ local function updateBreach()
    local done = followArc()
    facePlayerFromPool()
    if ((not mStruckThisAttack) and (mSpitsLeft > 0) and (mStateTime >= mNextSpit)) then
-      spitAtPlayer()
+      spitAtPlayer(SPIT_FLIGHT_S)
       mSpitsLeft = mSpitsLeft - 1
       mNextSpit = mStateTime + SPIT_INTERVAL_S
+   end
+   return done
+end
+
+-- from the top of the arc it spits at the player, aimed where they stand
+local function updateLeap()
+   local done = followArc()
+   if ((mSpitsLeft > 0) and (mStateTime >= mNextSpit)) then
+      spitAtPlayer(LEAP_SPIT_FLIGHT_S)
+      mSpitsLeft = mSpitsLeft - 1
+      mNextSpit = mStateTime + LEAP_SPIT_INTERVAL_S
    end
    return done
 end
@@ -717,7 +742,8 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- the state machine
 -- enter/update/exit: update(dt) returns true when the state is done
--- arc: it is out of the water on an arc (fades out at its end, shows its jaw); bites: touching it hurts
+-- arc: it is out of the water on an arc (fades out at its end, shows its jaw); bites: touching it hurts (its body,
+-- or with bites_with_jaws only its jaws)
 -- bursts_at_top: badly hurt, it bursts homing orbs at the top of the arc
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
@@ -731,10 +757,11 @@ local STATES = {
    },
    leap = {
       enter = enterLeap,
-      update = followArc,
+      update = updateLeap,
       exit = exitArc,
       arc = true,
-      bites = true
+      bites = true,
+      bursts_at_top = true
    },
    high_jump = {
       enter = enterHighJump,
@@ -749,6 +776,8 @@ local STATES = {
       update = updateBreach,
       exit = exitArc,
       arc = true,
+      bites = true,
+      bites_with_jaws = true,
       isLureOpen = function() return mIsChance and (mStateTime >= (BREACH_STRIKE_FROM * mArcTime)) end
    },
    furious_tell = {
@@ -766,7 +795,8 @@ local STATES = {
       update = updateFuriousHop,
       exit = exitArc,
       arc = true,
-      bites = true
+      bites = true,
+      bursts_at_top = true
    },
    sink = {
       update = function() return mStateTime >= SINK_S end
@@ -843,18 +873,27 @@ local function bitePlayer()
    boom(0.0, 1.0, BITE_SHAKE)
 end
 
--- a leap or a furious hop bites whoever it touches while it is out of the water; the high jump and the breach
--- neither hurt nor shove the player
+-- a leap or a furious hop bites whoever its body touches while it is out of the water, a breach whoever its jaws
+-- touch; the high jump neither hurts nor shoves the player
 local function updateBite()
-   local biting = (STATES[mState].bites == true)
+   local state = STATES[mState]
+   local biting = (state.bites == true)
    setActive(biting)
    setDamage(0)
    if ((not biting) or mBitThisAttack or (mFade < BITE_MIN_VISIBILITY)) then
       return
    end
-   local x = mHead:getX() - BITE_REACH_W_PX / 2
-   local y = mHead:getY() - BITE_REACH_H_PX / 2
-   if (intersectsWithPlayer(x, y, BITE_REACH_W_PX, BITE_REACH_H_PX)) then
+   local centre_x, centre_y, width, height = mHead:getX(), mHead:getY(), BITE_REACH_W_PX, BITE_REACH_H_PX
+   if (state.bites_with_jaws) then
+      centre_x, centre_y = mouthPosition()
+      width, height = JAW_BITE_PX, JAW_BITE_PX
+   end
+   if (isPlayerCrouching()) then
+      -- ducking: the bite's lowest part passes over them
+      height = math.max(0, height - DUCK_CLEARANCE_PX)
+      centre_y = centre_y - DUCK_CLEARANCE_PX / 2
+   end
+   if (intersectsWithPlayer(centre_x - width / 2, centre_y - height / 2, width, height)) then
       bitePlayer()
    end
 end
@@ -866,12 +905,13 @@ end
 
 -- badly hurt, once per attack at the top of the arc
 local function updateApexBurst()
-   if ((not STATES[mState].bursts_at_top) or mBurstThisAttack or (injuryShare() < APEX_BURST_FROM_INJURY)) then
+   local count = APEX_BURST_COUNTS[math.min(mPhase, #APEX_BURST_COUNTS)]
+   if ((not STATES[mState].bursts_at_top) or mBurstThisAttack or (count == 0)) then
       return
    end
    if (mStateTime >= (mArcTime / 2)) then
       mBurstThisAttack = true
-      spitHomingBurst(APEX_BURST_COUNT, APEX_ORB)
+      spitHomingBurst(count, APEX_ORB)
    end
 end
 
