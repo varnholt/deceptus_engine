@@ -13,7 +13,7 @@
 -- it goes in. It fades out over the end of every arc.
 -- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
 -- into every pool in a row towards the far end, biting. Struck from a ledge, it rises out of the pool by the ledge
--- instead and spits a fan of orbs in all directions, which then all curve down onto the spot where the player stood.
+-- instead and spits a burst of orbs that fly apart, then hunt the player like rockets until they burn out.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -121,21 +121,22 @@ local FURIOUS_BUBBLE_EDGE_PX = 8
 local FURIOUS_SHAKE = 0.3
 local FURIOUS_HOP_S = 1.2               -- about a leap's pace: the rage is in the hops following each other without a pause
 local FURIOUS_MIN_APEX_PX = 88        -- above the surface, when no player is between the pools: clears the stones
--- struck from a ledge, a run would miss the player: it rises out of the pool by the ledge instead and spits a fan of
--- orbs; each leaves the mouth in its own direction, then steers onto an arc that lands on the spot where the player
--- stood, one after another; the player has to get away quickly
+-- struck from a ledge, a run would miss the player: it rises out of the pool by the ledge instead and spits a burst
+-- of orbs; they fly apart in all directions first, then hunt the player like rockets, slower than the player walks
+-- and with a limited turn, so a player who keeps moving can get away; standing still, they get them
 local FURIOUS_SPIT_S = 2.4
 local FURIOUS_SPIT_ABOVE_PLAYER_PX = 64
 local FURIOUS_SPIT_FROM = 0.25        -- share of the rise: it starts spitting on the way up
-local FURIOUS_SPIT_COUNT = 16
-local FURIOUS_SPIT_INTERVAL_S = 0.05
-local FURIOUS_SPIT_SPEED_M_S = 3.0    -- how fast an orb leaves the mouth, in its own direction
-local FURIOUS_SPIT_MIN_ANGLE_DEG = 15 -- the directions: anywhere upwards, from flat forwards to flat backwards
-local FURIOUS_SPIT_MAX_ANGLE_DEG = 165
-local FURIOUS_SPIT_ARRIVAL_MIN_S = 1.0
-local FURIOUS_SPIT_ARRIVAL_MAX_S = 1.6
-local FURIOUS_SPIT_STEER_SHARE = 0.6  -- share of its flight after which it follows the arc to the spot exactly
-local FURIOUS_SPIT_SCATTER_PX = 14    -- around the spot, so the orbs cover where the player stands
+local FURIOUS_SPIT_COUNT = 80
+local FURIOUS_SPIT_DURATION_S = 1.0   -- all of them within this time, several per frame
+local FURIOUS_SPIT_SPEED_M_S = 4.5    -- how fast an orb leaves the mouth, in its own direction
+local FURIOUS_SPIT_MIN_ANGLE_DEG = -20 -- the directions: all upwards, and a little below level on both sides
+local FURIOUS_SPIT_MAX_ANGLE_DEG = 200
+local FURIOUS_SPIT_FREE_MIN_S = 0.7   -- they fly apart this long before they hunt
+local FURIOUS_SPIT_FREE_MAX_S = 1.0
+local FURIOUS_SPIT_HUNT_SPEED_M_S = 2.0  -- the player walks at 2.5 m/s and jumps at 2.4 m/s
+local FURIOUS_SPIT_TURN_RATE_DEG_S = 140
+local FURIOUS_SPIT_LIFETIME_S = 5.0
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -203,8 +204,6 @@ mHighJumpX = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
 mFuriousStep = 1                      -- the run's direction through the pools, +1 or -1
 mFuriousAttack = "furious_hop"        -- the rage: furious_hop (a run through the pools) or furious_spit (from a ledge)
-mSpitTargetX = 0                      -- where the orb fan rains down
-mSpitTargetY = 0
 mStruckThisAttack = false
 mBitThisAttack = false
 mHead = v2d.Vector2D(0, 0)            -- the fish's centre
@@ -577,30 +576,30 @@ local function enterFuriousSpit()
    riseByLedge(FURIOUS_SPIT_ABOVE_PLAYER_PX, FURIOUS_SPIT_S)
    mSpitsLeft = FURIOUS_SPIT_COUNT
    mNextSpit = FURIOUS_SPIT_FROM * FURIOUS_SPIT_S
-   mSpitTargetX = mPlayerPosition:getX()
-   mSpitTargetY = mPlayerPosition:getY()
 end
 
--- an orb off in a random direction upwards, steered onto the arc to the spot where the player stood
-local function spitGuidedOrb()
+-- an orb off in a random direction; after its free flight it hunts the player
+local function spitHomingOrb()
    local mouth_x, mouth_y = mouthPosition()
    local angle = math.rad(lerp(FURIOUS_SPIT_MIN_ANGLE_DEG, FURIOUS_SPIT_MAX_ANGLE_DEG, math.random()))
    local impulse_x = math.cos(angle) * FURIOUS_SPIT_SPEED_M_S * SPIT_MASS_KG
    local impulse_y = -math.sin(angle) * FURIOUS_SPIT_SPEED_M_S * SPIT_MASS_KG
-   local target_x = mSpitTargetX + (math.random() * 2.0 - 1.0) * FURIOUS_SPIT_SCATTER_PX
-   local arrival_s = lerp(FURIOUS_SPIT_ARRIVAL_MIN_S, FURIOUS_SPIT_ARRIVAL_MAX_S, math.random())
-   useWeaponGuided(0, mouth_x, mouth_y, impulse_x, impulse_y, target_x, mSpitTargetY, arrival_s,
-      FURIOUS_SPIT_STEER_SHARE * arrival_s)
-   playSample("splash.ogg", 0.4)
+   local free_flight_s = lerp(FURIOUS_SPIT_FREE_MIN_S, FURIOUS_SPIT_FREE_MAX_S, math.random())
+   useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, free_flight_s, FURIOUS_SPIT_HUNT_SPEED_M_S,
+      FURIOUS_SPIT_TURN_RATE_DEG_S, FURIOUS_SPIT_LIFETIME_S)
 end
 
 local function updateFuriousSpit()
    local done = followArc()
    facePlayerFromPool()
-   if ((mSpitsLeft > 0) and (mStateTime >= mNextSpit)) then
-      spitGuidedOrb()
+   while ((mSpitsLeft > 0) and (mStateTime >= mNextSpit)) do
+      -- one splash for the whole burst: a sound per orb would take every free sound slot
+      if (mSpitsLeft == FURIOUS_SPIT_COUNT) then
+         playSample("splash.ogg", 0.8)
+      end
+      spitHomingOrb()
       mSpitsLeft = mSpitsLeft - 1
-      mNextSpit = mStateTime + FURIOUS_SPIT_INTERVAL_S
+      mNextSpit = mNextSpit + FURIOUS_SPIT_DURATION_S / FURIOUS_SPIT_COUNT
    end
    return done
 end
