@@ -13,7 +13,8 @@
 -- it goes in. It fades out over the end of every arc.
 -- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
 -- into every pool in a row towards the far end, biting. Struck from a ledge, it rises out of the pool by the ledge
--- instead and spits a burst of orbs that fly apart, then hunt the player like rockets until they burn out.
+-- instead and spits a burst of orbs that fly apart, then hunt the player like rockets until they burn out. Badly
+-- hurt, it bursts such orbs at the top of every leap, high jump and furious hop too.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -137,6 +138,10 @@ local FURIOUS_SPIT_FREE_MAX_S = 1.0
 local FURIOUS_SPIT_HUNT_SPEED_M_S = 2.0  -- the player walks at 2.5 m/s and jumps at 2.4 m/s
 local FURIOUS_SPIT_TURN_RATE_DEG_S = 140
 local FURIOUS_SPIT_LIFETIME_S = 5.0
+-- badly hurt, it bursts homing orbs at the top of every leap, high jump and furious hop as well, fewer than in the
+-- ledge rage
+local APEX_BURST_FROM_INJURY = 0.6    -- share of all its hits taken: from the start of the last phase on (6 of 9)
+local APEX_BURST_COUNT = 24
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -206,6 +211,7 @@ mFuriousStep = 1                      -- the run's direction through the pools, 
 mFuriousAttack = "furious_hop"        -- the rage: furious_hop (a run through the pools) or furious_spit (from a ledge)
 mStruckThisAttack = false
 mBitThisAttack = false
+mBurstThisAttack = false
 mHead = v2d.Vector2D(0, 0)            -- the fish's centre
 mHeadAngleDeg = 90.0
 mPreviousHead = v2d.Vector2D(0, 0)
@@ -432,6 +438,7 @@ end
 local function surface()
    mStruckThisAttack = false
    mBitThisAttack = false
+   mBurstThisAttack = false
    mVisible = true
    setHittable(true, false)
 end
@@ -521,6 +528,12 @@ local function facePlayerFromPool()
    mHeadAngleDeg = isPlayerRightOf(mHead:getX()) and tilt or (180.0 - tilt)
 end
 
+-- how hurt it is, 0 (unhurt, grey) .. 1 (its last hit, full red)
+local function injuryShare()
+   local hits = (math.min(mPhase, #PHASES + 1) - 1) * HITS_PER_PHASE + mPhaseHits
+   return clamp(hits / (#PHASES * HITS_PER_PHASE), 0.0, 1.0)
+end
+
 -- the run goes towards the end with more pools ahead
 local function enterFuriousTell()
    mIsFuriousRunDue = false
@@ -587,6 +600,14 @@ local function spitHomingOrb()
    local free_flight_s = lerp(FURIOUS_SPIT_FREE_MIN_S, FURIOUS_SPIT_FREE_MAX_S, math.random())
    useWeaponHoming(0, mouth_x, mouth_y, impulse_x, impulse_y, free_flight_s, FURIOUS_SPIT_HUNT_SPEED_M_S,
       FURIOUS_SPIT_TURN_RATE_DEG_S, FURIOUS_SPIT_LIFETIME_S)
+end
+
+-- all at once, one splash for the whole burst
+local function spitHomingBurst(count)
+   playSample("splash.ogg", 0.8)
+   for _ = 1, count do
+      spitHomingOrb()
+   end
 end
 
 local function updateFuriousSpit()
@@ -688,6 +709,7 @@ end
 -- the state machine
 -- enter/update/exit: update(dt) returns true when the state is done
 -- arc: it is out of the water on an arc (fades out at its end, shows its jaw); bites: touching it hurts
+-- bursts_at_top: badly hurt, it bursts homing orbs at the top of the arc
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
    lurk = {
@@ -703,13 +725,15 @@ local STATES = {
       update = followArc,
       exit = exitArc,
       arc = true,
-      bites = true
+      bites = true,
+      bursts_at_top = true
    },
    high_jump = {
       enter = enterHighJump,
       update = updateHighJump,
       exit = exitArc,
       arc = true,
+      bursts_at_top = true,
       isLureOpen = function() return mStateTime >= (HIGH_STRIKE_FROM * mArcTime) end
    },
    breach = {
@@ -734,7 +758,8 @@ local STATES = {
       update = updateFuriousHop,
       exit = exitArc,
       arc = true,
-      bites = true
+      bites = true,
+      bursts_at_top = true
    },
    sink = {
       update = function() return mStateTime >= SINK_S end
@@ -832,6 +857,17 @@ local function isDead()
    return mState == "dead"
 end
 
+-- badly hurt, once per attack at the top of the arc
+local function updateApexBurst()
+   if ((not STATES[mState].bursts_at_top) or mBurstThisAttack or (injuryShare() < APEX_BURST_FROM_INJURY)) then
+      return
+   end
+   if (mStateTime >= (mArcTime / 2)) then
+      mBurstThisAttack = true
+      spitHomingBurst(APEX_BURST_COUNT)
+   end
+end
+
 local function updateFight(dt)
    mStateTime = mStateTime + dt
    if (STATES[mState].update(dt)) then
@@ -841,6 +877,7 @@ local function updateFight(dt)
       return
    end
    updateBite()
+   updateApexBurst()
 end
 
 
@@ -866,12 +903,6 @@ end
 -- under the water it is hidden, fading in as it rises to the surface
 local function waterFade(y)
    return 1.0 - clamp((y - surfaceY()) / UNDERWATER_FADE_PX, 0.0, 1.0)
-end
-
--- how hurt it is, 0 (unhurt, grey) .. 1 (its last hit, full red)
-local function injuryShare()
-   local hits = (math.min(mPhase, #PHASES + 1) - 1) * HITS_PER_PHASE + mPhaseHits
-   return clamp(hits / (#PHASES * HITS_PER_PHASE), 0.0, 1.0)
 end
 
 -- out of the water it fades in; on every arc it fades out over the last part of the path, wherever that ends
