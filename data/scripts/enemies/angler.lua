@@ -213,6 +213,12 @@ local FADE_PER_S = 1.6
 local HIT_SHAKE = 0.25
 local PHASE_SHAKE = 0.6
 
+-- the orbs it spits glow and pulse (tools/pixelart: python -m pixelart.glow_orb)
+local ORB_SPRITE = "data/sprites/enemy_angler_orb.png"
+local ORB_FRAME_PX = 24
+local ORB_FRAME_COUNT = 4
+local ORB_FRAME_S = 0.08
+
 local CLANK_SAMPLE = "arrow_hit_1.ogg"
 local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
 
@@ -1091,9 +1097,10 @@ function initialize()
    setZ(ANGLER_Z)
    addSprite()   -- sprite 0 (the grey fish) exists already; then the red fish over it, and the bulb over both
    addSprite()
-   -- it spits glowing orbs, so they show in the dark (the orb frame in its own sheet)
+   -- it spits glowing orbs, so they show in the dark
    addWeapon(WeaponType["Gun"], 1, BITE_DAMAGE, SPIT_GRAVITY, SPIT_RADIUS_M)
-   updateProjectileTexture(0, properties.sprite, frames.orb.x, frames.orb.y, frames.orb.w, frames.orb.h)
+   updateProjectileAnimation(0, ORB_SPRITE, ORB_FRAME_PX, ORB_FRAME_PX, ORB_FRAME_PX / 2, ORB_FRAME_PX / 2,
+      ORB_FRAME_S, ORB_FRAME_COUNT, ORB_FRAME_COUNT, 0)
    mLight = addLight(LIGHT_SIZE_PX, LIGHT_SIZE_PX, LIGHT_COLOUR[1], LIGHT_COLOUR[2], LIGHT_COLOUR[3], 0)
    -- the lure first: a sword stroke reports the first hitbox it touches, and one that reaches the lure
    -- usually touches the body as well
