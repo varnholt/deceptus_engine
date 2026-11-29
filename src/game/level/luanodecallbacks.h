@@ -299,10 +299,10 @@ int32_t addWeapon(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t useWeapon(lua_State* state);
 
-/// \brief fires a gun like useWeapon, then steers the projectile onto the parabola to a target.
-/// \param state active lua state with weapon index, origin, impulse, target and times.
+/// \brief fires a gun like useWeapon; the projectile hunts the player after its free flight.
+/// \param state active lua state with weapon index, origin, impulse and the homing values.
 /// \return number of lua return values pushed to the stack.
-int32_t useWeaponGuided(lua_State* state);
+int32_t useWeaponHoming(lua_State* state);
 
 /// \brief sets projectile sprite texture and optional sub-rectangle for one weapon.
 /// \param state active lua state with weapon index, path, and optional rect.

@@ -840,11 +840,11 @@ This will fire a weapon from a given position into a given direction.
 |5|float|y-direction (in meters)|
 
 
-## `useWeaponGuided`
+## `useWeaponHoming`
 
-Fires a gun like `useWeapon`, then steers the projectile: it flies freely at first, and its velocity is blended more and
-more towards the parabola that reaches the target at the arrival time, until it follows that parabola exactly at the
-steering time. Past the arrival time it flies on freely.
+Fires a gun like `useWeapon`; the projectile flies freely, with its gravity, for the free flight time. Then it hunts the
+player like a rocket: without gravity, at a fixed speed, turning towards the player at most at the turn rate, so a player
+who keeps moving can outrun or outturn it. It is gone at the end of its lifetime.
 
 |Parameter Position|Type|Description|
 |-|-|-|
@@ -853,10 +853,10 @@ steering time. Past the arrival time it flies on freely.
 |3|int32_t|y-position where the shot comes from (in px)|
 |4|float|x-impulse when it is fired|
 |5|float|y-impulse when it is fired|
-|6|float|x-position of the target (in px)|
-|7|float|y-position of the target (in px)|
-|8|float|arrival time (seconds after the shot)|
-|9|float|steering time (seconds after the shot), at most the arrival time|
+|6|float|free flight time (seconds after the shot)|
+|7|float|hunting speed (meters per second)|
+|8|float|turn rate (degrees per second)|
+|9|float|lifetime (seconds after the shot)|
 
 
 ## `updateSpriteRect`

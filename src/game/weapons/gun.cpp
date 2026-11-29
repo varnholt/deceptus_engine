@@ -116,10 +116,10 @@ void Gun::useInIntervals(const std::shared_ptr<b2World>& world, const b2Vec2& po
    }
 }
 
-void Gun::useGuided(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileGuidance& guidance)
+void Gun::useHoming(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileHoming& homing)
 {
    use(world, pos, dir);
-   _projectiles.back()->setGuidance(guidance);
+   _projectiles.back()->setHoming(homing);
 }
 
 int32_t Gun::getUseIntervalMs() const

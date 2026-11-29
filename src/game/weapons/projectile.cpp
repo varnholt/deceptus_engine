@@ -2,6 +2,7 @@
 
 #include "framework/math/sfmlmath.h"
 #include "game/audio/audio.h"
+#include "game/player/playerregistry.h"
 #include "game/player/playerutils.h"
 #include "game/weapons/projectilehitanimation.h"
 #include "game/weapons/projectilehitaudio.h"
@@ -9,6 +10,7 @@
 #include "box2d/box2d.h"
 
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <memory>
 
@@ -230,7 +232,7 @@ void Projectile::update(const sf::Time& dt)
 
    for (auto& projectile : _projectiles)
    {
-      projectile->steerTowardsTarget();
+      projectile->homeOnPlayer(dt);
    }
 
    collectHitInformation();
@@ -238,43 +240,48 @@ void Projectile::update(const sf::Time& dt)
    ProjectileHitAnimation::updateHitAnimations(dt);
 }
 
-void Projectile::setGuidance(const ProjectileGuidance& guidance)
+void Projectile::setHoming(const ProjectileHoming& homing)
 {
-   _guidance = guidance;
+   _homing = homing;
 }
 
-void Projectile::steerTowardsTarget()
+void Projectile::homeOnPlayer(const sf::Time& dt)
 {
-   if (!_guidance.has_value() || !_body || _hit_something)
+   if (!_homing.has_value() || !_body || _hit_something || _scheduled_for_removal)
    {
       return;
    }
 
+   const auto& homing = _homing.value();
    const auto elapsed_s = _time_alive.asSeconds();
-   const auto& guidance = _guidance.value();
-
-   // past its arrival it flies on freely; a velocity aimed at a time already gone would fling it away
-   if (elapsed_s >= guidance._arrival_s)
+   if (elapsed_s >= homing._lifetime_s)
    {
-      _guidance.reset();
+      setScheduledForRemoval(true);
       return;
    }
 
-   // the velocity of the parabola from here to the target in the time left: gravity bends it down by
-   // g t^2 / 2 on the way, so it starts that much higher
-   const auto remaining_s = guidance._arrival_s - elapsed_s;
-   const auto gravity = _body->GetWorld()->GetGravity().y * _body->GetGravityScale();
-   const auto position = _body->GetPosition();
-   const b2Vec2 on_parabola{
-      (guidance._target_m.x - position.x) / remaining_s,
-      (guidance._target_m.y - position.y) / remaining_s - 0.5f * gravity * remaining_s
-   };
+   if (elapsed_s < homing._free_flight_s)
+   {
+      return;
+   }
 
-   // free at first, then eased onto the parabola; once fully on it, it stays on it and lands on the target
-   const auto share = (guidance._steer_s > 0.0f) ? std::clamp(elapsed_s / guidance._steer_s, 0.0f, 1.0f) : 1.0f;
-   const auto weight = share * share * (3.0f - 2.0f * share);
+   const auto player = PlayerRegistry::getFirst();
+   if (!player || !player->getBody())
+   {
+      return;
+   }
+
+   // a rocket now: no gravity, a fixed speed, and a limited turn towards the player, so one who keeps moving can
+   // outrun or outturn it
+   _body->SetGravityScale(0.0f);
+   const auto to_player = player->getBody()->GetPosition() - _body->GetPosition();
    const auto velocity = _body->GetLinearVelocity();
-   _body->SetLinearVelocity(velocity + weight * (on_parabola - velocity));
+   const auto heading = std::atan2(velocity.y, velocity.x);
+   const auto wanted = std::atan2(to_player.y, to_player.x);
+   const auto turn = std::remainder(wanted - heading, 2.0f * b2_pi);
+   const auto max_turn = homing._turn_rate_rad_s * dt.asSeconds();
+   const auto new_heading = heading + std::clamp(turn, -max_turn, max_turn);
+   _body->SetLinearVelocity({std::cos(new_heading) * homing._speed_m_s, std::sin(new_heading) * homing._speed_m_s});
 }
 
 std::set<Projectile*>& Projectile::getProjectiles()

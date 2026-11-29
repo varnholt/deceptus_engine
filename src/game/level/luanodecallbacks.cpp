@@ -1447,20 +1447,20 @@ int32_t addWeapon(lua_State* state)
 }
 
 /**
- * @brief useWeaponGuided fire a gun, then steer the projectile onto the parabola that reaches a target
+ * @brief useWeaponHoming fire a gun; the projectile flies freely for a while, then hunts the player until it burns out
  * @param state lua state
  *    param 1: index of the weapon
  *    param 2: x position where the shot comes from (px)
  *    param 3: y position where the shot comes from (px)
  *    param 4: impulse x
  *    param 5: impulse y
- *    param 6: target x (px)
- *    param 7: target y (px)
- *    param 8: arrival time in seconds after the shot
- *    param 9: steering time in seconds after the shot, from then on it follows the parabola exactly
+ *    param 6: free flight time in seconds
+ *    param 7: hunting speed in meters per second
+ *    param 8: turn rate in degrees per second
+ *    param 9: lifetime in seconds
  * @return error code
  */
-int32_t useWeaponGuided(lua_State* state)
+int32_t useWeaponHoming(lua_State* state)
 {
    const auto argc = lua_gettop(state);
    if (argc != 9)
@@ -1478,11 +1478,12 @@ int32_t useWeaponGuided(lua_State* state)
    const b2Vec2 from{static_cast<float>(lua_tonumber(state, 2)) * MPP, static_cast<float>(lua_tonumber(state, 3)) * MPP};
    const b2Vec2 impulse{static_cast<float>(lua_tonumber(state, 4)), static_cast<float>(lua_tonumber(state, 5))};
 
-   ProjectileGuidance guidance;
-   guidance._target_m = {static_cast<float>(lua_tonumber(state, 6)) * MPP, static_cast<float>(lua_tonumber(state, 7)) * MPP};
-   guidance._arrival_s = static_cast<float>(lua_tonumber(state, 8));
-   guidance._steer_s = static_cast<float>(lua_tonumber(state, 9));
-   node->useWeaponGuided(index, from, impulse, guidance);
+   ProjectileHoming homing;
+   homing._free_flight_s = static_cast<float>(lua_tonumber(state, 6));
+   homing._speed_m_s = static_cast<float>(lua_tonumber(state, 7));
+   homing._turn_rate_rad_s = static_cast<float>(lua_tonumber(state, 8)) * b2_pi / 180.0f;
+   homing._lifetime_s = static_cast<float>(lua_tonumber(state, 9));
+   node->useWeaponHoming(index, from, impulse, homing);
 
    return 0;
 }
