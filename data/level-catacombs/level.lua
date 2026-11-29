@@ -3,6 +3,7 @@ local cutscene = require "data/scripts/cutscene"
 local music_zones = require "data/scripts/music_zones"
 local lever_camera_paths = require "data/level-catacombs/lever_camera_paths"
 local rift_puzzle = require "data/level-catacombs/rift_puzzle"
+local atrium_door = require "data/level-catacombs/atrium_door"
 
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -389,6 +390,7 @@ function update(dt)
       initLockedBox()
       lever_camera_paths.init()
       rift_puzzle.init()
+      atrium_door.init()
    end
 
    lever_camera_paths.update(dt)
@@ -546,6 +548,10 @@ function playerCollidesWithSensorRect(rect_id)
    end
 
    if (rift_puzzle.playerCollidesWithSensorRect(rect_id)) then
+      return
+   end
+
+   if (atrium_door.playerCollidesWithSensorRect(rect_id)) then
       return
    end
 
