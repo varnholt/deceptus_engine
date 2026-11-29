@@ -12,7 +12,8 @@
 -- Wherever it crosses the water line it splashes like the player: a splash, waves on the surface, and bubbles when
 -- it goes in. It fades out over the end of every arc.
 -- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
--- into every pool in a row towards the far end, biting.
+-- into every pool in a row towards the far end, biting. Struck from a ledge, it rises out of the pool by the ledge
+-- instead and spits a fan of orbs in all directions, which then all curve down onto the spot where the player stood.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -120,6 +121,21 @@ local FURIOUS_BUBBLE_EDGE_PX = 8
 local FURIOUS_SHAKE = 0.3
 local FURIOUS_HOP_S = 1.2               -- about a leap's pace: the rage is in the hops following each other without a pause
 local FURIOUS_MIN_APEX_PX = 88        -- above the surface, when no player is between the pools: clears the stones
+-- struck from a ledge, a run would miss the player: it rises out of the pool by the ledge instead and spits a fan of
+-- orbs; each leaves the mouth in its own direction, then steers onto an arc that lands on the spot where the player
+-- stood, one after another; the player has to get away quickly
+local FURIOUS_SPIT_S = 2.4
+local FURIOUS_SPIT_ABOVE_PLAYER_PX = 64
+local FURIOUS_SPIT_FROM = 0.25        -- share of the rise: it starts spitting on the way up
+local FURIOUS_SPIT_COUNT = 16
+local FURIOUS_SPIT_INTERVAL_S = 0.05
+local FURIOUS_SPIT_SPEED_M_S = 3.0    -- how fast an orb leaves the mouth, in its own direction
+local FURIOUS_SPIT_MIN_ANGLE_DEG = 15 -- the directions: anywhere upwards, from flat forwards to flat backwards
+local FURIOUS_SPIT_MAX_ANGLE_DEG = 165
+local FURIOUS_SPIT_ARRIVAL_MIN_S = 1.0
+local FURIOUS_SPIT_ARRIVAL_MAX_S = 1.6
+local FURIOUS_SPIT_STEER_SHARE = 0.6  -- share of its flight after which it follows the arc to the spot exactly
+local FURIOUS_SPIT_SCATTER_PX = 14    -- around the spot, so the orbs cover where the player stands
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -186,6 +202,9 @@ mToPool = 2
 mHighJumpX = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
 mFuriousStep = 1                      -- the run's direction through the pools, +1 or -1
+mFuriousAttack = "furious_hop"        -- the rage: furious_hop (a run through the pools) or furious_spit (from a ledge)
+mSpitTargetX = 0                      -- where the orb fan rains down
+mSpitTargetY = 0
 mStruckThisAttack = false
 mBitThisAttack = false
 mHead = v2d.Vector2D(0, 0)            -- the fish's centre
@@ -480,17 +499,47 @@ local function enterLeap()
    surface()
 end
 
+-- straight up out of the pool by the ledge, close to it, above_player_px over the player, and back in
+local function riseByLedge(above_player_px, duration_s)
+   local pool = mPools[mFromPool]
+   local x = (mPlayerPosition:getX() < pool.left) and (pool.left + BREACH_EDGE_INSET_PX) or (pool.right - BREACH_EDGE_INSET_PX)
+   local start_y = surfaceY() + START_DEPTH_PX
+   local top_y = math.min(surfaceY() - MIN_APEX_PX, mPlayerPosition:getY() - above_player_px)
+   setArc(x, start_y, x, start_y, top_y, duration_s)
+   mHeadAngleDeg = 90.0
+   mJawOpen = true
+   surface()
+end
+
+local function mouthPosition()
+   local facing = isPlayerRightOf(mHead:getX()) and 1 or -1
+   return round(mHead:getX() + facing * MOUTH_X_PX), round(mHead:getY() + MOUTH_Y_PX)
+end
+
+-- facing the player while rising and falling, head tilted towards them
+local function facePlayerFromPool()
+   local tilt = (mPlayerPosition:getY() < mHead:getY()) and BREACH_FACE_TILT_DEG or -BREACH_FACE_TILT_DEG
+   mHeadAngleDeg = isPlayerRightOf(mHead:getX()) and tilt or (180.0 - tilt)
+end
+
 -- the run goes towards the end with more pools ahead
 local function enterFuriousTell()
    mIsFuriousRunDue = false
+   local ledge = ledgePool()
+   if (ledge ~= nil) then
+      mFuriousAttack = "furious_spit"
+      mFromPool, mToPool = ledge, ledge
+   else
+      mFuriousAttack = "furious_hop"
+   end
    mFuriousStep = ((mFromPool - 1) > (#mPools - mFromPool)) and -1 or 1
    mNextBubbles = 0
    boom(0.0, 1.0, FURIOUS_SHAKE)
    playSample("underwater_bubbles.ogg", 1.0)
 end
 
--- a stream of bubbles in the pools from first_pool on, in the run's direction
-local function streamFuriousBubbles(dt, first_pool)
+-- a stream of bubbles in the pools from first_pool on, in the run's direction, up to last_pool if given
+local function streamFuriousBubbles(dt, first_pool, last_pool)
    mNextBubbles = mNextBubbles - dt
    if (mNextBubbles > 0) then
       return
@@ -502,19 +551,58 @@ local function streamFuriousBubbles(dt, first_pool)
       local spread = math.max(0, (pool.right - pool.left) / 2 - FURIOUS_BUBBLE_EDGE_PX)
       spawnBubbles((pool.left + pool.right) / 2, surfaceY() + BUBBLE_DEPTH_PX, HIGH_TAKE_OFF_BUBBLES, spread,
          BUBBLE_INTERVAL_S)
+      if (pool_index == last_pool) then
+         return
+      end
       pool_index = pool_index + mFuriousStep
    end
 end
 
+-- the pools it will come out of: all of them before a run, the one by the ledge before a spit
 local function updateFuriousTell(dt)
-   local first_pool = (mFuriousStep > 0) and 1 or #mPools
-   streamFuriousBubbles(dt, first_pool)
+   if (mFuriousAttack == "furious_spit") then
+      streamFuriousBubbles(dt, mFromPool, mFromPool)
+   else
+      streamFuriousBubbles(dt, (mFuriousStep > 0) and 1 or #mPools, nil)
+   end
    return mStateTime >= FURIOUS_TELL_S
 end
 
 local function updateFuriousHop(dt)
-   streamFuriousBubbles(dt, mToPool)
+   streamFuriousBubbles(dt, mToPool, nil)
    return followArc()
+end
+
+local function enterFuriousSpit()
+   riseByLedge(FURIOUS_SPIT_ABOVE_PLAYER_PX, FURIOUS_SPIT_S)
+   mSpitsLeft = FURIOUS_SPIT_COUNT
+   mNextSpit = FURIOUS_SPIT_FROM * FURIOUS_SPIT_S
+   mSpitTargetX = mPlayerPosition:getX()
+   mSpitTargetY = mPlayerPosition:getY()
+end
+
+-- an orb off in a random direction upwards, steered onto the arc to the spot where the player stood
+local function spitGuidedOrb()
+   local mouth_x, mouth_y = mouthPosition()
+   local angle = math.rad(lerp(FURIOUS_SPIT_MIN_ANGLE_DEG, FURIOUS_SPIT_MAX_ANGLE_DEG, math.random()))
+   local impulse_x = math.cos(angle) * FURIOUS_SPIT_SPEED_M_S * SPIT_MASS_KG
+   local impulse_y = -math.sin(angle) * FURIOUS_SPIT_SPEED_M_S * SPIT_MASS_KG
+   local target_x = mSpitTargetX + (math.random() * 2.0 - 1.0) * FURIOUS_SPIT_SCATTER_PX
+   local arrival_s = lerp(FURIOUS_SPIT_ARRIVAL_MIN_S, FURIOUS_SPIT_ARRIVAL_MAX_S, math.random())
+   useWeaponGuided(0, mouth_x, mouth_y, impulse_x, impulse_y, target_x, mSpitTargetY, arrival_s,
+      FURIOUS_SPIT_STEER_SHARE * arrival_s)
+   playSample("splash.ogg", 0.4)
+end
+
+local function updateFuriousSpit()
+   local done = followArc()
+   facePlayerFromPool()
+   if ((mSpitsLeft > 0) and (mStateTime >= mNextSpit)) then
+      spitGuidedOrb()
+      mSpitsLeft = mSpitsLeft - 1
+      mNextSpit = mStateTime + FURIOUS_SPIT_INTERVAL_S
+   end
+   return done
 end
 
 local function enterFuriousHop()
@@ -552,22 +640,13 @@ end
 -- a player on a ledge: straight up out of the outermost pool, close to the ledge, to their height, and back in;
 -- the lure, held out in front of its face, comes within the sword's reach there
 local function enterBreach()
-   local pool = mPools[mFromPool]
-   local x = (mPlayerPosition:getX() < pool.left) and (pool.left + BREACH_EDGE_INSET_PX) or (pool.right - BREACH_EDGE_INSET_PX)
-   local start_y = surfaceY() + START_DEPTH_PX
-   local top_y = math.min(surfaceY() - MIN_APEX_PX, mPlayerPosition:getY() - BREACH_ABOVE_PLAYER_PX)
-   setArc(x, start_y, x, start_y, top_y, BREACH_S)
-   mHeadAngleDeg = 90.0
-   mJawOpen = true
+   riseByLedge(BREACH_ABOVE_PLAYER_PX, BREACH_S)
    mSpitsLeft = SPIT_COUNT
    mNextSpit = SPIT_FROM * BREACH_S
-   surface()
 end
 
 local function spitAtPlayer()
-   local facing = isPlayerRightOf(mHead:getX()) and 1 or -1
-   local mouth_x = round(mHead:getX() + facing * MOUTH_X_PX)
-   local mouth_y = round(mHead:getY() + MOUTH_Y_PX)
+   local mouth_x, mouth_y = mouthPosition()
    local dx_m = (mPlayerPosition:getX() - mouth_x) / PIXELS_PER_M
    local dy_m = (mPlayerPosition:getY() - mouth_y) / PIXELS_PER_M
    local gravity = WORLD_GRAVITY_M_S2 * SPIT_GRAVITY
@@ -580,8 +659,7 @@ end
 -- it rises and falls facing the player, head tilted towards them, and spits around the top, unless struck
 local function updateBreach()
    local done = followArc()
-   local tilt = (mPlayerPosition:getY() < mHead:getY()) and BREACH_FACE_TILT_DEG or -BREACH_FACE_TILT_DEG
-   mHeadAngleDeg = isPlayerRightOf(mHead:getX()) and tilt or (180.0 - tilt)
+   facePlayerFromPool()
    if ((not mStruckThisAttack) and (mSpitsLeft > 0) and (mStateTime >= mNextSpit)) then
       spitAtPlayer()
       mSpitsLeft = mSpitsLeft - 1
@@ -646,6 +724,12 @@ local STATES = {
       enter = enterFuriousTell,
       update = updateFuriousTell
    },
+   furious_spit = {
+      enter = enterFuriousSpit,
+      update = updateFuriousSpit,
+      exit = exitArc,
+      arc = true
+   },
    furious_hop = {
       enter = enterFuriousHop,
       update = updateFuriousHop,
@@ -671,7 +755,7 @@ local function chooseNextState()
       return mAttack
    end
    if (mState == "furious_tell") then
-      return "furious_hop"
+      return mFuriousAttack
    end
    if (STATES[mState].arc) then
       if (mPhase > #PHASES) then
