@@ -96,7 +96,10 @@ local TELL_UNHURT_S = 1.4
 local TELL_LAST_HIT_S = 0.7
 -- the fight opens with an ambush: the fish lies dormant, unseen, until the player enters the water; then bubbles
 -- rise beneath them, following them, and it shoots straight up at where they are, biting; then the fight goes on
-local AMBUSH_TELL_S = 1.2
+-- the first warning is long and builds up: a few bubbles beneath the player at first, a boil at the end
+local AMBUSH_TELL_S = 3.0
+local AMBUSH_BUBBLES_FIRST = 2
+local AMBUSH_BUBBLES_LAST = 16
 local AMBUSH_S = 1.4
 local AMBUSH_DEPTH_PX = 70            -- it comes from this far under the surface
 local AMBUSH_ABOVE_SURFACE_PX = 80    -- and tops out this far above it
@@ -562,13 +565,14 @@ local function enterAmbushTell()
    playSample("underwater_bubbles.ogg", 1.0)
 end
 
--- the bubbles follow the player while they are in the water
+-- the bubbles follow the player while they are in the water, more and more of them
 local function updateAmbushTell(dt)
    mAmbushX = ambushX()
    mNextBubbles = mNextBubbles - dt
    if (mNextBubbles <= 0) then
       mNextBubbles = BUBBLE_INTERVAL_S
-      spawnBubbles(mAmbushX, surfaceY() + BUBBLE_DEPTH_PX, HIGH_TAKE_OFF_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+      local count = round(lerp(AMBUSH_BUBBLES_FIRST, AMBUSH_BUBBLES_LAST, mStateTime / AMBUSH_TELL_S))
+      spawnBubbles(mAmbushX, surfaceY() + BUBBLE_DEPTH_PX, count, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
    end
    return mStateTime >= AMBUSH_TELL_S
 end
