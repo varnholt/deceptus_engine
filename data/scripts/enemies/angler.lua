@@ -19,6 +19,8 @@
 -- its third hit on), it throws a guided burst every time it comes out of the water, which chases the player slower
 -- than they walk.
 -- Badly hurt, now and then it shoots straight up instead, somersaults and fires rings of orbs in all directions.
+-- It lies dormant until the player first enters the water; then bubbles rise beneath them and it ambushes them from
+-- below, before the fight above goes on.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -92,6 +94,13 @@ local LURK_UNHURT_S = 2.0
 local LURK_LAST_HIT_S = 0.4
 local TELL_UNHURT_S = 1.4
 local TELL_LAST_HIT_S = 0.7
+-- the fight opens with an ambush: the fish lies dormant, unseen, until the player enters the water; then bubbles
+-- rise beneath them, following them, and it shoots straight up at where they are, biting; then the fight goes on
+local AMBUSH_TELL_S = 1.2
+local AMBUSH_S = 1.4
+local AMBUSH_DEPTH_PX = 70            -- it comes from this far under the surface
+local AMBUSH_ABOVE_SURFACE_PX = 80    -- and tops out this far above it
+local AMBUSH_POOL_INSET_PX = 20       -- it stays this far inside the pool's edges
 local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
 -- a leap leaves and enters the water almost straight up and down, out of the far half of each pool: the fish is
 -- about as wide as a pool, and a slanted take-off would drag its body over the stone next to it
@@ -233,7 +242,8 @@ local LURE_HIT_SAMPLE = "arrow_hit_2.ogg"
 
 ------------------------------------------------------------------------------------------------------------------------
 -- state
-mState = "lurk"
+mState = "dormant"
+mAmbushX = 0                          -- where the ambush comes up: under the player
 mStateTime = 0
 mStartPosition = v2d.Vector2D(0, 0)
 mPlayerPosition = v2d.Vector2D(0, 0)
@@ -522,6 +532,62 @@ local function enterTell()
 end
 
 -- bubbles rise from inside the water where it will come out and, thinner, where it will land
+-- the player is in the water when their position is under the surface over one of the pools
+local function isPlayerInWater()
+   if (mPlayerPosition:getY() <= surfaceY()) then
+      return false
+   end
+   for _, pool in ipairs(mPools) do
+      if ((mPlayerPosition:getX() >= pool.left) and (mPlayerPosition:getX() <= pool.right)) then
+         return true
+      end
+   end
+   return false
+end
+
+-- under the player, kept inside the pool they are in
+local function ambushX()
+   local px = mPlayerPosition:getX()
+   for _, pool in ipairs(mPools) do
+      if ((px >= pool.left) and (px <= pool.right)) then
+         return clamp(px, pool.left + AMBUSH_POOL_INSET_PX, pool.right - AMBUSH_POOL_INSET_PX)
+      end
+   end
+   return mAmbushX
+end
+
+local function enterAmbushTell()
+   mAmbushX = ambushX()
+   mNextBubbles = 0
+   playSample("underwater_bubbles.ogg", 1.0)
+end
+
+-- the bubbles follow the player while they are in the water
+local function updateAmbushTell(dt)
+   mAmbushX = ambushX()
+   mNextBubbles = mNextBubbles - dt
+   if (mNextBubbles <= 0) then
+      mNextBubbles = BUBBLE_INTERVAL_S
+      spawnBubbles(mAmbushX, surfaceY() + BUBBLE_DEPTH_PX, HIGH_TAKE_OFF_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
+   end
+   return mStateTime >= AMBUSH_TELL_S
+end
+
+local function enterAmbush()
+   local start_y = surfaceY() + AMBUSH_DEPTH_PX
+   setArc(mAmbushX, start_y, mAmbushX, start_y, surfaceY() - AMBUSH_ABOVE_SURFACE_PX, AMBUSH_S)
+   mHeadAngleDeg = 90.0
+   mJawOpen = true
+   surface()
+end
+
+-- straight up head first and back down head first
+local function updateAmbush()
+   local done = followArc()
+   mHeadAngleDeg = (mStateTime < (mArcTime / 2)) and 90.0 or -90.0
+   return done
+end
+
 local function updateTell(dt)
    mNextBubbles = mNextBubbles - dt
    if (mNextBubbles <= 0) then
@@ -814,6 +880,20 @@ end
 -- or with bites_with_jaws only its jaws)
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
+   dormant = {
+      update = isPlayerInWater
+   },
+   ambush_tell = {
+      enter = enterAmbushTell,
+      update = updateAmbushTell
+   },
+   ambush = {
+      enter = enterAmbush,
+      update = updateAmbush,
+      exit = exitArc,
+      arc = true,
+      bites = true
+   },
    lurk = {
       update = function() return mStateTime >= lurkTime() end
    },
@@ -878,6 +958,12 @@ local STATES = {
 
 -- every transition: the state that follows the current one once it is done and has been left
 local function chooseNextState()
+   if (mState == "dormant") then
+      return "ambush_tell"
+   end
+   if (mState == "ambush_tell") then
+      return "ambush"
+   end
    if (mState == "lurk") then
       return "tell"
    end
@@ -1107,7 +1193,7 @@ function initialize()
    mHead = v2d.Vector2D(mStartPosition:getX(), surfaceY() + START_DEPTH_PX)
    setHittable(false, false)
    setActive(false)
-   mState = "lurk"
+   mState = "dormant"
    mStateTime = 0
 end
 
