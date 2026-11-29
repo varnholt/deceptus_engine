@@ -578,7 +578,8 @@ void DebugDraw::debugHitboxes(sf::RenderTarget& target)
 
       for (const auto& hitbox : collided_node._node->_hitboxes)
       {
-         drawRect(target, hitbox.getRectTranslated(), sf::Color::Magenta, fill_color);
+         const auto outline_color = hitbox._enabled ? sf::Color::Magenta : sf::Color{128, 0, 128};
+         drawRect(target, hitbox.getRectTranslated(), outline_color, fill_color);
       }
    }
 }
