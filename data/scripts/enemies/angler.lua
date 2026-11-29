@@ -3,8 +3,7 @@
 -- platform the player stands on in one arc and dives into the pool on the other side; bubbles rising where it will
 -- come out and where it will land announce each leap. Its jaws bite only on these leaps. The glowing lure in front of
 -- its face is the only weak spot and a light in the room.
--- Every leap skims over the stones at head height, so the player ducks to let it pass, and spits orbs at them from
--- its top, aimed where they are, so nobody can wait it out in one spot.
+-- Every leap skims over the stones at head height, so the player ducks to let it pass.
 -- Bubbles tell what comes: a few, and it leaps in an arc that cannot be struck; many, and it shoots straight up out
 -- of the pool next to the player, very high, and falls straight back into it, lure first: on the way down the lure
 -- passes the platform's edge and can be struck, while its body stays over its own pool and does no harm.
@@ -82,12 +81,10 @@ local BITE_MIN_VISIBILITY = 0.5       -- it bites only once it is this far out o
 -- rubber band, so it passes on only a share of it
 local SURFACE_SPLASH_SHARE = 0.25
 -- high_every: every this many attacks is a high jump, high_s long
--- leap_spits: a leap spits this many orbs at the player from the top of its arc, aimed where they stand: whoever
--- stands still is hit, a step aside dodges them
 local PHASES = {
-   {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4, leap_spits = 1},
-   {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2, leap_spits = 1},
-   {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0, leap_spits = 2},  -- leaps straight back once
+   {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4},
+   {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2},
+   {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0},  -- leaps straight back once
 }
 local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
 local EDGE_INSET_PX = 24              -- a breach's bubbles rise this far inside its pool's edges
@@ -110,9 +107,6 @@ local SPIT_COUNT = 3
 local SPIT_INTERVAL_S = 0.1
 -- every orb is lobbed to land on the player's centre after this long, where they are when it is spat
 local SPIT_FLIGHT_S = 0.45            -- the breach's orbs land by 0.8 s, before its lure opens on the way down
--- a leap's orbs fly slower and further apart: a player who starts moving when one leaves the mouth gets away
-local LEAP_SPIT_FLIGHT_S = 0.75
-local LEAP_SPIT_INTERVAL_S = 0.25
 local SPIT_GRAVITY = 0.5
 local SPIT_RADIUS_M = 0.1
 -- the engine fires an orb with an impulse: velocity times the orb's mass (a disc, density 1 kg/m^2), and gravity
@@ -527,8 +521,6 @@ local function enterLeap()
    setUprightArc(from_x, to_x, start_y, leapTopY(from_x, to_x, MIN_APEX_PX), phase().leap_s)
    mHeadAngleDeg = 90.0
    mJawOpen = math.random() >= JAW_CLOSED_CHANCE
-   mSpitsLeft = phase().leap_spits
-   mNextSpit = mArcTime / 2
    surface()
 end
 
@@ -724,17 +716,6 @@ local function updateBreach()
    return done
 end
 
--- from the top of the arc it spits at the player, aimed where they stand
-local function updateLeap()
-   local done = followArc()
-   if ((mSpitsLeft > 0) and (mStateTime >= mNextSpit)) then
-      spitAtPlayer(LEAP_SPIT_FLIGHT_S)
-      mSpitsLeft = mSpitsLeft - 1
-      mNextSpit = mStateTime + LEAP_SPIT_INTERVAL_S
-   end
-   return done
-end
-
 -- back in the water at the end of an arc, gone from sight: the next attack starts from the pool it went into
 local function exitArc()
    setHittable(false, false)
@@ -770,7 +751,7 @@ local STATES = {
    },
    leap = {
       enter = enterLeap,
-      update = updateLeap,
+      update = followArc,
       exit = exitArc,
       arc = true,
       bites = true,
