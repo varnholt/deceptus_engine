@@ -82,10 +82,16 @@ local BITE_MIN_VISIBILITY = 0.5       -- it bites only once it is this far out o
 local SURFACE_SPLASH_SHARE = 0.25
 -- high_every: every this many attacks is a high jump, high_s long
 local PHASES = {
-   {lurk_s = 3.0, tell_s = 1.4, leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4},
-   {lurk_s = 2.4, tell_s = 1.2, leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2},
-   {lurk_s = 1.8, tell_s = 1.0, leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0},  -- leaps straight back once
+   {leap_s = 1.8, leaps = 1, high_every = 3, high_s = 2.4},
+   {leap_s = 1.5, leaps = 1, high_every = 2, high_s = 2.2},
+   {leap_s = 1.3, leaps = 2, high_every = 2, high_s = 2.0},  -- leaps straight back once
 }
+-- the more it is hurt, the sooner it comes back: the lurk between attacks and the warning bubbles shrink with every
+-- hit, from unhurt to its last hit; the warning never gets too short to read
+local LURK_UNHURT_S = 2.0
+local LURK_LAST_HIT_S = 0.4
+local TELL_UNHURT_S = 1.4
+local TELL_LAST_HIT_S = 0.7
 local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
 local EDGE_INSET_PX = 24              -- a breach's bubbles rise this far inside its pool's edges
 -- a leap leaves and enters the water almost straight up and down, out of the far half of each pool: the fish is
@@ -464,6 +470,20 @@ local function enterLurk()
    mLeapsLeft = phase().leaps
 end
 
+-- how hurt it is, 0 (unhurt, grey) .. 1 (its last hit, full red)
+local function injuryShare()
+   local hits = (math.min(mPhase, #PHASES + 1) - 1) * HITS_PER_PHASE + mPhaseHits
+   return clamp(hits / (#PHASES * HITS_PER_PHASE), 0.0, 1.0)
+end
+
+local function lurkTime()
+   return lerp(LURK_UNHURT_S, LURK_LAST_HIT_S, injuryShare())
+end
+
+local function tellTime()
+   return lerp(TELL_UNHURT_S, TELL_LAST_HIT_S, injuryShare())
+end
+
 -- every high_every-th attack is a chance to strike, announced by many bubbles: between the pools a high jump, at a
 -- ledge a breach whose lure opens; the others are a leap over the player, or a breach that only spits
 local function enterTell()
@@ -479,7 +499,7 @@ local function enterTell()
    end
    local from_x = (mAttack == "high_jump") and mHighJumpX or takeOffPoints()
    spawnBubbles(from_x, surfaceY() + BUBBLE_DEPTH_PX, mIsChance and HIGH_TELL_BUBBLES or TELL_BUBBLES,
-      mIsChance and HIGH_BUBBLE_SPREAD_PX or TELL_BUBBLE_SPREAD_PX, phase().tell_s)
+      mIsChance and HIGH_BUBBLE_SPREAD_PX or TELL_BUBBLE_SPREAD_PX, tellTime())
    playSample("underwater_bubbles.ogg", mIsChance and 1.0 or 0.6)
    mNextBubbles = 0
 end
@@ -496,12 +516,12 @@ local function updateTell(dt)
          spawnBubbles(chance_x, y, HIGH_TAKE_OFF_BUBBLES, HIGH_BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
       else
          spawnBubbles(from_x, y, TAKE_OFF_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
-         if (mStateTime > (phase().tell_s / 2)) then
+         if (mStateTime > (tellTime() / 2)) then
             spawnBubbles(to_x, y, LANDING_BUBBLES, BUBBLE_SPREAD_PX, BUBBLE_INTERVAL_S)
          end
       end
    end
-   return mStateTime >= phase().tell_s
+   return mStateTime >= tellTime()
 end
 
 -- out of one pool, over the player, into the other; the arc's top a jump above the player when they are under it
@@ -545,12 +565,6 @@ end
 local function facePlayerFromPool()
    local tilt = (mPlayerPosition:getY() < mHead:getY()) and BREACH_FACE_TILT_DEG or -BREACH_FACE_TILT_DEG
    mHeadAngleDeg = isPlayerRightOf(mHead:getX()) and tilt or (180.0 - tilt)
-end
-
--- how hurt it is, 0 (unhurt, grey) .. 1 (its last hit, full red)
-local function injuryShare()
-   local hits = (math.min(mPhase, #PHASES + 1) - 1) * HITS_PER_PHASE + mPhaseHits
-   return clamp(hits / (#PHASES * HITS_PER_PHASE), 0.0, 1.0)
 end
 
 -- the run goes towards the end with more pools ahead
@@ -743,7 +757,7 @@ end
 local STATES = {
    lurk = {
       enter = enterLurk,
-      update = function() return mStateTime >= phase().lurk_s end
+      update = function() return mStateTime >= lurkTime() end
    },
    tell = {
       enter = enterTell,
