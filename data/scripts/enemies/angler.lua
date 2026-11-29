@@ -18,6 +18,7 @@
 -- instead and flings a storm of orbs away from the player, which then lock on to them and streak on. Angry (from
 -- its third hit on), it throws a guided burst every time it comes out of the water, which chases the player slower
 -- than they walk.
+-- Badly hurt, now and then it shoots straight up instead, somersaults and fires rings of orbs in all directions.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -164,6 +165,19 @@ local STORM_ORB = {speed_m_s = 2.2, turn_rate_deg_s = 400, hunt_s = 0.45, lifeti
 local ANGRY_FROM_INJURY = 0.3         -- share of all its hits taken: from the third hit on
 local GUIDED_BURST_ORBS = {6, 14}     -- when it gets angry .. at its last hit
 local GUIDED_ORB = {speed_m_s = 1.9, turn_rate_deg_s = 120, hunt_s = 3.5, lifetime_s = 4.0}
+-- a surprise, badly hurt: now and then, instead of a leap, it shoots straight up out of the pool next to the player,
+-- turns a somersault at the top and fires two rings of orbs in all directions, the second offset into the first's
+-- gaps; they fly straight out, so the player steps into a gap
+local SOMERSAULT_FROM_INJURY = 0.6
+local SOMERSAULT_CHANCE = 0.3
+local SOMERSAULT_S = 2.4
+local SOMERSAULT_ABOVE_PLAYER_PX = 120
+local SOMERSAULT_SPIN_FROM = 0.4      -- the spin takes this share of the jump to SOMERSAULT_SPIN_TO
+local SOMERSAULT_SPIN_TO = 0.6
+local SOMERSAULT_TURN_DEG = 540
+local RING_ORBS = 16
+local RING_SPEED_M_S = 2.2
+local RING_LIFETIME_S = 3.5
 
 -- beaten, it stays down this long before it is gone
 local SINK_S = 2.0
@@ -234,6 +248,9 @@ mIsChance = false                     -- the coming attack is a chance to strike
 mFromPool = 1
 mToPool = 2
 mHighJumpX = 0
+mSpinFacingLeft = nil                 -- in a somersault: its facing, kept while it turns; nil otherwise
+mSpinAngleDeg = 0                     -- in a somersault: its turn, counter-clockwise
+mRingsFired = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
 mFuriousStep = 1                      -- the run's direction through the pools, +1 or -1
 mFuriousAttack = "furious_hop"        -- the rage: furious_hop (a run through the pools) or furious_spit (from a ledge)
@@ -369,6 +386,9 @@ local function takeOffPoints()
    if (mAttack == "breach") then
       return breachX(), breachX()
    end
+   if (mAttack == "somersault") then
+      return mHighJumpX, mHighJumpX
+   end
    return leapPoints(mFromPool, mToPool)
 end
 
@@ -490,6 +510,9 @@ local function enterTell()
          mAttack = "high_jump"
          mHighJumpX = highJumpX()
       end
+   elseif ((mAttack == "leap") and (injuryShare() >= SOMERSAULT_FROM_INJURY) and (math.random() < SOMERSAULT_CHANCE)) then
+      mAttack = "somersault"
+      mHighJumpX = highJumpX()
    end
    local from_x = (mAttack == "high_jump") and mHighJumpX or takeOffPoints()
    spawnBubbles(from_x, surfaceY() + BUBBLE_DEPTH_PX, mIsChance and HIGH_TELL_BUBBLES or TELL_BUBBLES,
@@ -681,6 +704,45 @@ local function enterHighJump()
 end
 
 -- up head first and down head first, a little off vertical towards the player
+local function enterSomersault()
+   local start_y = surfaceY() + START_DEPTH_PX
+   local top_y = math.min(surfaceY() - HIGH_MIN_APEX_PX, mPlayerPosition:getY() - SOMERSAULT_ABOVE_PLAYER_PX)
+   setArc(mHighJumpX, start_y, mHighJumpX, start_y, top_y, SOMERSAULT_S)
+   mHeadAngleDeg = 90.0
+   mJawOpen = true
+   mSpinFacingLeft = not isPlayerRightOf(mHighJumpX)
+   mRingsFired = 0
+   surface()
+end
+
+-- a ring of orbs flying straight out from the fish in all directions, turned by offset_deg
+local function fireRing(offset_deg)
+   for i = 0, RING_ORBS - 1 do
+      local angle = math.rad(offset_deg + i * 360.0 / RING_ORBS)
+      useWeaponHoming(0, mHead:getX(), mHead:getY(), math.cos(angle) * RING_SPEED_M_S * SPIT_MASS_KG,
+         -math.sin(angle) * RING_SPEED_M_S * SPIT_MASS_KG, 0, 0, 0, 0, RING_LIFETIME_S)
+   end
+   playSample("splash.ogg", 0.8)
+end
+
+-- up head first, a turn and a half at the top with a ring at a quarter and at three quarters of it, down head first
+local function updateSomersault()
+   local done = followArc()
+   local t = mStateTime / mArcTime
+   local spin = clamp((t - SOMERSAULT_SPIN_FROM) / (SOMERSAULT_SPIN_TO - SOMERSAULT_SPIN_FROM), 0.0, 1.0)
+   -- one and a half turns: from head up at the top round to head down for the fall
+   mSpinAngleDeg = 90.0 + SOMERSAULT_TURN_DEG * spin
+   local half_step = 180.0 / RING_ORBS
+   if ((mRingsFired == 0) and (spin >= 0.25)) then
+      fireRing(0.0)
+      mRingsFired = 1
+   elseif ((mRingsFired == 1) and (spin >= 0.75)) then
+      fireRing(half_step)
+      mRingsFired = 2
+   end
+   return done
+end
+
 local function updateHighJump()
    local done = followArc()
    local falling = mStateTime >= (mArcTime / 2)
@@ -765,6 +827,12 @@ local STATES = {
       exit = exitArc,
       arc = true,
       bites = true
+   },
+   somersault = {
+      enter = enterSomersault,
+      update = updateSomersault,
+      exit = function() mSpinFacingLeft = nil; exitArc() end,
+      arc = true
    },
    high_jump = {
       enter = enterHighJump,
@@ -950,9 +1018,13 @@ end
 
 local function drawAngler()
    -- one frame, facing right, turned smoothly by the engine about its centre; mirrored when it faces left, so it
-   -- is never upside down
+   -- is never upside down; in a somersault it keeps its facing and turns all the way round
    local left = math.cos(math.rad(mHeadAngleDeg)) < 0.0
    local angle = left and (180.0 - mHeadAngleDeg) or mHeadAngleDeg
+   if (mSpinFacingLeft ~= nil) then
+      left = mSpinFacingLeft
+      angle = mSpinAngleDeg
+   end
    angle = math.fmod(angle + 540.0, 360.0) - 180.0
    local jaw = (STATES[mState].arc and mJawOpen) and "open" or "closed"
    for _, layer in ipairs({{GREY_SPRITE, "angler_%s_grey"}, {FISH_SPRITE, "angler_%s_p0000"}}) do
@@ -1006,7 +1078,7 @@ local function updateWaterLine(dt)
    playSample("splash.ogg", 0.8)
    if (under) then
       spawnBubbles(mHead:getX(), surfaceY() + ENTRY_BUBBLE_DEPTH_PX, ENTRY_BUBBLES, ENTRY_BUBBLE_SPREAD_PX, ENTRY_BUBBLE_S)
-   elseif ((mState ~= "furious_spit") and (injuryShare() >= ANGRY_FROM_INJURY)) then
+   elseif ((mState ~= "furious_spit") and (mState ~= "somersault") and (injuryShare() >= ANGRY_FROM_INJURY)) then
       spitGuidedBurst()
    end
 end
