@@ -20,6 +20,58 @@
 
 #include <iostream>
 
+namespace
+{
+
+constexpr auto transitions_path = "data/config/menu_transitions.json";
+
+/// \brief the name a screen has in the transitions file.
+std::string screenName(Menu::MenuType type)
+{
+   switch (type)
+   {
+      case Menu::MenuType::None:
+         return "none";
+      case Menu::MenuType::FileSelect:
+         return "file_select";
+      case Menu::MenuType::NameSelect:
+         return "name_select";
+      case Menu::MenuType::Main:
+         return "main";
+      case Menu::MenuType::Options:
+         return "options";
+      case Menu::MenuType::Controls:
+         return "controls";
+      case Menu::MenuType::Video:
+         return "video";
+      case Menu::MenuType::Audio:
+         return "audio";
+      case Menu::MenuType::Game:
+         return "game";
+      case Menu::MenuType::Achievements:
+         return "achievements";
+      case Menu::MenuType::Credits:
+         return "credits";
+      case Menu::MenuType::Pause:
+         return "pause";
+   }
+
+   return "none";
+}
+
+/// \brief a function that draws a screen, or nothing for no menu.
+ScreenSwapTransition::DrawScreen drawFunction(const std::shared_ptr<MenuScreen>& screen)
+{
+   if (!screen)
+   {
+      return nullptr;
+   }
+
+   return [screen](sf::RenderTarget& target, sf::RenderStates states) { screen->draw(target, states); };
+}
+
+}  // namespace
+
 std::shared_ptr<Menu> Menu::__instance;
 
 Menu::Menu()
@@ -53,6 +105,8 @@ Menu::Menu()
    }
 
    MenuAudio::initialize();
+
+   _transitions.load(transitions_path);
 }
 
 std::shared_ptr<Menu>& Menu::getInstance()
@@ -83,6 +137,12 @@ void Menu::draw(sf::RenderTarget& window, sf::RenderStates states)
    window.setView(view);
 #endif
 
+   if (_screen_swap.isRunning())
+   {
+      _screen_swap.draw(window, states, {static_cast<uint32_t>(w), static_cast<uint32_t>(h)});
+      return;
+   }
+
    if (_current_menu)
    {
       _current_menu->draw(window, states);
@@ -91,6 +151,9 @@ void Menu::draw(sf::RenderTarget& window, sf::RenderStates states)
 
 void Menu::update(const sf::Time& dt)
 {
+   _transitions.reloadIfChanged();
+   _screen_swap.update(dt);
+
    if (!_current_menu)
    {
       return;
@@ -99,8 +162,17 @@ void Menu::update(const sf::Time& dt)
    _current_menu->update(dt);
 }
 
+void Menu::startTransition(MenuType from_type, const std::shared_ptr<MenuScreen>& from_screen, MenuType to_type)
+{
+   const auto style = _transitions.find(screenName(from_type), screenName(to_type));
+   _screen_swap.start(style, drawFunction(from_screen), drawFunction(_current_menu));
+}
+
 void Menu::show(Menu::MenuType menu)
 {
+   const auto from_type = _current_type;
+   const auto from_screen = _current_menu;
+
    switch (menu)
    {
       case MenuType::None:
@@ -150,6 +222,8 @@ void Menu::show(Menu::MenuType menu)
       DisplayMode::getInstance().enqueueSet(Display::MainMenu);
    }
 
+   startTransition(from_type, from_screen, menu);
+
    _history.push_back(menu);
    while (_history.size() > 10)
    {
@@ -166,13 +240,16 @@ void Menu::hide()
 
    DisplayMode::getInstance().enqueueUnset(Display::MainMenu);
 
+   // the menu is gone at once, a transition still running would keep drawing it
+   _screen_swap.stop();
    _current_menu = nullptr;
    _current_type = MenuType::None;
 }
 
 void Menu::keyboardKeyPressed(sf::Keyboard::Key key)
 {
-   if (_current_menu == nullptr)
+   // a key pressed half way through a transition would act on a screen the player can hardly see yet
+   if ((_current_menu == nullptr) || _screen_swap.isRunning())
    {
       return;
    }
@@ -192,7 +269,7 @@ void Menu::keyboardKeyReleased(sf::Keyboard::Key key)
 
 void Menu::controllerButtonX()
 {
-   if (_current_menu == nullptr)
+   if ((_current_menu == nullptr) || _screen_swap.isRunning())
    {
       return;
    }
@@ -202,7 +279,7 @@ void Menu::controllerButtonX()
 
 void Menu::controllerButtonY()
 {
-   if (_current_menu == nullptr)
+   if ((_current_menu == nullptr) || _screen_swap.isRunning())
    {
       return;
    }
