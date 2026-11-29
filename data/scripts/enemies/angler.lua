@@ -129,8 +129,8 @@ local HIGH_EDGE_GAP_PX = 30           -- its centre this far into the pool from 
 local HIGH_TILT_DEG = 10              -- a little off vertical, facing the player, so the lure leans their way
 local HIGH_STRIKE_FROM = 0.5          -- the lure can be struck from this share of the jump on: on the way down
 
--- furious: struck, it answers with a run: the water boils in every pool, then it hops fast out of and
--- into every pool in a row, towards the far end, biting
+-- furious: struck, it answers with a run: the water boils in every pool, then it hops out of and into every pool
+-- in a row, from one end to the other, biting; between the pools the player ducks as it passes over
 local FURIOUS_TELL_S = 1.0
 -- the pools it will come out of bubble like before a high jump, all of them before the run, then those still
 -- ahead of it; the bubbles stay this far inside a pool's edges, as bubbles outside the water pop
@@ -573,17 +573,20 @@ local function facePlayerFromPool()
    mHeadAngleDeg = isPlayerRightOf(mHead:getX()) and tilt or (180.0 - tilt)
 end
 
--- the run goes towards the end with more pools ahead
+-- struck from between the pools, the run goes through every pool, from one end to the other, left to right or right
+-- to left at random; struck from a ledge, it spits from the pool by the ledge instead
 local function enterFuriousTell()
    mIsFuriousRunDue = false
    local ledge = ledgePool()
    if (ledge ~= nil) then
       mFuriousAttack = "furious_spit"
       mFromPool, mToPool = ledge, ledge
+      mFuriousStep = ((mFromPool - 1) > (#mPools - mFromPool)) and -1 or 1
    else
       mFuriousAttack = "furious_hop"
+      mFuriousStep = (math.random() < 0.5) and -1 or 1
+      mFromPool = (mFuriousStep > 0) and 1 or #mPools
    end
-   mFuriousStep = ((mFromPool - 1) > (#mPools - mFromPool)) and -1 or 1
    mNextBubbles = 0
    boom(0.0, 1.0, FURIOUS_SHAKE)
    playSample("underwater_bubbles.ogg", 1.0)
