@@ -11,6 +11,8 @@
 -- A player on a ledge beyond the outermost pool is attacked from the water: the fish breaches straight up out of
 -- that pool to their height, spits glowing orbs at them from the top and falls back in; while it is up, its lure can
 -- be struck from the ledge's edge.
+-- Between attacks only its lure glows under the water, drifting towards the player and then gliding to where it will
+-- come out.
 -- Wherever it crosses the water line it splashes like the player: a splash, waves on the surface, and bubbles when
 -- it goes in. It fades out over the end of every arc.
 -- Every hit on the lure makes it furious: the water boils in every pool at once, then it hops fast out of and
@@ -92,6 +94,13 @@ local LURK_UNHURT_S = 2.0
 local LURK_LAST_HIT_S = 0.4
 local TELL_UNHURT_S = 1.4
 local TELL_LAST_HIT_S = 0.7
+-- under water between attacks only its lure shows, a dim glow tinted by the water: it drifts towards the pool nearest
+-- the player while the fish lurks, stalking them, and glides to where it will come out while the bubbles warn
+local GLIMMER_DEPTH_PX = 34           -- the fish's centre this far under the surface
+local GLIMMER_ALPHA = 0.55
+local GLIMMER_DRIFT_PX_S = 70
+local GLIMMER_DASH_PX_S = 360
+local GLIMMER_POOL_INSET_PX = 14      -- it stays this far inside the pool's edges
 local START_DEPTH_PX = 40             -- the fish starts and ends a high jump or breach this far under the surface
 local EDGE_INSET_PX = 24              -- a breach's bubbles rise this far inside its pool's edges
 -- a leap leaves and enters the water almost straight up and down, out of the far half of each pool: the fish is
@@ -470,6 +479,31 @@ local function enterLurk()
    mLeapsLeft = phase().leaps
 end
 
+-- the fish (unseen, only its lure glows) glides under the water towards target_x at speed_px_s
+local function glideUnderWaterTo(target_x, speed_px_s, dt)
+   local target_y = surfaceY() + GLIMMER_DEPTH_PX
+   local dx, dy = target_x - mHead:getX(), target_y - mHead:getY()
+   local distance = math.sqrt(dx * dx + dy * dy)
+   local step = math.min(distance, speed_px_s * dt)
+   if (distance > 0.5) then
+      moveHead(mHead:getX() + dx / distance * step, mHead:getY() + dy / distance * step)
+   end
+end
+
+-- the x in the pool nearest the player, as close to them as the pool allows
+local function nearestPoolX()
+   local px = mPlayerPosition:getX()
+   local best_x, best_distance = mHead:getX(), nil
+   for _, pool in ipairs(mPools) do
+      local x = clamp(px, pool.left + GLIMMER_POOL_INSET_PX, pool.right - GLIMMER_POOL_INSET_PX)
+      local distance = math.abs(px - x)
+      if ((best_distance == nil) or (distance < best_distance)) then
+         best_x, best_distance = x, distance
+      end
+   end
+   return best_x
+end
+
 -- how hurt it is, 0 (unhurt, grey) .. 1 (its last hit, full red)
 local function injuryShare()
    local hits = (math.min(mPhase, #PHASES + 1) - 1) * HITS_PER_PHASE + mPhaseHits
@@ -482,6 +516,11 @@ end
 
 local function tellTime()
    return lerp(TELL_UNHURT_S, TELL_LAST_HIT_S, injuryShare())
+end
+
+local function updateLurk(dt)
+   glideUnderWaterTo(nearestPoolX(), GLIMMER_DRIFT_PX_S, dt)
+   return mStateTime >= lurkTime()
 end
 
 -- every high_every-th attack is a chance to strike, announced by many bubbles: between the pools a high jump, at a
@@ -521,6 +560,8 @@ local function updateTell(dt)
          end
       end
    end
+   local from_x = (mAttack == "high_jump") and mHighJumpX or takeOffPoints()
+   glideUnderWaterTo(from_x, GLIMMER_DASH_PX_S, dt)
    return mStateTime >= tellTime()
 end
 
@@ -753,15 +794,18 @@ end
 -- arc: it is out of the water on an arc (fades out at its end, shows its jaw); bites: touching it hurts (its body,
 -- or with bites_with_jaws only its jaws)
 -- bursts_at_top: badly hurt, it bursts homing orbs at the top of the arc
+-- glimmers: it is under water and only its lure shows, dimly
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
    lurk = {
       enter = enterLurk,
-      update = function() return mStateTime >= lurkTime() end
+      update = updateLurk,
+      glimmers = true
    },
    tell = {
       enter = enterTell,
-      update = updateTell
+      update = updateTell,
+      glimmers = true
    },
    leap = {
       enter = enterLeap,
@@ -1001,7 +1045,8 @@ local function drawAngler()
    if (left) then
       bulb_x = -bulb_x
    end
-   local glow = lureAlpha() * mFade
+   local glimmer = STATES[mState].glimmers and GLIMMER_ALPHA or 0.0
+   local glow = lureAlpha() * math.max(mFade, glimmer)
    local bulb = frames.bulb_lit
    updateSpriteRect(BULB_SPRITE, bulb.x, bulb.y, bulb.w, bulb.h)
    setSpriteScale(BULB_SPRITE, 1.0, 1.0)
