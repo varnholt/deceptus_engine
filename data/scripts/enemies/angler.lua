@@ -630,9 +630,9 @@ local function enterAmbushTell()
    playSample("underwater_bubbles.ogg", 1.0)
 end
 
--- the bubbles follow the player while they are in the water, more and more of them
+-- more and more bubbles where it will come up: fixed when the warning begins, so moving to another stone does not
+-- move it, and the player can read where it comes from
 local function updateAmbushTell(dt)
-   mAmbushX = ambushX()
    mNextBubbles = mNextBubbles - dt
    if (mNextBubbles <= 0) then
       mNextBubbles = BUBBLES.interval_s
@@ -1005,7 +1005,7 @@ end
 -- the state machine
 -- enter/update/exit: update(dt) returns true when the state is done
 -- arc: it is out of the water on an arc (fades out at its end, shows its jaw); bites: touching it hurts (its body,
--- or with bites_with_jaws only its jaws)
+-- or with bites_with_jaws only its jaws; bites_from_below: no visibility minimum, ducking does not help)
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
    dormant = {
@@ -1023,7 +1023,8 @@ local STATES = {
       update = updateAmbush,
       exit = exitArc,
       arc = true,
-      bites = true
+      bites = true,
+      bites_from_below = true
    },
    lurk = {
       update = function() return mStateTime >= lurkTime() end
@@ -1162,14 +1163,20 @@ local function updateBite()
    -- the body never shoves the player: the bite is all the script's
    setActive(false)
    setDamage(0)
-   if ((not biting) or mBitThisAttack or (mFade < BITE.min_visibility)) then
+   -- coming up from below it bites what it meets, in the water or ducking right where it surfaces: no safe spot
+   -- on top of the ambush
+   local from_below = (state.bites_from_below == true)
+   if ((not biting) or mBitThisAttack or ((not from_below) and (mFade < BITE.min_visibility))) then
       return
    end
    -- ducking always lets an arc pass
-   if ((not state.bites_with_jaws) and isPlayerCrouching()) then
+   if ((not from_below) and (not state.bites_with_jaws) and isPlayerCrouching()) then
       return
    end
    local centre_x, centre_y, width, height = mHead:getX(), mHead:getY(), BITE.reach_w_px, BITE.reach_h_px
+   if (from_below) then
+      width, height = BITE.reach_h_px, BITE.reach_w_px   -- upright, rising
+   end
    if (state.bites_with_jaws) then
       centre_x, centre_y = mouthPosition()
       width, height = BITE.jaw_px, BITE.jaw_px
