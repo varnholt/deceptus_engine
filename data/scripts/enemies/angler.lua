@@ -279,17 +279,16 @@ local FADE = {
    per_s = 1.6,
 }
 
--- between attacks it swims in the back of the pool, half size, seen through the water: left to right and back,
--- and during the warning to where it will come out; size and visibility ease, so it never pops between back and front
+-- after it dives in it passes once through the back of the pool, half size, seen through the water: it fades in
+-- where it went under, swims off swiftly to the nearer end and fades out past the pools; then only the bubbles tell
+-- where it comes out. In front it only ever fades out into the water and in out of it, at full size
 local BACKGROUND = {
    scale = 0.5,
-   depth_px = 40,                     -- its centre under the surface while it patrols
-   speed_px_s = 40,
+   depth_px = 40,                     -- its centre under the surface
+   speed_px_s = 160,
    alpha = 0.55,
-   lure_alpha = 0.6,                  -- share of the lure's glow seen from the back
-   depth_per_s = 1.5,                 -- how fast it moves between back (1) and front (0)
-   turn_deg_s = 240,
-   pool_margin_px = 20,
+   alpha_per_s = 2.0,                 -- how fast it fades in and out in the back
+   beyond_pools_px = 60,              -- it is gone this far past the outermost pool's edge
 }
 
 -- a hit that counts shakes the screen a little, the last hit of a phase more
@@ -322,8 +321,8 @@ mHighJumpX = 0
 mSpinFacingLeft = nil                 -- in a somersault: its facing, kept while it turns; nil otherwise
 mSpinAngleDeg = 0                     -- in a somersault: its turn, counter-clockwise
 mSomersaults = 0                      -- somersaults so far
-mDepth = 0                            -- 0 in front, full size .. 1 in the back of the pool, half size
-mPatrolDirection = 1                  -- its patrol in the back: +1 to the right, -1 to the left
+mBackgroundAlpha = 0                  -- its pass through the back of the pool: how visible it is, 0..BACKGROUND.alpha
+mBackgroundDirection = 0              -- the pass's direction, +1 right, -1 left; 0 when it has no pass going
 mWoken = false                        -- the level woke it (property wake): the player stepped onto a stone
 mRingsFired = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
@@ -1278,43 +1277,37 @@ function drawBones(left)
 end
 
 local function isInTheBack()
-   return (mState == "lurk") or (mState == "tell")
+   return mBackgroundDirection ~= 0
 end
 
-local function turnTowards(angle_deg, dt)
-   local delta = math.fmod(angle_deg - mHeadAngleDeg + 540.0, 360.0) - 180.0
-   mHeadAngleDeg = mHeadAngleDeg + clamp(delta, -BACKGROUND.turn_deg_s * dt, BACKGROUND.turn_deg_s * dt)
-end
-
--- lurking it patrols from one end of the pools to the other; during the warning it swims to where it will come out,
--- arriving as the warning ends, at the depth the attack starts from
+-- one pass through the back after every dive: it fades in where it went under, swims to the nearer end of the pools
+-- and fades out beyond it; the attack that follows starts from its own take-off point, unseen until it surfaces
 local function updateBackgroundSwim(dt)
-   local target_depth = isInTheBack() and 1.0 or 0.0
-   mDepth = mDepth + clamp(target_depth - mDepth, -BACKGROUND.depth_per_s * dt, BACKGROUND.depth_per_s * dt)
-   if ((not isInTheBack()) or (#mPools == 0)) then
+   if ((mState ~= "lurk") or (#mPools == 0)) then
+      mBackgroundDirection = 0
+      mBackgroundAlpha = 0
       return
    end
-   local x, y = mHead:getX(), mHead:getY()
-   local target_x, target_y
-   local remaining_s = BACKGROUND.depth_px / BACKGROUND.speed_px_s
-   if (mState == "tell") then
-      target_x = (mAttack == "high_jump") and mHighJumpX or takeOffPoints()
-      target_y = surfaceY() + ((mAttack == "leap") and LEAP.depth_px or START_DEPTH_PX)
-      remaining_s = math.max(tellTime() - mStateTime, dt)
-   else
-      local left = mPools[1].left + BACKGROUND.pool_margin_px
-      local right = mPools[#mPools].right - BACKGROUND.pool_margin_px
-      if (((mPatrolDirection > 0) and (x >= right)) or ((mPatrolDirection < 0) and (x <= left))) then
-         mPatrolDirection = -mPatrolDirection
-      end
-      target_x = x + mPatrolDirection * BACKGROUND.speed_px_s * dt
-      target_y = surfaceY() + BACKGROUND.depth_px
+   local left = mPools[1].left
+   local right = mPools[#mPools].right
+   if ((mBackgroundDirection == 0) and (mStateTime <= dt)) then
+      local x = clamp(mHead:getX(), left, right)
+      mBackgroundDirection = ((x - left) < (right - x)) and -1 or 1
+      mHead = v2d.Vector2D(x, surfaceY() + BACKGROUND.depth_px)
+      mHeadAngleDeg = (mBackgroundDirection > 0) and 0.0 or 180.0
    end
-   local share = math.min(1.0, dt / remaining_s)
-   local new_x = (mState == "tell") and (x + (target_x - x) * share) or target_x
-   mHead = v2d.Vector2D(new_x, y + (target_y - y) * math.min(1.0, dt / math.max(remaining_s, dt)))
-   if (math.abs(new_x - x) > 0.01) then
-      turnTowards((new_x > x) and 0.0 or 180.0, dt)
+   if (mBackgroundDirection == 0) then
+      return
+   end
+   local x = mHead:getX() + mBackgroundDirection * BACKGROUND.speed_px_s * dt
+   mHead = v2d.Vector2D(x, surfaceY() + BACKGROUND.depth_px)
+   local gone = (x < (left - BACKGROUND.beyond_pools_px)) or (x > (right + BACKGROUND.beyond_pools_px))
+   local inside = (x >= left) and (x <= right)
+   local target = inside and BACKGROUND.alpha or 0.0
+   mBackgroundAlpha = mBackgroundAlpha + clamp(target - mBackgroundAlpha, -BACKGROUND.alpha_per_s * dt, BACKGROUND.alpha_per_s * dt)
+   if (gone) then
+      mBackgroundDirection = 0
+      mBackgroundAlpha = 0
    end
 end
 
@@ -1334,13 +1327,13 @@ local function drawAngler()
       local rect = frames[string.format(layer[2], jaw)]
       updateSpriteRect(id, rect.x, rect.y, rect.w, rect.h)
       setSpriteOrigin(id, rect.w / 2, rect.h / 2)
-      local size = lerp(1.0, BACKGROUND.scale, mDepth)
+      local size = isInTheBack() and BACKGROUND.scale or 1.0
       setSpriteScale(id, (left and -1.0 or 1.0) * size, size)
       setSpriteRotation(id, left and angle or -angle)
       -- the engine places a sprite's origin at the node's position less half the frame
       setSpriteOffset(id, round(rect.w / 2), round(rect.h / 2))
    end
-   local seen = math.max(mFade, BACKGROUND.alpha * mDepth)
+   local seen = isInTheBack() and mBackgroundAlpha or mFade
    setSpriteColor(GREY_SPRITE, 255, 255, 255, round(255 * seen))
    setSpriteColor(FISH_SPRITE, 255, 255, 255, round(255 * seen * injuryShare()))
 
@@ -1351,9 +1344,9 @@ local function drawAngler()
    if (left) then
       bulb_x = -bulb_x
    end
-   local bulb_size = lerp(1.0, BACKGROUND.scale, mDepth)
+   local bulb_size = isInTheBack() and BACKGROUND.scale or 1.0
    bulb_x, bulb_y = bulb_x * bulb_size, bulb_y * bulb_size
-   local glow = lureAlpha() * math.max(mFade, BACKGROUND.lure_alpha * BACKGROUND.alpha * mDepth)
+   local glow = lureAlpha() * (isInTheBack() and mBackgroundAlpha or mFade)
    local bulb = frames.bulb_lit
    updateSpriteRect(BULB_SPRITE, bulb.x, bulb.y, bulb.w, bulb.h)
    setSpriteScale(BULB_SPRITE, bulb_size, bulb_size)
