@@ -342,7 +342,7 @@ mBonesVelocityY = 0
 mBonesAngleDeg = 0
 mDrop = nil                           -- the extra it leaves next to its bones (level property drop)
 mNextFlash = 0
-mLight = 0
+mLight = nil
 mBodyHitbox = 0
 mLureHitbox = 0
 
@@ -615,7 +615,16 @@ local function ambushX()
    return clamp(px, nearest.left + AMBUSH.pool_inset_px, nearest.right - AMBUSH.pool_inset_px)
 end
 
+-- the lure's light exists only once the fish is awake: dormant or gone, a light would still reach into the
+-- neighbouring room's view and take one of the light system's channels; by the door that blacked out the scene
+local function switchLightOn()
+   if (mLight == nil) then
+      mLight = addLight(LIGHT.size_px, LIGHT.size_px, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], 0)
+   end
+end
+
 local function enterAmbushTell()
+   switchLightOn()
    mAmbushX = ambushX()
    mNextBubbles = 0
    playSample("underwater_bubbles.ogg", 1.0)
@@ -1228,7 +1237,9 @@ function drawBones(left)
    setSpriteColor(GREY_SPRITE, 255, 255, 255, 0)
    setSpriteColor(FISH_SPRITE, 255, 255, 255, 0)
    setSpriteColor(BULB_SPRITE, 255, 255, 255, 0)
-   setLightColor(mLight, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], 0)
+   if (mLight ~= nil) then
+      setLightColor(mLight, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], 0)
+   end
    local sunk = clamp((mHead:getY() - surfaceY()) / BONES.floor_depth_px, 0.0, 1.0)
    local rect = frames[BONES.frames[1 + math.floor(sunk * (#BONES.frames - 1) + 0.5)]]
    updateSpriteRect(BONES_SPRITE, rect.x, rect.y, rect.w, rect.h)
@@ -1278,8 +1289,10 @@ local function drawAngler()
    setSpriteOrigin(BULB_SPRITE, 0, 0)
    setSpriteOffset(BULB_SPRITE, round(bulb_x), round(bulb_y))
    setSpriteColor(BULB_SPRITE, 255, 255, 255, round(255 * glow))
-   setLightOffset(mLight, bulb_x, bulb_y)
-   setLightColor(mLight, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], round(LIGHT.strength * glow))
+   if (mLight ~= nil) then
+      setLightOffset(mLight, bulb_x, bulb_y)
+      setLightColor(mLight, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], round(LIGHT.strength * glow))
+   end
    setHitboxOffset(mLureHitbox, round(bulb_x - LURE.hitbox_px / 2), round(bulb_y - LURE.hitbox_px / 2))
    setHitboxEnabled(mLureHitbox, isLureExposed())
    drawBones(left)
@@ -1324,7 +1337,6 @@ function initialize()
    addWeapon(WeaponType["Gun"], 1, BITE.damage, LOBBED_ORB.gravity_scale, LOBBED_ORB.radius_m)
    updateProjectileAnimation(0, ORB_LOOK.sprite, ORB_LOOK.frame_px, ORB_LOOK.frame_px, ORB_LOOK.frame_px / 2, ORB_LOOK.frame_px / 2,
       ORB_LOOK.frame_s, ORB_LOOK.frame_count, ORB_LOOK.frame_count, 0)
-   mLight = addLight(LIGHT.size_px, LIGHT.size_px, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], 0)
    -- the lure first: a sword stroke reports the first hitbox it touches, and one that reaches the lure
    -- usually touches the body as well
    mLureHitbox = addHitbox(0, 0, LURE.hitbox_px, LURE.hitbox_px)
