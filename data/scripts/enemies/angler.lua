@@ -18,9 +18,11 @@
 -- instead and flings a storm of orbs away from the player, which then lock on to them and streak on. Angry (from
 -- its third hit on), it throws a guided burst every time it comes out of the water, which chases the player slower
 -- than they walk.
--- Badly hurt, now and then it shoots straight up instead, somersaults and fires rings of orbs in all directions.
--- It lies dormant until the player first enters the water; then bubbles rise beneath them and it ambushes them from
--- below, before the fight above goes on.
+-- Badly hurt, it shoots straight up instead, somersaults and fires rings of orbs in all directions: the first time
+-- for sure, then now and then.
+-- It lies dormant until the player first enters the water or the level wakes it (property wake = "true", e.g. when
+-- the player steps onto a stone); then bubbles rise in the pool nearest them and it ambushes them from below, before
+-- the fight above goes on.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -45,6 +47,7 @@ local frames = require "data/scripts/enemies/angler_frames"
 properties = {
    static_body = true,
    sprite = "data/sprites/enemy_angler.png",
+   normal_map = "data/sprites/enemy_angler_normals.png",  -- the lights shade its body (pixel art pipeline)
    damage = 0,
    flash_on_hit = false
 }
@@ -212,9 +215,10 @@ local ANGER = {
    burst_orbs = {6, 14},              -- when it gets angry .. at its last hit
 }
 local GUIDED_ORB = {speed_m_s = 1.9, turn_rate_deg_s = 120, hunt_s = 3.5, lifetime_s = 4.0}
--- a surprise, badly hurt: now and then, instead of a leap, it shoots straight up out of the pool next to the player,
--- turns a somersault at the top and fires two rings of orbs in all directions, the second offset into the first's
--- gaps; they fly straight out, so the player steps into a gap
+-- badly hurt, instead of a leap or a breach, it shoots straight up out of the pool next to the player, turns a
+-- somersault at the top and fires two rings of orbs in all directions, the second offset into the first's gaps; they
+-- fly straight out, so the player steps into a gap. The first time it is badly hurt it always does, so every fight
+-- shows it; after that it is a surprise now and then
 local SOMERSAULT = {
    from_injury = 0.6,
    chance = 0.3,
@@ -304,6 +308,8 @@ mToPool = 2
 mHighJumpX = 0
 mSpinFacingLeft = nil                 -- in a somersault: its facing, kept while it turns; nil otherwise
 mSpinAngleDeg = 0                     -- in a somersault: its turn, counter-clockwise
+mSomersaults = 0                      -- somersaults so far
+mWoken = false                        -- the level woke it (property wake): the player stepped onto a stone
 mRingsFired = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
 mFuriousStep = 1                      -- the run's direction through the pools, +1 or -1
@@ -569,9 +575,11 @@ local function enterTell()
          mAttack = "high_jump"
          mHighJumpX = highJumpX()
       end
-   elseif ((mAttack == "leap") and (injuryShare() >= SOMERSAULT.from_injury) and (math.random() < SOMERSAULT.chance)) then
+   elseif (((mAttack == "leap") or (mAttack == "breach")) and (injuryShare() >= SOMERSAULT.from_injury)
+      and ((mSomersaults == 0) or (math.random() < SOMERSAULT.chance))) then
       mAttack = "somersault"
       mHighJumpX = highJumpX()
+      mSomersaults = mSomersaults + 1
    end
    local from_x = (mAttack == "high_jump") and mHighJumpX or takeOffPoints()
    spawnBubbles(from_x, surfaceY() + BUBBLES.depth_px, mIsChance and BUBBLES.high_tell or BUBBLES.tell,
@@ -594,15 +602,17 @@ local function isPlayerInWater()
    return false
 end
 
--- under the player, kept inside the pool they are in
+-- under the player, kept inside the pool they are in or nearest to
 local function ambushX()
    local px = mPlayerPosition:getX()
+   local nearest, nearest_distance = nil, nil
    for _, pool in ipairs(mPools) do
-      if ((px >= pool.left) and (px <= pool.right)) then
-         return clamp(px, pool.left + AMBUSH.pool_inset_px, pool.right - AMBUSH.pool_inset_px)
+      local distance = math.max(pool.left - px, px - pool.right, 0)
+      if ((nearest_distance == nil) or (distance < nearest_distance)) then
+         nearest, nearest_distance = pool, distance
       end
    end
-   return mAmbushX
+   return clamp(px, nearest.left + AMBUSH.pool_inset_px, nearest.right - AMBUSH.pool_inset_px)
 end
 
 local function enterAmbushTell()
@@ -986,7 +996,7 @@ end
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
    dormant = {
-      update = isPlayerInWater
+      update = function() return mWoken or isPlayerInWater() end
    },
    gone = {
       update = returnFalse
@@ -1377,6 +1387,8 @@ function writeProperty(parameter, value)
       mPools = {}
    elseif ((parameter == "beaten") and (value == "true") and (mState == "dormant")) then
       mState = "gone"
+   elseif ((parameter == "wake") and (value == "true")) then
+      mWoken = true
    elseif (parameter == "drop") then
       mDrop = value
    elseif ((parameter == "region_width_px") and (tonumber(value) ~= nil)) then

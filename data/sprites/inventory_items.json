@@ -97,5 +97,13 @@
         "height_px": 38,
         "title": "Firefly",
         "description": "A friendly firefly that orbits you through the dark."
+    },
+    "wetsuit": {
+        "x_px": 418,
+        "y_px": 0,
+        "width_px": 39,
+        "height_px": 38,
+        "title": "Diver's Wetsuit",
+        "description": "It came back up out of the anglerfish, beside the bones of the diver who wore it. Mask, fins and air tank still work."
     }
 }

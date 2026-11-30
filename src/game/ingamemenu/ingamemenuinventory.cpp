@@ -61,8 +61,6 @@ namespace
 
 constexpr auto count_columns = 6;
 constexpr auto count_rows = 3;
-constexpr auto icon_width = 38;
-constexpr auto icon_height = 38;
 constexpr auto frame_width = 44;
 constexpr auto frame_height = 52;
 // the equip layer of the psd bakes two 18x19 button plates at x 546 and 573, y 249. a large icon
@@ -505,11 +503,11 @@ void InGameMenuInventory::loadInventoryItems()
          std::unique_ptr<sf::Sprite> sprite = std::make_unique<sf::Sprite>();
          sprite->textureRect = sf::FloatRect(
             {static_cast<float>(image._x_px), static_cast<float>(image._y_px)},
-            {static_cast<float>(icon_width), static_cast<float>(icon_height)}
+            {static_cast<float>(image._width_px), static_cast<float>(image._height_px)}
          );
 #else
          std::unique_ptr<sf::Sprite> sprite = std::make_unique<sf::Sprite>(*_inventory_texture);
-         sprite->setTextureRect(sf::IntRect({image._x_px, image._y_px}, {icon_width, icon_height}));
+         sprite->setTextureRect(sf::IntRect({image._x_px, image._y_px}, {image._width_px, image._height_px}));
 #endif
          _sprites[image._name]._sprite = std::move(sprite);
 

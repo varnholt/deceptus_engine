@@ -4,6 +4,7 @@
 #include <lua.hpp>
 
 #include <algorithm>
+#include <cmath>
 
 // box2d
 #include "box2d/box2d.h"
@@ -94,6 +95,50 @@ void LuaNode::setupTexture()
    const auto sprite_name = std::get<std::string>(_properties["sprite"]);
    _texture = TexturePool::getInstance().get(sprite_name);
    addSprite();
+   setupNormalMap();
+}
+
+void LuaNode::setupNormalMap()
+{
+   const auto normal_map = _properties.find("normal_map");
+   if (normal_map == _properties.end())
+   {
+      return;
+   }
+
+   if (!_normal_shader.loadFromFragment("data/shaders/sprite_normals.frag"))
+   {
+      Log::Error() << "error loading sprite normals shader";
+      return;
+   }
+
+   _normal_shader.setUniform("u_texture", sf::Shader::CurrentTexture);
+   _normal_texture = TexturePool::getInstance().get(std::get<std::string>(normal_map->second));
+}
+
+void LuaNode::drawSpriteNormals(sf::Sprite& sprite, sf::RenderTarget& normal, const sf::RenderStates& states)
+{
+   // the sprite's turn and mirroring reach the shader in its vertex color, not in uniforms: the shader is built on the
+   // level loader's thread, and looking a uniform up from the render thread crashed in the driver
+   const auto color = sfcompat::getColor(sprite);
+   const auto scale = sfcompat::getScale(sprite);
+   const auto rotation_rad = sfcompat::getRotation(sprite).asRadians();
+   const auto to_byte = [](float minus_one_to_one) { return static_cast<uint8_t>(std::lround((minus_one_to_one * 0.5f + 0.5f) * 255.0f)); };
+   const auto mirror_bits = static_cast<uint8_t>(((scale.x < 0.0f) ? 64 : 0) + ((scale.y < 0.0f) ? 128 : 0));
+   sfcompat::setColor(sprite, {to_byte(std::cos(rotation_rad)), to_byte(std::sin(rotation_rad)), mirror_bits, color.a});
+
+   auto normal_states = states;
+   normal_states.shader = &_normal_shader.native();
+#ifdef DECEPTUS_VRSFML
+   normal_states.texture = _normal_texture.get();
+   normal.draw(sprite, normal_states);
+#else
+   // the normal map shares the sheet's layout, so the sprite's texture rect fits it as it is
+   sprite.setTexture(*_normal_texture);
+   normal.draw(sprite, normal_states);
+   sprite.setTexture(*_texture);
+#endif
+   sfcompat::setColor(sprite, color);
 }
 
 LuaNode::LuaNode(GameNode* parent, const std::string& filename) : GameNode(parent), _script_name(filename)
@@ -1666,7 +1711,7 @@ void LuaNode::updatePartZIndices()
 
 void LuaNode::drawParts(
    sf::RenderTarget& target,
-   sf::RenderTarget& /*normal*/,
+   sf::RenderTarget& normal,
    const sf::RenderStates& states,
    std::optional<int32_t> z_index
 )
@@ -1748,6 +1793,11 @@ void LuaNode::drawParts(
       sprite_states.shader = &_flash_shader.native();
       target.draw(*sprite, sprite_states);
 #endif
+
+      if (_normal_texture)
+      {
+         drawSpriteNormals(*sprite, normal, states);
+      }
    }
 
    // draw debug rectangles if they were added

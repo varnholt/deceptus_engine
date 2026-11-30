@@ -84,6 +84,17 @@ SPRITE_HEIGHT = 3 * 24
 updateSpriteRect(0, 0, 0, SPRITE_WIDTH, SPRITE_HEIGHT) -- id, x, y, width, height
 ```
 
+To let the level's lights shade your enemy, give it a normal map as well: an image laid out exactly like the
+sprite sheet, holding a normal per pixel (R = x to the right, G = y up, B = towards the camera; the pixel art pipeline
+in `tools/pixelart` writes one beside each sheet). Every sprite is then drawn into the normal buffer too, turned and
+mirrored with the sprite and fading with it. Leave a part of the map transparent where a sprite is a light itself.
+```lua
+properties = {
+   sprite = "data/sprites/enemy_my_sprite.png",
+   normal_map = "data/sprites/enemy_my_sprite_normals.png",
+}
+```
+
 When you now start the game, you should see your enemy at its predefined start position. When you press the key `F1`, you are able to see your enemy's physics representation and velocity.
 
 ![](images/enemy_shape.png)

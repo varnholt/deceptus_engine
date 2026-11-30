@@ -96,6 +96,15 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \brief loads sprite texture from script properties and creates the first sprite.
    void setupTexture();
 
+   /// \brief loads the optional normal map (script property normal_map), laid out like the sprite sheet.
+   void setupNormalMap();
+
+   /// \brief draws one sprite's normals into the normal buffer, turned and mirrored like the sprite.
+   /// \param sprite the sprite as drawn into the color buffer.
+   /// \param normal normal-map render target.
+   /// \param states render states the sprite was drawn with.
+   void drawSpriteNormals(sf::Sprite& sprite, sf::RenderTarget& normal, const sf::RenderStates& states);
+
    /// \brief syncs rendered position from box2d body coordinates.
    void updatePosition();
 
@@ -615,6 +624,8 @@ struct LuaNode : public GameMechanism, public GameNode
    // visualization
    sf::Vector2f _start_position_px;
    std::shared_ptr<sf::Texture> _texture;
+   std::shared_ptr<sf::Texture> _normal_texture;  //!< optional, the sprite sheet's normal map in the same layout
+   sfcompat::Shader _normal_shader;
    std::vector<std::unique_ptr<sf::Sprite>> _sprites;
    std::vector<sf::Vector2f> _sprite_offsets_px;
    /// \brief takes this node's lights out of the level's light system.

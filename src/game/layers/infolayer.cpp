@@ -53,9 +53,6 @@ HighResDuration getRandomDuration(const HighResDuration& min_duration, const Hig
 constexpr auto heart_layer_count = 10;
 constexpr auto heart_quarter_layer_count = heart_layer_count * 4;
 
-constexpr auto icon_width = 38;
-constexpr auto icon_height = 38;
-
 constexpr auto frame_0_pos_x_px = 5;
 constexpr auto frame_0_pos_y_px = 16;
 constexpr auto frame_1_pos_x_px = 43;
@@ -292,11 +289,11 @@ void InfoLayer::loadInventoryItems()
          std::unique_ptr<sf::Sprite> sprite = std::make_unique<sf::Sprite>();
          sprite->textureRect = sf::FloatRect{
             {static_cast<float>(image._x_px), static_cast<float>(image._y_px)},
-            {static_cast<float>(icon_width), static_cast<float>(icon_height)}
+            {static_cast<float>(image._width_px), static_cast<float>(image._height_px)}
          };
 #else
          std::unique_ptr<sf::Sprite> sprite = std::make_unique<sf::Sprite>(*_inventory_texture);
-         sprite->setTextureRect(sf::IntRect({image._x_px, image._y_px}, {icon_width, icon_height}));
+         sprite->setTextureRect(sf::IntRect({image._x_px, image._y_px}, {image._width_px, image._height_px}));
 #endif
          _sprites[image._name] = std::move(sprite);
       }
