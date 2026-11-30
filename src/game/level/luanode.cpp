@@ -4,6 +4,7 @@
 #include <lua.hpp>
 
 #include <algorithm>
+#include <cmath>
 
 // box2d
 #include "box2d/box2d.h"
@@ -94,6 +95,45 @@ void LuaNode::setupTexture()
    const auto sprite_name = std::get<std::string>(_properties["sprite"]);
    _texture = TexturePool::getInstance().get(sprite_name);
    addSprite();
+   setupNormalMap();
+}
+
+void LuaNode::setupNormalMap()
+{
+   const auto normal_map = _properties.find("normal_map");
+   if (normal_map == _properties.end())
+   {
+      return;
+   }
+
+   if (!_normal_shader.loadFromFragment("data/shaders/sprite_normals.frag"))
+   {
+      Log::Error() << "error loading sprite normals shader";
+      return;
+   }
+
+   _normal_shader.setUniform("u_texture", sf::Shader::CurrentTexture);
+   _normal_texture = TexturePool::getInstance().get(std::get<std::string>(normal_map->second));
+}
+
+void LuaNode::drawSpriteNormals(sf::Sprite& sprite, sf::RenderTarget& normal, const sf::RenderStates& states)
+{
+   const auto scale = sfcompat::getScale(sprite);
+   const auto rotation_rad = sfcompat::getRotation(sprite).asRadians();
+   _normal_shader.setUniform("u_mirror", sf::Glsl::Vec2{(scale.x < 0.0f) ? -1.0f : 1.0f, (scale.y < 0.0f) ? -1.0f : 1.0f});
+   _normal_shader.setUniform("u_rotation", sf::Glsl::Vec2{std::cos(rotation_rad), std::sin(rotation_rad)});
+
+   auto normal_states = states;
+   normal_states.shader = &_normal_shader.native();
+#ifdef DECEPTUS_VRSFML
+   normal_states.texture = _normal_texture.get();
+   normal.draw(sprite, normal_states);
+#else
+   // the normal map shares the sheet's layout, so the sprite's texture rect fits it as it is
+   sprite.setTexture(*_normal_texture);
+   normal.draw(sprite, normal_states);
+   sprite.setTexture(*_texture);
+#endif
 }
 
 LuaNode::LuaNode(GameNode* parent, const std::string& filename) : GameNode(parent), _script_name(filename)
@@ -1666,7 +1706,7 @@ void LuaNode::updatePartZIndices()
 
 void LuaNode::drawParts(
    sf::RenderTarget& target,
-   sf::RenderTarget& /*normal*/,
+   sf::RenderTarget& normal,
    const sf::RenderStates& states,
    std::optional<int32_t> z_index
 )
@@ -1748,6 +1788,11 @@ void LuaNode::drawParts(
       sprite_states.shader = &_flash_shader.native();
       target.draw(*sprite, sprite_states);
 #endif
+
+      if (_normal_texture)
+      {
+         drawSpriteNormals(*sprite, normal, states);
+      }
    }
 
    // draw debug rectangles if they were added

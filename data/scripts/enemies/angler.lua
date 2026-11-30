@@ -46,6 +46,7 @@ local frames = require "data/scripts/enemies/angler_frames"
 properties = {
    static_body = true,
    sprite = "data/sprites/enemy_angler.png",
+   normal_map = "data/sprites/enemy_angler_normals.png",  -- the lights shade its body (pixel art pipeline)
    damage = 0,
    flash_on_hit = false
 }
