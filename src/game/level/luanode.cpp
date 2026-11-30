@@ -256,6 +256,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "addLight", LuaNodeCallbacks::addLight);
    lua_register(_lua_state, "setLightOffset", LuaNodeCallbacks::setLightOffset);
    lua_register(_lua_state, "setLightColor", LuaNodeCallbacks::setLightColor);
+   lua_register(_lua_state, "setLightEnabled", LuaNodeCallbacks::setLightEnabled);
    lua_register(_lua_state, "getLinearVelocity", LuaNodeCallbacks::getLinearVelocity);
    lua_register(_lua_state, "getGravity", LuaNodeCallbacks::getGravity);
    lua_register(_lua_state, "intersectsWithPlayer", LuaNodeCallbacks::intersectsWithPlayer);
@@ -557,6 +558,16 @@ void LuaNode::setLightColor(int32_t id, const sf::Color& color)
    }
 
    _lights[id]->_color = color;
+}
+
+void LuaNode::setLightEnabled(int32_t id, bool enabled)
+{
+   if ((id < 0) || (id >= static_cast<int32_t>(_lights.size())))
+   {
+      return;
+   }
+
+   _lights[id]->_enabled = enabled;
 }
 
 void LuaNode::removeLights()

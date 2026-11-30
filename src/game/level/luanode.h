@@ -520,6 +520,11 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param color new color.
    void setLightColor(int32_t id, const sf::Color& color);
 
+   /// \brief switches a light on or off; a light that is off takes none of the light system's channels.
+   /// \param id index addLight returned.
+   /// \param enabled true to switch it on.
+   void setLightEnabled(int32_t id, bool enabled);
+
    /// \brief loads collision shapes from an auxiliary TMX file.
    /// \param tmxFile path to the TMX file.
    void loadShapesFromTmx(const std::string& tmxFile);

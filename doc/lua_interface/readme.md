@@ -356,6 +356,17 @@ Sets a light's color; alpha is its strength, 0 turns it off.
 |2-5|int32_t|color r, g, b, a|
 
 
+## `setLightEnabled`
+
+Switches a light on or off. A light that is off takes none of the light system's channels, unlike one whose
+strength (alpha) is 0, so switch off a light that is not needed, e.g. while the enemy is asleep or dead.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|int32_t|index `addLight` returned|
+|2|bool|`true` to switch it on|
+
+
 ## `flash`
 
 Flashes the node's sprites white, as a hit does. Every hit flashes the node unless its `properties` set

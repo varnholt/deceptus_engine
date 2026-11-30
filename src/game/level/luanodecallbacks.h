@@ -273,6 +273,11 @@ int32_t setLightOffset(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t setLightColor(lua_State* state);
 
+/// \brief switches a light on or off.
+/// \param state active lua state with the light's index and a bool.
+/// \return number of lua return values pushed to the stack.
+int32_t setLightEnabled(lua_State* state);
+
 // shapes
 /// \brief adds a circular fixture shape to the node body definition.
 /// \param state active lua state with radius and center.
