@@ -17,6 +17,8 @@
 #include "game/weapons/projectile.h"
 #include "game/weapons/weaponproperties.h"
 
+struct ProjectileHoming;
+
 /// \brief generic projectile weapon that spawns, updates, and draws bullet-like projectiles.
 class Gun : public Weapon
 {
@@ -116,6 +118,13 @@ protected:
    /// \brief clones the reference animation into a projectile instance and starts playback.
    /// \param projectile projectile receiving the copied animation state.
    void copyReferenceAnimation(Projectile* projectile);
+
+   /// \brief gives a new projectile its body, visuals and damage, fires it and stores it for updates and rendering.
+   /// \param world box2d world that receives the projectile body.
+   /// \param pos spawn position in box2d world units.
+   /// \param dir impulse vector applied immediately after spawn.
+   /// \param projectile the projectile to fire, of any projectile type; the gun keeps it until it is destroyed.
+   void launch(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, Projectile* projectile);
 
    std::vector<Projectile*> _projectiles;
    ProjectileAnimation _projectile_reference_animation;

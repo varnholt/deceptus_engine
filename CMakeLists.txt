@@ -653,6 +653,8 @@ set(GAME_FILES
     src/game/weapons/gun.h
     src/game/weapons/playersword.cpp
     src/game/weapons/playersword.h
+    src/game/weapons/homingprojectile.cpp
+    src/game/weapons/homingprojectile.h
     src/game/weapons/projectile.cpp
     src/game/weapons/projectile.h
     src/game/weapons/projectilehitanimation.cpp
