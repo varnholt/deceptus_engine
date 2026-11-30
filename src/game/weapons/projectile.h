@@ -16,17 +16,6 @@
 
 class b2Body;
 
-/// \brief lets a projectile fly freely for a while, then hunt the player like a rocket for a while, then fly straight
-///        on until it burns out.
-struct ProjectileHoming
-{
-   float _free_flight_s = 0.0f;    //!< it is thrown and falls with its gravity this long after it was fired
-   float _speed_m_s = 0.0f;        //!< then it flies at this speed, without gravity, towards the player
-   float _turn_rate_rad_s = 0.0f;  //!< turning towards the player at most this fast
-   float _hunt_s = 0.0f;           //!< it turns this long after its free flight, then flies straight on
-   float _lifetime_s = 0.0f;       //!< it is gone this long after it was fired
-};
-
 /// \brief base class for live projectile entities with physics, animation, and hit effects.
 class Projectile : public FixtureNode
 {
@@ -87,9 +76,9 @@ public:
    /// \param isScheduledForRemoval true to schedule deletion.
    void setScheduledForRemoval(bool isScheduledForRemoval);
 
-   /// \brief lets the projectile fly freely at first, then hunt the player until it burns out.
-   /// \param homing free flight time, hunting speed, turn rate and lifetime.
-   void setHoming(const ProjectileHoming& homing);
+   /// \brief returns how long ago this projectile was fired.
+   /// \return time since it was fired, advanced by update().
+   sf::Time getTimeAlive() const;
 
    /// \brief checks whether this projectile should be disabled instead of removed.
    /// \return true when inactive scheduling is enabled.
@@ -150,9 +139,9 @@ protected:
    /// \brief spawns hit animations and optionally plays hit audio for collected impacts.
    static void processHitInformation();
 
-   /// \brief turns the velocity towards the player at the homing speed, and burns the projectile out at its end.
+   /// \brief lets a projectile type steer its own flight once per frame; a plain projectile flies on as fired.
    /// \param dt time since the last update.
-   void homeOnPlayer(const sf::Time& dt);
+   virtual void updateFlight(const sf::Time& dt);
 
    static constexpr auto default_projectile_identifier = "default";
 
@@ -167,7 +156,6 @@ protected:
    std::string _projectile_identifier;
    std::vector<DestroyedCallback> _destroyed_callbacks;
    sf::Time _time_alive;
-   std::optional<ProjectileHoming> _homing;
 
    Animation _animation;
    sf::Rect<int32_t> _animation_texture_rect;

@@ -14,7 +14,7 @@
 #include "game/effects/risingbubbles.h"
 #include "game/level/luainterface.h"
 #include "game/mechanisms/extrawrapper.h"
-#include "game/weapons/projectile.h"
+#include "game/weapons/homingprojectile.h"
 
 #define OBJINSTANCE LuaInterface::instance().getObject(state)
 

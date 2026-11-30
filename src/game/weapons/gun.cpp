@@ -7,6 +7,7 @@
 // game
 #include "game/constants.h"
 #include "game/io/texturepool.h"
+#include "game/weapons/homingprojectile.h"
 #include "game/weapons/projectile.h"
 #include "game/weapons/projectilehitanimation.h"
 
@@ -59,6 +60,11 @@ void Gun::copyReferenceAnimation(Projectile* projectile)
 
 void Gun::use(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir)
 {
+   launch(world, pos, dir, new Projectile());
+}
+
+void Gun::launch(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, Projectile* projectile)
+{
    b2BodyDef body_definition;
    body_definition.type = b2_dynamicBody;
    body_definition.position.Set(pos.x, pos.y);
@@ -79,7 +85,6 @@ void Gun::use(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2
    bullet_body->ApplyLinearImpulse(dir, pos, true);
 
    // create a projectile animation copy from the reference animation
-   auto projectile = new Projectile();
    copyReferenceAnimation(projectile);
 
    projectile->setProperty("damage", _damage);
@@ -118,8 +123,7 @@ void Gun::useInIntervals(const std::shared_ptr<b2World>& world, const b2Vec2& po
 
 void Gun::useHoming(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileHoming& homing)
 {
-   use(world, pos, dir);
-   _projectiles.back()->setHoming(homing);
+   launch(world, pos, dir, new HomingProjectile(homing));
 }
 
 int32_t Gun::getUseIntervalMs() const
