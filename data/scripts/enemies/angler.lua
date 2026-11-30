@@ -946,6 +946,10 @@ local function updateDying()
 end
 
 local function enterBones()
+   -- dead, its lure is dark for good: off, so the light takes no channel while the player is nearby
+   if (mLight ~= nil) then
+      setLightEnabled(mLight, false)
+   end
    boom(0.0, 1.0, BONES.shake)
    playSample("splash.ogg", 1.0)
    mBonesVelocityY = 0

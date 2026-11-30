@@ -2078,6 +2078,31 @@ int32_t setLightColor(lua_State* state)
 }
 
 /**
+ * @brief setLightEnabled switches a light on or off; a light that is off takes none of the light system's channels
+ * @param state lua state
+ *    param 1: index addLight returned
+ *    param 2: true to switch it on
+ * @return error code
+ */
+int32_t setLightEnabled(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 2)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   node->setLightEnabled(static_cast<int32_t>(lua_tointeger(state, 1)), lua_toboolean(state, 2) != 0);
+   return 0;
+}
+
+/**
  * @brief addPlayerSkill add a skill to the player
  * @param state lua state
  *    param 1: skill to add
