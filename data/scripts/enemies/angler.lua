@@ -18,7 +18,8 @@
 -- instead and flings a storm of orbs away from the player, which then lock on to them and streak on. Angry (from
 -- its third hit on), it throws a guided burst every time it comes out of the water, which chases the player slower
 -- than they walk.
--- Badly hurt, now and then it shoots straight up instead, somersaults and fires rings of orbs in all directions.
+-- Badly hurt, it shoots straight up instead, somersaults and fires rings of orbs in all directions: the first time
+-- for sure, then now and then.
 -- It lies dormant until the player first enters the water; then bubbles rise beneath them and it ambushes them from
 -- below, before the fight above goes on.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
@@ -212,9 +213,10 @@ local ANGER = {
    burst_orbs = {6, 14},              -- when it gets angry .. at its last hit
 }
 local GUIDED_ORB = {speed_m_s = 1.9, turn_rate_deg_s = 120, hunt_s = 3.5, lifetime_s = 4.0}
--- a surprise, badly hurt: now and then, instead of a leap, it shoots straight up out of the pool next to the player,
--- turns a somersault at the top and fires two rings of orbs in all directions, the second offset into the first's
--- gaps; they fly straight out, so the player steps into a gap
+-- badly hurt, instead of a leap or a breach, it shoots straight up out of the pool next to the player, turns a
+-- somersault at the top and fires two rings of orbs in all directions, the second offset into the first's gaps; they
+-- fly straight out, so the player steps into a gap. The first time it is badly hurt it always does, so every fight
+-- shows it; after that it is a surprise now and then
 local SOMERSAULT = {
    from_injury = 0.6,
    chance = 0.3,
@@ -304,6 +306,7 @@ mToPool = 2
 mHighJumpX = 0
 mSpinFacingLeft = nil                 -- in a somersault: its facing, kept while it turns; nil otherwise
 mSpinAngleDeg = 0                     -- in a somersault: its turn, counter-clockwise
+mSomersaults = 0                      -- somersaults so far
 mRingsFired = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
 mFuriousStep = 1                      -- the run's direction through the pools, +1 or -1
@@ -569,9 +572,11 @@ local function enterTell()
          mAttack = "high_jump"
          mHighJumpX = highJumpX()
       end
-   elseif ((mAttack == "leap") and (injuryShare() >= SOMERSAULT.from_injury) and (math.random() < SOMERSAULT.chance)) then
+   elseif (((mAttack == "leap") or (mAttack == "breach")) and (injuryShare() >= SOMERSAULT.from_injury)
+      and ((mSomersaults == 0) or (math.random() < SOMERSAULT.chance))) then
       mAttack = "somersault"
       mHighJumpX = highJumpX()
+      mSomersaults = mSomersaults + 1
    end
    local from_x = (mAttack == "high_jump") and mHighJumpX or takeOffPoints()
    spawnBubbles(from_x, surfaceY() + BUBBLES.depth_px, mIsChance and BUBBLES.high_tell or BUBBLES.tell,
