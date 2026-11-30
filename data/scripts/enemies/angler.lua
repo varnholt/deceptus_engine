@@ -279,6 +279,19 @@ local FADE = {
    per_s = 1.6,
 }
 
+-- after it dives in it passes once through the whole back of the pool, half size, seen through the water, like a
+-- shark: it fades in where it went under and swims slowly to the far end, timed to fade out there as the warning
+-- ends, so it never shows where it comes out; only the bubbles do. In front it only ever fades out into the water and
+-- in out of it, at full size
+local BACKGROUND = {
+   scale = 0.5,
+   depth_px = 40,                     -- its centre under the surface
+   alpha = 0.55,
+   alpha_per_s = 2.0,                 -- how fast it fades in and out in the back
+   fade_out_s = 0.5,                  -- it is gone this long before the warning ends
+   beyond_pools_px = 60,              -- it ends this far past the outermost pool's edge
+}
+
 -- a hit that counts shakes the screen a little, the last hit of a phase more
 local SHAKE = {hit = 0.25, phase = 0.6}
 
@@ -309,6 +322,10 @@ mHighJumpX = 0
 mSpinFacingLeft = nil                 -- in a somersault: its facing, kept while it turns; nil otherwise
 mSpinAngleDeg = 0                     -- in a somersault: its turn, counter-clockwise
 mSomersaults = 0                      -- somersaults so far
+mBackgroundAlpha = 0                  -- its pass through the back of the pool: how visible it is, 0..BACKGROUND.alpha
+mBackgroundDirection = 0              -- the pass's direction, +1 right, -1 left; 0 when it has no pass going
+mBackgroundSpeed = 0                  -- px/s, so the pass ends as the warning does
+mBackgroundEndAt = 0                  -- mElapsed when the warning ends
 mWoken = false                        -- the level woke it (property wake): the player stepped onto a stone
 mRingsFired = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
@@ -1262,6 +1279,38 @@ function drawBones(left)
    setSpriteColor(BONES_SPRITE, 255, 255, 255, round(255 * alpha))
 end
 
+local function isInTheBack()
+   return mBackgroundDirection ~= 0
+end
+
+-- one pass through the whole back after every dive, from where it went under to the far end of the pools, over the
+-- lurk and the warning together
+local function updateBackgroundSwim(dt)
+   if (((mState ~= "lurk") and (mState ~= "tell")) or (#mPools == 0)) then
+      mBackgroundDirection = 0
+      mBackgroundAlpha = 0
+      return
+   end
+   local left = mPools[1].left - BACKGROUND.beyond_pools_px
+   local right = mPools[#mPools].right + BACKGROUND.beyond_pools_px
+   if ((mState == "lurk") and (mBackgroundDirection == 0) and (mStateTime <= dt)) then
+      local x = clamp(mHead:getX(), mPools[1].left, mPools[#mPools].right)
+      mBackgroundDirection = ((x - left) > (right - x)) and -1 or 1
+      local duration_s = lurkTime() + tellTime()
+      mBackgroundSpeed = math.abs(((mBackgroundDirection > 0) and right or left) - x) / duration_s
+      mBackgroundEndAt = mElapsed + duration_s
+      mHead = v2d.Vector2D(x, surfaceY() + BACKGROUND.depth_px)
+      mHeadAngleDeg = (mBackgroundDirection > 0) and 0.0 or 180.0
+   end
+   if (mBackgroundDirection == 0) then
+      return
+   end
+   local x = mHead:getX() + mBackgroundDirection * mBackgroundSpeed * dt
+   mHead = v2d.Vector2D(x, surfaceY() + BACKGROUND.depth_px)
+   local target = ((mBackgroundEndAt - mElapsed) > BACKGROUND.fade_out_s) and BACKGROUND.alpha or 0.0
+   mBackgroundAlpha = mBackgroundAlpha + clamp(target - mBackgroundAlpha, -BACKGROUND.alpha_per_s * dt, BACKGROUND.alpha_per_s * dt)
+end
+
 local function drawAngler()
    -- one frame, facing right, turned smoothly by the engine about its centre; mirrored when it faces left, so it
    -- is never upside down; in a somersault it keeps its facing and turns all the way round
@@ -1278,13 +1327,15 @@ local function drawAngler()
       local rect = frames[string.format(layer[2], jaw)]
       updateSpriteRect(id, rect.x, rect.y, rect.w, rect.h)
       setSpriteOrigin(id, rect.w / 2, rect.h / 2)
-      setSpriteScale(id, left and -1.0 or 1.0, 1.0)
+      local size = isInTheBack() and BACKGROUND.scale or 1.0
+      setSpriteScale(id, (left and -1.0 or 1.0) * size, size)
       setSpriteRotation(id, left and angle or -angle)
       -- the engine places a sprite's origin at the node's position less half the frame
       setSpriteOffset(id, round(rect.w / 2), round(rect.h / 2))
    end
-   setSpriteColor(GREY_SPRITE, 255, 255, 255, round(255 * mFade))
-   setSpriteColor(FISH_SPRITE, 255, 255, 255, round(255 * mFade * injuryShare()))
+   local seen = isInTheBack() and mBackgroundAlpha or mFade
+   setSpriteColor(GREY_SPRITE, 255, 255, 255, round(255 * seen))
+   setSpriteColor(FISH_SPRITE, 255, 255, 255, round(255 * seen * injuryShare()))
 
    -- the bulb at the lure's end, turned with the fish
    local a = math.rad(angle)
@@ -1293,14 +1344,18 @@ local function drawAngler()
    if (left) then
       bulb_x = -bulb_x
    end
-   local glow = lureAlpha() * mFade
+   local bulb_size = isInTheBack() and BACKGROUND.scale or 1.0
+   bulb_x, bulb_y = bulb_x * bulb_size, bulb_y * bulb_size
+   -- in the back it is a dark shape: the lure is out, and lights nothing from behind the stones
+   local glow = isInTheBack() and 0.0 or (lureAlpha() * mFade)
    local bulb = frames.bulb_lit
    updateSpriteRect(BULB_SPRITE, bulb.x, bulb.y, bulb.w, bulb.h)
-   setSpriteScale(BULB_SPRITE, 1.0, 1.0)
+   setSpriteScale(BULB_SPRITE, bulb_size, bulb_size)
    setSpriteOrigin(BULB_SPRITE, 0, 0)
    setSpriteOffset(BULB_SPRITE, round(bulb_x), round(bulb_y))
    setSpriteColor(BULB_SPRITE, 255, 255, 255, round(255 * glow))
    if (mLight ~= nil) then
+      setLightEnabled(mLight, (not isInTheBack()) and (mState ~= "bones"))
       setLightOffset(mLight, bulb_x, bulb_y)
       setLightColor(mLight, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], round(LIGHT.strength * glow))
    end
@@ -1370,6 +1425,7 @@ function update(dt)
    mElapsed = mElapsed + dt
    mPreviousHead = mHead
    updateFight(dt)
+   updateBackgroundSwim(dt)
    updateWaterLine(dt)
    updateFade(dt)
    setTransform(mHead:getX(), mHead:getY(), 0.0)
