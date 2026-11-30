@@ -279,16 +279,17 @@ local FADE = {
    per_s = 1.6,
 }
 
--- after it dives in it passes once through the back of the pool, half size, seen through the water: it fades in
--- where it went under, swims off swiftly to the nearer end and fades out past the pools; then only the bubbles tell
--- where it comes out. In front it only ever fades out into the water and in out of it, at full size
+-- after it dives in it passes once through the whole back of the pool, half size, seen through the water, like a
+-- shark: it fades in where it went under and swims slowly to the far end, timed to fade out there as the warning
+-- ends, so it never shows where it comes out; only the bubbles do. In front it only ever fades out into the water and
+-- in out of it, at full size
 local BACKGROUND = {
    scale = 0.5,
    depth_px = 40,                     -- its centre under the surface
-   speed_px_s = 160,
    alpha = 0.55,
    alpha_per_s = 2.0,                 -- how fast it fades in and out in the back
-   beyond_pools_px = 60,              -- it is gone this far past the outermost pool's edge
+   fade_out_s = 0.5,                  -- it is gone this long before the warning ends
+   beyond_pools_px = 60,              -- it ends this far past the outermost pool's edge
 }
 
 -- a hit that counts shakes the screen a little, the last hit of a phase more
@@ -323,6 +324,8 @@ mSpinAngleDeg = 0                     -- in a somersault: its turn, counter-cloc
 mSomersaults = 0                      -- somersaults so far
 mBackgroundAlpha = 0                  -- its pass through the back of the pool: how visible it is, 0..BACKGROUND.alpha
 mBackgroundDirection = 0              -- the pass's direction, +1 right, -1 left; 0 when it has no pass going
+mBackgroundSpeed = 0                  -- px/s, so the pass ends as the warning does
+mBackgroundEndAt = 0                  -- mElapsed when the warning ends
 mWoken = false                        -- the level woke it (property wake): the player stepped onto a stone
 mRingsFired = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
@@ -1280,35 +1283,32 @@ local function isInTheBack()
    return mBackgroundDirection ~= 0
 end
 
--- one pass through the back after every dive: it fades in where it went under, swims to the nearer end of the pools
--- and fades out beyond it; the attack that follows starts from its own take-off point, unseen until it surfaces
+-- one pass through the whole back after every dive, from where it went under to the far end of the pools, over the
+-- lurk and the warning together
 local function updateBackgroundSwim(dt)
-   if ((mState ~= "lurk") or (#mPools == 0)) then
+   if (((mState ~= "lurk") and (mState ~= "tell")) or (#mPools == 0)) then
       mBackgroundDirection = 0
       mBackgroundAlpha = 0
       return
    end
-   local left = mPools[1].left
-   local right = mPools[#mPools].right
-   if ((mBackgroundDirection == 0) and (mStateTime <= dt)) then
-      local x = clamp(mHead:getX(), left, right)
-      mBackgroundDirection = ((x - left) < (right - x)) and -1 or 1
+   local left = mPools[1].left - BACKGROUND.beyond_pools_px
+   local right = mPools[#mPools].right + BACKGROUND.beyond_pools_px
+   if ((mState == "lurk") and (mBackgroundDirection == 0) and (mStateTime <= dt)) then
+      local x = clamp(mHead:getX(), mPools[1].left, mPools[#mPools].right)
+      mBackgroundDirection = ((x - left) > (right - x)) and -1 or 1
+      local duration_s = lurkTime() + tellTime()
+      mBackgroundSpeed = math.abs(((mBackgroundDirection > 0) and right or left) - x) / duration_s
+      mBackgroundEndAt = mElapsed + duration_s
       mHead = v2d.Vector2D(x, surfaceY() + BACKGROUND.depth_px)
       mHeadAngleDeg = (mBackgroundDirection > 0) and 0.0 or 180.0
    end
    if (mBackgroundDirection == 0) then
       return
    end
-   local x = mHead:getX() + mBackgroundDirection * BACKGROUND.speed_px_s * dt
+   local x = mHead:getX() + mBackgroundDirection * mBackgroundSpeed * dt
    mHead = v2d.Vector2D(x, surfaceY() + BACKGROUND.depth_px)
-   local gone = (x < (left - BACKGROUND.beyond_pools_px)) or (x > (right + BACKGROUND.beyond_pools_px))
-   local inside = (x >= left) and (x <= right)
-   local target = inside and BACKGROUND.alpha or 0.0
+   local target = ((mBackgroundEndAt - mElapsed) > BACKGROUND.fade_out_s) and BACKGROUND.alpha or 0.0
    mBackgroundAlpha = mBackgroundAlpha + clamp(target - mBackgroundAlpha, -BACKGROUND.alpha_per_s * dt, BACKGROUND.alpha_per_s * dt)
-   if (gone) then
-      mBackgroundDirection = 0
-      mBackgroundAlpha = 0
-   end
 end
 
 local function drawAngler()
