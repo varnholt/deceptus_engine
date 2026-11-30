@@ -611,18 +611,18 @@ WaterSurface::WaterSurface(GameNode* /*parent*/, const GameDeserializeData& data
       _segments.emplace_back();
    }
 
-   // clamp corner edges if configured
+   // clamp corner edges if configured: the surface is pinned at its ends and eases into its free movement, so it
+   // bends into the edge instead of meeting it in a corner
    if (clamp_segment_count.has_value())
    {
       if (clamp_segment_count.value() * 2 < _segments.size())
       {
-         const auto clamp_scale_increment = 1.0f / clamp_segment_count.value();
-         auto scale = 0.0f;
          for (auto i = 0; i < clamp_segment_count; i++)
          {
+            const auto t = static_cast<float>(i) / static_cast<float>(clamp_segment_count.value());
+            const auto scale = t * t * (3.0f - 2.0f * t);
             _segments[i]._clamp_scale = scale;
             _segments[_segments.size() - 1 - i]._clamp_scale = scale;
-            scale += clamp_scale_increment;
          }
       }
       else

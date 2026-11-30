@@ -21614,7 +21614,7 @@
   </object>
   <object id="18278" name="atrium_surface" x="9264" y="2544" width="576" height="48">
    <properties>
-    <property name="clamp_segment_count" type="int" value="3"/>
+    <property name="clamp_segment_count" type="int" value="12"/>
     <property name="opacity" type="int" value="255"/>
     <property name="pixel_ratio" type="float" value="1"/>
     <property name="splash_factor" type="float" value="50"/>
