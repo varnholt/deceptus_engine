@@ -1346,7 +1346,8 @@ local function drawAngler()
    end
    local bulb_size = isInTheBack() and BACKGROUND.scale or 1.0
    bulb_x, bulb_y = bulb_x * bulb_size, bulb_y * bulb_size
-   local glow = lureAlpha() * (isInTheBack() and mBackgroundAlpha or mFade)
+   -- in the back it is a dark shape: the lure is out, and lights nothing from behind the stones
+   local glow = isInTheBack() and 0.0 or (lureAlpha() * mFade)
    local bulb = frames.bulb_lit
    updateSpriteRect(BULB_SPRITE, bulb.x, bulb.y, bulb.w, bulb.h)
    setSpriteScale(BULB_SPRITE, bulb_size, bulb_size)
@@ -1354,6 +1355,7 @@ local function drawAngler()
    setSpriteOffset(BULB_SPRITE, round(bulb_x), round(bulb_y))
    setSpriteColor(BULB_SPRITE, 255, 255, 255, round(255 * glow))
    if (mLight ~= nil) then
+      setLightEnabled(mLight, (not isInTheBack()) and (mState ~= "bones"))
       setLightOffset(mLight, bulb_x, bulb_y)
       setLightColor(mLight, LIGHT.colour[1], LIGHT.colour[2], LIGHT.colour[3], round(LIGHT.strength * glow))
    end
