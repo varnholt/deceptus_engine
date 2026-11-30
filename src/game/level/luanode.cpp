@@ -118,10 +118,14 @@ void LuaNode::setupNormalMap()
 
 void LuaNode::drawSpriteNormals(sf::Sprite& sprite, sf::RenderTarget& normal, const sf::RenderStates& states)
 {
+   // the sprite's turn and mirroring reach the shader in its vertex color, not in uniforms: the shader is built on the
+   // level loader's thread, and looking a uniform up from the render thread crashed in the driver
+   const auto color = sfcompat::getColor(sprite);
    const auto scale = sfcompat::getScale(sprite);
    const auto rotation_rad = sfcompat::getRotation(sprite).asRadians();
-   _normal_shader.setUniform("u_mirror", sf::Glsl::Vec2{(scale.x < 0.0f) ? -1.0f : 1.0f, (scale.y < 0.0f) ? -1.0f : 1.0f});
-   _normal_shader.setUniform("u_rotation", sf::Glsl::Vec2{std::cos(rotation_rad), std::sin(rotation_rad)});
+   const auto to_byte = [](float minus_one_to_one) { return static_cast<uint8_t>(std::lround((minus_one_to_one * 0.5f + 0.5f) * 255.0f)); };
+   const auto mirror_bits = static_cast<uint8_t>(((scale.x < 0.0f) ? 64 : 0) + ((scale.y < 0.0f) ? 128 : 0));
+   sfcompat::setColor(sprite, {to_byte(std::cos(rotation_rad)), to_byte(std::sin(rotation_rad)), mirror_bits, color.a});
 
    auto normal_states = states;
    normal_states.shader = &_normal_shader.native();
@@ -134,6 +138,7 @@ void LuaNode::drawSpriteNormals(sf::Sprite& sprite, sf::RenderTarget& normal, co
    normal.draw(sprite, normal_states);
    sprite.setTexture(*_texture);
 #endif
+   sfcompat::setColor(sprite, color);
 }
 
 LuaNode::LuaNode(GameNode* parent, const std::string& filename) : GameNode(parent), _script_name(filename)
