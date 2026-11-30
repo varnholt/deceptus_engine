@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="768" height="512" tilewidth="24" tileheight="24" infinite="0" nextlayerid="196" nextobjectid="18299">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="768" height="512" tilewidth="24" tileheight="24" infinite="0" nextlayerid="196" nextobjectid="18300">
  <properties>
   <property name="z" type="int" value="36"/>
  </properties>
@@ -27639,6 +27639,17 @@
    <properties>
     <property name="01" value="You have acquired the [color:#FEBA00FF] Head Torch [/color]"/>
     <property name="01_background_color" type="color" value="#ff8826ff"/>
+    <property name="01_text_color" type="color" value="#ffffffff"/>
+    <property name="01_x_px" type="int" value="0"/>
+    <property name="01_y_px" type="int" value="-70"/>
+    <property name="open_on_intersect" type="bool" value="false"/>
+    <property name="pause_game" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="18299" name="wetsuit_acquired" x="9456" y="2544" width="24" height="24">
+   <properties>
+    <property name="01" value="Cool! I can breathe under water now!"/>
+    <property name="01_background_color" type="color" value="#ff101ad4"/>
     <property name="01_text_color" type="color" value="#ffffffff"/>
     <property name="01_x_px" type="int" value="0"/>
     <property name="01_y_px" type="int" value="-70"/>

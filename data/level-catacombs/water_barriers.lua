@@ -1,6 +1,6 @@
 -- the water barriers: currents that push the player back up before they dive too deep, and the rect that keeps them
 -- out of the atrium's depths, where the tunnel out of it begins. the wetsuit lifts all of them, for good: it is in
--- the inventory from its pickup on, also after dying and in a loaded game.
+-- the inventory from its pickup on, also after dying and in a loaded game. picking it up, adam says so.
 -- require this from the catacombs level script:
 --
 --    local water_barriers = require "data/level-catacombs/water_barriers"
@@ -26,6 +26,7 @@ local WaterBarriers = {}
 local WETSUIT = "wetsuit"
 local CURRENTS = "wind_0[1-4]"
 local DEPTH_BARRIERS = "no_swimming_under_stones"
+local WETSUIT_DIALOGUE = "wetsuit_acquired"
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -56,6 +57,7 @@ function WaterBarriers.playerReceivedExtra(extra)
    end
 
    lift()
+   showDialogue(WETSUIT_DIALOGUE)
    return true
 end
 
