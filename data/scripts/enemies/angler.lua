@@ -20,8 +20,9 @@
 -- than they walk.
 -- Badly hurt, it shoots straight up instead, somersaults and fires rings of orbs in all directions: the first time
 -- for sure, then now and then.
--- It lies dormant until the player first enters the water; then bubbles rise beneath them and it ambushes them from
--- below, before the fight above goes on.
+-- It lies dormant until the player first enters the water or the level wakes it (property wake = "true", e.g. when
+-- the player steps onto a stone); then bubbles rise in the pool nearest them and it ambushes them from below, before
+-- the fight above goes on.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
@@ -308,6 +309,7 @@ mHighJumpX = 0
 mSpinFacingLeft = nil                 -- in a somersault: its facing, kept while it turns; nil otherwise
 mSpinAngleDeg = 0                     -- in a somersault: its turn, counter-clockwise
 mSomersaults = 0                      -- somersaults so far
+mWoken = false                        -- the level woke it (property wake): the player stepped onto a stone
 mRingsFired = 0
 mIsFuriousRunDue = false               -- struck: the next thing it does is a furious run
 mFuriousStep = 1                      -- the run's direction through the pools, +1 or -1
@@ -600,15 +602,17 @@ local function isPlayerInWater()
    return false
 end
 
--- under the player, kept inside the pool they are in
+-- under the player, kept inside the pool they are in or nearest to
 local function ambushX()
    local px = mPlayerPosition:getX()
+   local nearest, nearest_distance = nil, nil
    for _, pool in ipairs(mPools) do
-      if ((px >= pool.left) and (px <= pool.right)) then
-         return clamp(px, pool.left + AMBUSH.pool_inset_px, pool.right - AMBUSH.pool_inset_px)
+      local distance = math.max(pool.left - px, px - pool.right, 0)
+      if ((nearest_distance == nil) or (distance < nearest_distance)) then
+         nearest, nearest_distance = pool, distance
       end
    end
-   return mAmbushX
+   return clamp(px, nearest.left + AMBUSH.pool_inset_px, nearest.right - AMBUSH.pool_inset_px)
 end
 
 local function enterAmbushTell()
@@ -992,7 +996,7 @@ end
 -- isLureOpen: whether the lure can be struck now (once per attack, and only while it is out of the water)
 local STATES = {
    dormant = {
-      update = isPlayerInWater
+      update = function() return mWoken or isPlayerInWater() end
    },
    gone = {
       update = returnFalse
@@ -1383,6 +1387,8 @@ function writeProperty(parameter, value)
       mPools = {}
    elseif ((parameter == "beaten") and (value == "true") and (mState == "dormant")) then
       mState = "gone"
+   elseif ((parameter == "wake") and (value == "true")) then
+      mWoken = true
    elseif (parameter == "drop") then
       mDrop = value
    elseif ((parameter == "region_width_px") and (tonumber(value) ~= nil)) then

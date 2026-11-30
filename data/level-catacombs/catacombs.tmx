@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="768" height="512" tilewidth="24" tileheight="24" infinite="0" nextlayerid="196" nextobjectid="18300">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="768" height="512" tilewidth="24" tileheight="24" infinite="0" nextlayerid="196" nextobjectid="18301">
  <properties>
   <property name="z" type="int" value="36"/>
  </properties>
@@ -21530,6 +21530,7 @@
   <object id="18272" name="rift_entrance" x="5880" y="2040" width="48" height="96"/>
   <object id="18273" name="rift_return_east" x="7920" y="1536" width="48" height="96"/>
   <object id="18277" name="atrium_entered" x="9192" y="2376" width="720" height="264"/>
+  <object id="18300" name="atrium_stones" x="9336" y="2448" width="432" height="72"/>
  </objectgroup>
  <objectgroup id="91" name="water_surface" visible="0">
   <object id="347" name="surface_a" x="5736" y="3024" width="624" height="48">

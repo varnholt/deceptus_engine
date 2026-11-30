@@ -2,6 +2,7 @@
 -- slam shut and stay shut, they need an item nobody has. beaten, the fish leaves the wetsuit, which lets the player
 -- dive through the tunnel at the bottom right; the lever where the tunnel comes out opens both doors for good.
 -- dying puts the player back at the checkpoint in front of the left door, with the level as it was at the start.
+-- the fish wakes when the player first steps onto one of the three stones (or swims).
 -- once the player has the wetsuit, the fish was beaten: it stays gone, and the doors no longer shut.
 -- require this from the catacombs level script:
 --
@@ -32,11 +33,13 @@ local Atrium = {}
 
 local DOORS = "atrium_door_(left|right)"
 local ENTERED_SENSOR = "atrium_entered"
+local STONES_SENSOR = "atrium_stones"        -- over the three stones: stepping onto one wakes the fish
 local LEVER = "atrium_lever"
 local FISH = "angler"
 local DOORS_UNLOCKED_PROGRESS = "catacombs_atrium_doors_unlocked"
 
 local _shut = false
+local _fish_woken = false
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -48,6 +51,7 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 function Atrium.init()
    addSensorRectCallback(ENTERED_SENSOR)
+   addSensorRectCallback(STONES_SENSOR)
 
    if (isFishBeaten()) then
       writeLuaNodeProperty(FISH, "beaten", "true")
@@ -57,6 +61,14 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function Atrium.playerCollidesWithSensorRect(rect_id)
+   if (rect_id == STONES_SENSOR) then
+      if (not _fish_woken) then
+         writeLuaNodeProperty(FISH, "wake", "true")
+         _fish_woken = true
+      end
+      return true
+   end
+
    if (rect_id ~= ENTERED_SENSOR) then
       return false
    end
