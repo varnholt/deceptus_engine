@@ -66,12 +66,36 @@ char toLower(char character)
 {
    return static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
 }
+
+bool containsIgnoringCase(std::string_view text, std::string_view part)
+{
+   const auto match = std::ranges::search(text, part, [](char left, char right) { return toLower(left) == toLower(right); });
+   return !match.empty();
+}
+
+/// rief the level of a compiler or linker diagnostic, which follows the source position:
+///        "game.cpp(12): error C2065: ..." from msvc, "game.cpp:12:5: warning: ..." from gcc and clang
+GameLogLine::Level readDiagnosticLevel(std::string_view text)
+{
+   if (containsIgnoringCase(text, ": error") || containsIgnoringCase(text, ": fatal error"))
+   {
+      return GameLogLine::Level::Error;
+   }
+
+   if (containsIgnoringCase(text, ": warning"))
+   {
+      return GameLogLine::Level::Warning;
+   }
+
+   return GameLogLine::Level::Information;
+}
 }  // namespace
 
 GameLogLine parseGameLogLine(std::string_view raw_line)
 {
    auto text = removeColourCodes(raw_line);
-   const auto level = readLevel(text);
+   const auto marker_level = readLevel(text);
+   const auto level = (marker_level == GameLogLine::Level::Information) ? readDiagnosticLevel(text) : marker_level;
    return {std::move(text), level};
 }
 
@@ -82,6 +106,5 @@ bool matchesFilter(const GameLogLine& line, std::string_view filter)
       return true;
    }
 
-   const auto match = std::ranges::search(line._text, filter, [](char left, char right) { return toLower(left) == toLower(right); });
-   return !match.empty();
+   return containsIgnoringCase(line._text, filter);
 }

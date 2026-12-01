@@ -1,9 +1,10 @@
 #include "appearance.h"
 
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
+
+#include "settingsdirectory.h"
 
 #ifdef _WIN32
 #include <dwmapi.h>
@@ -18,10 +19,7 @@ constexpr auto system_name = "system";
 
 std::filesystem::path settingsFilePath()
 {
-   const auto* local_application_data = std::getenv("LOCALAPPDATA");
-   const auto* home = std::getenv("HOME");
-   const std::filesystem::path base = (local_application_data != nullptr) ? local_application_data : ((home != nullptr) ? home : ".");
-   return base / "workbench" / "appearance.txt";
+   return settingsDirectory() / "appearance.txt";
 }
 }  // namespace
 

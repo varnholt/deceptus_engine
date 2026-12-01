@@ -2,19 +2,23 @@
 
 #include <deque>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
-#include "childprocess.h"
+#include "commandsequence.h"
 #include "filepicker.h"
 #include "gamelog.h"
+#include "platformcommands.h"
+#include "playsettings.h"
 #include "widgets.h"
 #include "workbenchplugin.h"
 
-/// \brief starts the game in a chosen level with chosen window settings and shows its log
+/// \brief builds the game for a platform, starts it in a chosen level and window, and follows its log
 ///
-/// the choices reach the game as its launch configuration, a json file named by an environment
-/// variable that is set for the game process only; the player's own settings stay untouched
+/// every platform has a build and a start button of its own. the level and window choices reach the
+/// windows and linux game as its launch configuration, a json file named by an environment variable
+/// that is set for the game process only; the player's own settings stay untouched
 class PlayPlugin : public WorkbenchPlugin
 {
 public:
@@ -28,17 +32,30 @@ public:
    void drawUi() override;
 
 private:
+   /// \brief what the running commands do for their platform
+   enum class Action
+   {
+      Build,
+      Start,
+   };
+
    void drawSettings();
+   void drawPlatformSection();
+   void drawRepositorySetting();
+   void drawEmulatorSetting();
    void drawGameSection();
    void drawStartSection();
    void drawWindowSection();
    void drawLog();
-   void startGame();
+   void buildPlatform(Platform platform);
+   void startPlatform(Platform platform);
+   void runCommands(Platform platform, Action action, std::vector<PlatformCommand> commands);
    void collectOutput();
+   void finishCommands(const CommandSequence::Ending& ending);
    void addLogLine(std::string_view raw_line);
 
    std::filesystem::path _data_directory;
-   std::filesystem::path _game_executable;  //!< empty until found next to the data directory or picked
+   std::filesystem::path _game_executable;  //!< the windows game, found next to the data directory, built or picked
    FilePicker _executable_picker{".exe"};
    std::vector<std::string> _level_names;  //!< entries of levels.json
    int _selected_level_index = -1;         //!< index into _level_names, the main menu when negative
@@ -49,9 +66,17 @@ private:
    int _window_width = 0;
    int _window_height = 0;
 
-   ChildProcess _game;
+   PlaySettings _settings;
+   std::string _repository_text;  //!< the repository directory as typed
+   FilePicker _emulator_picker{".exe"};
+
+   CommandSequence _commands;
+   Platform _running_platform = Platform::Windows;  //!< the platform of the last commands run
+   Action _running_action = Action::Build;          //!< what the last commands run did
+   bool _is_browser_opened = false;                 //!< whether the served web assembly build has been opened yet
+
    std::deque<GameLogLine> _log_lines;
    std::string _log_filter;
-   bool _is_auto_scrolling = true;
+   bool _is_following = true;  //!< keeps the newest line in view while the log is scrolled to its end, like tail -f
    StatusMessage _status;
 };

@@ -21,7 +21,8 @@ public:
    /// \brief what to run and how
    struct StartParameters
    {
-      std::filesystem::path _executable;                           //!< program started without arguments
+      std::filesystem::path _executable;                           //!< full path, or a bare name looked up on the PATH
+      std::vector<std::string> _arguments;                         //!< utf-8, quoted for the program as needed
       std::filesystem::path _working_directory;                    //!< current directory of the program
       std::map<std::string, std::string> _additional_environment;  //!< variables set for this process only, utf-8
    };

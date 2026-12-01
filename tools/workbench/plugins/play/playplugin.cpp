@@ -5,6 +5,7 @@
 
 #include "imgui.h"
 
+#include "browser.h"
 #include "directorysearch.h"
 #include "icons.h"
 #include "launchsetup.h"
@@ -49,31 +50,67 @@ ImVec4 textColour(GameLogLine::Level level)
    return ImGui::GetStyleColorVec4(ImGuiCol_Text);
 }
 
-StatusMessage describeEnding(const ChildProcess::Ending& ending)
+StatusMessage describeGameEnding(Platform platform, const ChildProcess::Ending& ending)
 {
+   const auto name = platformName(platform);
    if (ending._was_stopped)
    {
-      return StatusMessage::information("The game was stopped.");
+      return StatusMessage::information(std::format("{} was stopped.", name));
    }
 
    if (ending._is_crash)
    {
-      return StatusMessage::error(std::format("The game crashed with exception code 0x{:08X}.", ending._exit_code));
+      return StatusMessage::error(std::format("{} crashed with exception code 0x{:08X}.", name, ending._exit_code));
    }
 
    if (ending._exit_code != 0)
    {
-      return StatusMessage::error(std::format("The game ended with exit code {}.", ending._exit_code));
+      return StatusMessage::error(std::format("{} ended with exit code {}.", name, ending._exit_code));
    }
 
-   return StatusMessage::success("The game ended normally.");
+   return StatusMessage::success(std::format("{} ended normally.", name));
+}
+
+StatusMessage describeBuildEnding(Platform platform, const ChildProcess::Ending& ending)
+{
+   const auto name = platformName(platform);
+   if (ending._was_stopped)
+   {
+      return StatusMessage::information(std::format("The {} build was stopped.", name));
+   }
+
+   if (ending._exit_code != 0)
+   {
+      return StatusMessage::error(std::format("The {} build failed with exit code {}; the log shows why.", name, ending._exit_code));
+   }
+
+   return StatusMessage::success(std::format("The {} build is ready.", name));
+}
+
+bool isSuccess(const ChildProcess::Ending& ending)
+{
+   return !ending._was_stopped && !ending._is_crash && (ending._exit_code == 0);
+}
+
+void drawHint(const char* text)
+{
+   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
+   ImGui::TextWrapped("%s", text);
+   ImGui::PopStyleColor();
+}
+
+std::filesystem::path defaultRepositoryDirectory(const std::filesystem::path& data_directory)
+{
+   const auto repository_directory = data_directory.parent_path();
+   return isRepositoryDirectory(repository_directory) ? repository_directory : std::filesystem::path{};
 }
 }  // namespace
 
 PlayPlugin::PlayPlugin()
     : _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data"))),
       _window_width(default_window_width),
-      _window_height(default_window_height)
+      _window_height(default_window_height),
+      _settings(loadPlaySettings())
 {
    _level_names = readLevelNames(_data_directory);
 
@@ -82,6 +119,17 @@ PlayPlugin::PlayPlugin()
    {
       _game_executable = *game_executable;
       _executable_picker.showFile(*game_executable);
+   }
+
+   if (_settings._repository_directory.empty())
+   {
+      _settings._repository_directory = defaultRepositoryDirectory(_data_directory);
+   }
+   _repository_text = _settings._repository_directory.string();
+
+   if (!_settings._emulator_executable.empty())
+   {
+      _emulator_picker.showFile(_settings._emulator_executable);
    }
 }
 
@@ -102,7 +150,7 @@ std::string_view PlayPlugin::category() const
 
 std::string_view PlayPlugin::description() const
 {
-   return "Starts the game in a chosen level and window and shows what it logs.";
+   return "Builds and starts the game on each platform and follows what it logs.";
 }
 
 char16_t PlayPlugin::icon() const
@@ -118,44 +166,111 @@ void PlayPlugin::drawUi()
 
 void PlayPlugin::drawSettings()
 {
+   drawPlatformSection();
    drawGameSection();
    drawStartSection();
    drawWindowSection();
+}
 
-   ImGui::Separator();
-   const auto is_running = _game.isRunning();
+void PlayPlugin::drawPlatformSection()
+{
+   ImGui::SeparatorText("Platforms");
 
-   ImGui::BeginDisabled(is_running || _game_executable.empty());
-   if (iconButton(Icon::play, "Play", ButtonRole::Primary))
+   const auto is_running = _commands.isRunning();
+   const auto has_repository = isRepositoryDirectory(_settings._repository_directory);
+
+   if (ImGui::BeginTable("platforms", 3, ImGuiTableFlags_SizingFixedFit))
    {
-      startGame();
-   }
-   ImGui::EndDisabled();
+      ImGui::TableSetupColumn("platform", ImGuiTableColumnFlags_WidthStretch);
+      for (const auto platform : all_platforms)
+      {
+         ImGui::PushID(static_cast<int>(platform));
+         ImGui::TableNextRow();
 
-   ImGui::SameLine();
+         ImGui::TableNextColumn();
+         ImGui::AlignTextToFramePadding();
+         ImGui::TextUnformatted(std::format("{}  {}", iconText(platformIcon(platform)), platformName(platform)).c_str());
+
+         ImGui::TableNextColumn();
+         ImGui::BeginDisabled(is_running || !has_repository);
+         if (iconButton(Icon::build, "Build"))
+         {
+            buildPlatform(platform);
+         }
+         ImGui::EndDisabled();
+
+         ImGui::TableNextColumn();
+         ImGui::BeginDisabled(is_running);
+         if (iconButton(Icon::play, "Start", ButtonRole::Primary))
+         {
+            startPlatform(platform);
+         }
+         ImGui::EndDisabled();
+
+         ImGui::PopID();
+      }
+      ImGui::EndTable();
+   }
+
    ImGui::BeginDisabled(!is_running);
    if (iconButton(Icon::stop, "Stop"))
    {
-      _game.stop();
+      _commands.stop();
    }
    ImGui::EndDisabled();
 
    drawStatusMessage(_status);
+
+   drawRepositorySetting();
+   drawEmulatorSetting();
+}
+
+void PlayPlugin::drawRepositorySetting()
+{
+   if (inputText("Repository", _repository_text))
+   {
+      _settings._repository_directory = std::filesystem::path(_repository_text);
+      if (isRepositoryDirectory(_settings._repository_directory))
+      {
+         savePlaySettings(_settings);
+      }
+   }
+
+   if (!isRepositoryDirectory(_settings._repository_directory))
+   {
+      ImGui::PushStyleColor(ImGuiCol_Text, errorTextColour());
+      ImGui::TextWrapped("Not the engine repository: it needs a CMakeLists.txt and a data directory.");
+      ImGui::PopStyleColor();
+   }
+}
+
+void PlayPlugin::drawEmulatorSetting()
+{
+   if (ImGui::CollapsingHeader("Switch Emulator"))
+   {
+      drawHint(
+         _settings._emulator_executable.empty() ? "Pick Ryujinx.exe to start the Switch build."
+                                                : _settings._emulator_executable.string().c_str()
+      );
+      if (const auto chosen_file = _emulator_picker.draw())
+      {
+         _settings._emulator_executable = *chosen_file;
+         savePlaySettings(_settings);
+      }
+   }
 }
 
 void PlayPlugin::drawGameSection()
 {
-   ImGui::SeparatorText("Game");
+   ImGui::SeparatorText("Windows Game");
 
    if (_game_executable.empty())
    {
-      ImGui::TextWrapped("No game next to %s. Pick the game executable.", _data_directory.string().c_str());
+      ImGui::TextWrapped("No game next to %s. Build Windows or pick the game executable.", _data_directory.string().c_str());
    }
    else
    {
-      ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-      ImGui::TextWrapped("%s", _game_executable.string().c_str());
-      ImGui::PopStyleColor();
+      drawHint(_game_executable.string().c_str());
    }
 
    if (ImGui::CollapsingHeader("Other Executable"))
@@ -228,9 +343,7 @@ void PlayPlugin::drawWindowSection()
    }
    ImGui::EndDisabled();
 
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped("These apply to this run only; the player's settings stay as they are.");
-   ImGui::PopStyleColor();
+   drawHint("Level and window apply to the Windows and Linux game for this run only; the player's settings stay as they are.");
 }
 
 void PlayPlugin::drawLog()
@@ -238,7 +351,7 @@ void PlayPlugin::drawLog()
    ImGui::SetNextItemWidth(filter_width);
    inputText("Filter", _log_filter);
    ImGui::SameLine();
-   ImGui::Checkbox("Auto-scroll", &_is_auto_scrolling);
+   ImGui::Checkbox("Follow", &_is_following);
    ImGui::SameLine();
    if (iconButton(Icon::remove, "Clear"))
    {
@@ -248,7 +361,7 @@ void PlayPlugin::drawLog()
    ImGui::BeginChild("game log", {0.0f, 0.0f}, ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
    if (_log_lines.empty())
    {
-      drawEmptyState(Icon::play, "No Output Yet", "Press Play to start the game; what it logs shows up here.");
+      drawEmptyState(Icon::play, "No Output Yet", "Build or start a platform; what it logs shows up here.");
    }
 
    ImGui::PushFont(workbenchFonts()._code);
@@ -265,14 +378,21 @@ void PlayPlugin::drawLog()
    }
    ImGui::PopFont();
 
-   if (_is_auto_scrolling)
+   // like tail -f: new lines keep the end in view, unless the log has been scrolled up to read
+   // something; scrolling back down to the end follows again
+   if (_is_following && (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()))
    {
       ImGui::SetScrollHereY(1.0f);
    }
    ImGui::EndChild();
 }
 
-void PlayPlugin::startGame()
+void PlayPlugin::buildPlatform(Platform platform)
+{
+   runCommands(platform, Action::Build, buildCommands(platform, _settings._repository_directory));
+}
+
+void PlayPlugin::startPlatform(Platform platform)
 {
    LaunchSetup launch_setup;
    if ((_selected_level_index >= 0) && (_selected_level_index < static_cast<int>(_level_names.size())))
@@ -302,33 +422,82 @@ void PlayPlugin::startGame()
       return;
    }
 
-   const auto started = _game.start({
-      ._executable = _game_executable,
-      ._working_directory = _game_executable.parent_path(),
-      ._additional_environment = {{launch_configuration_variable, launch_configuration_file->string()}},
-   });
+   const auto command = startCommand(
+      platform,
+      {
+         ._repository_directory = _settings._repository_directory,
+         ._windows_executable = _game_executable,
+         ._emulator_executable = _settings._emulator_executable,
+         ._launch_configuration_file = *launch_configuration_file,
+      }
+   );
 
-   if (!started.has_value())
+   if (!command.has_value())
    {
-      _status = StatusMessage::error("Could not start the game: " + started.error());
+      _status = StatusMessage::error(command.error());
       return;
    }
 
+   _is_browser_opened = false;
+   runCommands(platform, Action::Start, {*command});
+}
+
+void PlayPlugin::runCommands(Platform platform, Action action, std::vector<PlatformCommand> commands)
+{
+   _running_platform = platform;
+   _running_action = action;
    _log_lines.clear();
-   _status = StatusMessage::information("Running with " + launch_configuration_file->string());
+   _commands.start(std::move(commands));
+
+   const auto verb = (action == Action::Build) ? "Building" : "Running";
+   _status = StatusMessage::information(std::format("{} {}...", verb, platformName(platform)));
 }
 
 void PlayPlugin::collectOutput()
 {
-   for (const auto& raw_line : _game.takeOutputLines())
+   _commands.update();
+   for (const auto& raw_line : _commands.takeOutputLines())
    {
       addLogLine(raw_line);
+
+      // the server announces its address once it is about to listen, which is when the page can load
+      const auto is_web_assembly_start = (_running_platform == Platform::WebAssembly) && (_running_action == Action::Start);
+      if (is_web_assembly_start && !_is_browser_opened && (raw_line.find(webAssemblyAddress()) != std::string::npos))
+      {
+         openInBrowser(webAssemblyAddress());
+         _is_browser_opened = true;
+      }
    }
 
-   const auto ending = _game.takeEnding();
+   const auto ending = _commands.takeEnding();
    if (ending.has_value())
    {
-      _status = describeEnding(*ending);
+      finishCommands(*ending);
+   }
+}
+
+void PlayPlugin::finishCommands(const CommandSequence::Ending& ending)
+{
+   if (!ending._start_error.empty())
+   {
+      _status =
+         StatusMessage::error(std::format("Could not run a command for {}: {}", platformName(_running_platform), ending._start_error));
+      return;
+   }
+
+   if (_running_action == Action::Start)
+   {
+      _status = describeGameEnding(_running_platform, ending._last_command);
+      return;
+   }
+
+   _status = describeBuildEnding(_running_platform, ending._last_command);
+
+   // a fresh windows build is what the next windows start should run
+   if ((_running_platform == Platform::Windows) && isSuccess(ending._last_command))
+   {
+      _game_executable = windowsBuildExecutable(_settings._repository_directory);
+      _executable_picker.showFile(_game_executable);
    }
 }
 
