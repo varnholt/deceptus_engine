@@ -587,7 +587,7 @@ void Game::processPendingLevelLoad()
    // above brings up an sf::Context of its own and relies on it sharing objects with the render
    // context. WebGL has no context sharing at all, and devkitPro's switch-mesa accepts a share
    // list and then silently ignores it, so anything the loader uploaded would be invisible to
-   // the renderer. See switch_port_status.md.
+   // the renderer. See "Platform traps" in doc/switch_build.md.
 #ifdef DECEPTUS_VRSFML
    level_loader();
 #else
