@@ -2,11 +2,13 @@
 
 #include <deque>
 #include <filesystem>
+#include <future>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "commandsequence.h"
+#include "deployment.h"
 #include "gamelog.h"
 #include "platformcommands.h"
 #include "playsettings.h"
@@ -36,6 +38,7 @@ private:
    {
       Build,
       Start,
+      PackageRelease,  //!< builds the shipping windows game and collects it in the release folder
    };
 
    void drawSettings();
@@ -43,6 +46,11 @@ private:
    void drawRepositorySetting();
    void drawEmulatorSetting();
    void drawGameSection();
+   void drawDeploySetting();
+   void deployGame();
+   void packageRelease();
+   void collectDeployment();
+   void reportCopy(const CopyReport& report, std::string_view action);
    void drawStartSection();
    void drawWindowSection();
    void drawLog();
@@ -67,6 +75,8 @@ private:
    PlaySettings _settings;
    std::string _repository_text;           //!< the repository directory as typed or picked
    std::string _emulator_executable_text;  //!< the emulator executable as typed or picked
+   std::string _deploy_directory_text;     //!< the deploy folder as typed or picked
+   std::future<CopyReport> _deployment;    //!< the copy running in the background, invalid when none is
 
    CommandSequence _commands;
    Platform _running_platform = Platform::Windows;  //!< the platform of the last commands run

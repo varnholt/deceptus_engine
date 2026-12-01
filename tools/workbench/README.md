@@ -143,10 +143,17 @@ The page calls CMake, Docker and uv directly, not the batch files in the reposit
 
 - **Repository** is the engine checkout the platforms are built from. It defaults to the checkout
   the workbench runs in and is kept in `%LOCALAPPDATA%\workbench\play.json`, together with the
-  Ryujinx executable set under **Switch emulator**.
+  Ryujinx executable set under **Switch emulator** and the **Deploy folder**.
 - **Windows Game** is `deceptus.exe` in the game directory, the one holding `data`, until a Windows
   build succeeds; then it is that build. Choose another under **Executable**. A game without
   `data` next to it runs in the repository.
+- **Deploy** copies the repository's `data`, the Windows game with the libraries and symbols next
+  to it, and `workbench.exe` into the **Deploy folder**, the folder the game is run from (what
+  `deploy.bat` and `deploy_rel.bat` do). Only missing or changed files are copied, so a deploy after
+  a data change is quick; afterwards **Executable** points at the deployed game.
+- **Package Release** builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`, data packed into
+  `data.pak`) into `build_release` and collects `deceptus.exe` and `data.pak` in `release\windows`,
+  like `build_windows_release.bat`.
 - **Level** lists `data/config/levels.json`; **Main menu** starts the game as usual. A level can
   start at a checkpoint.
 - **Windowed** and **Window size** override the player's window settings.
