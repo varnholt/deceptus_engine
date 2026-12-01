@@ -7,8 +7,8 @@
 
 #include "icons.h"
 #include "layerrasterizer.h"
+#include "pathinput.h"
 #include "sidebarlayout.h"
-#include "textinput.h"
 #include "theme.h"
 #include "widgets.h"
 
@@ -42,7 +42,7 @@ void RasterizeLayerPanel::drawSettings()
    ImGui::SliderFloat("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
 
    ImGui::SeparatorText("Output");
-   inputText("File", _output_path);
+   inputPath("File", _output_path, {._extension = ".png", ._purpose = FilePicker::Purpose::Save});
 
    ImGui::BeginDisabled(!_rasterized_layer.has_value());
    if (iconButton(Icon::save, "Save", ButtonRole::Primary))

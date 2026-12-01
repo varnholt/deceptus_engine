@@ -7,7 +7,6 @@
 #include <vector>
 
 #include "commandsequence.h"
-#include "filepicker.h"
 #include "gamelog.h"
 #include "platformcommands.h"
 #include "playsettings.h"
@@ -55,8 +54,7 @@ private:
    void addLogLine(std::string_view raw_line);
 
    std::filesystem::path _data_directory;
-   std::filesystem::path _game_executable;  //!< the windows game, found next to the data directory, built or picked
-   FilePicker _executable_picker{".exe"};
+   std::string _game_executable;           //!< the windows game, found next to the data directory, built, typed or picked
    std::vector<std::string> _level_names;  //!< entries of levels.json
    int _selected_level_index = -1;         //!< index into _level_names, the main menu when negative
    bool _is_checkpoint_set = false;
@@ -67,8 +65,8 @@ private:
    int _window_height = 0;
 
    PlaySettings _settings;
-   std::string _repository_text;  //!< the repository directory as typed
-   FilePicker _emulator_picker{".exe"};
+   std::string _repository_text;           //!< the repository directory as typed or picked
+   std::string _emulator_executable_text;  //!< the emulator executable as typed or picked
 
    CommandSequence _commands;
    Platform _running_platform = Platform::Windows;  //!< the platform of the last commands run

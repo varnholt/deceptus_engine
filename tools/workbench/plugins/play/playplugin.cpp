@@ -9,6 +9,7 @@
 #include "directorysearch.h"
 #include "icons.h"
 #include "launchsetup.h"
+#include "pathinput.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
 #include "theme.h"
@@ -117,8 +118,7 @@ PlayPlugin::PlayPlugin()
    const auto game_executable = findGameExecutable(_data_directory);
    if (game_executable.has_value())
    {
-      _game_executable = *game_executable;
-      _executable_picker.showFile(*game_executable);
+      _game_executable = game_executable->string();
    }
 
    if (_settings._repository_directory.empty())
@@ -126,11 +126,7 @@ PlayPlugin::PlayPlugin()
       _settings._repository_directory = defaultRepositoryDirectory(_data_directory);
    }
    _repository_text = _settings._repository_directory.string();
-
-   if (!_settings._emulator_executable.empty())
-   {
-      _emulator_picker.showFile(_settings._emulator_executable);
-   }
+   _emulator_executable_text = _settings._emulator_executable.string();
 }
 
 std::string_view PlayPlugin::commandName() const
@@ -227,7 +223,7 @@ void PlayPlugin::drawPlatformSection()
 
 void PlayPlugin::drawRepositorySetting()
 {
-   if (inputText("Repository", _repository_text))
+   if (inputPath("Repository", _repository_text, {._purpose = FilePicker::Purpose::Folder}))
    {
       _settings._repository_directory = std::filesystem::path(_repository_text);
       if (isRepositoryDirectory(_settings._repository_directory))
@@ -246,39 +242,26 @@ void PlayPlugin::drawRepositorySetting()
 
 void PlayPlugin::drawEmulatorSetting()
 {
-   if (ImGui::CollapsingHeader("Switch Emulator"))
+   if (inputPath("Switch emulator", _emulator_executable_text, {._extension = ".exe"}))
    {
-      drawHint(
-         _settings._emulator_executable.empty() ? "Pick Ryujinx.exe to start the Switch build."
-                                                : _settings._emulator_executable.string().c_str()
-      );
-      if (const auto chosen_file = _emulator_picker.draw())
-      {
-         _settings._emulator_executable = *chosen_file;
-         savePlaySettings(_settings);
-      }
+      _settings._emulator_executable = std::filesystem::path(_emulator_executable_text);
+      savePlaySettings(_settings);
+   }
+
+   if (_emulator_executable_text.empty())
+   {
+      drawHint("Choose Ryujinx.exe to start the Switch build.");
    }
 }
 
 void PlayPlugin::drawGameSection()
 {
    ImGui::SeparatorText("Windows Game");
+   inputPath("Executable", _game_executable, {._extension = ".exe"});
 
    if (_game_executable.empty())
    {
-      ImGui::TextWrapped("No game next to %s. Build Windows or pick the game executable.", _data_directory.string().c_str());
-   }
-   else
-   {
-      drawHint(_game_executable.string().c_str());
-   }
-
-   if (ImGui::CollapsingHeader("Other Executable"))
-   {
-      if (const auto chosen_file = _executable_picker.draw())
-      {
-         _game_executable = *chosen_file;
-      }
+      drawHint("No game next to the data directory. Build Windows or choose the game executable.");
    }
 }
 
@@ -426,7 +409,7 @@ void PlayPlugin::startPlatform(Platform platform)
       platform,
       {
          ._repository_directory = _settings._repository_directory,
-         ._windows_executable = _game_executable,
+         ._windows_executable = std::filesystem::path(_game_executable),
          ._emulator_executable = _settings._emulator_executable,
          ._launch_configuration_file = *launch_configuration_file,
       }
@@ -496,8 +479,7 @@ void PlayPlugin::finishCommands(const CommandSequence::Ending& ending)
    // a fresh windows build is what the next windows start should run
    if ((_running_platform == Platform::Windows) && isSuccess(ending._last_command))
    {
-      _game_executable = windowsBuildExecutable(_settings._repository_directory);
-      _executable_picker.showFile(_game_executable);
+      _game_executable = windowsBuildExecutable(_settings._repository_directory).string();
    }
 }
 

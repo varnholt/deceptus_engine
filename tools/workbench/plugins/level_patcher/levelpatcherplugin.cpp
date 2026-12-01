@@ -7,12 +7,12 @@
 #include "commandline.h"
 #include "icons.h"
 #include "patchfile.h"
+#include "pathinput.h"
 #include "theme.h"
 #include "widgets.h"
 
 namespace
 {
-constexpr auto typed_directory_capacity = 1024;
 constexpr auto patch_combo_width = 500.0f;
 
 enum ExitCode
@@ -24,6 +24,7 @@ enum ExitCode
 LevelPatcherPlugin::LevelPatcherPlugin()
 {
    changeLevelDirectory(findLevelDirectory().value_or(std::filesystem::current_path()));
+   _typed_directory = _level_directory.string();
 }
 
 std::string_view LevelPatcherPlugin::commandName() const
@@ -65,19 +66,16 @@ void LevelPatcherPlugin::drawUi()
 
 void LevelPatcherPlugin::drawDirectoryInput()
 {
-   _typed_directory.resize(typed_directory_capacity);
-   const auto entered =
-      ImGui::InputText("Directory", _typed_directory.data(), _typed_directory.size(), ImGuiInputTextFlags_EnterReturnsTrue);
-   _typed_directory.resize(_typed_directory.find('\0'));
-
-   if (entered)
+   // the patches are listed as soon as the field names a directory, while typing or when one is chosen
+   const auto is_changed = inputPath("Directory", _typed_directory, {._purpose = FilePicker::Purpose::Folder});
+   if (is_changed && std::filesystem::is_directory(_typed_directory))
    {
       changeLevelDirectory(_typed_directory);
    }
 
-   if (!std::filesystem::is_directory(_level_directory))
+   if (!std::filesystem::is_directory(_typed_directory))
    {
-      ImGui::TextWrapped("%s is not a directory. Type the level directory and press Enter.", _level_directory.string().c_str());
+      ImGui::TextWrapped("%s is not a directory. Type or choose the level directory.", _typed_directory.c_str());
       return;
    }
 
@@ -139,7 +137,6 @@ void LevelPatcherPlugin::drawLog()
 void LevelPatcherPlugin::changeLevelDirectory(const std::filesystem::path& directory)
 {
    _level_directory = std::filesystem::absolute(directory).lexically_normal();
-   _typed_directory = _level_directory.string();
    refreshPatchList();
 }
 

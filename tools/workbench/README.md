@@ -143,9 +143,9 @@ The page calls CMake, Docker and uv directly, not the batch files in the reposit
 
 - **Repository** is the engine checkout the platforms are built from. It defaults to the checkout
   the workbench runs in and is kept in `%LOCALAPPDATA%\workbench\play.json`, together with the
-  Ryujinx executable picked under **Switch Emulator**.
+  Ryujinx executable set under **Switch emulator**.
 - **Windows Game** is `deceptus.exe` in the game directory, the one holding `data`, until a Windows
-  build succeeds; then it is that build. Pick another under **Other Executable**. A game without
+  build succeeds; then it is that build. Choose another under **Executable**. A game without
   `data` next to it runs in the repository.
 - **Level** lists `data/config/levels.json`; **Main menu** starts the game as usual. A level can
   start at a checkpoint.
@@ -202,7 +202,10 @@ page looks and behaves alike:
   palettes stay readable; `requestGlyphs()` adds characters beyond Latin, such as Japanese,
   to the font atlas
 - `sidebarlayout`: the settings column plus main view most pages use
-- `filepicker`: browse and pick or name a file, since imgui has no file dialog
+- `filepicker`: browse and pick or name a file, or pick a directory, since imgui has no file dialog
+- `pathinput`: the path field every page uses for a file or directory: a text field with a browse
+  button that opens a `filepicker`; data paths such as `data/sprites/player.png` stay relative to
+  the game directory
 - `childprocess`: start a program with extra environment variables and read its output line by
   line on a background thread (Windows only)
 - `textinput`: an imgui text field bound to a `std::string`

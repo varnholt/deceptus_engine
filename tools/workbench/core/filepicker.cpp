@@ -10,6 +10,7 @@
 #include "icons.h"
 #include "textinput.h"
 #include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -32,6 +33,7 @@ bool hasExtension(const std::filesystem::directory_entry& entry, const std::stri
    return entry.is_regular_file() && (toLowercase(entry.path().extension().string()) == extension);
 }
 
+/// \param extension the files listed; empty lists no files
 DirectoryListing listDirectory(const std::filesystem::path& directory, const std::string& extension)
 {
    DirectoryListing listing;
@@ -43,7 +45,7 @@ DirectoryListing listDirectory(const std::filesystem::path& directory, const std
       {
          listing._directories.push_back(entry.path());
       }
-      else if (hasExtension(entry, extension))
+      else if (!extension.empty() && hasExtension(entry, extension))
       {
          listing._matching_files.push_back(entry.path());
       }
@@ -55,9 +57,15 @@ DirectoryListing listDirectory(const std::filesystem::path& directory, const std
 }
 }  // namespace
 
-FilePicker::FilePicker(std::string extension, Purpose purpose) : _extension(std::move(extension)), _purpose(purpose)
+FilePicker::FilePicker(std::string extension, Purpose purpose)
+    : _extension((purpose == Purpose::Folder) ? std::string{} : std::move(extension)), _purpose(purpose)
 {
    changeDirectory(std::filesystem::current_path());
+}
+
+void FilePicker::showDirectory(const std::filesystem::path& directory)
+{
+   changeDirectory(directory);
 }
 
 void FilePicker::changeDirectory(const std::filesystem::path& directory)
@@ -103,7 +111,7 @@ std::optional<std::filesystem::path> FilePicker::draw()
       {
          changeDirectory(typed_path);
       }
-      else if (std::filesystem::is_regular_file(typed_path))
+      else if ((_purpose != Purpose::Folder) && std::filesystem::is_regular_file(typed_path))
       {
          chosen_file = typed_path;
       }
@@ -119,8 +127,10 @@ std::optional<std::filesystem::path> FilePicker::draw()
 
    ImGui::BeginChild("listing", {0.0f, listing_height}, ImGuiChildFlags_Borders);
 
-   if (_directory.has_parent_path() && (_directory.parent_path() != _directory) &&
-       ImGui::Selectable((iconText(Icon::parent_folder) + "  ..").c_str()))
+   if (
+      _directory.has_parent_path() && (_directory.parent_path() != _directory) &&
+      ImGui::Selectable((iconText(Icon::parent_folder) + "  ..").c_str())
+   )
    {
       changeDirectory(_directory.parent_path());
    }
@@ -144,5 +154,11 @@ std::optional<std::filesystem::path> FilePicker::draw()
    }
 
    ImGui::EndChild();
+
+   if ((_purpose == Purpose::Folder) && iconButton(Icon::apply, "Use This Folder", ButtonRole::Primary))
+   {
+      chosen_file = _directory;
+   }
+
    return chosen_file;
 }

@@ -69,6 +69,8 @@ add_executable(
     core/icons.h
     core/imagefilename.h
     core/numberparsing.h
+    core/pathinput.cpp
+    core/pathinput.h
     core/filepicker.cpp
     core/filepicker.h
     core/previewtexture.cpp
@@ -203,4 +205,10 @@ target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System
 # the appearance follows the windows colour setting and themes the native title bar
 if(WIN32)
     target_link_libraries(workbench PRIVATE advapi32 dwmapi shell32)
+endif()
+
+# msbuild compiles the sources of one project one after another unless the compiler is told to
+# spread them over the cores; --parallel only runs separate projects side by side
+if(MSVC)
+    target_compile_options(workbench PRIVATE /MP)
 endif()

@@ -33,7 +33,7 @@ private:
    void applySelectedPatch();
 
    std::filesystem::path _level_directory;
-   std::string _typed_directory;  //!< the directory text field, applied on enter
+   std::string _typed_directory;  //!< the directory field, applied whenever it names a directory
    std::vector<std::filesystem::path> _patch_files;
    std::size_t _selected_patch_index = 0;
    std::vector<std::string> _log_lines;
