@@ -9,6 +9,7 @@ window, and most also run without a window so batch files can use them.
 | texture packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
 | flow field | `flowfield` | Generates the flow field textures that steer the dust particles (`data/effects/flowfield_vortex.png` is the default spiral) |
 | level selector | | Writes `data/config/levels.json` and puts levels into save slots; start the workbench from the game directory |
+| cutscene editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | eye positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the tab shows every cycle frame by frame with the helmet on it |
 
 ## Running it
@@ -47,7 +48,7 @@ Player cycles that get no entry, and why that is correct:
 ## Building it
 
 The workbench is a CMake project of its own; it fetches SFML and uses the engine's copy of
-imgui from `thirdparty/imgui`.
+imgui from `thirdparty/imgui` and of nlohmann json from `thirdparty/json`.
 
 ```bat
 cmake -S tools/workbench -B build_workbench -A x64
@@ -63,5 +64,5 @@ copy build_workbench\Release\workbench.exe tools\workbench\
 2. Override `runCommandLine()` and `printUsage()` if the tool should also run without a window.
 3. Add it to `createPlugins()` in `plugins/plugins.cpp` and its sources to `CMakeLists.txt`.
 
-Shared building blocks live in `core/`: a png file picker, preview textures that cope with
+Shared building blocks live in `core/`: a file picker, preview textures that cope with
 images larger than the GPU accepts, and the command line reader.

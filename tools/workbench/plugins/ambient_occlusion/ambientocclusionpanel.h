@@ -7,7 +7,7 @@
 #include <string>
 
 #include "ambientocclusion.h"
-#include "pngfilepicker.h"
+#include "filepicker.h"
 #include "previewtexture.h"
 
 /// \brief pick a level layer, tune the occlusion while watching it, save it
@@ -23,7 +23,7 @@ private:
    void regenerate();
    void save();
 
-   PngFilePicker _file_picker;
+   FilePicker _file_picker{".png"};
    AmbientOcclusionSettings _settings;
    std::filesystem::path _layer_path;
    std::optional<sf::Image> _layer;

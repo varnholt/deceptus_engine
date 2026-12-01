@@ -35,7 +35,8 @@ FetchContent_MakeAvailable(SFML)
 
 find_package(OpenGL REQUIRED)
 
-set(IMGUI_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/imgui)
+set(THIRDPARTY_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty)
+set(IMGUI_DIRECTORY ${THIRDPARTY_DIRECTORY}/imgui)
 
 add_executable(
     workbench
@@ -48,8 +49,8 @@ add_executable(
     core/commandline.h
     core/imagefilename.cpp
     core/imagefilename.h
-    core/pngfilepicker.cpp
-    core/pngfilepicker.h
+    core/filepicker.cpp
+    core/filepicker.h
     core/previewtexture.cpp
     core/previewtexture.h
     core/toolwindow.cpp
@@ -62,6 +63,16 @@ add_executable(
     plugins/ambient_occlusion/ambientocclusionpanel.h
     plugins/ambient_occlusion/ambientocclusionplugin.cpp
     plugins/ambient_occlusion/ambientocclusionplugin.h
+    plugins/cutscene_editor/actiontype.cpp
+    plugins/cutscene_editor/actiontype.h
+    plugins/cutscene_editor/cutscenedocument.cpp
+    plugins/cutscene_editor/cutscenedocument.h
+    plugins/cutscene_editor/cutsceneeditorpanel.cpp
+    plugins/cutscene_editor/cutsceneeditorpanel.h
+    plugins/cutscene_editor/cutsceneeditorplugin.cpp
+    plugins/cutscene_editor/cutsceneeditorplugin.h
+    plugins/cutscene_editor/cutsceneentry.h
+    plugins/cutscene_editor/triggertype.h
     plugins/eye_positions/eyepositiondetection.cpp
     plugins/eye_positions/eyepositiondetection.h
     plugins/eye_positions/eyepositionspanel.cpp
@@ -89,10 +100,11 @@ add_executable(
 target_include_directories(
     workbench
     PRIVATE ${IMGUI_DIRECTORY}
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty
+            ${THIRDPARTY_DIRECTORY}
             core
             plugins
             plugins/ambient_occlusion
+            plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field
             plugins/level_selector

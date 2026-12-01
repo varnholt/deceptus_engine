@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "pngfilepicker.h"
+#include "filepicker.h"
 #include "previewtexture.h"
 #include "texturepacker.h"
 
@@ -24,7 +24,7 @@ private:
    void packTexture();
    void log(const std::string& line);
 
-   PngFilePicker _file_picker;
+   FilePicker _file_picker{".png"};
    TexturePacker _packer;
    std::filesystem::path _texture_path;
    std::optional<PreviewTexture> _preview;

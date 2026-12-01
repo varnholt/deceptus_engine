@@ -24,7 +24,6 @@ build_*/*
 **/.pytest_cache/
 **/out/
 **/output/
-/lab/cutscene_editor/bin/
 /lab/wasm_browser_test/*.png
 /dstar_performance_build/
 /thunderstorm_sounds/

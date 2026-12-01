@@ -1,6 +1,8 @@
-#include "pngfilepicker.h"
+#include "filepicker.h"
 
 #include <algorithm>
+#include <cctype>
+#include <utility>
 #include <vector>
 
 #include "imgui.h"
@@ -13,17 +15,21 @@ constexpr auto listing_height = 220.0f;
 struct DirectoryListing
 {
    std::vector<std::filesystem::path> _directories;
-   std::vector<std::filesystem::path> _png_files;
+   std::vector<std::filesystem::path> _matching_files;
 };
 
-bool isPngFile(const std::filesystem::directory_entry& entry)
+std::string toLowercase(std::string text)
 {
-   auto extension = entry.path().extension().string();
-   std::ranges::transform(extension, extension.begin(), [](auto character) { return static_cast<char>(std::tolower(character)); });
-   return entry.is_regular_file() && (extension == ".png");
+   std::ranges::transform(text, text.begin(), [](auto character) { return static_cast<char>(std::tolower(character)); });
+   return text;
 }
 
-DirectoryListing listDirectory(const std::filesystem::path& directory)
+bool hasExtension(const std::filesystem::directory_entry& entry, const std::string& extension)
+{
+   return entry.is_regular_file() && (toLowercase(entry.path().extension().string()) == extension);
+}
+
+DirectoryListing listDirectory(const std::filesystem::path& directory, const std::string& extension)
 {
    DirectoryListing listing;
    std::error_code error;
@@ -34,30 +40,54 @@ DirectoryListing listDirectory(const std::filesystem::path& directory)
       {
          listing._directories.push_back(entry.path());
       }
-      else if (isPngFile(entry))
+      else if (hasExtension(entry, extension))
       {
-         listing._png_files.push_back(entry.path());
+         listing._matching_files.push_back(entry.path());
       }
    }
 
    std::ranges::sort(listing._directories);
-   std::ranges::sort(listing._png_files);
+   std::ranges::sort(listing._matching_files);
    return listing;
 }
 }  // namespace
 
-PngFilePicker::PngFilePicker()
+FilePicker::FilePicker(std::string extension, Purpose purpose) : _extension(std::move(extension)), _purpose(purpose)
 {
    changeDirectory(std::filesystem::current_path());
 }
 
-void PngFilePicker::changeDirectory(const std::filesystem::path& directory)
+void FilePicker::changeDirectory(const std::filesystem::path& directory)
 {
    _directory = std::filesystem::absolute(directory).lexically_normal();
    _typed_path = _directory.string();
 }
 
-std::optional<std::filesystem::path> PngFilePicker::draw()
+void FilePicker::showFile(const std::filesystem::path& file)
+{
+   const auto absolute_file = std::filesystem::absolute(file).lexically_normal();
+   changeDirectory(absolute_file.parent_path());
+   _typed_path = absolute_file.string();
+}
+
+std::optional<std::filesystem::path> FilePicker::pathToSave(const std::filesystem::path& typed_path) const
+{
+   if (!typed_path.has_filename())
+   {
+      return std::nullopt;
+   }
+
+   // a bare file name lands in the listed directory, not in the workbench's working directory
+   auto path_to_save = typed_path.is_absolute() ? typed_path : (_directory / typed_path);
+   if (!path_to_save.has_extension())
+   {
+      path_to_save += _extension;
+   }
+
+   return path_to_save;
+}
+
+std::optional<std::filesystem::path> FilePicker::draw()
 {
    std::optional<std::filesystem::path> chosen_file;
 
@@ -76,11 +106,15 @@ std::optional<std::filesystem::path> PngFilePicker::draw()
       {
          chosen_file = typed_path;
       }
+      else if (_purpose == Purpose::Save)
+      {
+         chosen_file = pathToSave(typed_path);
+      }
    }
 
    // the listing is rebuilt every frame on purpose: it is a handful of entries and stays current
    // while files are written next to it
-   const auto listing = listDirectory(_directory);
+   const auto listing = listDirectory(_directory, _extension);
 
    ImGui::BeginChild("listing", {0.0f, listing_height}, ImGuiChildFlags_Borders);
 
@@ -98,11 +132,11 @@ std::optional<std::filesystem::path> PngFilePicker::draw()
       }
    }
 
-   for (const auto& png_file : listing._png_files)
+   for (const auto& matching_file : listing._matching_files)
    {
-      if (ImGui::Selectable(png_file.filename().string().c_str()))
+      if (ImGui::Selectable(matching_file.filename().string().c_str()))
       {
-         chosen_file = png_file;
+         chosen_file = matching_file;
       }
    }
 
