@@ -15,6 +15,7 @@ window, and most also run without a window so batch files can use them.
 | | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
 | | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
+| | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
 | | Play | | Builds the game for Windows, Linux, WebAssembly or Switch and starts it, in a chosen level, checkpoint and window, following its log |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
@@ -43,6 +44,7 @@ workbench.exe generate_normals --tile-size=24 tilesets/level-diffuse.png
 workbench.exe flowfield --script=my_field.lua --size=256 flowfield_mine.png
 workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
+workbench.exe check_level                       :: checks every level in levels.json, exit code 2 on findings
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe <command> --help                  :: a plugin's arguments
@@ -125,6 +127,35 @@ To apply it, copy the patch into `data/level-catacombs/`, pick it on the **Level
   does not undo another file that was patched.
 - Tile data repeats a lot. A hunk whose context lines are not unique in the file is applied at
   the first match, which may not be the place it was made for; check the result in Tiled.
+
+## Level checks
+
+A level that comes over from `deceptus_game` can break the engine side without any error: the
+engine finds mechanisms by their TMX object name, so a renamed or doubled name leaves a lever,
+dialogue or door silently doing nothing. The **Level Checks** page runs three checks on a level
+from `levels.json`, or on a map and level script picked by hand, and lists the findings per
+check with the file, line and object, so they can be found in Tiled or the script.
+
+| Check | Command line name | Finds |
+|-|-|-|
+| Duplicate Object Names | `duplicate_names` | names used by more than one object of the map, each with its id, layer and position; unnamed objects such as platform nodes are left out |
+| Script References | `script_references` | names `level.lua` resolves that the map does not have: `setMechanismEnabled` and `setMechanismVisible` in the layer they name (`imagelayers` for an image layer), `showDialogue` in `dialogues`, `object_id == "..."` in any layer; commented-out calls are skipped |
+| File References | `file_references` | files the map refers to that are missing, resolved the way the engine loads them: `script` under `data/scripts/enemies/`, `sample`, `sample_open`, `sample_locked` and `filename` under `data/sounds/`, `texture` on the `static_lights` and `lights` layers under `data/light/` and elsewhere relative to the game directory, like `flowfield_texture`, `normal_map` and `texture_normal`; tilesets and image layers relative to the map, images inside a tileset relative to the tileset |
+
+The level script is the `level.lua` next to the map, as in the game. Some findings are old and
+known (the catacombs have three script references to objects that no longer exist, and both
+large levels reuse names such as `enter_area_a`), so after a sync compare the findings with
+those on `master`: they have to match, not merely be few.
+
+```bat
+workbench.exe check_level                                       :: every level in levels.json
+workbench.exe check_level data/level-catacombs/level.json      :: one level
+workbench.exe check_level ../deceptus_game/levels/catacombs/catacombs.tmx --script=data/level-catacombs/level.lua
+workbench.exe check_level --checks=script_references,file_references
+```
+
+The command prints the same findings and exits with 2 when any check found something, so CI can
+run it.
 
 ## Play
 
@@ -211,6 +242,7 @@ page looks and behaves alike:
 - `textinput`: an imgui text field bound to a `std::string`
 - `previewtexture`: shows images larger than the GPU accepts
 - `directorysearch`: finds the game's `data` directory from wherever the workbench was started
+- `levellist`: the levels listed in `data/config/levels.json`, and their names for a list
 - `commandline` and `numberparsing`: reading a plugin's arguments
 - `utf8`: decoding utf-8 text character by character
 - `appearance`: the light, dark and system setting, and the native title bar

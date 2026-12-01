@@ -137,6 +137,19 @@ add_executable(
     plugins/normal_map/normalmappanel.h
     plugins/normal_map/normalmapplugin.cpp
     plugins/normal_map/normalmapplugin.h
+    plugins/level_checks/duplicatenamecheck.cpp
+    plugins/level_checks/duplicatenamecheck.h
+    plugins/level_checks/filereferencecheck.cpp
+    plugins/level_checks/filereferencecheck.h
+    plugins/level_checks/levelcheckresult.h
+    plugins/level_checks/levelchecks.cpp
+    plugins/level_checks/levelchecks.h
+    plugins/level_checks/levelchecksplugin.cpp
+    plugins/level_checks/levelchecksplugin.h
+    plugins/level_checks/scriptreferencecheck.cpp
+    plugins/level_checks/scriptreferencecheck.h
+    plugins/level_checks/xmlfile.cpp
+    plugins/level_checks/xmlfile.h
     plugins/level_patcher/fuzzypatch.cpp
     plugins/level_patcher/fuzzypatch.h
     plugins/level_patcher/levelpatcherplugin.cpp
@@ -195,6 +208,7 @@ target_include_directories(
             plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field
+            plugins/level_checks
             plugins/level_patcher
             plugins/level_selector
             plugins/normal_map
