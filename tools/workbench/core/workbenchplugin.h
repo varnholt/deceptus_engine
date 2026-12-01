@@ -1,0 +1,31 @@
+#pragma once
+
+#include <string_view>
+
+class CommandLine;
+
+/// \brief one tool inside the workbench
+///
+/// a plugin gets a tab in the workbench window and, optionally, a command line mode reached
+/// through `workbench <command name> [arguments]` so batch files can run it without a window.
+/// plugins are compiled into the workbench and listed in plugins/plugins.cpp.
+class WorkbenchPlugin
+{
+public:
+   virtual ~WorkbenchPlugin() = default;
+
+   //! the name used on the command line, e.g. `generate_ao`
+   [[nodiscard]] virtual std::string_view commandName() const = 0;
+
+   //! the tab label in the workbench window
+   [[nodiscard]] virtual std::string_view title() const = 0;
+
+   /// \brief draws the plugin's interface into its tab, filling the available region
+   virtual void drawUi() = 0;
+
+   /// \brief runs the plugin without a window
+   /// \return the process exit code
+   [[nodiscard]] virtual int runCommandLine(const CommandLine& command_line);
+
+   virtual void printUsage() const;
+};

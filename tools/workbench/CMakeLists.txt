@@ -1,0 +1,87 @@
+cmake_minimum_required(VERSION 3.24)
+
+# the workbench is a project of its own: artists run the prebuilt executable next to these
+# sources, so everything is linked statically and the whole workbench ships as a single file
+project(workbench LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+include(FetchContent)
+
+set(SFML_BUILD_SHARED_LIBS
+    OFF
+    CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS
+    OFF
+    CACHE BOOL "" FORCE)
+set(SFML_USE_STATIC_STD_LIBS
+    ON
+    CACHE BOOL "" FORCE)
+set(SFML_BUILD_AUDIO
+    OFF
+    CACHE BOOL "" FORCE)
+set(SFML_BUILD_NETWORK
+    OFF
+    CACHE BOOL "" FORCE)
+
+# the same release the engine's desktop build pins
+FetchContent_Declare(
+    SFML
+    GIT_REPOSITORY https://github.com/SFML/SFML.git
+    GIT_TAG 3.0.2)
+FetchContent_MakeAvailable(SFML)
+
+find_package(OpenGL REQUIRED)
+
+set(IMGUI_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/imgui)
+
+add_executable(
+    workbench
+    ${IMGUI_DIRECTORY}/imgui.cpp
+    ${IMGUI_DIRECTORY}/imgui_draw.cpp
+    ${IMGUI_DIRECTORY}/imgui_tables.cpp
+    ${IMGUI_DIRECTORY}/imgui_widgets.cpp
+    ${IMGUI_DIRECTORY}/imgui-SFML.cpp
+    core/commandline.cpp
+    core/commandline.h
+    core/imagefilename.cpp
+    core/imagefilename.h
+    core/pngfilepicker.cpp
+    core/pngfilepicker.h
+    core/previewtexture.cpp
+    core/previewtexture.h
+    core/toolwindow.cpp
+    core/toolwindow.h
+    core/workbenchplugin.cpp
+    core/workbenchplugin.h
+    plugins/ambient_occlusion/ambientocclusion.cpp
+    plugins/ambient_occlusion/ambientocclusion.h
+    plugins/ambient_occlusion/ambientocclusionpanel.cpp
+    plugins/ambient_occlusion/ambientocclusionpanel.h
+    plugins/ambient_occlusion/ambientocclusionplugin.cpp
+    plugins/ambient_occlusion/ambientocclusionplugin.h
+    plugins/level_selector/levelselection.cpp
+    plugins/level_selector/levelselection.h
+    plugins/level_selector/levelselectorplugin.cpp
+    plugins/level_selector/levelselectorplugin.h
+    plugins/plugins.cpp
+    plugins/plugins.h
+    plugins/texture_packer/texturepacker.cpp
+    plugins/texture_packer/texturepacker.h
+    plugins/texture_packer/texturepackerpanel.cpp
+    plugins/texture_packer/texturepackerpanel.h
+    plugins/texture_packer/texturepackerplugin.cpp
+    plugins/texture_packer/texturepackerplugin.h
+    main.cpp)
+
+target_include_directories(
+    workbench
+    PRIVATE ${IMGUI_DIRECTORY}
+            core
+            plugins
+            plugins/ambient_occlusion
+            plugins/level_selector
+            plugins/texture_packer)
+target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL)

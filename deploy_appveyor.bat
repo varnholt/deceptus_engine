@@ -4,7 +4,7 @@ IF NOT EXIST artifacts\tools mkdir artifacts\tools
 
 xcopy /E /Y data artifacts\data
 xcopy /E /Y tools artifacts\tools
-xcopy /E /Y tools\level_selector\level_selector.exe artifacts
+xcopy /Y tools\workbench\workbench.exe artifacts
 xcopy /Y build\install\bin\* artifacts
 xcopy /E /Y tools\deceptus-updater\deceptus_updater.exe artifacts
 xcopy /E /Y tools\deceptus-updater\files.json artifacts

@@ -163,7 +163,5 @@ Here's an overview of the game's folder structure and some guidance how to set u
     - `📁 level_design`: This is what you are staring at right now
     - `📁 lua_interface`: A description of the lua interface used by the game's enemies
   - `📁 tools`
-    - `📁 generate_ao`: A tool that transforms a colored image into an AO texture
-    - `📁 pack_texture`: A program that strips empty areas from textures and creates a new texture plus UVs
-    - `📁 path_merge`: A tool that eliminates redundant vertices and generates an optimized coherent mesh
+    - `📁 workbench`: The asset tools in one program: ambient occlusion, texture packer and level selector
     - `📁 tmx_rasterizer`: A program that extracts layers from a TMX file and generates a single image out of it

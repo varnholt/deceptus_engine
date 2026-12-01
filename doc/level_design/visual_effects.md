@@ -462,32 +462,29 @@ c:\git\build\tools\tmx_rasterizer>tmxrasterizer.exe --show-layer "level" ..\..\d
 
 ### Second step: Generate a shadow texture out of the level texture
 
-The Deceptus Engine comes with a tool called 'Generate AO' which will basically turn all color information in your level layer black, then blur it and make it rather transparent so the shadows won't be too intense.
+The Deceptus Engine comes with a workbench, `tools/workbench/workbench.exe`, that bundles its asset tools. Its 'ambient occlusion' tool turns all color information in your level layer black, then blurs it and makes it rather transparent so the shadows won't be too intense.
 
-The tool is stored inside `tools/generate_ao` and is just pointed to the `png` file you generated in the first step:
+Start the workbench without arguments, open the 'ambient occlusion' tab and pick the `png` you generated in the first step. Two sliders tune the result while you watch the preview: 'amount' is the shadow's opacity, 'softness' how far it spreads. 'save' writes `level_ao.png` next to your layer.
+
+The same works without a window, which is what the script at the end of this section uses:
 
 ```bash
-C:\git\build\tools\generate_ao>generate_ao.exe level.png
+C:\git\build\data\level-malte>..\..\tools\workbench\workbench.exe generate_ao level.png
 [x] processing texture: level.png
-[x] loading original texture
-[x] creating black/transparent texture
-[x] blurring black/transparent texture
-[x] cutting out original contents...
-[x] writing texture to disk
 [x] written ao texture to: level_ao.png
 ```
+
+`--alpha` (0..1) and `--softness` (in pixels) set the same two values; `workbench.exe generate_ao --help` lists them.
 
 ### Third step: Turn the large AO texture into tiles
 
 Your GPU would probably implode if we loaded a texture into it that has the texture size of your level, so we're gonna turn it into tiles.
 
-The tool inside the Deceptus Engine that's designed for this purpose is called 'Pack Texture' and it's stored inside `tools/pack_texture`.
+The workbench's 'texture packer' tab does this. It loads a very large texture, turns it into a grid and saves every cell that is not entirely empty to a 'packed texture'. Identical cells are stored only once. The output is therefore a new texture plus a 'UV file' which will tell the Deceptus Engine where each cell shall be drawn.
 
-It's a simple UI tool that will load a very large texture, turn that into a grid and save every cell that is not entirely empty to a 'packed texture'. The output of this tool is therefore a new texture plus a 'UV file' which will tell the Deceptus Engine where each cell shall be drawn.
+Anyway, you should select a 'good' block size (32x32 is good in most cases) that will allow packing to a texture that is as small as possible. You can play around with the block size and press 'pack' until you generate a texture that is equal or smaller than 4096 x 4096px. It really shouldn't be larger than that. The preview marks every block that was kept in red and every repetition of a block in blue.
 
-Anyway, you should select a 'good' grid size (32x32 is good in most cases) that will allow packing to a texture that is as small as possible. You can play around with the options and select 'File', 'Pack' until you generate a texture that is equal or smaller than 4096 x 4096px. It really shouldn't be larger than that.
-
-![](images/packtexture.png)
+Without a window: `workbench.exe packtexture --input=level_ao.png --size=32`.
 
 
 ### Last step: Add AO tiles and UV map to your level
@@ -521,6 +518,6 @@ Place the script below inside your level directory and run it from there.
 `generate_ao.bat`
 ```bash
 ..\..\tools\tmx_rasterizer\tmxrasterizer.exe --show-layer level my_level.tmx my_level.png
-..\..\tools\generate_ao\generate_ao.exe my_level.png
-..\..\tools\pack_texture\packtexture.exe --input=my_level_ao.png --size=64
+..\..\tools\workbench\workbench.exe generate_ao my_level.png
+..\..\tools\workbench\workbench.exe packtexture --input=my_level_ao.png --size=64
 ```

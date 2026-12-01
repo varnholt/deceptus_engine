@@ -1,0 +1,14 @@
+#include "plugins.h"
+
+#include "ambient_occlusion/ambientocclusionplugin.h"
+#include "level_selector/levelselectorplugin.h"
+#include "texture_packer/texturepackerplugin.h"
+
+std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
+{
+   std::vector<std::unique_ptr<WorkbenchPlugin>> plugins;
+   plugins.push_back(std::make_unique<AmbientOcclusionPlugin>());
+   plugins.push_back(std::make_unique<TexturePackerPlugin>());
+   plugins.push_back(std::make_unique<LevelSelectorPlugin>());
+   return plugins;
+}
