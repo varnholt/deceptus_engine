@@ -1,66 +1,12 @@
 # Head torch helmet offset
 
-Tools for the head torch helmet: where it lands on the player for every animation cycle, and the
-eye position data it is placed from.
+In game checks for the head torch helmet: drive the game through the player's animation cycles
+and capture where the helmet and beam actually land.
 
-## generate_eye_positions.py
-
-Regenerates `data/sprites/eye_positions.json` from `data/sprites/player.png` and
-`data/sprites/animations.json`. This replaces `lab/eye_position_detector` for that file.
-
-```
-uv run python generate_eye_positions.py            # dry run, reports detection rates
-uv run python generate_eye_positions.py --write    # writes data/sprites/eye_positions.json
-```
-
-The eye is found structurally rather than by an exact colour: a dark pixel two pixels tall, next to
-skin, with an identically coloured partner two or three pixels to the side. The sheet was authored in
-blocks whose palettes drifted, so the eye reads `(51, 20, 35)` in the oldest rows, `(51, 23, 37)` in
-the sword rows and `(54, 23, 50)` in the double jump sword row.
-
-Cycles the game builds by reversing another one (`player_bend_up_*`, `player_dash_stop_*`) are not in
-`animations.json`; they are derived from their source cycle, see `REVERSED_CYCLES`.
-
-Cycles with no entry afterwards, and why that is correct:
-
-| cycle | reason |
-| --- | --- |
-| `player_death*` | the head torch is switched off while the player is dead |
-| `player_jump_{init,up,midair,down}_attack_sword_legs_*` | legs only art, the head comes from the auxiliary cycle |
-| `player_jump_dust*`, `player_wallslide_dust`, `player_water_splash` | effects, never the player cycle |
-| `player_bend_down_attack_sword_2_r`, `player_standing_attack_sword_3_r` | no art in that region of the sheet |
-
-## render_helmet_offsets.py
-
-Reproduces the engine's helmet placement offline and writes one contact sheet per cycle: the frame,
-the eye position in cyan and the helmet in its 24x24 box.
-
-```
-uv run python render_helmet_offsets.py --generalized-origin --out sheets
-uv run python render_helmet_offsets.py --out sheets_old   # without the origin correction
-```
-
-`--generalized-origin` applies the animation origin the engine now accounts for; leaving it off
-reproduces the old behaviour, which only lined up for the 72x48 cycles.
-
-`montage.py` stacks several of those sheets into one image for review.
-
-Note this only covers the helmet. The beam is placed from the same eye position and needed the same
-origin correction; the cycles that were affected are exactly those whose origin is not (36, 48):
-
-```
-uv run python - <<'EOF'
-import json
-anims = json.load(open("../../data/sprites/animations.json"))
-for name, animation in sorted(anims.items()):
-    if animation["origin"] != [36.0, 48.0] and name.endswith(("_l", "_r")):
-        print(name, animation["origin"])
-EOF
-```
-
-`review_strips.py` crops the captured in game strips down to the head by locating the lamp. The
-level has its own yellow green markers and candle flames, so it takes the blob nearest the middle of
-the crop - it still picks a candle when the player has walked out of frame.
+The eye position data the helmet is placed from, `data/sprites/eye_positions.json`, is generated
+and reviewed frame by frame in the workbench (`tools/workbench`, tab "eye positions", or
+`workbench eye_positions --write` from the game directory). That tab also shows the helmet on
+every frame, which is what the offline contact sheets of this folder used to do.
 
 ## drive_helmet_check.py
 
@@ -90,3 +36,15 @@ Notes, each of which cost a run:
   dumps, `s` in "sword" writes the whole render target set there. The run deletes both on the way
   out. `n` loads the next level and `r` resets, so a badly timed one can also derail the run.
 - The camera does not centre the player at checkpoint 1, hence `CROP_CENTER_OFFSET_X/Y`.
+
+## review_strips.py
+
+Crops the strips `drive_helmet_check.py` saved to `out/` down to the head by locating the lamp, and
+stacks them into one image so all cycles can be reviewed side by side.
+
+```
+uv run --with numpy --with pillow python review_strips.py --out heads.png
+```
+
+The level has its own yellow green markers and candle flames, so it takes the blob nearest the middle
+of the crop - it still picks a candle when the player has walked out of frame.

@@ -1,6 +1,7 @@
 #include "plugins.h"
 
 #include "ambient_occlusion/ambientocclusionplugin.h"
+#include "eye_positions/eyepositionsplugin.h"
 #include "flow_field/flowfieldplugin.h"
 #include "level_selector/levelselectorplugin.h"
 #include "texture_packer/texturepackerplugin.h"
@@ -12,5 +13,6 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
    plugins.push_back(std::make_unique<TexturePackerPlugin>());
    plugins.push_back(std::make_unique<FlowFieldPlugin>());
    plugins.push_back(std::make_unique<LevelSelectorPlugin>());
+   plugins.push_back(std::make_unique<EyePositionsPlugin>());
    return plugins;
 }

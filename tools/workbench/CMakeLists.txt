@@ -62,6 +62,12 @@ add_executable(
     plugins/ambient_occlusion/ambientocclusionpanel.h
     plugins/ambient_occlusion/ambientocclusionplugin.cpp
     plugins/ambient_occlusion/ambientocclusionplugin.h
+    plugins/eye_positions/eyepositiondetection.cpp
+    plugins/eye_positions/eyepositiondetection.h
+    plugins/eye_positions/eyepositionspanel.cpp
+    plugins/eye_positions/eyepositionspanel.h
+    plugins/eye_positions/eyepositionsplugin.cpp
+    plugins/eye_positions/eyepositionsplugin.h
     plugins/flow_field/flowfield.cpp
     plugins/flow_field/flowfield.h
     plugins/flow_field/flowfieldplugin.cpp
@@ -83,9 +89,11 @@ add_executable(
 target_include_directories(
     workbench
     PRIVATE ${IMGUI_DIRECTORY}
+            ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty
             core
             plugins
             plugins/ambient_occlusion
+            plugins/eye_positions
             plugins/flow_field
             plugins/level_selector
             plugins/texture_packer)

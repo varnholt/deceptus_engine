@@ -9,6 +9,7 @@ window, and most also run without a window so batch files can use them.
 | texture packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
 | flow field | `flowfield` | Generates the flow field textures that steer the dust particles (`data/effects/flowfield_vortex.png` is the default spiral) |
 | level selector | | Writes `data/config/levels.json` and puts levels into save slots; start the workbench from the game directory |
+| eye positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the tab shows every cycle frame by frame with the helmet on it |
 
 ## Running it
 
@@ -16,11 +17,32 @@ window, and most also run without a window so batch files can use them.
 workbench.exe                                   :: opens the window
 workbench.exe generate_ao level.png             :: writes level_ao.png
 workbench.exe packtexture --input=level_ao.png --size=64
+workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
 
 `workbench.exe` in this directory is the prebuilt Windows executable. It is linked statically
 and needs no other files.
+
+## Eye positions
+
+Rerun it whenever the player sprite sheet or `animations.json` changes. The eye is found
+structurally rather than by an exact colour: a dark pixel two pixels tall, next to skin, with an
+identically coloured partner two or three pixels to the side. The sheet was authored in blocks
+whose palettes drifted, so the colour is matched with a tolerance. Frames without a visible eye
+(blinks) are interpolated from their neighbours, and the cycles the game builds by reversing
+another one (`player_bend_up_*`, `player_dash_stop_*`) get their source's positions reversed.
+
+Player cycles that get no entry, and why that is correct:
+
+| cycle | reason |
+|-|-|
+| `player_death*` | the head torch is switched off while the player is dead |
+| `player_jump_{init,up,midair,down}_attack_sword_legs_*` | legs only art, the head comes from the auxiliary cycle |
+| `player_jump_dust*`, `player_wallslide_dust`, `player_water_splash` | effects, never the player cycle |
+| `player_bend_down_attack_sword_2_r`, `player_standing_attack_sword_3_r` | no art in that region of the sheet |
+
+`lab/headtorch_helmet_offset` drives the running game to check the helmet in place.
 
 ## Building it
 
