@@ -19,7 +19,12 @@ set(BUILD_SHARED_LIBS
 set(SFML_USE_STATIC_STD_LIBS
     ON
     CACHE BOOL "" FORCE)
+# the music converter decodes with sfml's audio module and encodes with the vorbis it builds;
+# its dependencies are fetched and built from source so they link into the one executable
 set(SFML_BUILD_AUDIO
+    ON
+    CACHE BOOL "" FORCE)
+set(SFML_USE_SYSTEM_DEPS
     OFF
     CACHE BOOL "" FORCE)
 set(SFML_BUILD_NETWORK
@@ -129,6 +134,14 @@ add_executable(
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
     plugins/level_selector/levelselectorplugin.h
+    plugins/music_converter/musicconversion.cpp
+    plugins/music_converter/musicconversion.h
+    plugins/music_converter/musicconversionjob.cpp
+    plugins/music_converter/musicconversionjob.h
+    plugins/music_converter/musicconverterplugin.cpp
+    plugins/music_converter/musicconverterplugin.h
+    plugins/music_converter/oggvorbisencoder.cpp
+    plugins/music_converter/oggvorbisencoder.h
     plugins/normal_map/normalmapgenerator.cpp
     plugins/normal_map/normalmapgenerator.h
     plugins/normal_map/normalmappanel.cpp
@@ -195,12 +208,21 @@ target_include_directories(
             plugins/flow_field
             plugins/level_patcher
             plugins/level_selector
+            plugins/music_converter
             plugins/normal_map
             plugins/play
             plugins/rasterize_layer
             plugins/texture_packer
             plugins/translations)
-target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL lua)
+target_link_libraries(
+    workbench
+    PRIVATE SFML::Audio
+            SFML::Graphics
+            SFML::Window
+            SFML::System
+            Vorbis::vorbisenc
+            OpenGL::GL
+            lua)
 
 # the appearance follows the windows colour setting and themes the native title bar
 if(WIN32)
