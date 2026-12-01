@@ -56,6 +56,7 @@ any of these keys for one run without saving them; see [Launch Configuration](..
 | `render_target_profile` | string | `"full"` (`"reduced"` on the Switch) | `"full"` or `"reduced"` | `"reduced"` renders the lighting, normal and atmosphere passes at half size. Any other value means `"full"`. |
 | `preserve_pixel_precision` | bool | false | | Scale the view onto the window by a whole number only, with bars around it. |
 | `preserve_aspect_ratio` | bool | false | | Scale both axes by the same factor instead of stretching, with bars on one axis. |
+| `splash_screen` | bool | true | | Show the splash screen at start-up; `false` skips it, e.g. while working on levels. |
 
 ## Shipped values
 
@@ -78,6 +79,7 @@ any of these keys for one run without saving them; see [Launch Configuration](..
 | `render_target_profile` | missing | missing |
 | `preserve_pixel_precision` | missing | missing |
 | `preserve_aspect_ratio` | missing | missing |
+| `splash_screen` | true | true |
 
 ## Example
 
@@ -100,7 +102,8 @@ any of these keys for one run without saving them; see [Launch Configuration](..
         "language": "en",
         "render_target_profile": "full",
         "preserve_pixel_precision": false,
-        "preserve_aspect_ratio": false
+        "preserve_aspect_ratio": false,
+        "splash_screen": true
     }
 }
 ```
