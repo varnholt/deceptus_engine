@@ -57,6 +57,8 @@ add_executable(
     ${THIRDPARTY_DIRECTORY}/tinyxml2/tinyxml2.cpp
     core/appearance.cpp
     core/appearance.h
+    core/browser.cpp
+    core/browser.h
     core/childprocess.cpp
     core/childprocess.h
     core/commandline.cpp
@@ -71,6 +73,8 @@ add_executable(
     core/filepicker.h
     core/previewtexture.cpp
     core/previewtexture.h
+    core/settingsdirectory.cpp
+    core/settingsdirectory.h
     core/sidebarlayout.cpp
     core/sidebarlayout.h
     core/textinput.cpp
@@ -135,12 +139,18 @@ add_executable(
     plugins/level_patcher/levelpatcherplugin.h
     plugins/level_patcher/patchfile.cpp
     plugins/level_patcher/patchfile.h
+    plugins/play/commandsequence.cpp
+    plugins/play/commandsequence.h
     plugins/play/gamelog.cpp
     plugins/play/gamelog.h
     plugins/play/launchsetup.cpp
     plugins/play/launchsetup.h
+    plugins/play/platformcommands.cpp
+    plugins/play/platformcommands.h
     plugins/play/playplugin.cpp
     plugins/play/playplugin.h
+    plugins/play/playsettings.cpp
+    plugins/play/playsettings.h
     plugins/plugins.cpp
     plugins/plugins.h
     plugins/rasterize_layer/layerrasterizer.cpp
@@ -192,5 +202,5 @@ target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System
 
 # the appearance follows the windows colour setting and themes the native title bar
 if(WIN32)
-    target_link_libraries(workbench PRIVATE advapi32 dwmapi)
+    target_link_libraries(workbench PRIVATE advapi32 dwmapi shell32)
 endif()

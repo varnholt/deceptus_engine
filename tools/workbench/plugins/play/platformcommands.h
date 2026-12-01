@@ -1,0 +1,60 @@
+#pragma once
+
+#include <array>
+#include <expected>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "childprocess.h"
+
+/// \brief a platform the game is built for and started on from the workbench
+enum class Platform
+{
+   Windows,      //!< built with the local cmake and visual studio, started directly
+   Linux,        //!< built and started in a docker container, shown through wslg
+   WebAssembly,  //!< built in the emscripten container, served locally and opened in the browser
+   Switch,       //!< built in the devkitpro container, started in the ryujinx emulator
+};
+
+constexpr std::array all_platforms{Platform::Windows, Platform::Linux, Platform::WebAssembly, Platform::Switch};
+
+/// \brief one program run while building or starting the game
+struct PlatformCommand
+{
+   ChildProcess::StartParameters _start;
+   std::optional<std::string> _container_name;  //!< the docker container the command runs, removed when it is stopped
+};
+
+/// \brief what starting a platform needs besides the repository
+struct StartContext
+{
+   std::filesystem::path _repository_directory;
+   std::filesystem::path _windows_executable;         //!< the game the windows platform starts
+   std::filesystem::path _emulator_executable;        //!< ryujinx, which runs the switch build
+   std::filesystem::path _launch_configuration_file;  //!< the launch configuration of this run
+};
+
+[[nodiscard]] std::string_view platformName(Platform platform);
+[[nodiscard]] char16_t platformIcon(Platform platform);
+
+/// \brief the commands that build the game for a platform from the repository, run one after another
+[[nodiscard]] std::vector<PlatformCommand> buildCommands(Platform platform, const std::filesystem::path& repository_directory);
+
+/// \brief the command that starts the platform's build
+/// \return the command, or why the platform cannot be started yet, e.g. because it is not built
+[[nodiscard]] std::expected<PlatformCommand, std::string> startCommand(Platform platform, const StartContext& context);
+
+/// \brief the windows build's executable in the repository, where buildCommands() puts it
+[[nodiscard]] std::filesystem::path windowsBuildExecutable(const std::filesystem::path& repository_directory);
+
+/// \brief the page the web assembly build is served at once it has been started
+[[nodiscard]] std::string_view webAssemblyAddress();
+
+/// \brief the command that removes a docker container, for stopping a command that runs one
+[[nodiscard]] PlatformCommand removeContainerCommand(const std::string& container_name);
+
+/// \brief whether a directory looks like the engine repository: a CMakeLists.txt and a data directory
+[[nodiscard]] bool isRepositoryDirectory(const std::filesystem::path& directory);

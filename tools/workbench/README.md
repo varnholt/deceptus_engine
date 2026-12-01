@@ -15,7 +15,7 @@ window, and most also run without a window so batch files can use them.
 | | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
 | | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
-| | Play | | Starts the game in a chosen level and checkpoint, in a window if wanted, and shows its log while it runs |
+| | Play | | Builds the game for Windows, Linux, WebAssembly or Switch and starts it, in a chosen level, checkpoint and window, following its log |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
 Plugins that work on game data find the `data` directory from wherever the workbench is started,
@@ -128,23 +128,40 @@ To apply it, copy the patch into `data/level-catacombs/`, pick it on the **Level
 
 ## Play
 
-The **Play** page starts the game the workbench belongs to: `deceptus.exe` in the game directory,
-the one holding `data`. If it is not there, pick another executable under **Other Executable**.
+The **Play** page builds the game for each platform and starts it. Every platform has a **Build**
+and a **Start** button of its own; one build or game runs at a time, and **Stop** ends it at once,
+together with everything it started.
 
+| Platform | Build | Start |
+|---|---|---|
+| Windows | Visual Studio's CMake configures and builds `build_windows` in the repository | the **Windows Game** executable |
+| Linux | `docker/Dockerfile.dev` as image `deceptus-engine-dev`, then `docker/build.sh` in it into `build_linux` | `build_linux/deceptus` in the same image; its window shows through WSLg |
+| WebAssembly | `emscripten/emsdk` builds `build_wasm` | `lab/wasm_browser_test/serve.py` serves it and the browser opens the page |
+| Switch | `devkitpro/devkita64` (the tag `build_switch.bat` pins) builds `build_switch_engine` | Ryujinx runs `deceptus.nro` |
+
+The page calls CMake, Docker and uv directly, not the batch files in the repository.
+
+- **Repository** is the engine checkout the platforms are built from. It defaults to the checkout
+  the workbench runs in and is kept in `%LOCALAPPDATA%\workbench\play.json`, together with the
+  Ryujinx executable picked under **Switch Emulator**.
+- **Windows Game** is `deceptus.exe` in the game directory, the one holding `data`, until a Windows
+  build succeeds; then it is that build. Pick another under **Other Executable**. A game without
+  `data` next to it runs in the repository.
 - **Level** lists `data/config/levels.json`; **Main menu** starts the game as usual. A level can
   start at a checkpoint.
 - **Windowed** and **Window size** override the player's window settings.
-- **Play** writes the choices as a launch configuration (`doc/launch_configuration.md`) to
-  `%TEMP%\workbench_launch_configuration.json` and starts the game with
-  `GAME_LAUNCH_CONFIGURATION` pointing at it. The variable is set for the game process only, and
-  the game never saves these choices into the player's settings. **Stop** ends the game at once.
-- The log shows what the game writes to its output and error streams while it runs. Warnings and
-  errors are coloured, the filter shows only lines containing its text, and when the game ends
-  the status line says how: normally, with an exit code, stopped, or crashed with the exception
-  code.
+- **Start** writes the choices as a launch configuration (`doc/launch_configuration.md`) to
+  `%TEMP%\workbench_launch_configuration.json` and starts the Windows or Linux game with
+  `GAME_LAUNCH_CONFIGURATION` pointing at it (the Linux container gets the file mounted). The
+  variable is set for the game process only, and the game never saves these choices into the
+  player's settings. The WebAssembly and Switch builds start as usual.
+- The log follows the build or game like `tail -f`: new lines keep the end in view until it is
+  scrolled up, and scrolling back to the end follows again. Each command's line comes first,
+  warnings and errors (the game's and the compiler's) are coloured, the filter shows only lines
+  containing its text, and the status line says how the build or game ended.
 
-Closing the workbench leaves a running game running. Starting programs is only supported on
-Windows.
+Closing the workbench leaves a running build or game running. Building and starting are only
+supported on Windows.
 
 ## Building it
 
