@@ -15,6 +15,7 @@ window, and most also run without a window so batch files can use them.
 | | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
 | | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
+| | Play | | Starts the game in a chosen level and checkpoint, in a window if wanted, and shows its log while it runs |
 
 Plugins that work on game data find the `data` directory from wherever the workbench is started,
 the game directory, the repository or any directory below them.
@@ -94,6 +95,26 @@ To apply it, copy the patch into `data/level-catacombs/`, pick it on the **Level
 - Tile data repeats a lot. A hunk whose context lines are not unique in the file is applied at
   the first match, which may not be the place it was made for; check the result in Tiled.
 
+## Play
+
+The **Play** page starts the game the workbench belongs to: `deceptus.exe` in the game directory,
+the one holding `data`. If it is not there, pick another executable under **Other Executable**.
+
+- **Level** lists `data/config/levels.json`; **Main menu** starts the game as usual. A level can
+  start at a checkpoint.
+- **Windowed** and **Window size** override the player's window settings.
+- **Play** writes the choices as a launch configuration (`doc/launch_configuration.md`) to
+  `%TEMP%\workbench_launch_configuration.json` and starts the game with
+  `GAME_LAUNCH_CONFIGURATION` pointing at it. The variable is set for the game process only, and
+  the game never saves these choices into the player's settings. **Stop** ends the game at once.
+- The log shows what the game writes to its output and error streams while it runs. Warnings and
+  errors are coloured, the filter shows only lines containing its text, and when the game ends
+  the status line says how: normally, with an exit code, stopped, or crashed with the exception
+  code.
+
+Closing the workbench leaves a running game running. Starting programs is only supported on
+Windows.
+
 ## Building it
 
 The workbench is a CMake project of its own; it fetches SFML and uses the engine's copies of
@@ -133,6 +154,8 @@ page looks and behaves alike:
   palettes stay readable
 - `sidebarlayout`: the settings column plus main view most pages use
 - `filepicker`: browse and pick or name a file, since imgui has no file dialog
+- `childprocess`: start a program with extra environment variables and read its output line by
+  line on a background thread (Windows only)
 - `textinput`: an imgui text field bound to a `std::string`
 - `previewtexture`: shows images larger than the GPU accepts
 - `directorysearch`: finds the game's `data` directory from wherever the workbench was started
