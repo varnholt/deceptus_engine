@@ -101,6 +101,7 @@
 ## Development
 
 - [Development Hotkeys](development_hotkeys.md)<br>
+- [Configuration Files](configuration/README.md)<br>
 - [Mechanism Editor](mechanism_editor.md)<br>
 - [Menu Transitions](menu_transitions.md)<br>
 - [Building and Running for the Nintendo Switch](switch_build.md)<br>
