@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 #include "imgui.h"
 
@@ -27,6 +28,21 @@ void applyWorkbenchStyle(bool dark);
 /// stays a single file; where they are missing, imgui's built-in font is used and icons are left
 /// out. every icon listed in icons.h is baked.
 void loadWorkbenchFonts();
+
+/// \brief asks for every character of a text to be drawable, such as the strings of a locale file
+///
+/// the atlas holds only latin characters up front, so it stays small. requested characters are
+/// added from segoe ui where it has them, and otherwise from a japanese windows font (yu gothic,
+/// meiryo or ms gothic) merged into the body font; without one they stay unknown glyphs. they
+/// take effect when rebuildFontsWithRequestedGlyphs() runs between two frames.
+/// \param utf8_text any text; characters already in the atlas cost nothing
+void requestGlyphs(std::string_view utf8_text);
+
+/// \brief rebuilds the font atlas if requestGlyphs() asked for characters it does not hold yet
+///
+/// must not run inside a frame. the fonts in workbenchFonts() are replaced by the rebuild.
+/// \return true when the atlas was rebuilt and its texture has to be uploaded again
+[[nodiscard]] bool rebuildFontsWithRequestedGlyphs();
 
 /// \brief the fonts loadWorkbenchFonts() added, for the widgets that draw icons
 [[nodiscard]] const WorkbenchFonts& workbenchFonts();
