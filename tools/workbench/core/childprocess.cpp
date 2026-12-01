@@ -28,6 +28,7 @@ struct ChildProcessState
 
 #ifdef _WIN32
    HANDLE _process = nullptr;
+   HANDLE _job = nullptr;  //!< holds the program and every program it starts, so stop() ends them all
    HANDLE _output_read = nullptr;
 
    ~ChildProcessState()
@@ -40,6 +41,11 @@ struct ChildProcessState
       if (_process != nullptr)
       {
          CloseHandle(_process);
+      }
+
+      if (_job != nullptr)
+      {
+         CloseHandle(_job);
       }
    }
 #endif
@@ -197,9 +203,75 @@ std::string describeWindowsError(std::string_view action, DWORD error_code)
    return std::format("{} failed with windows error {}", action, error_code);
 }
 
+/// \brief the executable itself when it is a path, otherwise the program of that name on the PATH
+std::expected<std::filesystem::path, std::string> resolveExecutable(const std::filesystem::path& executable)
+{
+   if (executable.has_parent_path())
+   {
+      return executable;
+   }
+
+   std::wstring found(MAX_PATH, L'\0');
+   const auto length = SearchPathW(nullptr, executable.c_str(), L".exe", static_cast<DWORD>(found.size()), found.data(), nullptr);
+   if ((length == 0) || (length >= found.size()))
+   {
+      return std::unexpected(std::format("{} is not on the PATH", executable.string()));
+   }
+
+   found.resize(length);
+   return std::filesystem::path(found);
+}
+
+/// \brief one argument quoted so that CommandLineToArgvW and the c runtime read it back unchanged
+std::wstring quoteArgument(const std::wstring& argument)
+{
+   const auto needs_quotes = argument.empty() || (argument.find_first_of(L" \t\n\v\"") != std::wstring::npos);
+   if (!needs_quotes)
+   {
+      return argument;
+   }
+
+   // backslashes are literal unless they run into a quote, where each one has to be doubled
+   std::wstring quoted = L"\"";
+   std::size_t backslash_count = 0;
+   for (const auto character : argument)
+   {
+      if (character == L'\\')
+      {
+         backslash_count++;
+         continue;
+      }
+
+      const auto escaped_backslash_count = (character == L'"') ? ((backslash_count * 2) + 1) : backslash_count;
+      quoted.append(escaped_backslash_count, L'\\');
+      quoted.push_back(character);
+      backslash_count = 0;
+   }
+
+   quoted.append(backslash_count * 2, L'\\');
+   quoted.push_back(L'"');
+   return quoted;
+}
+
+std::wstring buildCommandLine(const std::filesystem::path& executable, const std::vector<std::string>& arguments)
+{
+   auto command_line = quoteArgument(executable.wstring());
+   for (const auto& argument : arguments)
+   {
+      command_line += L" " + quoteArgument(toWide(argument));
+   }
+   return command_line;
+}
+
 /// \brief starts the program with its output going into the write end of a new pipe
 std::expected<std::shared_ptr<ChildProcessState>, std::string> createProcess(const ChildProcess::StartParameters& parameters)
 {
+   const auto executable = resolveExecutable(parameters._executable);
+   if (!executable.has_value())
+   {
+      return std::unexpected(executable.error());
+   }
+
    SECURITY_ATTRIBUTES inheritable{.nLength = sizeof(SECURITY_ATTRIBUTES), .lpSecurityDescriptor = nullptr, .bInheritHandle = TRUE};
 
    HANDLE output_read = nullptr;
@@ -231,18 +303,19 @@ std::expected<std::shared_ptr<ChildProcessState>, std::string> createProcess(con
    auto environment_block = buildEnvironmentBlock(parameters._additional_environment);
 
    // CreateProcessW may write into the command line, so it needs a buffer of its own
-   const auto quoted_executable = L"\"" + parameters._executable.wstring() + L"\"";
-   std::vector<wchar_t> command_line(quoted_executable.begin(), quoted_executable.end());
+   const auto command_line_text = buildCommandLine(*executable, parameters._arguments);
+   std::vector<wchar_t> command_line(command_line_text.begin(), command_line_text.end());
    command_line.push_back(L'\0');
 
+   // the program starts suspended so it is in the job before it can start programs of its own
    PROCESS_INFORMATION process_information{};
    const auto is_created = CreateProcessW(
-      parameters._executable.c_str(),
+      executable->c_str(),
       command_line.data(),
       nullptr,
       nullptr,
       TRUE,
-      CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT | EXTENDED_STARTUPINFO_PRESENT,
+      CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT | EXTENDED_STARTUPINFO_PRESENT | CREATE_SUSPENDED,
       environment_block.data(),
       parameters._working_directory.c_str(),
       &startup_information.StartupInfo,
@@ -261,10 +334,20 @@ std::expected<std::shared_ptr<ChildProcessState>, std::string> createProcess(con
       return std::unexpected(describeWindowsError("CreateProcess", creation_error_code));
    }
 
+   // a program that cannot be put into a job still runs; stop() then ends only the program itself
+   HANDLE job = CreateJobObjectW(nullptr, nullptr);
+   if ((job != nullptr) && (AssignProcessToJobObject(job, process_information.hProcess) == FALSE))
+   {
+      CloseHandle(job);
+      job = nullptr;
+   }
+
+   ResumeThread(process_information.hThread);
    CloseHandle(process_information.hThread);
 
    auto state = std::make_shared<ChildProcessState>();
    state->_process = process_information.hProcess;
+   state->_job = job;
    state->_output_read = output_read;
    state->_is_running = true;
    return state;
@@ -311,8 +394,12 @@ void ChildProcess::stop()
    }
 
 #ifdef _WIN32
-   _implementation->_state->_was_stopped = true;
-   TerminateProcess(_implementation->_state->_process, stopped_exit_code);
+   const auto& state = _implementation->_state;
+   state->_was_stopped = true;
+   if ((state->_job == nullptr) || (TerminateJobObject(state->_job, stopped_exit_code) == FALSE))
+   {
+      TerminateProcess(state->_process, stopped_exit_code);
+   }
 #endif
 }
 

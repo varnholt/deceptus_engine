@@ -3,15 +3,15 @@
 #include <string>
 #include <string_view>
 
-/// \brief one line the game wrote to its standard output or error
+/// \brief one line the game, or a build of it, wrote to its standard output or error
 struct GameLogLine
 {
-   /// \brief the level of the engine's log marker at the start of the line
+   /// \brief the level of the engine's log marker at the start of the line, or of a compiler diagnostic
    enum class Level
    {
-      Information,  //!< "[i]", and any line without a marker
-      Warning,      //!< "[w]"
-      Error,        //!< "[e]" and "[f]", fatal errors
+      Information,  //!< "[i]", and any other line
+      Warning,      //!< "[w]", and a compiler or linker warning
+      Error,        //!< "[e]" and "[f]", fatal errors, and a compiler or linker error
    };
 
    std::string _text;  //!< the line without the terminal colour codes the engine wraps it in

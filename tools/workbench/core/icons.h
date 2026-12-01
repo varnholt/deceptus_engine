@@ -45,6 +45,13 @@ constexpr char16_t stop = 0xE71A;
 constexpr char16_t previous = 0xE892;
 constexpr char16_t next = 0xE893;
 
+// platforms the game is built for
+constexpr char16_t build = 0xE90F;
+constexpr char16_t desktop = 0xE770;
+constexpr char16_t terminal = 0xE756;
+constexpr char16_t globe = 0xE774;
+constexpr char16_t game_controller = 0xE7FC;
+
 // files
 constexpr char16_t folder = 0xE8B7;
 constexpr char16_t parent_folder = 0xE752;
@@ -65,9 +72,11 @@ constexpr char16_t pending = 0xEA3A;
 constexpr char16_t history = 0xE81C;
 
 constexpr std::array all_icons{
-   layers,  shading, tile_grid, lighting,    circulation, animation, eye,         camera,    flag,          merge,   add,
-   remove,  move_up, move_down, save,        save_as,     open,      new_file,    refresh,   reset,         apply,   package,
-   search,  cancel,  play,      pause,       stop,        previous,  next,        folder,    parent_folder, image,   document,
-   success, warning, error,     information, light_mode,  dark_mode, system_mode, translate, folder_sync,   pending, history,
+   layers,      shading,    tile_grid, lighting,        circulation, animation,   eye,     camera,  flag,
+   merge,       add,        remove,    move_up,         move_down,   save,        save_as, open,    new_file,
+   refresh,     reset,      apply,     package,         search,      cancel,      play,    pause,   stop,
+   previous,    next,       folder,    parent_folder,   image,       document,    success, warning, error,
+   information, light_mode, dark_mode, system_mode,     translate,   folder_sync, pending, history, build,
+   desktop,     terminal,   globe,     game_controller,
 };
 }  // namespace Icon
