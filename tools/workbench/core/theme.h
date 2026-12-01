@@ -11,6 +11,7 @@ struct WorkbenchFonts
    ImFont* _heading = nullptr;       //!< the plugin title above each page
    ImFont* _icon = nullptr;          //!< icons beside body text; null without the icon font
    ImFont* _heading_icon = nullptr;  //!< icons at heading size; null without the icon font
+   ImFont* _code = nullptr;          //!< monospace text for scripts; the body font without consolas
 };
 
 /// \brief sets the workbench's colours, spacing and rounding on the current imgui context

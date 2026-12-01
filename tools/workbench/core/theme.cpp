@@ -13,6 +13,7 @@ namespace
 {
 constexpr auto body_font_size = 17.0f;
 constexpr auto heading_font_size = 26.0f;
+constexpr auto code_font_size = 16.0f;
 constexpr auto merged_icon_offset_ratio = 0.12f;
 
 // windows 11 ships segoe fluent icons, windows 10 its predecessor with the same code points
@@ -221,6 +222,12 @@ void loadWorkbenchFonts()
 
    fonts._icon = addIconFont(font_directory, body_font_size, icon_glyph_ranges, false);
    fonts._heading_icon = addIconFont(font_directory, heading_font_size, icon_glyph_ranges, false);
+
+   fonts._code = addFontIfPresent(font_directory / "consola.ttf", code_font_size);
+   if (fonts._code == nullptr)
+   {
+      fonts._code = fonts._body;
+   }
 
    ImGui::GetIO().FontDefault = fonts._body;
    loaded_fonts = fonts;

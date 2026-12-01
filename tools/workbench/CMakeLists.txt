@@ -33,6 +33,14 @@ FetchContent_Declare(
     GIT_TAG 3.0.2)
 FetchContent_MakeAvailable(SFML)
 
+# flow fields are lua scripts; the same lua release and build wrapper as the engine
+FetchContent_Declare(
+    LUA
+    GIT_REPOSITORY https://github.com/lua/lua.git
+    GIT_TAG v5.4.7)
+FetchContent_MakeAvailable(LUA)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/lua ${CMAKE_BINARY_DIR}/lua)
+
 find_package(OpenGL REQUIRED)
 
 # holds imgui, tinyxml2 and json/json.hpp, the libraries the engine reads its data files with
@@ -145,6 +153,7 @@ target_include_directories(
     workbench
     PRIVATE ${IMGUI_DIRECTORY}
             ${THIRDPARTY_DIRECTORY}
+            ${THIRDPARTY_DIRECTORY}/lua
             ${THIRDPARTY_DIRECTORY}/tinyxml2
             core
             plugins
@@ -158,7 +167,7 @@ target_include_directories(
             plugins/normal_map
             plugins/rasterize_layer
             plugins/texture_packer)
-target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL)
+target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL lua)
 
 # the appearance follows the windows colour setting and themes the native title bar
 if(WIN32)

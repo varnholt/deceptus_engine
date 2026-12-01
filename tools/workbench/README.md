@@ -9,7 +9,7 @@ window, and most also run without a window so batch files can use them.
 | | Ambient Occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
 | | Texture Packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
 | | Normal Maps | `generate_normals` | Writes `<atlas>_normals.png` for tile atlases; every filter stays inside its tile, so detail never bleeds into tiles that are not neighbours in the level |
-| Effects | Flow Field | `flowfield` | Generates the flow field textures that steer the dust particles (`data/effects/flowfield_vortex.png` is the default spiral) |
+| Effects | Flow Field | `flowfield` | Turns a Lua script, `flow(x, y)` returning a direction, into the flow field textures that steer the dust particles; gradient, swirl and spiral are presets to start from, the spiral is `data/effects/flowfield_vortex.png` |
 | Sprites and Scenes | Animation Editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations |
 | | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
 | | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
@@ -38,6 +38,7 @@ workbench.exe rasterize_layer --show-layer level level.tmx level.png
 workbench.exe generate_ao level.png             :: writes level_ao.png
 workbench.exe packtexture --input=level_ao.png --size=64
 workbench.exe generate_normals --tile-size=24 tilesets/level-diffuse.png
+workbench.exe flowfield --script=my_field.lua --size=256 flowfield_mine.png
 workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
 workbench.exe <command> --help                  :: a plugin's arguments

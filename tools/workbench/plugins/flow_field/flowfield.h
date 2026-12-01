@@ -3,34 +3,26 @@
 #include <SFML/Graphics/Image.hpp>
 
 #include <array>
-#include <optional>
+#include <expected>
+#include <string>
 #include <string_view>
 
-/// \brief the vector fields the dust effect can be driven by
-enum class FlowFieldShape
+/// \brief a starting point for a flow field script
+struct FlowFieldPreset
 {
-   TowardsCentre,
-   ClockwiseSwirl,
-   InwardSpiral,
-};
-
-struct FlowFieldShapeName
-{
-   FlowFieldShape _shape;
    std::string_view _name;
+   std::string_view _script;
 };
 
-constexpr std::array<FlowFieldShapeName, 3> flow_field_shape_names{{
-   {FlowFieldShape::TowardsCentre, "gradient"},
-   {FlowFieldShape::ClockwiseSwirl, "swirl"},
-   {FlowFieldShape::InwardSpiral, "spiral"},
-}};
+//! the fields the dust effect was first made with; `spiral` reproduces data/effects/flowfield_vortex.png
+extern const std::array<FlowFieldPreset, 3> flow_field_presets;
 
-[[nodiscard]] std::optional<FlowFieldShape> flowFieldShapeFromName(std::string_view name);
-
-/// \brief encodes a unit vector field as an rgb image, x in red and y in green
+/// \brief evaluates a lua flow field script into a texture the dust effect can be steered by
 ///
-/// each channel maps -1..1 to 0..255, truncated; blue stays 0. the square spans -1..1 on both axes,
-/// so the field is centred whatever the size. `data/effects/flowfield_vortex.png` is the inward
-/// spiral at 256 pixels.
-[[nodiscard]] sf::Image generateFlowField(FlowFieldShape shape, unsigned int size);
+/// the script defines `flow(x, y)`, called for every pixel with x and y running from -1 to 1
+/// across the texture, and returns the direction there as two numbers. the direction is
+/// normalised and encoded with x in red and y in green, each mapping -1..1 to 0..255 truncated;
+/// blue stays 0. the script runs with lua's base and math libraries only.
+///
+/// \return the texture, or the lua error message with its line number
+[[nodiscard]] std::expected<sf::Image, std::string> generateFlowField(std::string_view script, unsigned int size);
