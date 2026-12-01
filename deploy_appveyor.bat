@@ -1,13 +1,10 @@
 IF NOT EXIST artifacts mkdir artifacts
 IF NOT EXIST artifacts\data mkdir artifacts\data
-IF NOT EXIST artifacts\tools mkdir artifacts\tools
 
 xcopy /E /Y data artifacts\data
-xcopy /E /Y tools artifacts\tools
 xcopy /Y tools\workbench\workbench.exe artifacts
+xcopy /Y tools\workbench\update_list.json artifacts
 xcopy /Y build\install\bin\* artifacts
-xcopy /E /Y tools\deceptus-updater\deceptus_updater.exe artifacts
-xcopy /E /Y tools\deceptus-updater\files.json artifacts
 
 IF EXIST build\Release\deceptus.pdb xcopy /C /Y build\Release\deceptus.pdb artifacts
 
