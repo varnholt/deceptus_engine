@@ -3,11 +3,13 @@
 #include <array>
 #include <cstdlib>
 #include <filesystem>
+#include <set>
 #include <vector>
 
 #include "imgui.h"
 
 #include "icons.h"
+#include "utf8.h"
 
 namespace
 {
@@ -18,6 +20,16 @@ constexpr auto merged_icon_offset_ratio = 0.12f;
 
 // windows 11 ships segoe fluent icons, windows 10 its predecessor with the same code points
 constexpr std::array<const char*, 2> icon_font_files{"SegoeIcons.ttf", "segmdl2.ttf"};
+
+// japanese windows fonts in order of preference; the first face of each collection is the regular one
+constexpr std::array<const char*, 3> cjk_font_files{"YuGothR.ttc", "meiryo.ttc", "msgothic.ttc"};
+
+// the latin characters every atlas holds, imgui's default range
+constexpr ImWchar first_latin_code_point = 0x0020;
+constexpr ImWchar last_latin_code_point = 0x00FF;
+
+// imgui stores characters as 16 bit values, so it cannot draw anything beyond the basic multilingual plane
+constexpr char32_t last_drawable_code_point = 0xFFFF;
 
 struct Palette
 {
@@ -84,20 +96,78 @@ std::filesystem::path windowsFontDirectory()
    return std::filesystem::path{(windows_directory != nullptr) ? windows_directory : "C:\\Windows"} / "Fonts";
 }
 
-ImFont* addFontIfPresent(const std::filesystem::path& path, float size)
+/// \param glyph_ranges imgui's default latin ranges when null
+ImFont* addFontIfPresent(const std::filesystem::path& path, float size, const ImWchar* glyph_ranges = nullptr)
 {
    if (!std::filesystem::is_regular_file(path))
    {
       return nullptr;
    }
 
-   return ImGui::GetIO().Fonts->AddFontFromFileTTF(path.string().c_str(), size);
+   return ImGui::GetIO().Fonts->AddFontFromFileTTF(path.string().c_str(), size, nullptr, glyph_ranges);
 }
 
 // imgui reads the glyph ranges when it builds the atlas, after the fonts were added, so the
 // ranges and the fonts that use them live for the whole run
 std::vector<ImWchar> icon_glyph_ranges;
+std::vector<ImWchar> text_glyph_ranges;
+std::vector<ImWchar> requested_glyph_ranges;
 WorkbenchFonts loaded_fonts;
+
+std::set<ImWchar> requested_code_points;
+bool has_unbuilt_glyph_requests = false;
+
+/// \brief imgui's pairs of first and last code point for the given characters, terminated by zero
+std::vector<ImWchar> createGlyphRanges(const std::set<ImWchar>& code_points)
+{
+   std::vector<ImWchar> ranges;
+   for (const auto code_point : code_points)
+   {
+      const auto extends_last_range = !ranges.empty() && ((ranges.back() + 1) == code_point);
+      if (extends_last_range)
+      {
+         ranges.back() = code_point;
+      }
+      else
+      {
+         ranges.push_back(code_point);
+         ranges.push_back(code_point);
+      }
+   }
+   ranges.push_back(0);
+   return ranges;
+}
+
+/// \brief the latin range plus every requested character; segoe ui provides the ones it has
+std::vector<ImWchar> createTextGlyphRanges()
+{
+   std::vector<ImWchar> ranges{first_latin_code_point, last_latin_code_point};
+   const auto requested_ranges = createGlyphRanges(requested_code_points);
+   ranges.insert(ranges.end(), requested_ranges.begin(), requested_ranges.end());
+   return ranges;
+}
+
+/// \brief merges a japanese font into the font added just before, for the requested characters
+/// that font lacks; imgui never replaces a glyph a merged font already has
+void addRequestedGlyphFallback(const std::filesystem::path& font_directory, float size)
+{
+   if (requested_code_points.empty())
+   {
+      return;
+   }
+
+   ImFontConfig config;
+   config.MergeMode = true;
+   for (const auto* file_name : cjk_font_files)
+   {
+      const auto path = font_directory / file_name;
+      if (std::filesystem::is_regular_file(path))
+      {
+         ImGui::GetIO().Fonts->AddFontFromFileTTF(path.string().c_str(), size, &config, requested_glyph_ranges.data());
+         return;
+      }
+   }
+}
 
 std::vector<ImWchar> createIconGlyphRanges()
 {
@@ -203,9 +273,11 @@ void loadWorkbenchFonts()
    const auto font_directory = windowsFontDirectory();
 
    icon_glyph_ranges = createIconGlyphRanges();
+   text_glyph_ranges = createTextGlyphRanges();
+   requested_glyph_ranges = createGlyphRanges(requested_code_points);
 
    WorkbenchFonts fonts;
-   fonts._body = addFontIfPresent(font_directory / "segoeui.ttf", body_font_size);
+   fonts._body = addFontIfPresent(font_directory / "segoeui.ttf", body_font_size, text_glyph_ranges.data());
    if (fonts._body == nullptr)
    {
       fonts._body = ImGui::GetIO().Fonts->AddFontDefault();
@@ -213,6 +285,7 @@ void loadWorkbenchFonts()
 
    // merged right behind the body font, so menu items and lists can show icons inside their text
    addIconFont(font_directory, body_font_size, icon_glyph_ranges, true);
+   addRequestedGlyphFallback(font_directory, body_font_size);
 
    fonts._heading = addFontIfPresent(font_directory / "seguisb.ttf", heading_font_size);
    if (fonts._heading == nullptr)
@@ -231,6 +304,36 @@ void loadWorkbenchFonts()
 
    ImGui::GetIO().FontDefault = fonts._body;
    loaded_fonts = fonts;
+}
+
+void requestGlyphs(std::string_view utf8_text)
+{
+   for (size_t offset = 0; offset < utf8_text.size();)
+   {
+      const auto code_point = decodeUtf8CodePoint(utf8_text, offset);
+      offset += code_point._length;
+
+      if ((code_point._value <= last_latin_code_point) || (code_point._value > last_drawable_code_point))
+      {
+         continue;
+      }
+
+      const auto is_new = requested_code_points.insert(static_cast<ImWchar>(code_point._value)).second;
+      has_unbuilt_glyph_requests = has_unbuilt_glyph_requests || is_new;
+   }
+}
+
+bool rebuildFontsWithRequestedGlyphs()
+{
+   if (!has_unbuilt_glyph_requests)
+   {
+      return false;
+   }
+
+   has_unbuilt_glyph_requests = false;
+   ImGui::GetIO().Fonts->Clear();
+   loadWorkbenchFonts();
+   return true;
 }
 
 const WorkbenchFonts& workbenchFonts()

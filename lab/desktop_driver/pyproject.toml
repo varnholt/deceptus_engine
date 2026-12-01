@@ -1,9 +1,8 @@
 [project]
-name = "render-regression"
+name = "desktop-driver"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
-    "pywin32>=308",
     "pillow>=13.0.0",
-    "pytest>=8.0.0",
+    "pywin32>=312",
 ]

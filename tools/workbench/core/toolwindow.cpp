@@ -7,6 +7,8 @@
 #include "imgui-SFML.h"
 #include "imgui.h"
 
+#include "theme.h"
+
 namespace
 {
 constexpr auto initial_window_width = 1280u;
@@ -48,6 +50,13 @@ bool runToolWindow(
          {
             window.close();
          }
+      }
+
+      // a page may have asked for characters the atlas lacks, which can only be added between frames
+      if (rebuildFontsWithRequestedGlyphs() && !ImGui::SFML::UpdateFontTexture())
+      {
+         ImGui::SFML::Shutdown();
+         return false;
       }
 
       ImGui::SFML::Update(window, frame_clock.restart());

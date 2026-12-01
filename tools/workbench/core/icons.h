@@ -19,6 +19,7 @@ constexpr char16_t eye = 0xE890;
 constexpr char16_t camera = 0xE714;
 constexpr char16_t flag = 0xE7C1;
 constexpr char16_t merge = 0xEA3C;
+constexpr char16_t translate = 0xF2B7;
 
 // actions
 constexpr char16_t add = 0xE710;
@@ -35,6 +36,7 @@ constexpr char16_t apply = 0xE73E;
 constexpr char16_t package = 0xE7B8;
 constexpr char16_t search = 0xE721;
 constexpr char16_t cancel = 0xE711;
+constexpr char16_t folder_sync = 0xE8F7;
 
 // playback
 constexpr char16_t play = 0xE768;
@@ -59,11 +61,13 @@ constexpr char16_t success = 0xE930;
 constexpr char16_t warning = 0xE7BA;
 constexpr char16_t error = 0xE783;
 constexpr char16_t information = 0xE946;
+constexpr char16_t pending = 0xEA3A;
+constexpr char16_t history = 0xE81C;
 
 constexpr std::array all_icons{
-   layers,        shading, tile_grid, lighting,  circulation, animation, eye,         camera,     flag,      merge,
-   add,           remove,  move_up,   move_down, save,        save_as,   open,        new_file,   refresh,   reset,
-   apply,         package, search,    cancel,    play,        pause,     stop,        previous,   next,      folder,
-   parent_folder, image,   document,  success,   warning,     error,     information, light_mode, dark_mode, system_mode,
+   layers,  shading, tile_grid, lighting,    circulation, animation, eye,         camera,    flag,          merge,   add,
+   remove,  move_up, move_down, save,        save_as,     open,      new_file,    refresh,   reset,         apply,   package,
+   search,  cancel,  play,      pause,       stop,        previous,  next,        folder,    parent_folder, image,   document,
+   success, warning, error,     information, light_mode,  dark_mode, system_mode, translate, folder_sync,   pending, history,
 };
 }  // namespace Icon
