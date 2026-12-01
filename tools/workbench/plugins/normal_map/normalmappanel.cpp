@@ -2,9 +2,12 @@
 
 #include <algorithm>
 
+#include "icons.h"
 #include "imgui-SFML.h"
 #include "imgui.h"
 #include "sidebarlayout.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -34,25 +37,25 @@ void NormalMapPanel::draw()
 
 void NormalMapPanel::drawSettings()
 {
-   ImGui::SeparatorText("tile atlas");
+   ImGui::SeparatorText("Tile Atlas");
    if (const auto chosen_file = _file_picker.draw())
    {
       loadDiffuse(*chosen_file);
    }
 
-   ImGui::SeparatorText("normals");
+   ImGui::SeparatorText("Normals");
 
    auto tile_size = static_cast<int>(_settings._tile_size);
-   if (ImGui::InputInt("tile size", &tile_size, 1, 0, ImGuiInputTextFlags_EnterReturnsTrue))
+   if (ImGui::InputInt("Tile size", &tile_size, 1, 0, ImGuiInputTextFlags_EnterReturnsTrue))
    {
       _settings._tile_size = static_cast<std::uint32_t>(std::max(tile_size, minimum_tile_size));
       regenerate();
    }
 
    // a whole atlas takes a moment, so it is generated again when a slider is let go
-   ImGui::SliderScalar("detail gain", ImGuiDataType_Double, &_settings._detail_gain, &minimum_gain, &maximum_detail_gain, "%.2f");
+   ImGui::SliderScalar("Detail gain", ImGuiDataType_Double, &_settings._detail_gain, &minimum_gain, &maximum_detail_gain, "%.2f");
    const auto detail_released = ImGui::IsItemDeactivatedAfterEdit();
-   ImGui::SliderScalar("bevel gain", ImGuiDataType_Double, &_settings._bevel_gain, &minimum_gain, &maximum_bevel_gain, "%.1f");
+   ImGui::SliderScalar("Bevel gain", ImGuiDataType_Double, &_settings._bevel_gain, &minimum_gain, &maximum_bevel_gain, "%.1f");
    const auto bevel_released = ImGui::IsItemDeactivatedAfterEdit();
 
    if (detail_released || bevel_released)
@@ -60,19 +63,19 @@ void NormalMapPanel::drawSettings()
       regenerate();
    }
 
-   if (ImGui::Button("reset to defaults"))
+   if (iconButton(Icon::reset, "Reset to Defaults"))
    {
       _settings = {};
       regenerate();
    }
 
-   ImGui::SeparatorText("preview");
-   ImGui::Checkbox("show atlas instead", &_show_diffuse);
-   ImGui::SliderFloat("zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
+   ImGui::SeparatorText("Preview");
+   ImGui::Checkbox("Show atlas instead", &_show_diffuse);
+   ImGui::SliderFloat("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
 
-   ImGui::SeparatorText("output");
+   ImGui::SeparatorText("Output");
    ImGui::BeginDisabled(!_normal_map.has_value());
-   if (ImGui::Button("save"))
+   if (iconButton(Icon::save, "Save", ButtonRole::Primary))
    {
       save();
    }
@@ -83,7 +86,7 @@ void NormalMapPanel::drawSettings()
       ImGui::TextWrapped("%s", normalMapOutputPath(_diffuse_path).string().c_str());
    }
 
-   ImGui::TextWrapped("%s", _status.c_str());
+   drawStatusMessage(_status);
 }
 
 void NormalMapPanel::drawPreview()
@@ -91,7 +94,7 @@ void NormalMapPanel::drawPreview()
    const auto& preview = _show_diffuse ? _diffuse_preview : _normal_map_preview;
    if (!preview.has_value())
    {
-      ImGui::TextUnformatted("pick a tile atlas png on the left");
+      drawEmptyState(Icon::lighting, "No Tile Atlas Loaded", "Pick a tile atlas (PNG) on the left.");
       return;
    }
 
@@ -113,7 +116,7 @@ void NormalMapPanel::loadDiffuse(const std::filesystem::path& path)
    sf::Image diffuse;
    if (!diffuse.loadFromFile(path))
    {
-      _status = "unable to read " + path.string();
+      _status = StatusMessage::error("Could not read " + path.string());
       return;
    }
 
@@ -135,17 +138,18 @@ void NormalMapPanel::regenerate()
    {
       _normal_map.reset();
       _normal_map_preview.reset();
-      _status = normal_map.error();
+      _status = StatusMessage::error(normal_map.error());
       return;
    }
 
    _normal_map = std::move(*normal_map);
    _normal_map_preview = createPreviewTexture(*_normal_map);
-   _status = _normal_map_preview.has_value() ? std::string{} : "the preview does not fit into a texture";
+   _status = _normal_map_preview.has_value() ? StatusMessage{} : StatusMessage::error("The preview does not fit into a texture.");
 }
 
 void NormalMapPanel::save()
 {
    const auto output_path = normalMapOutputPath(_diffuse_path);
-   _status = _normal_map->saveToFile(output_path) ? ("written " + output_path.string()) : ("unable to write " + output_path.string());
+   _status = _normal_map->saveToFile(output_path) ? StatusMessage::success("Saved " + output_path.string())
+                                                  : StatusMessage::error("Could not write " + output_path.string());
 }

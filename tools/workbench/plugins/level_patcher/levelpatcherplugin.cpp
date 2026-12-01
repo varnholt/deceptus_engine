@@ -5,7 +5,10 @@
 #include "imgui.h"
 
 #include "commandline.h"
+#include "icons.h"
 #include "patchfile.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -30,18 +33,33 @@ std::string_view LevelPatcherPlugin::commandName() const
 
 std::string_view LevelPatcherPlugin::title() const
 {
-   return "level patcher";
+   return "Level Patcher";
+}
+
+std::string_view LevelPatcherPlugin::category() const
+{
+   return "game setup";
+}
+
+std::string_view LevelPatcherPlugin::description() const
+{
+   return "Applies an artist's level patch, finding each change by its content.";
+}
+
+char16_t LevelPatcherPlugin::icon() const
+{
+   return Icon::merge;
 }
 
 void LevelPatcherPlugin::drawUi()
 {
-   ImGui::SeparatorText("level directory");
+   ImGui::SeparatorText("Level Directory");
    drawDirectoryInput();
 
-   ImGui::SeparatorText("patch");
+   ImGui::SeparatorText("Patch");
    drawPatchSelection();
 
-   ImGui::SeparatorText("log");
+   ImGui::SeparatorText("Log");
    drawLog();
 }
 
@@ -49,7 +67,7 @@ void LevelPatcherPlugin::drawDirectoryInput()
 {
    _typed_directory.resize(typed_directory_capacity);
    const auto entered =
-      ImGui::InputText("directory", _typed_directory.data(), _typed_directory.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+      ImGui::InputText("Directory", _typed_directory.data(), _typed_directory.size(), ImGuiInputTextFlags_EnterReturnsTrue);
    _typed_directory.resize(_typed_directory.find('\0'));
 
    if (entered)
@@ -59,11 +77,13 @@ void LevelPatcherPlugin::drawDirectoryInput()
 
    if (!std::filesystem::is_directory(_level_directory))
    {
-      ImGui::TextWrapped("%s is not a directory; type the level directory and press enter", _level_directory.string().c_str());
+      ImGui::TextWrapped("%s is not a directory. Type the level directory and press Enter.", _level_directory.string().c_str());
       return;
    }
 
-   ImGui::TextWrapped("copy a .diff or .patch file into this directory, then refresh the list and apply it");
+   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
+   ImGui::TextWrapped("Copy a .diff or .patch file into this directory, then refresh the list and apply it.");
+   ImGui::PopStyleColor();
 }
 
 void LevelPatcherPlugin::drawPatchSelection()
@@ -88,13 +108,13 @@ void LevelPatcherPlugin::drawPatchSelection()
    ImGui::PopItemWidth();
 
    ImGui::SameLine();
-   if (ImGui::Button("refresh"))
+   if (iconOnlyButton("refresh", Icon::refresh, "Refresh Patch List"))
    {
       refreshPatchList();
    }
 
    ImGui::BeginDisabled(!has_patches);
-   if (ImGui::Button("apply patch"))
+   if (iconButton(Icon::apply, "Apply Patch", ButtonRole::Primary))
    {
       applySelectedPatch();
    }

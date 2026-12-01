@@ -5,6 +5,7 @@
 #include <iostream>
 
 #include "commandline.h"
+#include "icons.h"
 #include "layerrasterizer.h"
 #include "tilemapfile.h"
 
@@ -26,7 +27,22 @@ std::string_view RasterizeLayerPlugin::commandName() const
 
 std::string_view RasterizeLayerPlugin::title() const
 {
-   return "rasterize layer";
+   return "Rasterize Layer";
+}
+
+std::string_view RasterizeLayerPlugin::category() const
+{
+   return "level art";
+}
+
+std::string_view RasterizeLayerPlugin::description() const
+{
+   return "Draws one tile layer of a map into a png of exactly the map's size, the input of the ambient occlusion tool.";
+}
+
+char16_t RasterizeLayerPlugin::icon() const
+{
+   return Icon::layers;
 }
 
 void RasterizeLayerPlugin::drawUi()

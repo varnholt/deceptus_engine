@@ -7,6 +7,7 @@
 #include <string>
 
 #include "commandline.h"
+#include "icons.h"
 #include "numberparsing.h"
 
 namespace
@@ -59,7 +60,22 @@ std::string_view AmbientOcclusionPlugin::commandName() const
 
 std::string_view AmbientOcclusionPlugin::title() const
 {
-   return "ambient occlusion";
+   return "Ambient Occlusion";
+}
+
+std::string_view AmbientOcclusionPlugin::category() const
+{
+   return "level art";
+}
+
+std::string_view AmbientOcclusionPlugin::description() const
+{
+   return "Turns a rasterized level layer into the soft shadow texture of the ambient occlusion layer.";
+}
+
+char16_t AmbientOcclusionPlugin::icon() const
+{
+   return Icon::shading;
 }
 
 void AmbientOcclusionPlugin::drawUi()

@@ -6,9 +6,12 @@
 #include <format>
 #include <ranges>
 
+#include "icons.h"
 #include "imgui-SFML.h"
 #include "imgui.h"
 #include "sidebarlayout.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -35,8 +38,6 @@ constexpr auto interpolated_frame_color = IM_COL32(220, 40, 40, 255);
 constexpr auto eye_marker_color = IM_COL32(0, 255, 255, 255);
 constexpr auto stored_eye_marker_color = IM_COL32(255, 0, 255, 255);
 constexpr auto helmet_outline_color = IM_COL32(255, 200, 0, 255);
-const ImVec4 undetected_text_color{1.0f, 0.4f, 0.4f, 1.0f};
-const ImVec4 changed_text_color{1.0f, 0.8f, 0.0f, 1.0f};
 
 ImVec2 toScreen(const ImVec2& origin, const sf::Vector2i& local_px, float zoom)
 {
@@ -85,33 +86,38 @@ void EyePositionsPanel::draw()
 
 void EyePositionsPanel::drawControls()
 {
-   ImGui::SeparatorText("player sprites");
+   ImGui::SeparatorText("Player Sprites");
    ImGui::TextWrapped("%s", _paths._texture.string().c_str());
 
-   if (ImGui::Button("detect again"))
+   if (iconButton(Icon::search, "Detect Again"))
    {
       detect();
    }
 
    ImGui::SameLine();
    ImGui::BeginDisabled(_detection._positions.empty());
-   if (ImGui::Button("write eye_positions.json"))
+   if (iconButton(Icon::save, "Write eye_positions.json", ButtonRole::Primary))
    {
       write();
    }
    ImGui::EndDisabled();
 
-   ImGui::TextWrapped("%s", _status.c_str());
+   drawStatusMessage(_status);
 
-   ImGui::SeparatorText("review");
-   ImGui::SliderInt("zoom", &_zoom, minimum_zoom, maximum_zoom, "%dx");
-   ImGui::Checkbox("show helmet", &_show_helmet);
-   ImGui::TextWrapped("frame outline: green = eye found, red = interpolated. Cyan = eye, magenta = eye_positions.json where it differs.");
+   ImGui::SeparatorText("Review");
+   ImGui::SliderInt("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%dx");
+   ImGui::Checkbox("Show helmet", &_show_helmet);
+   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
+   ImGui::TextWrapped(
+      "Frame outline: green where the eye was found, red where it was interpolated. Cyan marks the eye, magenta the stored position where "
+      "eye_positions.json differs."
+   );
+   ImGui::PopStyleColor();
 }
 
 void EyePositionsPanel::drawCycleList()
 {
-   ImGui::SeparatorText("cycles");
+   ImGui::SeparatorText("Cycles");
    ImGui::BeginChild("cycle list", {0.0f, 0.0f}, ImGuiChildFlags_Borders);
 
    for (const auto& cycle_name : _review_cycle_names)
@@ -122,7 +128,7 @@ void EyePositionsPanel::drawCycleList()
 
       if (is_undetected || is_changed)
       {
-         ImGui::PushStyleColor(ImGuiCol_Text, is_undetected ? undetected_text_color : changed_text_color);
+         ImGui::PushStyleColor(ImGuiCol_Text, is_undetected ? errorTextColour() : warningTextColour());
       }
 
       if (ImGui::Selectable(label.c_str(), cycle_name == _selected_cycle_name))
@@ -143,14 +149,14 @@ void EyePositionsPanel::drawSelectedCycle()
 {
    if (!_sprite_texture.has_value())
    {
-      ImGui::TextWrapped("no player sprites; start the workbench from the game directory");
+      ImGui::TextWrapped("No player sprites found. Start the workbench from the game directory.");
       return;
    }
 
    const auto frames = reviewFrames(_selected_cycle_name);
    if (!frames.has_value() || frames->_frame_rects.empty())
    {
-      ImGui::TextUnformatted("pick a cycle on the left");
+      drawEmptyState(Icon::eye, "No Cycle Selected", "Pick an animation cycle on the left to review its eye positions.");
       return;
    }
 
@@ -225,7 +231,7 @@ void EyePositionsPanel::drawFrame(int frame_index, const sf::IntRect& frame_rect
 
    if (ImGui::IsMouseHoveringRect(cell_top_left, cell_bottom_right))
    {
-      ImGui::SetTooltip("frame %d: eye at (%d, %d), %s", frame_index, eye_px.x, eye_px.y, is_detected ? "found" : "interpolated");
+      ImGui::SetTooltip("Frame %d: eye at (%d, %d), %s", frame_index, eye_px.x, eye_px.y, is_detected ? "found" : "interpolated");
    }
 }
 
@@ -238,21 +244,21 @@ void EyePositionsPanel::detect()
    sf::Image sprite_sheet;
    if (!sprite_sheet.loadFromFile(_paths._texture))
    {
-      _status = "unable to read " + _paths._texture.string();
+      _status = StatusMessage::error("Could not read " + _paths._texture.string());
       return;
    }
 
    auto cycles = readAnimationCycles(_paths._animations);
    if (!cycles.has_value())
    {
-      _status = cycles.error();
+      _status = StatusMessage::error(cycles.error());
       return;
    }
 
    sf::Texture sprite_texture;
    if (!sprite_texture.loadFromImage(sprite_sheet))
    {
-      _status = "the sprite sheet does not fit into a texture";
+      _status = StatusMessage::error("The sprite sheet does not fit into a texture.");
       return;
    }
 
@@ -271,12 +277,12 @@ void EyePositionsPanel::write()
 {
    if (!writeEyePositions(_paths._eye_positions, _detection._positions))
    {
-      _status = "unable to write " + _paths._eye_positions.string();
+      _status = StatusMessage::error("Could not write " + _paths._eye_positions.string());
       return;
    }
 
    readStoredPositions();
-   _status = std::format("written {} cycles to {}", _detection._positions.size(), _paths._eye_positions.string());
+   _status = StatusMessage::success(std::format("Saved {} cycles to {}.", _detection._positions.size(), _paths._eye_positions.string()));
 }
 
 void EyePositionsPanel::readStoredPositions()
@@ -286,12 +292,12 @@ void EyePositionsPanel::readStoredPositions()
 
    const auto changed_count =
       std::ranges::count_if(_review_cycle_names, [this](const auto& cycle_name) { return differsFromStoredFile(cycle_name); });
-   _status = std::format(
-      "{} cycles detected, {} without an eye, {} differ from eye_positions.json",
+   _status = StatusMessage::information(std::format(
+      "{} cycles detected, {} without an eye, {} differ from eye_positions.json.",
       _detection._positions.size(),
       _detection._undetected_cycles.size(),
       changed_count
-   );
+   ));
 }
 
 std::optional<EyePositionsPanel::ReviewFrames> EyePositionsPanel::reviewFrames(const std::string& cycle_name) const

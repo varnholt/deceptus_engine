@@ -10,6 +10,7 @@
 
 #include "animationfile.h"
 #include "animationplayback.h"
+#include "widgets.h"
 
 /// \brief pick an animation file, play its animations and edit their frames, origin and timing
 ///
@@ -48,5 +49,5 @@ private:
    bool _has_unsaved_changes = false;
    float _zoom;
    std::map<std::string, std::optional<sf::Texture>> _textures;  //!< by texture path; empty when it failed to load
-   std::string _status;
+   StatusMessage _status;
 };

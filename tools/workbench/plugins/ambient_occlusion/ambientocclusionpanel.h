@@ -9,6 +9,7 @@
 #include "ambientocclusion.h"
 #include "filepicker.h"
 #include "previewtexture.h"
+#include "widgets.h"
 
 /// \brief pick a level layer, tune the occlusion while watching it, save it
 class AmbientOcclusionPanel
@@ -32,5 +33,5 @@ private:
    std::optional<PreviewTexture> _occlusion_preview;
    bool _show_layer = true;
    float _zoom = 1.0f;
-   std::string _status;
+   StatusMessage _status;
 };

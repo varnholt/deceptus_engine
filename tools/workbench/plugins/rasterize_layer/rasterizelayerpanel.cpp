@@ -5,9 +5,12 @@
 #include "imgui-SFML.h"
 #include "imgui.h"
 
+#include "icons.h"
 #include "layerrasterizer.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -26,36 +29,36 @@ void RasterizeLayerPanel::draw()
 
 void RasterizeLayerPanel::drawSettings()
 {
-   ImGui::SeparatorText("map");
+   ImGui::SeparatorText("Map");
    if (const auto chosen_file = _file_picker.draw())
    {
       loadMap(*chosen_file);
    }
 
-   ImGui::SeparatorText("layer");
+   ImGui::SeparatorText("Layer");
    drawLayerList();
 
-   ImGui::SeparatorText("preview");
-   ImGui::SliderFloat("zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
+   ImGui::SeparatorText("Preview");
+   ImGui::SliderFloat("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
 
-   ImGui::SeparatorText("output");
-   inputText("file", _output_path);
+   ImGui::SeparatorText("Output");
+   inputText("File", _output_path);
 
    ImGui::BeginDisabled(!_rasterized_layer.has_value());
-   if (ImGui::Button("save"))
+   if (iconButton(Icon::save, "Save", ButtonRole::Primary))
    {
       save();
    }
    ImGui::EndDisabled();
 
-   ImGui::TextWrapped("%s", _status.c_str());
+   drawStatusMessage(_status);
 }
 
 void RasterizeLayerPanel::drawLayerList()
 {
    if (!_map.has_value())
    {
-      ImGui::TextUnformatted("pick a tmx map above");
+      ImGui::TextDisabled("Pick a map (TMX) above.");
       return;
    }
 
@@ -83,7 +86,7 @@ void RasterizeLayerPanel::drawPreview()
 {
    if (!_preview.has_value())
    {
-      ImGui::TextUnformatted("pick a map and a layer on the left");
+      drawEmptyState(Icon::layers, "No Layer Selected", "Pick a map (TMX) and one of its tile layers on the left.");
       return;
    }
 
@@ -105,7 +108,7 @@ void RasterizeLayerPanel::loadMap(const std::filesystem::path& path)
    auto map = loadTileMapFile(path);
    if (!map.has_value())
    {
-      _status = map.error();
+      _status = StatusMessage::error(map.error());
       return;
    }
 
@@ -114,7 +117,9 @@ void RasterizeLayerPanel::loadMap(const std::filesystem::path& path)
    _selected_layer_name.clear();
    _rasterized_layer.reset();
    _preview.reset();
-   _status = std::format("{} tile layers, {}x{} tiles", _map->_tile_layers.size(), _map->_size_in_tiles.x, _map->_size_in_tiles.y);
+   _status = StatusMessage::information(
+      std::format("{} tile layers, {} x {} tiles.", _map->_tile_layers.size(), _map->_size_in_tiles.x, _map->_size_in_tiles.y)
+   );
 }
 
 void RasterizeLayerPanel::rasterize(const TileLayer& layer)
@@ -127,26 +132,28 @@ void RasterizeLayerPanel::rasterize(const TileLayer& layer)
    {
       _rasterized_layer.reset();
       _preview.reset();
-      _status = rasterized.error();
+      _status = StatusMessage::error(rasterized.error());
       return;
    }
 
-   _status = std::format("drew {} tiles ({} unique)", rasterized->_drawn_tile_count, rasterized->_unique_tile_count);
+   _status =
+      StatusMessage::information(std::format("Drew {} tiles ({} unique).", rasterized->_drawn_tile_count, rasterized->_unique_tile_count));
    if (layer._has_pixel_offset)
    {
-      _status += "\nthe layer's pixel offset is not applied";
+      _status._text += " The layer's pixel offset is not applied.";
    }
 
    _rasterized_layer = std::move(rasterized->_image);
    _preview = createPreviewTexture(*_rasterized_layer);
    if (!_preview.has_value())
    {
-      _status += "\nthe preview does not fit into a texture";
+      _status._text += " The preview does not fit into a texture.";
    }
 }
 
 void RasterizeLayerPanel::save()
 {
    const std::filesystem::path output_path = _output_path;
-   _status = _rasterized_layer->saveToFile(output_path) ? ("written " + output_path.string()) : ("unable to write " + output_path.string());
+   _status = _rasterized_layer->saveToFile(output_path) ? StatusMessage::success("Saved " + output_path.string())
+                                                        : StatusMessage::error("Could not write " + output_path.string());
 }

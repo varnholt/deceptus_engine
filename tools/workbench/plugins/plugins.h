@@ -5,5 +5,5 @@
 
 #include "workbenchplugin.h"
 
-/// \brief every plugin the workbench offers, in tab order
+/// \brief every plugin the workbench offers, in navigation order
 [[nodiscard]] std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins();

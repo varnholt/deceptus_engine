@@ -8,6 +8,7 @@
 
 #include "eyepositiondetection.h"
 #include "imgui.h"
+#include "widgets.h"
 
 /// \brief detects the player's eyes and shows every cycle frame by frame with the head torch helmet
 ///        placed on it, so a changed sprite sheet can be checked before eye_positions.json is written
@@ -48,5 +49,5 @@ private:
    std::string _selected_cycle_name;
    int _zoom = 4;  //!< screen pixels per sprite pixel; small enough to fit a 72 px wide cycle on a laptop screen
    bool _show_helmet = true;
-   std::string _status;
+   StatusMessage _status;
 };

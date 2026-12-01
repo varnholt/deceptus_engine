@@ -9,6 +9,7 @@
 #include "filepicker.h"
 #include "normalmapgenerator.h"
 #include "previewtexture.h"
+#include "widgets.h"
 
 /// \brief pick a tile atlas, tune its normal map while watching it, save it next to the atlas
 class NormalMapPanel
@@ -32,5 +33,5 @@ private:
    std::optional<PreviewTexture> _normal_map_preview;
    bool _show_diffuse = false;  //!< the preview shows the atlas instead of its normal map
    float _zoom = 1.0f;
-   std::string _status;
+   StatusMessage _status;
 };

@@ -47,11 +47,14 @@ add_executable(
     ${IMGUI_DIRECTORY}/imgui_widgets.cpp
     ${IMGUI_DIRECTORY}/imgui-SFML.cpp
     ${THIRDPARTY_DIRECTORY}/tinyxml2/tinyxml2.cpp
+    core/appearance.cpp
+    core/appearance.h
     core/commandline.cpp
     core/commandline.h
     core/directorysearch.cpp
     core/directorysearch.h
     core/imagefilename.cpp
+    core/icons.h
     core/imagefilename.h
     core/numberparsing.h
     core/filepicker.cpp
@@ -62,8 +65,12 @@ add_executable(
     core/sidebarlayout.h
     core/textinput.cpp
     core/textinput.h
+    core/theme.cpp
+    core/theme.h
     core/toolwindow.cpp
     core/toolwindow.h
+    core/widgets.cpp
+    core/widgets.h
     core/workbenchplugin.cpp
     core/workbenchplugin.h
     plugins/ambient_occlusion/ambientocclusion.cpp
@@ -152,3 +159,8 @@ target_include_directories(
             plugins/rasterize_layer
             plugins/texture_packer)
 target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL)
+
+# the appearance follows the windows colour setting and themes the native title bar
+if(WIN32)
+    target_link_libraries(workbench PRIVATE advapi32 dwmapi)
+endif()

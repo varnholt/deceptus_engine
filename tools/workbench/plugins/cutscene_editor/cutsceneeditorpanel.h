@@ -2,6 +2,7 @@
 
 #include "cutscenedocument.h"
 #include "filepicker.h"
+#include "widgets.h"
 
 #include <cstdint>
 #include <filesystem>
@@ -74,5 +75,5 @@ private:
    bool _is_open_requested = false;                                   //!< the open modal is shown in the next frame
    bool _is_save_as_requested = false;                                //!< the save modal is shown in the next frame
    std::optional<std::filesystem::path> _file_to_overwrite;           //!< existing file the save modal asks about
-   std::string _status;                                               //!< outcome of the last failed load or save, empty otherwise
+   StatusMessage _status;                                             //!< outcome of the last failed load or save, empty otherwise
 };

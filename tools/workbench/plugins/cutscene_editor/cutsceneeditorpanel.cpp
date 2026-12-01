@@ -1,6 +1,9 @@
 #include "cutsceneeditorpanel.h"
 
+#include "icons.h"
 #include "imgui.h"
+#include "theme.h"
+#include "widgets.h"
 
 #include <algorithm>
 #include <array>
@@ -10,8 +13,14 @@
 
 namespace
 {
-constexpr auto open_popup_name = "open cutscene";
-constexpr auto save_popup_name = "save cutscene as";
+/// menu items take one string, so the icon goes in front as text of the merged icon font
+std::string menuLabel(char16_t icon, std::string_view label)
+{
+   return iconText(icon) + "  " + std::string{label};
+}
+
+constexpr auto open_popup_name = "Open Cutscene";
+constexpr auto save_popup_name = "Save Cutscene As";
 constexpr auto popup_width = 640.0f;
 
 constexpr auto timeline_height = 100.0f;
@@ -55,15 +64,11 @@ constexpr auto marker_hover_radius = marker_radius * 1.5f;
 constexpr auto marker_stack_spacing = marker_radius * 2.6f;
 constexpr auto marker_label_gap = 1.0f;
 
-constexpr auto axis_color = IM_COL32(150, 150, 150, 255);
-constexpr auto tick_color = IM_COL32(130, 130, 130, 255);
-constexpr auto tick_label_color = IM_COL32(110, 110, 110, 255);
 constexpr auto marker_color = IM_COL32(80, 140, 230, 255);
 constexpr auto hovered_marker_color = IM_COL32(180, 210, 255, 255);
 constexpr auto selected_marker_color = IM_COL32(255, 160, 40, 255);
 constexpr auto marker_outline_color = IM_COL32(255, 255, 255, 55);
 constexpr auto marker_connector_color = IM_COL32(100, 100, 100, 140);
-constexpr auto marker_label_color = IM_COL32(190, 190, 190, 255);
 constexpr auto selected_marker_label_color = IM_COL32(255, 200, 100, 255);
 
 /// \brief returns the index of value in an option list, or 0 if not found.
@@ -131,12 +136,12 @@ void CutsceneEditorPanel::newDocument()
 {
    _document.reset();
    _selected_entry_index = -1;
-   _status.clear();
+   _status = {};
 }
 
 void CutsceneEditorPanel::openFile(const std::filesystem::path& path)
 {
-   _status = _document.load(path.string()) ? std::string{} : std::format("unable to load {}", path.string());
+   _status = _document.load(path.string()) ? StatusMessage{} : StatusMessage::error(std::format("Could not load {}", path.string()));
    _selected_entry_index = -1;
 }
 
@@ -145,10 +150,10 @@ void CutsceneEditorPanel::writeDocument()
    if (_document.save(_document._filepath))
    {
       _document._modified = false;
-      _status.clear();
+      _status = {};
       return;
    }
-   _status = std::format("unable to save {}", _document._filepath);
+   _status = StatusMessage::error(std::format("Could not save {}", _document._filepath));
 }
 
 void CutsceneEditorPanel::saveFile()
@@ -264,7 +269,7 @@ void CutsceneEditorPanel::drawOpenPopup()
       ImGui::CloseCurrentPopup();
    }
 
-   if (ImGui::Button("cancel"))
+   if (iconButton(Icon::cancel, "Cancel"))
    {
       ImGui::CloseCurrentPopup();
    }
@@ -282,15 +287,15 @@ void CutsceneEditorPanel::drawSaveAsPopup()
 
    if (_file_to_overwrite.has_value())
    {
-      ImGui::TextWrapped("%s already exists. overwrite it?", _file_to_overwrite->string().c_str());
-      if (ImGui::Button("overwrite"))
+      ImGui::TextWrapped("%s already exists. Do you want to replace it?", _file_to_overwrite->string().c_str());
+      if (iconButton(Icon::save, "Overwrite", ButtonRole::Primary))
       {
          saveFileAs(*_file_to_overwrite);
          _file_to_overwrite.reset();
          ImGui::CloseCurrentPopup();
       }
       ImGui::SameLine();
-      if (ImGui::Button("cancel"))
+      if (iconButton(Icon::cancel, "Cancel"))
       {
          _file_to_overwrite.reset();
       }
@@ -298,7 +303,7 @@ void CutsceneEditorPanel::drawSaveAsPopup()
       return;
    }
 
-   ImGui::TextUnformatted("pick a file or type a path and press enter");
+   ImGui::TextDisabled("Pick a file, or type a path and press Enter.");
    if (const auto chosen_file = _save_file_picker.draw())
    {
       if (std::filesystem::exists(*chosen_file))
@@ -312,7 +317,7 @@ void CutsceneEditorPanel::drawSaveAsPopup()
       }
    }
 
-   if (ImGui::Button("cancel"))
+   if (iconButton(Icon::cancel, "Cancel"))
    {
       ImGui::CloseCurrentPopup();
    }
@@ -329,20 +334,20 @@ void CutsceneEditorPanel::drawMenuBar()
 
    if (ImGui::BeginMenu("File"))
    {
-      if (ImGui::MenuItem("New", "Ctrl+N"))
+      if (ImGui::MenuItem(menuLabel(Icon::new_file, "New").c_str(), "Ctrl+N"))
       {
          newDocument();
       }
-      if (ImGui::MenuItem("Open...", "Ctrl+O"))
+      if (ImGui::MenuItem(menuLabel(Icon::open, "Open...").c_str(), "Ctrl+O"))
       {
          _is_open_requested = true;
       }
       ImGui::Separator();
-      if (ImGui::MenuItem("Save", "Ctrl+S", false, !_document._filepath.empty()))
+      if (ImGui::MenuItem(menuLabel(Icon::save, "Save").c_str(), "Ctrl+S", false, !_document._filepath.empty()))
       {
          saveFile();
       }
-      if (ImGui::MenuItem("Save As...", "Ctrl+Shift+S"))
+      if (ImGui::MenuItem(menuLabel(Icon::save_as, "Save As...").c_str(), "Ctrl+Shift+S"))
       {
          requestSaveAs();
       }
@@ -353,7 +358,7 @@ void CutsceneEditorPanel::drawMenuBar()
    ImGui::Separator();
    if (_document._filepath.empty())
    {
-      ImGui::TextDisabled("[unsaved]");
+      ImGui::TextDisabled("Untitled");
    }
    else
    {
@@ -361,10 +366,10 @@ void CutsceneEditorPanel::drawMenuBar()
       ImGui::TextDisabled("%s", display_path.c_str());
    }
 
-   if (!_status.empty())
+   if (_status._kind != StatusMessage::Kind::None)
    {
       ImGui::Separator();
-      ImGui::TextUnformatted(_status.c_str());
+      drawStatusMessage(_status);
    }
 
    ImGui::EndMenuBar();
@@ -372,7 +377,7 @@ void CutsceneEditorPanel::drawMenuBar()
 
 void CutsceneEditorPanel::drawEntryList()
 {
-   ImGui::TextUnformatted("Entries");
+   ImGui::SeparatorText("Entries");
    ImGui::Separator();
 
    const float buttons_height = ImGui::GetFrameHeightWithSpacing() + list_buttons_padding;
@@ -394,7 +399,7 @@ void CutsceneEditorPanel::drawEntryList()
 
    ImGui::EndChild();
 
-   if (ImGui::Button("+ Add"))
+   if (iconButton(Icon::add, "Add"))
    {
       _document._entries.push_back(CutsceneEntry{});
       _selected_entry_index = static_cast<int32_t>(_document._entries.size()) - 1;
@@ -403,7 +408,10 @@ void CutsceneEditorPanel::drawEntryList()
    ImGui::SameLine();
 
    const bool can_remove = (_selected_entry_index >= 0) && (_selected_entry_index < static_cast<int32_t>(_document._entries.size()));
-   if (ImGui::Button("- Remove") && can_remove)
+   ImGui::BeginDisabled(!can_remove);
+   const auto remove_pressed = iconButton(Icon::remove, "Remove");
+   ImGui::EndDisabled();
+   if (remove_pressed)
    {
       _document._entries.erase(_document._entries.begin() + _selected_entry_index);
       _selected_entry_index = std::min(_selected_entry_index, static_cast<int32_t>(_document._entries.size()) - 1);
@@ -412,7 +420,10 @@ void CutsceneEditorPanel::drawEntryList()
    ImGui::SameLine();
 
    const bool can_move_up = _selected_entry_index > 0;
-   if (ImGui::Button("^") && can_move_up)
+   ImGui::BeginDisabled(!can_move_up);
+   const auto move_up_pressed = iconOnlyButton("move_up", Icon::move_up, "Move Up");
+   ImGui::EndDisabled();
+   if (move_up_pressed)
    {
       std::swap(_document._entries[_selected_entry_index], _document._entries[_selected_entry_index - 1]);
       _selected_entry_index--;
@@ -421,7 +432,10 @@ void CutsceneEditorPanel::drawEntryList()
    ImGui::SameLine();
 
    const bool can_move_down = (_selected_entry_index >= 0) && (_selected_entry_index < static_cast<int32_t>(_document._entries.size()) - 1);
-   if (ImGui::Button("v") && can_move_down)
+   ImGui::BeginDisabled(!can_move_down);
+   const auto move_down_pressed = iconOnlyButton("move_down", Icon::move_down, "Move Down");
+   ImGui::EndDisabled();
+   if (move_down_pressed)
    {
       std::swap(_document._entries[_selected_entry_index], _document._entries[_selected_entry_index + 1]);
       _selected_entry_index++;
@@ -434,24 +448,24 @@ void CutsceneEditorPanel::drawEntryEditor()
    const bool valid_selection = (_selected_entry_index >= 0) && (_selected_entry_index < static_cast<int32_t>(_document._entries.size()));
    if (!valid_selection)
    {
-      ImGui::TextDisabled("No entry selected.");
+      drawEmptyState(Icon::camera, "No Entry Selected", "Pick an entry in the list, or add one.");
       return;
    }
 
    auto& entry = _document._entries[_selected_entry_index];
 
    // ---- trigger ----
-   ImGui::TextUnformatted("Trigger");
+   ImGui::SeparatorText("Trigger");
    ImGui::Separator();
 
    auto trigger_radio = static_cast<int32_t>(entry._trigger_type);
-   if (ImGui::RadioButton("At  (time-based)", &trigger_radio, static_cast<int32_t>(TriggerType::At)))
+   if (ImGui::RadioButton("At a time", &trigger_radio, static_cast<int32_t>(TriggerType::At)))
    {
       entry._trigger_type = TriggerType::At;
       _document._modified = true;
    }
    ImGui::SameLine();
-   if (ImGui::RadioButton("On  (event-based)", &trigger_radio, static_cast<int32_t>(TriggerType::On)))
+   if (ImGui::RadioButton("On an event", &trigger_radio, static_cast<int32_t>(TriggerType::On)))
    {
       entry._trigger_type = TriggerType::On;
       _document._modified = true;
@@ -481,11 +495,11 @@ void CutsceneEditorPanel::drawEntryEditor()
 
    // ---- action ----
    ImGui::Spacing();
-   ImGui::TextUnformatted("Action");
+   ImGui::SeparatorText("Action");
    ImGui::Separator();
 
    auto action_index = static_cast<int32_t>(entry._action_type);
-   if (ImGui::Combo("Action type", &action_index, actionTypeNames(), action_type_count))
+   if (ImGui::Combo("Type", &action_index, actionTypeNames(), action_type_count))
    {
       entry._action_type = static_cast<ActionType>(action_index);
       _document._modified = true;
@@ -493,7 +507,7 @@ void CutsceneEditorPanel::drawEntryEditor()
 
    // ---- fields ----
    ImGui::Spacing();
-   ImGui::TextUnformatted("Fields");
+   ImGui::SeparatorText("Fields");
    ImGui::Separator();
 
    drawActionFields(entry);
@@ -535,7 +549,7 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       }
       case ActionType::PlaySound:
       {
-         changed |= inputText("Sound ID", entry._id, text_capacity);
+         changed |= inputText("Sound id", entry._id, text_capacity);
          break;
       }
       case ActionType::CreateSprite:
@@ -583,7 +597,7 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       }
       case ActionType::ShowDialogue:
       {
-         changed |= inputText("Dialogue ID", entry._id, text_capacity);
+         changed |= inputText("Dialogue id", entry._id, text_capacity);
          break;
       }
       case ActionType::SetPlayerVisible:
@@ -636,7 +650,7 @@ void CutsceneEditorPanel::drawTimeline()
    draw_list->AddLine(
       {canvas_pos.x + timeline_left_margin, axis_y},
       {canvas_pos.x + canvas_size.x - timeline_right_margin, axis_y},
-      axis_color,
+      ImGui::GetColorU32(ImGuiCol_Border),
       timeline_axis_thickness
    );
 
@@ -650,13 +664,13 @@ void CutsceneEditorPanel::drawTimeline()
       const bool is_major = (tick_index % ticks_per_major_tick) == 0;
       const float tick_half = is_major ? major_tick_half_length : minor_tick_half_length;
 
-      draw_list->AddLine({tick_x, axis_y - tick_half}, {tick_x, axis_y + tick_half}, tick_color);
+      draw_list->AddLine({tick_x, axis_y - tick_half}, {tick_x, axis_y + tick_half}, ImGui::GetColorU32(ImGuiCol_Border));
 
       if (is_major)
       {
          const auto time_label = std::format("{:.0f}s", tick_time);
          const ImVec2 label_size = ImGui::CalcTextSize(time_label.c_str());
-         draw_list->AddText({tick_x - label_size.x * 0.5f, text_y}, tick_label_color, time_label.c_str());
+         draw_list->AddText({tick_x - label_size.x * 0.5f, text_y}, ImGui::GetColorU32(ImGuiCol_TextDisabled), time_label.c_str());
       }
    }
 
@@ -708,7 +722,7 @@ void CutsceneEditorPanel::drawTimeline()
       const ImVec2 label_size = ImGui::CalcTextSize(index_label.c_str());
       draw_list->AddText(
          {marker_x - label_size.x * 0.5f, marker_y - marker_radius - text_height - marker_label_gap},
-         is_selected ? selected_marker_label_color : marker_label_color,
+         is_selected ? selected_marker_label_color : ImGui::GetColorU32(ImGuiCol_Text),
          index_label.c_str()
       );
    }

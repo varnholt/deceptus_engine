@@ -9,6 +9,9 @@ class CutsceneEditorPlugin : public WorkbenchPlugin
 public:
    [[nodiscard]] std::string_view commandName() const override;
    [[nodiscard]] std::string_view title() const override;
+   [[nodiscard]] std::string_view category() const override;
+   [[nodiscard]] std::string_view description() const override;
+   [[nodiscard]] char16_t icon() const override;
    void drawUi() override;
 
 private:

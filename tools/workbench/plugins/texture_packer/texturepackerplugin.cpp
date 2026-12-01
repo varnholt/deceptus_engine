@@ -6,6 +6,7 @@
 #include <string>
 
 #include "commandline.h"
+#include "icons.h"
 #include "numberparsing.h"
 
 namespace
@@ -37,7 +38,22 @@ std::string_view TexturePackerPlugin::commandName() const
 
 std::string_view TexturePackerPlugin::title() const
 {
-   return "texture packer";
+   return "Texture Packer";
+}
+
+std::string_view TexturePackerPlugin::category() const
+{
+   return "level art";
+}
+
+std::string_view TexturePackerPlugin::description() const
+{
+   return "Strips empty blocks from a large texture and folds identical ones into an atlas plus uv file.";
+}
+
+char16_t TexturePackerPlugin::icon() const
+{
+   return Icon::tile_grid;
 }
 
 void TexturePackerPlugin::drawUi()

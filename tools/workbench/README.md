@@ -1,6 +1,6 @@
-# Workbench
+# Deceptus Workbench
 
-The engine's asset tools in one program. Every tool is a plugin with a tab in the workbench
+The engine's asset tools in one program. Every tool is a plugin with a page in the workbench
 window, and most also run without a window so batch files can use them.
 
 | Plugin | Command | What it does |

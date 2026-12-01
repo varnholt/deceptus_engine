@@ -7,7 +7,9 @@
 
 #include "imgui.h"
 
+#include "icons.h"
 #include "textinput.h"
+#include "theme.h"
 
 namespace
 {
@@ -92,7 +94,7 @@ std::optional<std::filesystem::path> FilePicker::draw()
 {
    std::optional<std::filesystem::path> chosen_file;
 
-   const auto entered = inputText("path", _typed_path, ImGuiInputTextFlags_EnterReturnsTrue);
+   const auto entered = inputText("Path", _typed_path, ImGuiInputTextFlags_EnterReturnsTrue);
 
    if (entered)
    {
@@ -117,14 +119,15 @@ std::optional<std::filesystem::path> FilePicker::draw()
 
    ImGui::BeginChild("listing", {0.0f, listing_height}, ImGuiChildFlags_Borders);
 
-   if (_directory.has_parent_path() && (_directory.parent_path() != _directory) && ImGui::Selectable("[..]"))
+   if (_directory.has_parent_path() && (_directory.parent_path() != _directory) &&
+       ImGui::Selectable((iconText(Icon::parent_folder) + "  ..").c_str()))
    {
       changeDirectory(_directory.parent_path());
    }
 
    for (const auto& directory : listing._directories)
    {
-      const auto label = "[" + directory.filename().string() + "]";
+      const auto label = iconText(Icon::folder) + "  " + directory.filename().string();
       if (ImGui::Selectable(label.c_str()))
       {
          changeDirectory(directory);
@@ -133,7 +136,8 @@ std::optional<std::filesystem::path> FilePicker::draw()
 
    for (const auto& matching_file : listing._matching_files)
    {
-      if (ImGui::Selectable(matching_file.filename().string().c_str()))
+      const auto file_icon = (matching_file.extension() == ".png") ? Icon::image : Icon::document;
+      if (ImGui::Selectable((iconText(file_icon) + "  " + matching_file.filename().string()).c_str()))
       {
          chosen_file = matching_file;
       }

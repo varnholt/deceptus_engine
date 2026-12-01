@@ -9,8 +9,11 @@
 #include "imgui.h"
 
 #include "directorysearch.h"
+#include "icons.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -33,7 +36,6 @@ const auto checkerboard_light = IM_COL32(128, 128, 128, 255);
 const auto checkerboard_dark = IM_COL32(96, 96, 96, 255);
 const auto frame_background = IM_COL32(0, 0, 0, 100);
 const auto origin_marker_color = IM_COL32(255, 64, 64, 255);
-const auto unsaved_changes_color = ImVec4(1.0f, 0.8f, 0.3f, 1.0f);
 
 sf::IntRect frameRectangle(const AnimationDefinition& definition, std::size_t frame)
 {
@@ -87,7 +89,7 @@ void AnimationEditorPanel::draw()
 {
    if (!std::filesystem::is_directory(_data_directory))
    {
-      ImGui::TextWrapped("no data directory at %s; start the workbench from the game directory", _data_directory.string().c_str());
+      ImGui::TextWrapped("No data directory at %s. Start the workbench from the game directory.", _data_directory.string().c_str());
       return;
    }
 
@@ -118,7 +120,7 @@ void AnimationEditorPanel::draw()
 
 void AnimationEditorPanel::drawFileControls()
 {
-   ImGui::SeparatorText("file");
+   ImGui::SeparatorText("File");
 
    const auto game_directory = _data_directory.parent_path();
    const auto current_label =
@@ -138,7 +140,7 @@ void AnimationEditorPanel::drawFileControls()
    }
 
    ImGui::BeginDisabled(!_animation_file.has_value());
-   if (ImGui::Button("save"))
+   if (iconButton(Icon::save, "Save", ButtonRole::Primary))
    {
       saveFile();
    }
@@ -146,7 +148,7 @@ void AnimationEditorPanel::drawFileControls()
    ImGui::SameLine();
 
    // reload also drops the cached textures, so a sprite sheet changed in a paint program shows up
-   if (ImGui::Button("reload"))
+   if (iconButton(Icon::refresh, "Reload"))
    {
       _textures.clear();
       loadFile(_animation_file->_path);
@@ -156,10 +158,10 @@ void AnimationEditorPanel::drawFileControls()
    if (_has_unsaved_changes)
    {
       ImGui::SameLine();
-      ImGui::TextColored(unsaved_changes_color, "unsaved changes");
+      ImGui::TextColored(warningTextColour(), "Unsaved changes");
    }
 
-   ImGui::TextWrapped("%s", _status.c_str());
+   drawStatusMessage(_status);
 }
 
 void AnimationEditorPanel::drawAnimationList()
@@ -169,7 +171,7 @@ void AnimationEditorPanel::drawAnimationList()
       return;
    }
 
-   ImGui::SeparatorText("animations");
+   ImGui::SeparatorText("Animations");
 
    // the list takes the cursor keys itself, so imgui's keyboard navigation is kept out of it
    ImGui::BeginChild("animation list", {0.0f, animation_list_height}, ImGuiChildFlags_Borders, ImGuiWindowFlags_NoNavInputs);
@@ -205,42 +207,42 @@ void AnimationEditorPanel::drawPlaybackControls()
       return;
    }
 
-   ImGui::SeparatorText("playback");
+   ImGui::SeparatorText("Playback");
 
-   if (ImGui::Button("play"))
+   if (iconOnlyButton("play", Icon::play, "Play"))
    {
       _playback.play();
    }
 
    ImGui::SameLine();
-   if (ImGui::Button("pause"))
+   if (iconOnlyButton("pause", Icon::pause, "Pause"))
    {
       _playback.pause();
    }
 
    ImGui::SameLine();
-   if (ImGui::Button("stop"))
+   if (iconOnlyButton("stop", Icon::stop, "Stop"))
    {
       _playback.stop();
    }
 
    ImGui::SameLine();
-   if (ImGui::Button("previous"))
+   if (iconOnlyButton("previous", Icon::previous, "Previous Frame"))
    {
       _playback.showPreviousFrame();
    }
 
    ImGui::SameLine();
-   if (ImGui::Button("next"))
+   if (iconOnlyButton("next", Icon::next, "Next Frame"))
    {
       _playback.showNextFrame(definition->_frame_durations_ms.size());
    }
 
-   ImGui::Checkbox("loop", &_looped);
+   ImGui::Checkbox("Loop", &_looped);
    ImGui::SameLine();
-   ImGui::Text("frame %zu of %zu", _playback.currentFrame() + 1, definition->_frame_durations_ms.size());
+   ImGui::Text("Frame %zu of %zu", _playback.currentFrame() + 1, definition->_frame_durations_ms.size());
 
-   ImGui::SliderFloat("zoom", &_zoom, minimum_zoom, maximum_zoom, "%.1fx");
+   ImGui::SliderFloat("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%.1fx");
 }
 
 void AnimationEditorPanel::drawSettings()
@@ -251,13 +253,13 @@ void AnimationEditorPanel::drawSettings()
       return;
    }
 
-   ImGui::SeparatorText("settings");
+   ImGui::SeparatorText("Settings");
 
    auto edited = false;
-   edited |= ImGui::InputInt2("frame size", definition->_frame_size.data());
-   edited |= ImGui::InputInt2("frame offset", definition->_frame_offset.data());
-   edited |= ImGui::InputFloat2("origin", definition->_origin.data(), "%.1f");
-   edited |= inputText("texture", definition->_texture_path);
+   edited |= ImGui::InputInt2("Frame size", definition->_frame_size.data());
+   edited |= ImGui::InputInt2("Frame offset", definition->_frame_offset.data());
+   edited |= ImGui::InputFloat2("Origin", definition->_origin.data(), "%.1f");
+   edited |= inputText("Texture", definition->_texture_path);
 
    if (edited)
    {
@@ -269,7 +271,7 @@ void AnimationEditorPanel::drawSettings()
 
 void AnimationEditorPanel::drawFrameDurations(AnimationDefinition& definition)
 {
-   if (!ImGui::TreeNodeEx("frame durations", ImGuiTreeNodeFlags_DefaultOpen))
+   if (!ImGui::TreeNodeEx("Frame durations (ms)", ImGuiTreeNodeFlags_DefaultOpen))
    {
       return;
    }
@@ -286,7 +288,7 @@ void AnimationEditorPanel::drawFrameDurations(AnimationDefinition& definition)
       }
    }
 
-   if (ImGui::Button("add frame"))
+   if (iconButton(Icon::add, "Add Frame"))
    {
       durations.push_back(durations.empty() ? default_frame_duration_ms : durations.back());
       _has_unsaved_changes = true;
@@ -295,7 +297,7 @@ void AnimationEditorPanel::drawFrameDurations(AnimationDefinition& definition)
    ImGui::SameLine();
 
    ImGui::BeginDisabled(durations.empty());
-   if (ImGui::Button("remove last frame"))
+   if (iconButton(Icon::remove, "Remove Last Frame"))
    {
       durations.pop_back();
       _has_unsaved_changes = true;
@@ -310,7 +312,7 @@ void AnimationEditorPanel::drawPreview()
    const auto* definition = selectedAnimation();
    if (definition == nullptr)
    {
-      ImGui::TextUnformatted("pick an animation file and an animation on the left");
+      drawEmptyState(Icon::animation, "No Animation Selected", "Pick an animation file and one of its animations on the left.");
       return;
    }
 
@@ -320,14 +322,14 @@ void AnimationEditorPanel::drawPreview()
 
    if (definition->_frame_durations_ms.empty())
    {
-      ImGui::TextUnformatted("the animation has no frames");
+      drawEmptyState(Icon::animation, "No Frames", "Add a frame under Settings on the left.");
       return;
    }
 
    const auto* sprite_sheet = texture(definition->_texture_path);
    if (sprite_sheet == nullptr)
    {
-      ImGui::Text("unable to load %s", definition->_texture_path.c_str());
+      ImGui::TextDisabled("Could not load %s", definition->_texture_path.c_str());
       return;
    }
 
@@ -347,7 +349,7 @@ void AnimationEditorPanel::loadFile(const std::filesystem::path& path)
    auto animation_file = readAnimationFile(path);
    if (!animation_file.has_value())
    {
-      _status = animation_file.error();
+      _status = StatusMessage::error(animation_file.error());
       return;
    }
 
@@ -355,7 +357,7 @@ void AnimationEditorPanel::loadFile(const std::filesystem::path& path)
 
    _animation_file = std::move(*animation_file);
    _has_unsaved_changes = false;
-   _status = "read " + path.string();
+   _status = StatusMessage::information("Loaded " + path.string());
 
    // a reload stays on the animation that was being looked at
    const auto& animations = _animation_file->_animations;
@@ -368,12 +370,12 @@ void AnimationEditorPanel::saveFile()
    const auto written = writeAnimationFile(*_animation_file);
    if (!written.has_value())
    {
-      _status = written.error();
+      _status = StatusMessage::error(written.error());
       return;
    }
 
    _has_unsaved_changes = false;
-   _status = "written " + _animation_file->_path.string();
+   _status = StatusMessage::success("Saved " + _animation_file->_path.string());
 }
 
 void AnimationEditorPanel::selectAnimation(std::size_t index)

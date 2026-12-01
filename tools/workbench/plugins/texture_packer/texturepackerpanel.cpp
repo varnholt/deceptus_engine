@@ -1,10 +1,14 @@
 #include "texturepackerpanel.h"
 
+#include <cctype>
 #include <format>
 
+#include "icons.h"
 #include "imgui-SFML.h"
 #include "imgui.h"
 #include "sidebarlayout.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -30,16 +34,16 @@ void TexturePackerPanel::draw()
 
 void TexturePackerPanel::drawSettings()
 {
-   ImGui::SeparatorText("texture");
+   ImGui::SeparatorText("Texture");
    if (const auto chosen_file = _file_picker.draw())
    {
       loadTexture(*chosen_file);
    }
 
-   ImGui::SeparatorText("packing");
+   ImGui::SeparatorText("Packing");
 
    const auto current_label = std::format("{0}x{0}", _block_size);
-   if (ImGui::BeginCombo("block size", current_label.c_str()))
+   if (ImGui::BeginCombo("Block size", current_label.c_str()))
    {
       for (const auto block_size : TexturePacker::supported_block_sizes)
       {
@@ -54,22 +58,24 @@ void TexturePackerPanel::drawSettings()
    }
 
    ImGui::BeginDisabled(!_preview.has_value());
-   if (ImGui::Button("pack"))
+   if (iconButton(Icon::package, "Pack", ButtonRole::Primary))
    {
       packTexture();
    }
    ImGui::EndDisabled();
-   ImGui::TextWrapped("writes <name>_tiles.png and <name>_tiles.uv next to the texture");
+   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
+   ImGui::TextWrapped("Writes <name>_tiles.png and <name>_tiles.uv next to the texture.");
+   ImGui::PopStyleColor();
 
-   ImGui::SeparatorText("preview");
-   ImGui::SliderFloat("zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
+   ImGui::SeparatorText("Preview");
+   ImGui::SliderFloat("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
 }
 
 void TexturePackerPanel::drawPreview()
 {
    if (!_preview.has_value())
    {
-      ImGui::TextUnformatted("pick a texture png on the left");
+      drawEmptyState(Icon::tile_grid, "No Texture Loaded", "Pick a texture (PNG) on the left, choose a block size and press Pack.");
       return;
    }
 
@@ -145,5 +151,11 @@ void TexturePackerPanel::packTexture()
 
 void TexturePackerPanel::log(const std::string& line)
 {
-   _log_lines.push_back(line);
+   // the packer's lines are shared with the command line, so they are capitalised for display only
+   auto display_line = line;
+   if (!display_line.empty())
+   {
+      display_line.front() = static_cast<char>(std::toupper(static_cast<unsigned char>(display_line.front())));
+   }
+   _log_lines.push_back(display_line);
 }

@@ -9,6 +9,7 @@
 #include "filepicker.h"
 #include "previewtexture.h"
 #include "tilemapfile.h"
+#include "widgets.h"
 
 /// \brief pick a tmx map and one of its tile layers, look at the layer drawn, save it as png
 class RasterizeLayerPanel
@@ -32,5 +33,5 @@ private:
    std::optional<PreviewTexture> _preview;
    std::string _output_path;  //!< editable, defaults to `<layer name>.png` next to the map
    float _zoom = 1.0f;
-   std::string _status;
+   StatusMessage _status;
 };

@@ -13,16 +13,17 @@
 
 std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
 {
+   // the navigation groups adjacent plugins of one category, so keep each category together
    std::vector<std::unique_ptr<WorkbenchPlugin>> plugins;
    plugins.push_back(std::make_unique<RasterizeLayerPlugin>());
    plugins.push_back(std::make_unique<AmbientOcclusionPlugin>());
-   plugins.push_back(std::make_unique<NormalMapPlugin>());
    plugins.push_back(std::make_unique<TexturePackerPlugin>());
+   plugins.push_back(std::make_unique<NormalMapPlugin>());
    plugins.push_back(std::make_unique<FlowFieldPlugin>());
-   plugins.push_back(std::make_unique<LevelSelectorPlugin>());
+   plugins.push_back(std::make_unique<AnimationEditorPlugin>());
    plugins.push_back(std::make_unique<EyePositionsPlugin>());
    plugins.push_back(std::make_unique<CutsceneEditorPlugin>());
-   plugins.push_back(std::make_unique<AnimationEditorPlugin>());
+   plugins.push_back(std::make_unique<LevelSelectorPlugin>());
    plugins.push_back(std::make_unique<LevelPatcherPlugin>());
    return plugins;
 }

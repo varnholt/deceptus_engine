@@ -3,7 +3,10 @@
 #include <format>
 
 #include "directorysearch.h"
+#include "icons.h"
 #include "imgui.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -23,7 +26,7 @@ void drawSlotCombo(LevelEntry& level)
       return;
    }
 
-   if (ImGui::Selectable("n/a", !level._save_slot.has_value()))
+   if (ImGui::Selectable("None", !level._save_slot.has_value()))
    {
       level._save_slot.reset();
    }
@@ -55,18 +58,33 @@ std::string_view LevelSelectorPlugin::commandName() const
 
 std::string_view LevelSelectorPlugin::title() const
 {
-   return "level selector";
+   return "Level Selector";
+}
+
+std::string_view LevelSelectorPlugin::category() const
+{
+   return "game setup";
+}
+
+std::string_view LevelSelectorPlugin::description() const
+{
+   return "Chooses the levels the game offers and puts them into save slots to start anywhere.";
+}
+
+char16_t LevelSelectorPlugin::icon() const
+{
+   return Icon::flag;
 }
 
 void LevelSelectorPlugin::drawUi()
 {
    if (!std::filesystem::is_directory(_data_directory))
    {
-      ImGui::TextWrapped("no data directory at %s; start the workbench from the game directory", _data_directory.string().c_str());
+      ImGui::TextWrapped("No data directory at %s. Start the workbench from the game directory.", _data_directory.string().c_str());
       return;
    }
 
-   ImGui::SeparatorText("assign levels to save slots");
+   ImGui::SeparatorText("Save Slots");
 
    for (auto& level : _levels)
    {
@@ -78,12 +96,12 @@ void LevelSelectorPlugin::drawUi()
    }
 
    ImGui::Separator();
-   if (ImGui::Button("save configuration"))
+   if (iconButton(Icon::save, "Save Configuration", ButtonRole::Primary))
    {
       writeLevelConfiguration(_levels, _data_directory);
       writeSaveState(_levels, _data_directory);
-      _status = std::format("written levels.json and savestate.json in {}", (_data_directory / "config").string());
+      _status = StatusMessage::success(std::format("Saved levels.json and savestate.json in {}.", (_data_directory / "config").string()));
    }
 
-   ImGui::TextWrapped("%s", _status.c_str());
+   drawStatusMessage(_status);
 }

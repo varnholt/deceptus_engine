@@ -6,6 +6,7 @@
 #include <string>
 
 #include "commandline.h"
+#include "icons.h"
 #include "normalmapgenerator.h"
 #include "numberparsing.h"
 
@@ -73,7 +74,22 @@ std::string_view NormalMapPlugin::commandName() const
 
 std::string_view NormalMapPlugin::title() const
 {
-   return "normal map";
+   return "Normal Maps";
+}
+
+std::string_view NormalMapPlugin::category() const
+{
+   return "level art";
+}
+
+std::string_view NormalMapPlugin::description() const
+{
+   return "Generates tangent space normal maps for tile atlases, keeping every filter inside its tile.";
+}
+
+char16_t NormalMapPlugin::icon() const
+{
+   return Icon::lighting;
 }
 
 void NormalMapPlugin::drawUi()

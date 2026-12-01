@@ -7,9 +7,12 @@
 #include "imgui.h"
 
 #include "commandline.h"
+#include "icons.h"
 #include "numberparsing.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -56,7 +59,22 @@ std::string_view FlowFieldPlugin::commandName() const
 
 std::string_view FlowFieldPlugin::title() const
 {
-   return "flow field";
+   return "Flow Field";
+}
+
+std::string_view FlowFieldPlugin::category() const
+{
+   return "effects";
+}
+
+std::string_view FlowFieldPlugin::description() const
+{
+   return "Generates the flow field textures that steer the dust particles.";
+}
+
+char16_t FlowFieldPlugin::icon() const
+{
+   return Icon::circulation;
 }
 
 void FlowFieldPlugin::drawUi()
@@ -71,7 +89,7 @@ void FlowFieldPlugin::drawUi()
 
 void FlowFieldPlugin::drawSettings()
 {
-   ImGui::SeparatorText("field");
+   ImGui::SeparatorText("Field");
 
    for (const auto& [shape, name] : flow_field_shape_names)
    {
@@ -83,24 +101,25 @@ void FlowFieldPlugin::drawSettings()
       }
    }
 
-   ImGui::SliderInt("size", &_size, minimum_size, maximum_size, "%d px");
+   ImGui::SliderInt("Size", &_size, minimum_size, maximum_size, "%d px");
    if (ImGui::IsItemDeactivatedAfterEdit())
    {
       regenerate();
    }
 
-   ImGui::SeparatorText("preview");
-   ImGui::Checkbox("show arrows", &_show_arrows);
+   ImGui::SeparatorText("Preview");
+   ImGui::Checkbox("Show arrows", &_show_arrows);
 
-   ImGui::SeparatorText("output");
-   inputText("file", _output_path);
+   ImGui::SeparatorText("Output");
+   inputText("File", _output_path);
 
-   if (ImGui::Button("save"))
+   if (iconButton(Icon::save, "Save", ButtonRole::Primary))
    {
-      _status = _field->saveToFile(_output_path) ? ("written " + _output_path) : ("unable to write " + _output_path);
+      _status = _field->saveToFile(_output_path) ? StatusMessage::success("Saved " + _output_path)
+                                                 : StatusMessage::error("Could not write " + _output_path);
    }
 
-   ImGui::TextWrapped("%s", _status.c_str());
+   drawStatusMessage(_status);
 }
 
 void FlowFieldPlugin::drawPreview()

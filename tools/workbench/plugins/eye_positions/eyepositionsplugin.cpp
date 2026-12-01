@@ -5,6 +5,7 @@
 #include <ranges>
 
 #include "commandline.h"
+#include "icons.h"
 
 namespace
 {
@@ -46,7 +47,22 @@ std::string_view EyePositionsPlugin::commandName() const
 
 std::string_view EyePositionsPlugin::title() const
 {
-   return "eye positions";
+   return "Eye Positions";
+}
+
+std::string_view EyePositionsPlugin::category() const
+{
+   return "sprites and scenes";
+}
+
+std::string_view EyePositionsPlugin::description() const
+{
+   return "Finds the player's eye in every frame, which places the head torch, and shows it frame by frame.";
+}
+
+char16_t EyePositionsPlugin::icon() const
+{
+   return Icon::eye;
 }
 
 void EyePositionsPlugin::drawUi()

@@ -1,8 +1,11 @@
 #include "ambientocclusionpanel.h"
 
+#include "icons.h"
 #include "imgui-SFML.h"
 #include "imgui.h"
 #include "sidebarlayout.h"
+#include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -28,23 +31,23 @@ void AmbientOcclusionPanel::draw()
 
 void AmbientOcclusionPanel::drawSettings()
 {
-   ImGui::SeparatorText("layer");
+   ImGui::SeparatorText("Layer");
    if (const auto chosen_file = _file_picker.draw())
    {
       loadLayer(*chosen_file);
    }
 
-   ImGui::SeparatorText("occlusion");
+   ImGui::SeparatorText("Occlusion");
 
    auto shadow_alpha = static_cast<int>(_settings._shadow_alpha);
-   if (ImGui::SliderInt("amount", &shadow_alpha, 0, maximum_alpha))
+   if (ImGui::SliderInt("Amount", &shadow_alpha, 0, maximum_alpha))
    {
       _settings._shadow_alpha = static_cast<std::uint8_t>(shadow_alpha);
    }
 
    // blurring a level-sized layer takes a moment, so it reruns when a slider is let go
    const auto amount_released = ImGui::IsItemDeactivatedAfterEdit();
-   ImGui::SliderFloat("softness", &_settings._softness, 0.0f, maximum_softness, "%.2f px");
+   ImGui::SliderFloat("Softness", &_settings._softness, 0.0f, maximum_softness, "%.2f px");
    const auto softness_released = ImGui::IsItemDeactivatedAfterEdit();
 
    if (amount_released || softness_released)
@@ -52,19 +55,19 @@ void AmbientOcclusionPanel::drawSettings()
       regenerate();
    }
 
-   if (ImGui::Button("reset to defaults"))
+   if (iconButton(Icon::reset, "Reset to Defaults"))
    {
       _settings = {};
       regenerate();
    }
 
-   ImGui::SeparatorText("preview");
-   ImGui::Checkbox("show layer underneath", &_show_layer);
-   ImGui::SliderFloat("zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
+   ImGui::SeparatorText("Preview");
+   ImGui::Checkbox("Show layer underneath", &_show_layer);
+   ImGui::SliderFloat("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
 
-   ImGui::SeparatorText("output");
+   ImGui::SeparatorText("Output");
    ImGui::BeginDisabled(!_occlusion.has_value());
-   if (ImGui::Button("save"))
+   if (iconButton(Icon::save, "Save", ButtonRole::Primary))
    {
       save();
    }
@@ -75,14 +78,14 @@ void AmbientOcclusionPanel::drawSettings()
       ImGui::TextWrapped("%s", aoOutputPath(_layer_path).string().c_str());
    }
 
-   ImGui::TextWrapped("%s", _status.c_str());
+   drawStatusMessage(_status);
 }
 
 void AmbientOcclusionPanel::drawPreview()
 {
    if (!_occlusion_preview.has_value())
    {
-      ImGui::TextUnformatted("pick a level layer png on the left");
+      drawEmptyState(Icon::shading, "No Layer Loaded", "Pick a rasterized level layer (PNG) on the left.");
       return;
    }
 
@@ -110,7 +113,7 @@ void AmbientOcclusionPanel::loadLayer(const std::filesystem::path& path)
    sf::Image layer;
    if (!layer.loadFromFile(path))
    {
-      _status = "unable to read " + path.string();
+      _status = StatusMessage::error("Could not read " + path.string());
       return;
    }
 
@@ -129,11 +132,12 @@ void AmbientOcclusionPanel::regenerate()
 
    _occlusion = generateAmbientOcclusion(*_layer, _settings);
    _occlusion_preview = createPreviewTexture(*_occlusion);
-   _status = _occlusion_preview.has_value() ? std::string{} : "the preview does not fit into a texture";
+   _status = _occlusion_preview.has_value() ? StatusMessage{} : StatusMessage::error("The preview does not fit into a texture.");
 }
 
 void AmbientOcclusionPanel::save()
 {
    const auto output_path = aoOutputPath(_layer_path);
-   _status = _occlusion->saveToFile(output_path) ? ("written " + output_path.string()) : ("unable to write " + output_path.string());
+   _status = _occlusion->saveToFile(output_path) ? StatusMessage::success("Saved " + output_path.string())
+                                                 : StatusMessage::error("Could not write " + output_path.string());
 }
