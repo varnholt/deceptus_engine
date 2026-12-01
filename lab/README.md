@@ -6,7 +6,6 @@ for preparing game assets live in the workbench (`tools/workbench`), not here.
 | Folder | What it is for |
 |-|-|
 | `android_webview` | Runs the WASM build inside an Android app, so the game ships as an `.apk` |
-| `extract_translations` | Collects every translatable string from C++, Lua and TMX into `data/locale/<locale>.json` |
 | `headtorch_helmet_offset` | Drives the running game to check the head torch helmet in place; the eye data itself comes from the workbench |
 | `map_render` | Turns a level's mesh and rooms into a pixel art map; `drive_desktop.py` is the desktop driver the tests use |
 | `media_assets` | Derives the publishable media, such as stills and the README screenshot, from one lossless gameplay recording |

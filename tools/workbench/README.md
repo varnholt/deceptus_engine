@@ -15,6 +15,7 @@ window, and most also run without a window so batch files can use them.
 | | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
 | | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
+| Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
 Plugins that work on game data find the `data` directory from wherever the workbench is started,
 the game directory, the repository or any directory below them.
@@ -41,6 +42,8 @@ workbench.exe generate_normals --tile-size=24 tilesets/level-diffuse.png
 workbench.exe flowfield --script=my_field.lua --size=256 flowfield_mine.png
 workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
+workbench.exe extract_translations              :: adds new source strings to every locale file
+workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
 
@@ -66,6 +69,35 @@ Player cycles that get no entry, and why that is correct:
 | `player_bend_down_attack_sword_2_r`, `player_standing_attack_sword_3_r` | no art in that region of the sheet |
 
 `lab/headtorch_helmet_offset` drives the running game to check the helmet in place.
+
+## Translations
+
+The game looks every text up by its English source text, so the locale files map source text to
+translation, and an empty translation shows the English text. The workflow follows Qt's tools:
+
+1. **Update from Sources** (or `workbench.exe extract_translations`) plays lupdate's part. It
+   collects the literals of `tr()`, `sftr()`, `setTitle()`, `setCaption()` and `updateRowLabel()`,
+   the `._text` of menu labels, the string tables translated entry by entry, the dialogue
+   (`00`, `01`, ...) and button hint (`text`, `text_0`, ...) properties of the TMX maps and the
+   names and descriptions of items, treasures and achievements. New strings are added to every
+   locale file with an empty translation. Strings the sources no longer contain are kept and
+   marked obsolete, since a gap in the extraction looks the same as a reworded line;
+   `--prune` drops them.
+2. The page plays Linguist's part. Pick the locale; the list shows each string's state
+   (untranslated, translated, translated with a warning, obsolete), the filter narrows it by
+   text or to untranslated strings. The selected string shows its source text, where it was
+   found and the translation to edit. **Next Untranslated** (Ctrl+Enter) moves on like
+   Linguist's "done and next", Ctrl+Up and Ctrl+Down step through the list.
+3. Each translation is checked like Linguist does: placeholders (`{}`, `%s`, `%d`, `%1`), leading
+   and trailing white space, the ending punctuation (a Japanese full stop matches a Latin one)
+   and the number of line breaks.
+4. **Save** (Ctrl+S) writes the file in the format the extraction writes: keys in their order,
+   two space indent, characters such as Japanese unescaped and the file's line endings kept, so
+   saving an unchanged file changes nothing. Sections such as `@font` and `@line_break` are
+   kept as they are.
+
+Segoe UI has no Japanese characters, so the workbench adds the ones the locale files use from
+Yu Gothic, Meiryo or MS Gothic, whichever Windows has.
 
 ## Level patches
 
@@ -130,13 +162,15 @@ page looks and behaves alike:
 - `icons`: the icon set, all of it baked into the font, so text can carry icons via `iconText()`
 - `theme`: colours, fonts and spacing of the light and dark palette; take colours from the
   imgui style or `successTextColour()` and friends rather than hard coding them, so both
-  palettes stay readable
+  palettes stay readable; `requestGlyphs()` adds characters beyond Latin, such as Japanese,
+  to the font atlas
 - `sidebarlayout`: the settings column plus main view most pages use
 - `filepicker`: browse and pick or name a file, since imgui has no file dialog
 - `textinput`: an imgui text field bound to a `std::string`
 - `previewtexture`: shows images larger than the GPU accepts
 - `directorysearch`: finds the game's `data` directory from wherever the workbench was started
 - `commandline` and `numberparsing`: reading a plugin's arguments
+- `utf8`: decoding utf-8 text character by character
 - `appearance`: the light, dark and system setting, and the native title bar
 - `workbenchplugin`: the plugin interface and the shared exit codes
 

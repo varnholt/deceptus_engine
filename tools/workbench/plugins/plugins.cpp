@@ -10,6 +10,7 @@
 #include "normal_map/normalmapplugin.h"
 #include "rasterize_layer/rasterizelayerplugin.h"
 #include "texture_packer/texturepackerplugin.h"
+#include "translations/translationsplugin.h"
 
 std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
 {
@@ -25,5 +26,6 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
    plugins.push_back(std::make_unique<CutsceneEditorPlugin>());
    plugins.push_back(std::make_unique<LevelSelectorPlugin>());
    plugins.push_back(std::make_unique<LevelPatcherPlugin>());
+   plugins.push_back(std::make_unique<TranslationsPlugin>());
    return plugins;
 }

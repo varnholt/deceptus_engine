@@ -77,6 +77,8 @@ add_executable(
     core/theme.h
     core/toolwindow.cpp
     core/toolwindow.h
+    core/utf8.cpp
+    core/utf8.h
     core/widgets.cpp
     core/widgets.h
     core/workbenchplugin.cpp
@@ -147,6 +149,15 @@ add_executable(
     plugins/texture_packer/texturepackerpanel.h
     plugins/texture_packer/texturepackerplugin.cpp
     plugins/texture_packer/texturepackerplugin.h
+    plugins/translations/localefile.cpp
+    plugins/translations/localefile.h
+    plugins/translations/orderedjson.h
+    plugins/translations/sourceextraction.cpp
+    plugins/translations/sourceextraction.h
+    plugins/translations/translationchecks.cpp
+    plugins/translations/translationchecks.h
+    plugins/translations/translationsplugin.cpp
+    plugins/translations/translationsplugin.h
     main.cpp)
 
 target_include_directories(
@@ -166,7 +177,8 @@ target_include_directories(
             plugins/level_selector
             plugins/normal_map
             plugins/rasterize_layer
-            plugins/texture_packer)
+            plugins/texture_packer
+            plugins/translations)
 target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL lua)
 
 # the appearance follows the windows colour setting and themes the native title bar
