@@ -454,15 +454,19 @@ Level with AO enabled
 
 ### First step: Convert your level layer into an image
 
-Since the AO shadows are based on your level's `level` layer, we'll use a modified version of Tiled's TMX Rasterizer which is stored inside `tools/tmx_rasterizer`. In order to generate a `png` out, we'll just point the tool to your tmx file and hide all layers but `level`:
+Since the AO shadows are based on your level's `level` layer, the first tool draws that one layer into a `png`. It lives in the workbench, `tools/workbench/workbench.exe`, which bundles the engine's asset tools: start it without arguments, open the 'rasterize layer' tab, pick your `tmx` file, click the `level` layer and press 'save'.
+
+The image always has exactly your map's size (map width times tile width by map height times tile height) with the map origin in its top left corner, which is the coordinate system the engine uses. Tiled's own rasterizer sizes its image from all layers and their pixel offsets instead, so its output does not line up with the level. A pixel offset on the drawn layer itself is not applied.
+
+The same works without a window:
 
 ```bash
-c:\git\build\tools\tmx_rasterizer>tmxrasterizer.exe --show-layer "level" ..\..\data\level-malte\malte.tmx level.png
+C:\git\build\data\level-malte>..\..\tools\workbench\workbench.exe rasterize_layer --show-layer level malte.tmx level.png
 ```
 
 ### Second step: Generate a shadow texture out of the level texture
 
-The Deceptus Engine comes with a workbench, `tools/workbench/workbench.exe`, that bundles its asset tools. Its 'ambient occlusion' tool turns all color information in your level layer black, then blurs it and makes it rather transparent so the shadows won't be too intense.
+The workbench's 'ambient occlusion' tool turns all color information in your level layer black, then blurs it and makes it rather transparent so the shadows won't be too intense.
 
 Start the workbench without arguments, open the 'ambient occlusion' tab and pick the `png` you generated in the first step. Two sliders tune the result while you watch the preview: 'amount' is the shadow's opacity, 'softness' how far it spreads. 'save' writes `level_ao.png` next to your layer.
 
@@ -517,7 +521,7 @@ Place the script below inside your level directory and run it from there.
 
 `generate_ao.bat`
 ```bash
-..\..\tools\tmx_rasterizer\tmxrasterizer.exe --show-layer level my_level.tmx my_level.png
+..\..\tools\workbench\workbench.exe rasterize_layer --show-layer level my_level.tmx my_level.png
 ..\..\tools\workbench\workbench.exe generate_ao my_level.png
 ..\..\tools\workbench\workbench.exe packtexture --input=my_level_ao.png --size=64
 ```

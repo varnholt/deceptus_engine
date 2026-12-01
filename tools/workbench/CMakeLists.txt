@@ -35,7 +35,7 @@ FetchContent_MakeAvailable(SFML)
 
 find_package(OpenGL REQUIRED)
 
-# holds imgui and json/json.hpp, the json library the engine reads its data files with
+# holds imgui, tinyxml2 and json/json.hpp, the libraries the engine reads its data files with
 set(THIRDPARTY_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty)
 set(IMGUI_DIRECTORY ${THIRDPARTY_DIRECTORY}/imgui)
 
@@ -46,6 +46,7 @@ add_executable(
     ${IMGUI_DIRECTORY}/imgui_tables.cpp
     ${IMGUI_DIRECTORY}/imgui_widgets.cpp
     ${IMGUI_DIRECTORY}/imgui-SFML.cpp
+    ${THIRDPARTY_DIRECTORY}/tinyxml2/tinyxml2.cpp
     core/commandline.cpp
     core/commandline.h
     core/directorysearch.cpp
@@ -103,6 +104,12 @@ add_executable(
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
     plugins/level_selector/levelselectorplugin.h
+    plugins/normal_map/normalmapgenerator.cpp
+    plugins/normal_map/normalmapgenerator.h
+    plugins/normal_map/normalmappanel.cpp
+    plugins/normal_map/normalmappanel.h
+    plugins/normal_map/normalmapplugin.cpp
+    plugins/normal_map/normalmapplugin.h
     plugins/level_patcher/fuzzypatch.cpp
     plugins/level_patcher/fuzzypatch.h
     plugins/level_patcher/levelpatcherplugin.cpp
@@ -111,6 +118,14 @@ add_executable(
     plugins/level_patcher/patchfile.h
     plugins/plugins.cpp
     plugins/plugins.h
+    plugins/rasterize_layer/layerrasterizer.cpp
+    plugins/rasterize_layer/layerrasterizer.h
+    plugins/rasterize_layer/rasterizelayerpanel.cpp
+    plugins/rasterize_layer/rasterizelayerpanel.h
+    plugins/rasterize_layer/rasterizelayerplugin.cpp
+    plugins/rasterize_layer/rasterizelayerplugin.h
+    plugins/rasterize_layer/tilemapfile.cpp
+    plugins/rasterize_layer/tilemapfile.h
     plugins/texture_packer/texturepacker.cpp
     plugins/texture_packer/texturepacker.h
     plugins/texture_packer/texturepackerpanel.cpp
@@ -123,6 +138,7 @@ target_include_directories(
     workbench
     PRIVATE ${IMGUI_DIRECTORY}
             ${THIRDPARTY_DIRECTORY}
+            ${THIRDPARTY_DIRECTORY}/tinyxml2
             core
             plugins
             plugins/ambient_occlusion
@@ -132,5 +148,7 @@ target_include_directories(
             plugins/flow_field
             plugins/level_patcher
             plugins/level_selector
+            plugins/normal_map
+            plugins/rasterize_layer
             plugins/texture_packer)
 target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL)

@@ -5,7 +5,9 @@ window, and most also run without a window so batch files can use them.
 
 | Plugin | Command | What it does |
 |-|-|-|
+| rasterize layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
 | ambient occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
+| normal maps | `generate_normals` | Writes `<atlas>_normals.png` for tile atlases; every filter stays inside its tile, so detail never bleeds into tiles that are not neighbours in the level |
 | texture packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
 | flow field | `flowfield` | Generates the flow field textures that steer the dust particles (`data/effects/flowfield_vortex.png` is the default spiral) |
 | level selector | | Writes `data/config/levels.json` and puts levels into save slots; start the workbench from the game directory |
@@ -18,8 +20,10 @@ window, and most also run without a window so batch files can use them.
 
 ```bat
 workbench.exe                                   :: opens the window
+workbench.exe rasterize_layer --show-layer level level.tmx level.png
 workbench.exe generate_ao level.png             :: writes level_ao.png
 workbench.exe packtexture --input=level_ao.png --size=64
+workbench.exe generate_normals --tile-size=24 tilesets/level-diffuse.png
 workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
 workbench.exe <command> --help                  :: a plugin's arguments

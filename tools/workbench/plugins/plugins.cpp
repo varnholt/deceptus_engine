@@ -7,12 +7,16 @@
 #include "flow_field/flowfieldplugin.h"
 #include "level_patcher/levelpatcherplugin.h"
 #include "level_selector/levelselectorplugin.h"
+#include "normal_map/normalmapplugin.h"
+#include "rasterize_layer/rasterizelayerplugin.h"
 #include "texture_packer/texturepackerplugin.h"
 
 std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
 {
    std::vector<std::unique_ptr<WorkbenchPlugin>> plugins;
+   plugins.push_back(std::make_unique<RasterizeLayerPlugin>());
    plugins.push_back(std::make_unique<AmbientOcclusionPlugin>());
+   plugins.push_back(std::make_unique<NormalMapPlugin>());
    plugins.push_back(std::make_unique<TexturePackerPlugin>());
    plugins.push_back(std::make_unique<FlowFieldPlugin>());
    plugins.push_back(std::make_unique<LevelSelectorPlugin>());
