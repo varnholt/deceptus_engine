@@ -541,7 +541,7 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       }
       case ActionType::PlayMusic:
       {
-         changed |= inputPath("File path", entry._file, {._extension = ".ogg", ._relative_to = gameDirectory()});
+         changed |= inputPath("File path", entry._file, {._extensions = {".ogg"}, ._relative_to = gameDirectory()});
          changed |= comboOptions("Transition", entry._transition, transition_options);
          changed |= ImGui::InputInt("Duration (ms)", &entry._duration_ms, millisecond_step, millisecond_fast_step);
          changed |= comboOptions("Post action", entry._post_action, post_action_options);
@@ -555,7 +555,7 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       case ActionType::CreateSprite:
       {
          changed |= inputText("Sprite name", entry._name, text_capacity);
-         changed |= inputPath("Animation file", entry._animation_file, {._extension = ".json", ._relative_to = gameDirectory()});
+         changed |= inputPath("Animation file", entry._animation_file, {._extensions = {".json"}, ._relative_to = gameDirectory()});
          changed |= inputText("Animation", entry._animation, text_capacity);
          changed |= inputFloat("X", entry._x, pixel_steps, "%.1f");
          changed |= inputFloat("Y", entry._y, pixel_steps, "%.1f");

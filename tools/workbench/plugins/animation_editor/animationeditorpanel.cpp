@@ -259,7 +259,7 @@ void AnimationEditorPanel::drawSettings()
    edited |= ImGui::InputInt2("Frame size", definition->_frame_size.data());
    edited |= ImGui::InputInt2("Frame offset", definition->_frame_offset.data());
    edited |= ImGui::InputFloat2("Origin", definition->_origin.data(), "%.1f");
-   edited |= inputPath("Texture", definition->_texture_path, {._extension = ".png", ._relative_to = gameDirectory()});
+   edited |= inputPath("Texture", definition->_texture_path, {._extensions = {".png"}, ._relative_to = gameDirectory()});
 
    if (edited)
    {

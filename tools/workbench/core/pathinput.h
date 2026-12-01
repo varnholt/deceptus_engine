@@ -2,13 +2,14 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "filepicker.h"
 
 /// \brief what a path field offers in its picker and how it stores the picked path
 struct PathInputOptions
 {
-   std::string _extension;                                    //!< of the files listed, with the dot, e.g. `.png`
+   std::vector<std::string> _extensions;  //!< of the files listed, with the dot, e.g. `.png`; the first is appended when saving
    FilePicker::Purpose _purpose = FilePicker::Purpose::Open;  //!< an existing file, a file to write, or a directory
    std::filesystem::path _relative_to;  //!< when set, a picked path inside it is stored relative to it, with forward slashes
 };

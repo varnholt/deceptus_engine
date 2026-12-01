@@ -242,7 +242,7 @@ void PlayPlugin::drawRepositorySetting()
 
 void PlayPlugin::drawEmulatorSetting()
 {
-   if (inputPath("Switch emulator", _emulator_executable_text, {._extension = ".exe"}))
+   if (inputPath("Switch emulator", _emulator_executable_text, {._extensions = {".exe"}}))
    {
       _settings._emulator_executable = std::filesystem::path(_emulator_executable_text);
       savePlaySettings(_settings);
@@ -257,7 +257,7 @@ void PlayPlugin::drawEmulatorSetting()
 void PlayPlugin::drawGameSection()
 {
    ImGui::SeparatorText("Windows Game");
-   inputPath("Executable", _game_executable, {._extension = ".exe"});
+   inputPath("Executable", _game_executable, {._extensions = {".exe"}});
 
    if (_game_executable.empty())
    {

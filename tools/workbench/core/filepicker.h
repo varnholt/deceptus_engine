@@ -3,8 +3,9 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <vector>
 
-/// \brief an imgui panel that browses directories and picks a file with one extension, or a directory
+/// \brief an imgui panel that browses directories and picks a file with one of the given extensions, or a directory
 ///
 /// imgui has no file dialog and the tools should not depend on a platform one, so this lists
 /// the current directory's sub-directories and matching files and accepts a typed path as well
@@ -23,6 +24,9 @@ public:
    ///                  a typed file name without extension gets it appended when saving
    explicit FilePicker(std::string extension, Purpose purpose = Purpose::Open);
 
+   /// \param extensions the files listed, as above; a typed file name gets the first one appended when saving
+   explicit FilePicker(std::vector<std::string> extensions, Purpose purpose = Purpose::Open);
+
    /// \brief draws the picker into the current imgui window
    /// \return the chosen file or directory, once, in the frame it was chosen
    [[nodiscard]] std::optional<std::filesystem::path> draw();
@@ -37,8 +41,8 @@ private:
    void changeDirectory(const std::filesystem::path& directory);
    [[nodiscard]] std::optional<std::filesystem::path> pathToSave(const std::filesystem::path& typed_path) const;
 
-   std::string _extension;  //!< lowercase extension of the listed files, with the dot
-   Purpose _purpose;        //!< whether files that do not exist yet can be picked
+   std::vector<std::string> _extensions;  //!< lowercase extensions of the listed files, with the dot
+   Purpose _purpose;                      //!< whether files that do not exist yet can be picked
    std::filesystem::path _directory;
    std::string _typed_path;
 };

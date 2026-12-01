@@ -28,13 +28,13 @@ std::string toLowercase(std::string text)
    return text;
 }
 
-bool hasExtension(const std::filesystem::directory_entry& entry, const std::string& extension)
+bool hasOneOfExtensions(const std::filesystem::directory_entry& entry, const std::vector<std::string>& extensions)
 {
-   return entry.is_regular_file() && (toLowercase(entry.path().extension().string()) == extension);
+   return entry.is_regular_file() && std::ranges::contains(extensions, toLowercase(entry.path().extension().string()));
 }
 
-/// \param extension the files listed; empty lists no files
-DirectoryListing listDirectory(const std::filesystem::path& directory, const std::string& extension)
+/// \param extensions the files listed; none lists no files
+DirectoryListing listDirectory(const std::filesystem::path& directory, const std::vector<std::string>& extensions)
 {
    DirectoryListing listing;
    std::error_code error;
@@ -45,7 +45,7 @@ DirectoryListing listDirectory(const std::filesystem::path& directory, const std
       {
          listing._directories.push_back(entry.path());
       }
-      else if (!extension.empty() && hasExtension(entry, extension))
+      else if (hasOneOfExtensions(entry, extensions))
       {
          listing._matching_files.push_back(entry.path());
       }
@@ -57,8 +57,12 @@ DirectoryListing listDirectory(const std::filesystem::path& directory, const std
 }
 }  // namespace
 
-FilePicker::FilePicker(std::string extension, Purpose purpose)
-    : _extension((purpose == Purpose::Folder) ? std::string{} : std::move(extension)), _purpose(purpose)
+FilePicker::FilePicker(std::string extension, Purpose purpose) : FilePicker(std::vector{std::move(extension)}, purpose)
+{
+}
+
+FilePicker::FilePicker(std::vector<std::string> extensions, Purpose purpose)
+    : _extensions((purpose == Purpose::Folder) ? std::vector<std::string>{} : std::move(extensions)), _purpose(purpose)
 {
    changeDirectory(std::filesystem::current_path());
 }
@@ -90,9 +94,9 @@ std::optional<std::filesystem::path> FilePicker::pathToSave(const std::filesyste
 
    // a bare file name lands in the listed directory, not in the workbench's working directory
    auto path_to_save = typed_path.is_absolute() ? typed_path : (_directory / typed_path);
-   if (!path_to_save.has_extension())
+   if (!path_to_save.has_extension() && !_extensions.empty())
    {
-      path_to_save += _extension;
+      path_to_save += _extensions.front();
    }
 
    return path_to_save;
@@ -123,7 +127,7 @@ std::optional<std::filesystem::path> FilePicker::draw()
 
    // the listing is rebuilt every frame on purpose: it is a handful of entries and stays current
    // while files are written next to it
-   const auto listing = listDirectory(_directory, _extension);
+   const auto listing = listDirectory(_directory, _extensions);
 
    ImGui::BeginChild("listing", {0.0f, listing_height}, ImGuiChildFlags_Borders);
 
