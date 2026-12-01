@@ -57,6 +57,8 @@ add_executable(
     ${THIRDPARTY_DIRECTORY}/tinyxml2/tinyxml2.cpp
     core/appearance.cpp
     core/appearance.h
+    core/childprocess.cpp
+    core/childprocess.h
     core/commandline.cpp
     core/commandline.h
     core/directorysearch.cpp
@@ -133,6 +135,12 @@ add_executable(
     plugins/level_patcher/levelpatcherplugin.h
     plugins/level_patcher/patchfile.cpp
     plugins/level_patcher/patchfile.h
+    plugins/play/gamelog.cpp
+    plugins/play/gamelog.h
+    plugins/play/launchsetup.cpp
+    plugins/play/launchsetup.h
+    plugins/play/playplugin.cpp
+    plugins/play/playplugin.h
     plugins/plugins.cpp
     plugins/plugins.h
     plugins/rasterize_layer/layerrasterizer.cpp
@@ -176,6 +184,7 @@ target_include_directories(
             plugins/level_patcher
             plugins/level_selector
             plugins/normal_map
+            plugins/play
             plugins/rasterize_layer
             plugins/texture_packer
             plugins/translations)

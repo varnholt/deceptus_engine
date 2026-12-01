@@ -1090,39 +1090,7 @@ void Console::loadLevel(const std::string& level_identifier)
       return;
    }
 
-   const auto lowercase = [](std::string text)
-   {
-      std::ranges::transform(text, text.begin(), [](char c) { return static_cast<char>(std::tolower(static_cast<unsigned char>(c))); });
-      return text;
-   };
-
-   // an all-digit identifier is an index into levels.json, anything else is matched against the
-   // level description filenames so that "level load graveyard" works without the full path
-   std::optional<int32_t> matched_index;
-   const auto is_index = !level_identifier.empty() &&
-                         std::ranges::all_of(level_identifier, [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; });
-
-   if (is_index)
-   {
-      const auto index = std::atoi(level_identifier.c_str());
-      if (index >= 0 && index < static_cast<int32_t>(level_items.size()))
-      {
-         matched_index = index;
-      }
-   }
-   else
-   {
-      const auto needle = lowercase(level_identifier);
-      for (auto index = 0; index < static_cast<int32_t>(level_items.size()); index++)
-      {
-         if (lowercase(level_items[index]._level_name).find(needle) != std::string::npos)
-         {
-            matched_index = index;
-            break;
-         }
-      }
-   }
-
+   const auto matched_index = Levels::findLevelIndex(level_identifier);
    if (!matched_index.has_value())
    {
       _log.push_back("no level matching '" + level_identifier + "', available levels:");

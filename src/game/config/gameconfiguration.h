@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "framework/tools/gamepaths.h"
+#include "json/json.hpp"
 
 /// \brief stores global game settings and handles json persistence.
 struct GameConfiguration
@@ -58,6 +59,14 @@ struct GameConfiguration
    /// \brief writes current configuration values to a json file.
    /// \param filename destination configuration file path.
    void serializeToFile(const std::string& filename = GamePaths::getPreferencesFile("game.json").string());
+
+   /// \brief applies settings for this run only, on top of the ones loaded from the player's file.
+   /// \details takes the same json layout as game.json and changes only the settings it names. the
+   ///          player's own values of those settings are kept aside and written in their place
+   ///          whenever the configuration is saved, so an override never reaches game.json; a change
+   ///          the player makes to an overridden setting during the run is not saved either.
+   /// \param data json payload with a GameConfiguration object holding any subset of its keys.
+   void applySessionOverrides(const std::string& data);
 
    /// \brief largest whole number of screen pixels one view pixel may occupy.
    /// \param video_mode_width width of the target the view is scaled into.
@@ -121,6 +130,10 @@ struct GameConfiguration
 #endif
 
 private:
+   /// \brief gathers the current values of every persisted setting.
+   /// \return json object holding a GameConfiguration object.
+   nlohmann::json collectSettings() const;
+
    /// \brief serializes the current settings into formatted json text.
    /// \return json string containing the GameConfiguration object.
    std::string serialize();
@@ -131,6 +144,10 @@ private:
 
    /// \brief constructs a configuration object populated with default values.
    GameConfiguration() = default;
+
+   //!< the player's values of the settings overridden for this run, keyed like game.json. these are
+   //!< what serialize() writes for those settings
+   nlohmann::json _player_values_under_session_overrides = nlohmann::json::object();
 
    static bool __initialized;
    static GameConfiguration __defaults;
