@@ -29,6 +29,7 @@ struct GameConfiguration
    float _view_scale_height = 1.0f;
    float _brightness = 0.5f;
    bool _vsync_enabled = true;
+   bool _splash_screen_enabled = true;  //!< false skips the start-up splash screen, e.g. while working on levels
    bool _rumble_enabled = true;
 
    //!< sizes the level's render targets by group, see RenderTargetProfile. "full" keeps every

@@ -35,6 +35,7 @@ std::string GameConfiguration::serialize()
           {"fullscreen", _fullscreen},
           {"brightness", _brightness},
           {"vsync", _vsync_enabled},
+          {"splash_screen", _splash_screen_enabled},
           {"preserve_pixel_precision", _preserve_pixel_precision},
           {"preserve_aspect_ratio", _preserve_aspect_ratio},
           {"render_target_profile", _render_target_profile},
@@ -99,6 +100,12 @@ void GameConfiguration::deserialize(const std::string& data)
       if (const auto pixel_precision_it = gc.find("preserve_pixel_precision"); pixel_precision_it != gc.end())
       {
          _preserve_pixel_precision = pixel_precision_it->get<bool>();
+      }
+
+      // optional, so settings files written before the key existed keep showing the splash screen
+      if (const auto splash_screen_it = gc.find("splash_screen"); splash_screen_it != gc.end())
+      {
+         _splash_screen_enabled = splash_screen_it->get<bool>();
       }
 
       if (const auto aspect_ratio_it = gc.find("preserve_aspect_ratio"); aspect_ratio_it != gc.end())
