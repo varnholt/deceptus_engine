@@ -4,8 +4,8 @@ In game checks for the head torch helmet: drive the game through the player's an
 and capture where the helmet and beam actually land.
 
 The eye position data the helmet is placed from, `data/sprites/eye_positions.json`, is generated
-and reviewed frame by frame in the workbench (`tools/workbench`, tab "eye positions", or
-`workbench eye_positions --write` from the game directory). That tab also shows the helmet on
+and reviewed frame by frame in Deceptus Workbench (`tools/workbench`, page **Eye Positions**,
+or `workbench eye_positions --write` from the game directory). That page also shows the helmet on
 every frame, which is what the offline contact sheets of this folder used to do.
 
 ## drive_helmet_check.py
