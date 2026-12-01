@@ -147,7 +147,7 @@ uv run --with pywin32 --with pillow python lab/switch_smoke/drive_ryujinx.py
 
 Drives the whole path — main menu, file select, load the catacombs save, walk, jump — and
 captures each step into `lab/switch_smoke/out/`. This is the counterpart to
-`lab/map_render/drive_desktop.py` and is the quickest way to confirm a change did not break
+`lab/desktop_driver/drive_desktop.py` and is the quickest way to confirm a change did not break
 anything downstream of the menu.
 
 Two details it depends on, both learned the hard way: it sends real `keybd_event` presses
@@ -231,21 +231,17 @@ answered in one run — it has only ever been answered under emulation, where th
 
 ## Diagnostic builds
 
-Two tiny projects build in seconds and run in seconds, against a ~117 MB engine build. When a
-question can be phrased as "does this work on this driver at all", they are much faster than
-instrumenting the engine — the context-sharing bug that blocked this port for a long time was
-isolated by the second one in a single run.
+A tiny project builds in seconds and runs in seconds, against a ~117 MB engine build. When a
+question can be phrased as "does this work on this driver at all", it is much faster than
+instrumenting the engine.
 
 ```bat
-build_switch.bat lab/switch_smoke     build_switch
-build_switch.bat lab/switch_fbo_probe build_switch_fbo_probe
+build_switch.bat lab/switch_smoke build_switch
 ```
 
-- **`lab/switch_smoke`** — EGL bring-up, a core-profile GL context, a clear colour and a
-  shader compile. Proves the toolchain and driver are sound.
-- **`lab/switch_fbo_probe`** — dumps the GL driver strings, then walks a matrix of framebuffer
-  configurations printing `glCheckFramebufferStatus` for each, including the cross-context
-  case.
+**`lab/switch_smoke`** does the EGL bring-up, creates a core-profile GL context, clears the
+screen and compiles a shader. It proves the toolchain and driver are sound, and is the place to
+add a probe for the next driver question.
 
 
 ## Working on the port itself

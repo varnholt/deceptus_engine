@@ -68,7 +68,6 @@ Player cycles that get no entry, and why that is correct:
 | `player_jump_dust*`, `player_wallslide_dust`, `player_water_splash` | effects, never the player cycle |
 | `player_bend_down_attack_sword_2_r`, `player_standing_attack_sword_3_r` | no art in that region of the sheet |
 
-`lab/headtorch_helmet_offset` drives the running game to check the helmet in place.
 
 ## Translations
 
