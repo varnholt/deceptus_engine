@@ -29,6 +29,7 @@
 #include "framework/tools/gamepaths.h"
 #include "framework/tools/localization.h"
 #include "framework/tools/logthread.h"
+#include "game/config/launchconfiguration.h"
 #include "game/config/localizationloader.h"
 #include "game/constants.h"
 #include "game/debug/logui.h"
@@ -223,6 +224,13 @@ int main(int /*argc*/, char** /*argv*/)
    }
 #endif
 
+   // the overrides go in before anything reads the configuration, the language included
+   const auto launch_configuration = LaunchConfiguration::readFromEnvironment();
+   if (launch_configuration.has_value())
+   {
+      launch_configuration->applyGameConfigurationOverrides();
+   }
+
    LocalizationLoader::loadFromConfig();
    debugAuthors();
 
@@ -234,6 +242,13 @@ int main(int /*argc*/, char** /*argv*/)
    Test test;
    Game game;
    game.initialize();
+
+   if (launch_configuration.has_value() && launch_configuration->_level_start.has_value())
+   {
+      const auto& level_start = launch_configuration->_level_start.value();
+      game.startLevel(level_start._level_identifier, level_start._checkpoint_index);
+   }
+
    Preloader::preload();
    const auto result = game.loop();
 

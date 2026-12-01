@@ -208,6 +208,8 @@ set(GAME_FILES
     src/game/config/localizationloader.h
     src/game/config/inputconfiguration.cpp
     src/game/config/inputconfiguration.h
+    src/game/config/launchconfiguration.cpp
+    src/game/config/launchconfiguration.h
     src/game/config/tweaks.cpp
     src/game/config/tweaks.h
     src/game/constants.h
