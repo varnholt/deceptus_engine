@@ -4,7 +4,7 @@ IF NOT EXIST ..\build\tools mkdir ..\build\tools
 
 xcopy /E /Y data ..\build\data
 xcopy /E /Y tools ..\build\tools
-xcopy /E /Y tools\level_selector\level_selector.exe ..\build
+xcopy /Y tools\workbench\workbench.exe ..\build
 xcopy /Y build_rel\install\bin\*.dll ..\build
 xcopy /Y build_rel\deceptus.exe ..\build
 

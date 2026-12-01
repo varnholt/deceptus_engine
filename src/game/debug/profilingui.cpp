@@ -529,8 +529,7 @@ void ProfilingUi::draw()
    // tile pixels submitted against the view area. this is an upper bound rather than a measurement:
    // it sums the colour and the normal target, and the animated tiles are gathered around the
    // player block rather than the view, so both inflate it. use it to watch a change move the
-   // number, not as an absolute - lab/tile_opacity/analyze_opacity.py computes the real figure
-   // offline from the tilesets
+   // number, not as an absolute; the real figure needs an offline pass over the tilesets
    const auto view_area = GameConfiguration::getInstance()._view_width * GameConfiguration::getInstance()._view_height;
    const auto pixel_summary = summarizeSamples(_tilemap_pixels_submitted.data(), _samples_written);
    const auto ambient_occlusion_pixel_summary = summarizeSamples(_ambient_occlusion_pixels_submitted.data(), _samples_written);

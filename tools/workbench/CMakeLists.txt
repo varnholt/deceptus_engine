@@ -1,0 +1,187 @@
+cmake_minimum_required(VERSION 3.24)
+
+# the workbench is a project of its own: artists run the prebuilt executable next to these
+# sources, so everything is linked statically and the whole workbench ships as a single file
+project(workbench LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+include(FetchContent)
+
+set(SFML_BUILD_SHARED_LIBS
+    OFF
+    CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS
+    OFF
+    CACHE BOOL "" FORCE)
+set(SFML_USE_STATIC_STD_LIBS
+    ON
+    CACHE BOOL "" FORCE)
+set(SFML_BUILD_AUDIO
+    OFF
+    CACHE BOOL "" FORCE)
+set(SFML_BUILD_NETWORK
+    OFF
+    CACHE BOOL "" FORCE)
+
+# the same release the engine's desktop build pins
+FetchContent_Declare(
+    SFML
+    GIT_REPOSITORY https://github.com/SFML/SFML.git
+    GIT_TAG 3.0.2)
+FetchContent_MakeAvailable(SFML)
+
+# flow fields are lua scripts; the same lua release and build wrapper as the engine
+FetchContent_Declare(
+    LUA
+    GIT_REPOSITORY https://github.com/lua/lua.git
+    GIT_TAG v5.4.7)
+FetchContent_MakeAvailable(LUA)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/lua ${CMAKE_BINARY_DIR}/lua)
+
+find_package(OpenGL REQUIRED)
+
+# holds imgui, tinyxml2 and json/json.hpp, the libraries the engine reads its data files with
+set(THIRDPARTY_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty)
+set(IMGUI_DIRECTORY ${THIRDPARTY_DIRECTORY}/imgui)
+
+add_executable(
+    workbench
+    ${IMGUI_DIRECTORY}/imgui.cpp
+    ${IMGUI_DIRECTORY}/imgui_draw.cpp
+    ${IMGUI_DIRECTORY}/imgui_tables.cpp
+    ${IMGUI_DIRECTORY}/imgui_widgets.cpp
+    ${IMGUI_DIRECTORY}/imgui-SFML.cpp
+    ${THIRDPARTY_DIRECTORY}/tinyxml2/tinyxml2.cpp
+    core/appearance.cpp
+    core/appearance.h
+    core/commandline.cpp
+    core/commandline.h
+    core/directorysearch.cpp
+    core/directorysearch.h
+    core/imagefilename.cpp
+    core/icons.h
+    core/imagefilename.h
+    core/numberparsing.h
+    core/filepicker.cpp
+    core/filepicker.h
+    core/previewtexture.cpp
+    core/previewtexture.h
+    core/sidebarlayout.cpp
+    core/sidebarlayout.h
+    core/textinput.cpp
+    core/textinput.h
+    core/theme.cpp
+    core/theme.h
+    core/toolwindow.cpp
+    core/toolwindow.h
+    core/utf8.cpp
+    core/utf8.h
+    core/widgets.cpp
+    core/widgets.h
+    core/workbenchplugin.cpp
+    core/workbenchplugin.h
+    plugins/ambient_occlusion/ambientocclusion.cpp
+    plugins/ambient_occlusion/ambientocclusion.h
+    plugins/ambient_occlusion/ambientocclusionpanel.cpp
+    plugins/ambient_occlusion/ambientocclusionpanel.h
+    plugins/ambient_occlusion/ambientocclusionplugin.cpp
+    plugins/ambient_occlusion/ambientocclusionplugin.h
+    plugins/animation_editor/animationeditorpanel.cpp
+    plugins/animation_editor/animationeditorpanel.h
+    plugins/animation_editor/animationeditorplugin.cpp
+    plugins/animation_editor/animationeditorplugin.h
+    plugins/animation_editor/animationfile.cpp
+    plugins/animation_editor/animationfile.h
+    plugins/animation_editor/animationplayback.cpp
+    plugins/animation_editor/animationplayback.h
+    plugins/cutscene_editor/actiontype.cpp
+    plugins/cutscene_editor/actiontype.h
+    plugins/cutscene_editor/cutscenedocument.cpp
+    plugins/cutscene_editor/cutscenedocument.h
+    plugins/cutscene_editor/cutsceneeditorpanel.cpp
+    plugins/cutscene_editor/cutsceneeditorpanel.h
+    plugins/cutscene_editor/cutsceneeditorplugin.cpp
+    plugins/cutscene_editor/cutsceneeditorplugin.h
+    plugins/cutscene_editor/cutsceneentry.h
+    plugins/cutscene_editor/triggertype.h
+    plugins/eye_positions/eyepositiondetection.cpp
+    plugins/eye_positions/eyepositiondetection.h
+    plugins/eye_positions/eyepositionspanel.cpp
+    plugins/eye_positions/eyepositionspanel.h
+    plugins/eye_positions/eyepositionsplugin.cpp
+    plugins/eye_positions/eyepositionsplugin.h
+    plugins/flow_field/flowfield.cpp
+    plugins/flow_field/flowfield.h
+    plugins/flow_field/flowfieldplugin.cpp
+    plugins/flow_field/flowfieldplugin.h
+    plugins/level_selector/levelselection.cpp
+    plugins/level_selector/levelselection.h
+    plugins/level_selector/levelselectorplugin.cpp
+    plugins/level_selector/levelselectorplugin.h
+    plugins/normal_map/normalmapgenerator.cpp
+    plugins/normal_map/normalmapgenerator.h
+    plugins/normal_map/normalmappanel.cpp
+    plugins/normal_map/normalmappanel.h
+    plugins/normal_map/normalmapplugin.cpp
+    plugins/normal_map/normalmapplugin.h
+    plugins/level_patcher/fuzzypatch.cpp
+    plugins/level_patcher/fuzzypatch.h
+    plugins/level_patcher/levelpatcherplugin.cpp
+    plugins/level_patcher/levelpatcherplugin.h
+    plugins/level_patcher/patchfile.cpp
+    plugins/level_patcher/patchfile.h
+    plugins/plugins.cpp
+    plugins/plugins.h
+    plugins/rasterize_layer/layerrasterizer.cpp
+    plugins/rasterize_layer/layerrasterizer.h
+    plugins/rasterize_layer/rasterizelayerpanel.cpp
+    plugins/rasterize_layer/rasterizelayerpanel.h
+    plugins/rasterize_layer/rasterizelayerplugin.cpp
+    plugins/rasterize_layer/rasterizelayerplugin.h
+    plugins/rasterize_layer/tilemapfile.cpp
+    plugins/rasterize_layer/tilemapfile.h
+    plugins/texture_packer/texturepacker.cpp
+    plugins/texture_packer/texturepacker.h
+    plugins/texture_packer/texturepackerpanel.cpp
+    plugins/texture_packer/texturepackerpanel.h
+    plugins/texture_packer/texturepackerplugin.cpp
+    plugins/texture_packer/texturepackerplugin.h
+    plugins/translations/localefile.cpp
+    plugins/translations/localefile.h
+    plugins/translations/orderedjson.h
+    plugins/translations/sourceextraction.cpp
+    plugins/translations/sourceextraction.h
+    plugins/translations/translationchecks.cpp
+    plugins/translations/translationchecks.h
+    plugins/translations/translationsplugin.cpp
+    plugins/translations/translationsplugin.h
+    main.cpp)
+
+target_include_directories(
+    workbench
+    PRIVATE ${IMGUI_DIRECTORY}
+            ${THIRDPARTY_DIRECTORY}
+            ${THIRDPARTY_DIRECTORY}/lua
+            ${THIRDPARTY_DIRECTORY}/tinyxml2
+            core
+            plugins
+            plugins/ambient_occlusion
+            plugins/animation_editor
+            plugins/cutscene_editor
+            plugins/eye_positions
+            plugins/flow_field
+            plugins/level_patcher
+            plugins/level_selector
+            plugins/normal_map
+            plugins/rasterize_layer
+            plugins/texture_packer
+            plugins/translations)
+target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL lua)
+
+# the appearance follows the windows colour setting and themes the native title bar
+if(WIN32)
+    target_link_libraries(workbench PRIVATE advapi32 dwmapi)
+endif()
