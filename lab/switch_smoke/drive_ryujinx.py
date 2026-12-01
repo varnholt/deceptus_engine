@@ -3,7 +3,7 @@ the window at each step.
 
 run_ryujinx.ps1 only launches and screenshots once, which is enough to see whether the game
 starts but not whether it is playable. This drives it the way the desktop harness in
-lab/map_render/drive_desktop.py drives the desktop build, and the capture and focus code is
+lab/desktop_driver/drive_desktop.py drives the desktop build, and the capture and focus code is
 lifted from there for the same reasons: real keyboard events rather than posted messages,
 because the emulator reads key state rather than window messages, and PrintWindow with
 PW_RENDERFULLCONTENT, because the emulator's surface is hardware accelerated and a plain

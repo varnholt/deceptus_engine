@@ -23,10 +23,26 @@ using json = nlohmann::json;
 bool GameConfiguration::__initialized = false;
 GameConfiguration GameConfiguration::__defaults;
 
-std::string GameConfiguration::serialize()
+namespace
 {
-   json config = {
-      {"GameConfiguration",
+constexpr auto configuration_section = "GameConfiguration";
+
+// copies one setting when the json carries it and leaves the current value alone otherwise, which is
+// what lets a file that only names a few settings be laid over the ones already loaded
+template <typename ValueType>
+void readIfPresent(const json& section, const char* key, ValueType& value)
+{
+   if (const auto value_it = section.find(key); value_it != section.end())
+   {
+      value = value_it->get<ValueType>();
+   }
+}
+}  // namespace
+
+json GameConfiguration::collectSettings() const
+{
+   return {
+      {configuration_section,
        {
           {"windowed_width", _windowed_width},
           {"windowed_height", _windowed_height},
@@ -49,6 +65,18 @@ std::string GameConfiguration::serialize()
           {"language", _language},
        }}
    };
+}
+
+std::string GameConfiguration::serialize()
+{
+   auto config = collectSettings();
+
+   // settings overridden for this run only go to disk with the player's own values, so a tool that
+   // starts the game with a different window never changes what the player starts with next time
+   for (const auto& [key, player_value] : _player_values_under_session_overrides.items())
+   {
+      config[configuration_section][key] = player_value;
+   }
 
    std::stringstream sstream;
    sstream << std::setw(4) << config << "\n\n";
@@ -61,13 +89,23 @@ void GameConfiguration::deserialize(const std::string& data)
    {
       const json config = json::parse(data);
 
-      _windowed_width = config["GameConfiguration"]["windowed_width"].get<int32_t>();
-      _windowed_height = config["GameConfiguration"]["windowed_height"].get<int32_t>();
-      _view_width = config["GameConfiguration"]["view_width"].get<int32_t>();
-      _view_height = config["GameConfiguration"]["view_height"].get<int32_t>();
-      _fullscreen = config["GameConfiguration"]["fullscreen"].get<bool>();
-      _brightness = config["GameConfiguration"]["brightness"].get<float>();
-      _vsync_enabled = config["GameConfiguration"]["vsync"].get<bool>();
+      const auto section_it = config.find(configuration_section);
+      if (section_it == config.end())
+      {
+         return;
+      }
+
+      // every read goes through find() rather than operator[]: the whole block is one try, so a key an
+      // older settings file does not carry would throw and take every read after it down with it. it
+      // also lets a session override name only the settings it changes
+      const auto& section = *section_it;
+      readIfPresent(section, "windowed_width", _windowed_width);
+      readIfPresent(section, "windowed_height", _windowed_height);
+      readIfPresent(section, "view_width", _view_width);
+      readIfPresent(section, "view_height", _view_height);
+      readIfPresent(section, "fullscreen", _fullscreen);
+      readIfPresent(section, "brightness", _brightness);
+      readIfPresent(section, "vsync", _vsync_enabled);
 
       _windowed_width = std::max(_windowed_width, 640);
       _windowed_height = std::max(_windowed_height, 360);
@@ -75,36 +113,17 @@ void GameConfiguration::deserialize(const std::string& data)
       _view_scale_width = static_cast<float>(_view_width) / static_cast<float>(_video_mode_width);
       _view_scale_height = static_cast<float>(_view_height) / static_cast<float>(_video_mode_height);
 
-      _audio_volume_master = config["GameConfiguration"]["audio_volume_master"].get<int32_t>();
-      _audio_volume_sfx = config["GameConfiguration"]["audio_volume_sfx"].get<int32_t>();
-      _audio_volume_music = config["GameConfiguration"]["audio_volume_music"].get<int32_t>();
+      readIfPresent(section, "audio_volume_master", _audio_volume_master);
+      readIfPresent(section, "audio_volume_sfx", _audio_volume_sfx);
+      readIfPresent(section, "audio_volume_music", _audio_volume_music);
 
-      _text_speed = config["GameConfiguration"]["text_speed"].get<int32_t>();
-      _rumble_enabled = config["GameConfiguration"]["rumble"].get<bool>();
-      _pause_mode = static_cast<PauseMode>(config["GameConfiguration"]["pause_mode"].get<int32_t>());
-
-      const auto& gc = config["GameConfiguration"];
-      if (const auto language_it = gc.find("language"); language_it != gc.end())
-      {
-         _language = language_it->get<std::string>();
-      }
-
-      // read through find() rather than operator[]: the whole block is one try, so a key an older
-      // settings file does not carry would throw and take every read after it down with it
-      if (const auto profile_it = gc.find("render_target_profile"); profile_it != gc.end())
-      {
-         _render_target_profile = profile_it->get<std::string>();
-      }
-
-      if (const auto pixel_precision_it = gc.find("preserve_pixel_precision"); pixel_precision_it != gc.end())
-      {
-         _preserve_pixel_precision = pixel_precision_it->get<bool>();
-      }
-
-      if (const auto aspect_ratio_it = gc.find("preserve_aspect_ratio"); aspect_ratio_it != gc.end())
-      {
-         _preserve_aspect_ratio = aspect_ratio_it->get<bool>();
-      }
+      readIfPresent(section, "text_speed", _text_speed);
+      readIfPresent(section, "rumble", _rumble_enabled);
+      readIfPresent(section, "pause_mode", _pause_mode);
+      readIfPresent(section, "language", _language);
+      readIfPresent(section, "render_target_profile", _render_target_profile);
+      readIfPresent(section, "preserve_pixel_precision", _preserve_pixel_precision);
+      readIfPresent(section, "preserve_aspect_ratio", _preserve_aspect_ratio);
    }
    catch (const std::exception& e)
    {
@@ -126,6 +145,36 @@ void GameConfiguration::deserializeFromFile(const std::string& filename)
    }
 
    ifs.close();
+
+   deserialize(data);
+}
+
+void GameConfiguration::applySessionOverrides(const std::string& data)
+{
+   const auto overrides = json::parse(data, nullptr, false);
+   if (overrides.is_discarded())
+   {
+      Log::Error() << "session overrides are not valid json";
+      return;
+   }
+
+   const auto override_section_it = overrides.find(configuration_section);
+   if ((override_section_it == overrides.end()) || !override_section_it->is_object())
+   {
+      return;
+   }
+
+   // remember the player's value of every setting about to be overridden, unless an earlier override
+   // already did: by then the current value is no longer the player's
+   const auto player_settings = collectSettings()[configuration_section];
+   for (const auto& [key, override_value] : override_section_it->items())
+   {
+      const auto player_value_it = player_settings.find(key);
+      if ((player_value_it != player_settings.end()) && (_player_values_under_session_overrides.count(key) == 0))
+      {
+         _player_values_under_session_overrides[key] = *player_value_it;
+      }
+   }
 
    deserialize(data);
 }

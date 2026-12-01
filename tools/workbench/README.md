@@ -1,0 +1,200 @@
+# Deceptus Workbench
+
+The engine's asset tools in one program. Every tool is a plugin with a page in the workbench
+window, and most also run without a window so batch files can use them.
+
+| Category | Plugin | Command | What it does |
+|-|-|-|-|
+| Level Art | Rasterize Layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
+| | Ambient Occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
+| | Texture Packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
+| | Normal Maps | `generate_normals` | Writes `<atlas>_normals.png` for tile atlases; every filter stays inside its tile, so detail never bleeds into tiles that are not neighbours in the level |
+| Effects | Flow Field | `flowfield` | Turns a Lua script, `flow(x, y)` returning a direction, into the flow field textures that steer the dust particles; gradient, swirl and spiral are presets to start from, the spiral is `data/effects/flowfield_vortex.png` |
+| Sprites and Scenes | Animation Editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations |
+| | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
+| | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
+| Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
+| | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
+| | Play | | Starts the game in a chosen level and checkpoint, in a window if wanted, and shows its log while it runs |
+| Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
+
+Plugins that work on game data find the `data` directory from wherever the workbench is started,
+the game directory, the repository or any directory below them.
+
+## Using it
+
+Start `workbench.exe` without arguments. The sidebar lists the plugins by category; the page of
+the selected one opens with its name and what it is for. Each page has its settings on the left
+and its preview or editor on the right, and marks its main action, such as **Save** or **Pack**,
+in the accent colour. Buttons that show only an icon name their action in a tooltip.
+
+The three buttons at the bottom of the sidebar switch between light, dark and the system's
+appearance. The choice is kept in `%LOCALAPPDATA%\workbench\appearance.txt`; in system mode the
+workbench follows a change of the Windows setting while it runs.
+
+## Running it
+
+```bat
+workbench.exe                                   :: opens the window
+workbench.exe rasterize_layer --show-layer level level.tmx level.png
+workbench.exe generate_ao level.png             :: writes level_ao.png
+workbench.exe packtexture --input=level_ao.png --size=64
+workbench.exe generate_normals --tile-size=24 tilesets/level-diffuse.png
+workbench.exe flowfield --script=my_field.lua --size=256 flowfield_mine.png
+workbench.exe eye_positions --write             :: run from the game directory
+workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
+workbench.exe extract_translations              :: adds new source strings to every locale file
+workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
+workbench.exe <command> --help                  :: a plugin's arguments
+```
+
+`workbench.exe` in this directory is the prebuilt Windows executable. It is linked statically
+and needs no other files.
+
+## Eye positions
+
+Rerun it whenever the player sprite sheet or `animations.json` changes. The eye is found
+structurally rather than by an exact colour: a dark pixel two pixels tall, next to skin, with an
+identically coloured partner two or three pixels to the side. The sheet was authored in blocks
+whose palettes drifted, so the colour is matched with a tolerance. Frames without a visible eye
+(blinks) are interpolated from their neighbours, and the cycles the game builds by reversing
+another one (`player_bend_up_*`, `player_dash_stop_*`) get their source's positions reversed.
+
+Player cycles that get no entry, and why that is correct:
+
+| cycle | reason |
+|-|-|
+| `player_death*` | the head torch is switched off while the player is dead |
+| `player_jump_{init,up,midair,down}_attack_sword_legs_*` | legs only art, the head comes from the auxiliary cycle |
+| `player_jump_dust*`, `player_wallslide_dust`, `player_water_splash` | effects, never the player cycle |
+| `player_bend_down_attack_sword_2_r`, `player_standing_attack_sword_3_r` | no art in that region of the sheet |
+
+
+## Translations
+
+The game looks every text up by its English source text, so the locale files map source text to
+translation, and an empty translation shows the English text. The workflow follows Qt's tools:
+
+1. **Update from Sources** (or `workbench.exe extract_translations`) plays lupdate's part. It
+   collects the literals of `tr()`, `sftr()`, `setTitle()`, `setCaption()` and `updateRowLabel()`,
+   the `._text` of menu labels, the string tables translated entry by entry, the dialogue
+   (`00`, `01`, ...) and button hint (`text`, `text_0`, ...) properties of the TMX maps and the
+   names and descriptions of items, treasures and achievements. New strings are added to every
+   locale file with an empty translation. Strings the sources no longer contain are kept and
+   marked obsolete, since a gap in the extraction looks the same as a reworded line;
+   `--prune` drops them.
+2. The page plays Linguist's part. Pick the locale; the list shows each string's state
+   (untranslated, translated, translated with a warning, obsolete), the filter narrows it by
+   text or to untranslated strings. The selected string shows its source text, where it was
+   found and the translation to edit. **Next Untranslated** (Ctrl+Enter) moves on like
+   Linguist's "done and next", Ctrl+Up and Ctrl+Down step through the list.
+3. Each translation is checked like Linguist does: placeholders (`{}`, `%s`, `%d`, `%1`), leading
+   and trailing white space, the ending punctuation (a Japanese full stop matches a Latin one)
+   and the number of line breaks.
+4. **Save** (Ctrl+S) writes the file in the format the extraction writes: keys in their order,
+   two space indent, characters such as Japanese unescaped and the file's line endings kept, so
+   saving an unchanged file changes nothing. Sections such as `@font` and `@line_break` are
+   kept as they are.
+
+Segoe UI has no Japanese characters, so the workbench adds the ones the locale files use from
+Yu Gothic, Meiryo or MS Gothic, whichever Windows has.
+
+## Level patches
+
+The level patcher hands TMX edits made on one branch to someone on another branch without a
+full merge. Create the patch on the branch with the changes:
+
+```bat
+git diff master -- data/level-catacombs/ > data/level-catacombs/add_chest_room_props.diff
+```
+
+Without git, `diff -u original/catacombs.tmx modified/catacombs.tmx` or WinMerge's
+**Tools > Generate Patch** produce the same format.
+
+To apply it, copy the patch into `data/level-catacombs/`, pick it on the **Level Patcher** page
+(the refresh button next to the list re-reads the directory) and press **Apply Patch**. The log reports each hunk as
+`applied`, `already applied` or `FAILED`.
+
+- The line numbers in `@@` headers are ignored: each hunk is searched by its context and removed
+  lines anywhere in the file. A hunk whose result is already there counts as already applied.
+- Only the file name of a patched path is used; every file is looked up in the level directory.
+- A file is written only when none of its hunks failed and at least one applied. The previous
+  version is kept as `<file>.bak`; line endings and the final newline stay as they were.
+- When no hunk of the whole patch failed, the patch moves to `applied_patches/` so it is not
+  offered again. Files of a multi-file patch are handled one by one, so a failure in one file
+  does not undo another file that was patched.
+- Tile data repeats a lot. A hunk whose context lines are not unique in the file is applied at
+  the first match, which may not be the place it was made for; check the result in Tiled.
+
+## Play
+
+The **Play** page starts the game the workbench belongs to: `deceptus.exe` in the game directory,
+the one holding `data`. If it is not there, pick another executable under **Other Executable**.
+
+- **Level** lists `data/config/levels.json`; **Main menu** starts the game as usual. A level can
+  start at a checkpoint.
+- **Windowed** and **Window size** override the player's window settings.
+- **Play** writes the choices as a launch configuration (`doc/launch_configuration.md`) to
+  `%TEMP%\workbench_launch_configuration.json` and starts the game with
+  `GAME_LAUNCH_CONFIGURATION` pointing at it. The variable is set for the game process only, and
+  the game never saves these choices into the player's settings. **Stop** ends the game at once.
+- The log shows what the game writes to its output and error streams while it runs. Warnings and
+  errors are coloured, the filter shows only lines containing its text, and when the game ends
+  the status line says how: normally, with an exit code, stopped, or crashed with the exception
+  code.
+
+Closing the workbench leaves a running game running. Starting programs is only supported on
+Windows.
+
+## Building it
+
+The workbench is a CMake project of its own; it fetches SFML and uses the engine's copies of
+imgui, tinyxml2 and nlohmann json from `thirdparty/`. Windows CI builds it with every pull
+request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
+Studio always does.
+
+```bat
+cmake -S tools/workbench -B build_workbench -A x64
+cmake --build build_workbench --config Release
+copy build_workbench\Release\workbench.exe tools\workbench\
+```
+
+## Adding a plugin
+
+1. Create a directory under `plugins/` with a class deriving from `WorkbenchPlugin`
+   (`core/workbenchplugin.h`):
+   - `commandName()`: the command line name, e.g. `generate_ao`
+   - `title()`: the name in the sidebar and above the page, in title case
+   - `category()`: the sidebar group, one of the existing ones unless a new group is needed
+   - `description()`: one sentence under the title saying what the plugin is for
+   - `icon()`: an icon from `core/icons.h`; a new icon is a code point of Segoe Fluent Icons
+     added there and to `all_icons`
+   - `drawUi()`: draws the page, inside the area below the title
+2. Override `runCommandLine()` and `printUsage()` if the tool should also run without a window.
+3. Add it to `createPlugins()` in `plugins/plugins.cpp`, next to the plugins of its category,
+   and its sources to `CMakeLists.txt`.
+
+Shared building blocks live in `core/`; use them instead of writing a plugin's own, so every
+page looks and behaves alike:
+
+- `widgets`: buttons with icons (`iconButton`, `ButtonRole::Primary` for the page's main
+  action), icon-only buttons with tooltips, the empty state of a page and status messages
+- `icons`: the icon set, all of it baked into the font, so text can carry icons via `iconText()`
+- `theme`: colours, fonts and spacing of the light and dark palette; take colours from the
+  imgui style or `successTextColour()` and friends rather than hard coding them, so both
+  palettes stay readable; `requestGlyphs()` adds characters beyond Latin, such as Japanese,
+  to the font atlas
+- `sidebarlayout`: the settings column plus main view most pages use
+- `filepicker`: browse and pick or name a file, since imgui has no file dialog
+- `childprocess`: start a program with extra environment variables and read its output line by
+  line on a background thread (Windows only)
+- `textinput`: an imgui text field bound to a `std::string`
+- `previewtexture`: shows images larger than the GPU accepts
+- `directorysearch`: finds the game's `data` directory from wherever the workbench was started
+- `commandline` and `numberparsing`: reading a plugin's arguments
+- `utf8`: decoding utf-8 text character by character
+- `appearance`: the light, dark and system setting, and the native title bar
+- `workbenchplugin`: the plugin interface and the shared exit codes
+
+Labels follow one convention: title case for plugin names, buttons, menus and section headings,
+sentence case for field labels and messages.

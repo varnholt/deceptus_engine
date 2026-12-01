@@ -53,6 +53,14 @@ public:
    /// \brief initializes window, subsystems, player, menus, and callbacks.
    void initialize();
 
+   /// \brief leaves the main menu and starts a level, the way continuing a save slot does.
+   /// \details the level is resolved like the console's "level load" does it. a checkpoint is stored in
+   ///          the current save slot for that level, so the level spawns the player there just as it
+   ///          does after a restart from that checkpoint. an unknown level keeps the main menu up.
+   /// \param level_identifier index into levels.json, or part of a level description filename.
+   /// \param checkpoint_index checkpoint to spawn at, the level's own start when empty.
+   void startLevel(const std::string& level_identifier, const std::optional<int32_t>& checkpoint_index);
+
    /// \brief runs the main loop until the window is closed.
    /// \return process exit code.
    int32_t loop();

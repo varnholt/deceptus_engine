@@ -1,7 +1,6 @@
 {
   "entries": [
     "deceptus.exe",
-    "SDL2.dll",
     "SDL3.dll",
 
     "data/level-catacombs/tilesets",

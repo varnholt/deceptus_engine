@@ -1056,6 +1056,29 @@ void Game::updateWindowTitle()
    _fps = 0;
 }
 
+void Game::startLevel(const std::string& level_identifier, const std::optional<int32_t>& checkpoint_index)
+{
+   const auto level_index = Levels::findLevelIndex(level_identifier);
+   if (!level_index.has_value())
+   {
+      Log::Error() << "no level matching '" << level_identifier << "' in data/config/levels.json";
+      return;
+   }
+
+   auto& save_state = SaveState::getCurrent();
+   save_state._level_index = level_index.value();
+
+   if (checkpoint_index.has_value())
+   {
+      save_state.setCheckpoint(Levels::readLevelItem(level_index.value())._level_name, checkpoint_index.value());
+   }
+
+   // from here on this is what selecting a filled slot in the file select menu does
+   Menu::getInstance()->hide();
+   GameState::getInstance().enqueueResume();
+   save_state._load_level_requested = true;
+}
+
 void Game::goToLastCheckpoint()
 {
    SaveState::deserializeFromFile();

@@ -31,31 +31,31 @@ Written by: `GameConfiguration::serializeToFile` (same file), called from `src/g
 
 All keys sit inside one `GameConfiguration` object.
 
-The first thirteen keys are read with `operator[]` on a const json object, inside one `try` block.
-A missing key in that group is not a supported fallback: the const `operator[]` asserts in debug builds
-and is undefined in release builds. A value of the wrong type throws; the exception is logged and every
-key after it in the read order keeps its previous value (the default, or the desktop size for the
-windowed size). The last four keys are optional and fall back silently.
+Every key is optional and read only when present, inside one `try` block, so a missing key keeps its
+previous value (the default, or the desktop size for the windowed size) and a file naming only some
+keys is laid over the loaded settings. A value of the wrong type throws; the exception is logged and
+every key after it in the read order keeps its previous value. A launch configuration can override
+any of these keys for one run without saving them; see [Launch Configuration](../launch_configuration.md).
 
 | Key | Type | Default | Unit / range | Effect |
 |---|---|---|---|---|
-| `windowed_width` | int | desktop width | pixels, clamped to at least 640 | Window width when not fullscreen. Required. |
-| `windowed_height` | int | desktop height | pixels, clamped to at least 360 | Window height when not fullscreen. Required. |
-| `view_width` | int | 640 | pixels | Width of the game's logical view (world pixels on screen); used by the camera, effects and render targets. Required. |
+| `windowed_width` | int | desktop width | pixels, clamped to at least 640 | Window width when not fullscreen. |
+| `windowed_height` | int | desktop height | pixels, clamped to at least 360 | Window height when not fullscreen. |
+| `view_width` | int | 640 | pixels | Width of the game's logical view (world pixels on screen); used by the camera, effects and render targets. |
 | `view_height` | int | 360 | pixels | Height of the logical view. Required. Keep the same aspect ratio as the window. |
-| `fullscreen` | bool | false (first run: see above) | | Start fullscreen at the desktop resolution. Required. |
-| `brightness` | float | 0.5 | 0.0 to 1.0 (menu steps 0.01) | Gamma correction: gamma = 2.2 - (brightness - 0.5). Required. |
-| `vsync` | bool | true | | Vertical sync. Required. |
-| `audio_volume_master` | int | 100 (first run: see above) | percent, 0 to 100 | Multiplies the music and sound effect volumes. Required. |
-| `audio_volume_sfx` | int | 100 | percent, 0 to 100 | Sound effect volume. Required. |
-| `audio_volume_music` | int | 100 | percent, 0 to 100 | Music volume. Required. |
-| `text_speed` | int | 2 | index 0 to 4 | Message box text speed factor 0.5, 0.75, 1.0, 1.5, 2.0. Not range-checked when read; values outside 0 to 4 index past the table. Required. |
-| `rumble` | bool | true | | Controller rumble for player feedback. Required. |
-| `pause_mode` | int | 0 | 0 = automatic, 1 = manual | 0 pauses the game when the window loses focus, 1 does not. Required. |
-| `language` | string | `"en"` | locale id, e.g. `"en"`, `"it"`, `"ja"` | Language loaded at startup. Optional. |
-| `render_target_profile` | string | `"full"` (`"reduced"` on the Switch) | `"full"` or `"reduced"` | `"reduced"` renders the lighting, normal and atmosphere passes at half size. Any other value means `"full"`. Optional. |
-| `preserve_pixel_precision` | bool | false | | Scale the view onto the window by a whole number only, with bars around it. Optional. |
-| `preserve_aspect_ratio` | bool | false | | Scale both axes by the same factor instead of stretching, with bars on one axis. Optional. |
+| `fullscreen` | bool | false (first run: see above) | | Start fullscreen at the desktop resolution. |
+| `brightness` | float | 0.5 | 0.0 to 1.0 (menu steps 0.01) | Gamma correction: gamma = 2.2 - (brightness - 0.5). |
+| `vsync` | bool | true | | Vertical sync. |
+| `audio_volume_master` | int | 100 (first run: see above) | percent, 0 to 100 | Multiplies the music and sound effect volumes. |
+| `audio_volume_sfx` | int | 100 | percent, 0 to 100 | Sound effect volume. |
+| `audio_volume_music` | int | 100 | percent, 0 to 100 | Music volume. |
+| `text_speed` | int | 2 | index 0 to 4 | Message box text speed factor 0.5, 0.75, 1.0, 1.5, 2.0. Not range-checked when read; values outside 0 to 4 index past the table. |
+| `rumble` | bool | true | | Controller rumble for player feedback. |
+| `pause_mode` | int | 0 | 0 = automatic, 1 = manual | 0 pauses the game when the window loses focus, 1 does not. |
+| `language` | string | `"en"` | locale id, e.g. `"en"`, `"it"`, `"ja"` | Language loaded at startup. |
+| `render_target_profile` | string | `"full"` (`"reduced"` on the Switch) | `"full"` or `"reduced"` | `"reduced"` renders the lighting, normal and atmosphere passes at half size. Any other value means `"full"`. |
+| `preserve_pixel_precision` | bool | false | | Scale the view onto the window by a whole number only, with bars around it. |
+| `preserve_aspect_ratio` | bool | false | | Scale both axes by the same factor instead of stretching, with bars on one axis. |
 
 ## Shipped values
 
