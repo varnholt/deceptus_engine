@@ -15,9 +15,7 @@ lighting, shaders and controller input all work; on a real console it runs too, 
 is launched in title takeover mode** — see [Run it on hardware](#run-it-on-hardware), because
 launching it the usual way fails in a thoroughly misleading way. **Audio is silent.**
 
-The design decisions, the platform traps behind them and the running task list live in
-[`switch_port_status.md`](../switch_port_status.md). This page is only about getting a build
-and running it.
+The decisions behind the port are summed up under [Platform traps](#platform-traps).
 
 
 ## Prerequisites
@@ -226,7 +224,27 @@ answered in one run — it has only ever been answered under emulation, where th
 |Audio|**Silent.** VRSFML brings its own miniaudio, and miniaudio has no Switch backend, so it resolves to its null backend. Fixing it means writing a custom miniaudio backend over libnx `audout`. Note that SDL's Switch audio backend, which does exist, is *not* the answer: VRSFML builds SDL with `SDL_AUDIO OFF` and never routes audio through it.|
 |Hardware|Runs, in title takeover mode. How well it plays there — frame rate, room transitions, long sessions — has not been measured yet.|
 |Failed asset loads|A texture that fails to load returns null and the caller dereferences it. That should be a logged error rather than a crash, but which callers need hardening is not yet known — the log now names the asset, so the next hardware run says.|
-|Debug scaffolding|Start-up traces are still compiled in. Harmless, but they are listed for removal in the status document.|
+
+
+## Platform traps
+
+The decisions behind the port, each forced by something the platform does without saying so.
+
+- **Core profile only.** switch-mesa ships EGL and GLES, no `libGL.a`, and not a single
+  fixed-function symbol. Vanilla SFML 3 renders through the fixed-function pipeline, so the
+  Switch build uses VRSFML, which needs none.
+- **No GL context sharing.** switch-mesa's EGL driver accepts a share list and silently ignores
+  it, so a texture created on one context does not exist on another and every render texture
+  comes back as an incomplete framebuffer. The Switch video backend in our SDL fork therefore hands the same
+  refcounted context to every caller, and nothing on the `DECEPTUS_VRSFML` path touches GL from
+  a second thread: `Game::loadLevel` loads synchronously because its loader relies on a shared
+  context. Threads themselves work fine — libnx has real pthreads.
+- **Shaders select on `__VERSION__`, not `GL_ES`.** VRSFML prepends `#version 430 core` on the
+  Switch and `#version 300 es` on WASM; only the latter defines `GL_ES`. The shaders pick their
+  modern branch with `#if __VERSION__ >= 300`, see the top of `src/framework/tools/sfmlshader.h`.
+- **VRSFML stack traces hang.** Its error path calls libbacktrace, which never returns inside
+  an NRO, so any logged SFML error froze the game. `SFML_ENABLE_STACK_TRACES` is forced off for
+  `NINTENDO_SWITCH` in the root `CMakeLists.txt`.
 
 
 ## Diagnostic builds

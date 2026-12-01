@@ -1002,8 +1002,8 @@ endif()
 # fetch dependencies
 if(NINTENDO_SWITCH)
     # Switch homebrew target: VRSFML again, because vanilla SFML 3 renders through the
-    # fixed-function pipeline and switch-mesa exposes core profile only. See switch_port_status.md
-    # for the full reasoning.
+    # fixed-function pipeline and switch-mesa exposes core profile only. See "Platform traps" in
+    # doc/switch_build.md.
     set(SFML_BUILD_NETWORK
         OFF
         CACHE BOOL "" FORCE)
