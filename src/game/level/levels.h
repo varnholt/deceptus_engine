@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -26,4 +28,12 @@ LevelItem readLevelItem(int32_t index);
 /// \brief returns all level entries, loading and caching levels.json on first use.
 /// \return copy of the cached level item list.
 std::vector<LevelItem> readLevelItems();
+
+/// \brief finds a level listed in levels.json by index or by name.
+/// \details an all-digit identifier is an index into the list, anything else is matched case
+///          insensitively as a substring of the level description filenames, so "graveyard" is
+///          enough to find "data/level-graveyard/level.json". the first match wins.
+/// \param level_identifier index into levels.json, or part of a level description filename.
+/// \return index of the level in levels.json, or nothing when no level matches.
+std::optional<int32_t> findLevelIndex(const std::string& level_identifier);
 };  // namespace Levels
