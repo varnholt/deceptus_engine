@@ -5,6 +5,7 @@
 #include "cutscene_editor/cutsceneeditorplugin.h"
 #include "eye_positions/eyepositionsplugin.h"
 #include "flow_field/flowfieldplugin.h"
+#include "level_patcher/levelpatcherplugin.h"
 #include "level_selector/levelselectorplugin.h"
 #include "texture_packer/texturepackerplugin.h"
 
@@ -18,5 +19,6 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
    plugins.push_back(std::make_unique<EyePositionsPlugin>());
    plugins.push_back(std::make_unique<CutsceneEditorPlugin>());
    plugins.push_back(std::make_unique<AnimationEditorPlugin>());
+   plugins.push_back(std::make_unique<LevelPatcherPlugin>());
    return plugins;
 }

@@ -12,6 +12,7 @@ window, and most also run without a window so batch files can use them.
 | animation editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations; start the workbench from the game directory |
 | cutscene editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | eye positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the tab shows every cycle frame by frame with the helmet on it |
+| level patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
 
 ## Running it
 
@@ -20,6 +21,7 @@ workbench.exe                                   :: opens the window
 workbench.exe generate_ao level.png             :: writes level_ao.png
 workbench.exe packtexture --input=level_ao.png --size=64
 workbench.exe eye_positions --write             :: run from the game directory
+workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
 
@@ -45,6 +47,33 @@ Player cycles that get no entry, and why that is correct:
 | `player_bend_down_attack_sword_2_r`, `player_standing_attack_sword_3_r` | no art in that region of the sheet |
 
 `lab/headtorch_helmet_offset` drives the running game to check the helmet in place.
+
+## Level patches
+
+The level patcher hands TMX edits made on one branch to someone on another branch without a
+full merge. Create the patch on the branch with the changes:
+
+```bat
+git diff master -- data/level-catacombs/ > data/level-catacombs/add_chest_room_props.diff
+```
+
+Without git, `diff -u original/catacombs.tmx modified/catacombs.tmx` or WinMerge's
+**Tools > Generate Patch** produce the same format.
+
+To apply it, copy the patch into `data/level-catacombs/`, pick it in the level patcher tab
+(**refresh** re-reads the directory) and press **apply patch**. The log reports each hunk as
+`applied`, `already applied` or `FAILED`.
+
+- The line numbers in `@@` headers are ignored: each hunk is searched by its context and removed
+  lines anywhere in the file. A hunk whose result is already there counts as already applied.
+- Only the file name of a patched path is used; every file is looked up in the level directory.
+- A file is written only when none of its hunks failed and at least one applied. The previous
+  version is kept as `<file>.bak`; line endings and the final newline stay as they were.
+- When no hunk of the whole patch failed, the patch moves to `applied_patches/` so it is not
+  offered again. Files of a multi-file patch are handled one by one, so a failure in one file
+  does not undo another file that was patched.
+- Tile data repeats a lot. A hunk whose context lines are not unique in the file is applied at
+  the first match, which may not be the place it was made for; check the result in Tiled.
 
 ## Building it
 

@@ -17,8 +17,6 @@ build_*/*
 .idea/*
 /doc/doxygen-html
 /data/schemas/
-/lab/patch_tool/target
-/lab/patch_tool/Cargo.lock
 **/.venv/
 **/__pycache__/
 **/.pytest_cache/

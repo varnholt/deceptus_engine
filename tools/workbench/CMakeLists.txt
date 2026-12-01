@@ -98,6 +98,12 @@ add_executable(
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
     plugins/level_selector/levelselectorplugin.h
+    plugins/level_patcher/fuzzypatch.cpp
+    plugins/level_patcher/fuzzypatch.h
+    plugins/level_patcher/levelpatcherplugin.cpp
+    plugins/level_patcher/levelpatcherplugin.h
+    plugins/level_patcher/patchfile.cpp
+    plugins/level_patcher/patchfile.h
     plugins/plugins.cpp
     plugins/plugins.h
     plugins/texture_packer/texturepacker.cpp
@@ -119,6 +125,7 @@ target_include_directories(
             plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field
+            plugins/level_patcher
             plugins/level_selector
             plugins/texture_packer)
 target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL)
