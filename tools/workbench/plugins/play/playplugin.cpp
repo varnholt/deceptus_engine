@@ -9,6 +9,7 @@
 #include "directorysearch.h"
 #include "icons.h"
 #include "launchsetup.h"
+#include "levellist.h"
 #include "pathinput.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
@@ -28,13 +29,6 @@ constexpr auto maximum_log_lines = 20000u;
 
 constexpr auto main_menu_label = "Main menu";
 constexpr auto filter_width = 240.0f;
-
-std::string levelLabel(const std::string& level_name)
-{
-   // "data/level-catacombs/level.json" reads best as its directory, "level-catacombs"
-   const auto directory_name = std::filesystem::path(level_name).parent_path().filename().string();
-   return directory_name.empty() ? level_name : directory_name;
-}
 
 ImVec4 textColour(GameLogLine::Level level)
 {

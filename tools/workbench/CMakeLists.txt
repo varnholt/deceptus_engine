@@ -68,6 +68,8 @@ add_executable(
     core/imagefilename.cpp
     core/icons.h
     core/imagefilename.h
+    core/levellist.cpp
+    core/levellist.h
     core/numberparsing.h
     core/pathinput.cpp
     core/pathinput.h

@@ -5,7 +5,6 @@
 #include <filesystem>
 #include <optional>
 #include <string>
-#include <vector>
 
 //! the environment variable the game reads the path of its launch configuration from
 constexpr auto launch_configuration_variable = "GAME_LAUNCH_CONFIGURATION";
@@ -22,9 +21,6 @@ struct LaunchSetup
    std::optional<int32_t> _windowed_width;    //!< overrides the player's window width when set
    std::optional<int32_t> _windowed_height;   //!< overrides the player's window height when set
 };
-
-/// \brief the level names listed in `config/levels.json`, e.g. `data/level-catacombs/level.json`
-[[nodiscard]] std::vector<std::string> readLevelNames(const std::filesystem::path& data_directory);
 
 /// \brief the json text of the launch configuration
 [[nodiscard]] std::string serializeLaunchSetup(const LaunchSetup& launch_setup);
