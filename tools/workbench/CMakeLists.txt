@@ -35,6 +35,7 @@ FetchContent_MakeAvailable(SFML)
 
 find_package(OpenGL REQUIRED)
 
+# holds imgui and json/json.hpp, the json library the engine reads its data files with
 set(THIRDPARTY_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty)
 set(IMGUI_DIRECTORY ${THIRDPARTY_DIRECTORY}/imgui)
 
@@ -53,6 +54,8 @@ add_executable(
     core/filepicker.h
     core/previewtexture.cpp
     core/previewtexture.h
+    core/textinput.cpp
+    core/textinput.h
     core/toolwindow.cpp
     core/toolwindow.h
     core/workbenchplugin.cpp
@@ -63,6 +66,14 @@ add_executable(
     plugins/ambient_occlusion/ambientocclusionpanel.h
     plugins/ambient_occlusion/ambientocclusionplugin.cpp
     plugins/ambient_occlusion/ambientocclusionplugin.h
+    plugins/animation_editor/animationeditorpanel.cpp
+    plugins/animation_editor/animationeditorpanel.h
+    plugins/animation_editor/animationeditorplugin.cpp
+    plugins/animation_editor/animationeditorplugin.h
+    plugins/animation_editor/animationfile.cpp
+    plugins/animation_editor/animationfile.h
+    plugins/animation_editor/animationplayback.cpp
+    plugins/animation_editor/animationplayback.h
     plugins/cutscene_editor/actiontype.cpp
     plugins/cutscene_editor/actiontype.h
     plugins/cutscene_editor/cutscenedocument.cpp
@@ -104,6 +115,7 @@ target_include_directories(
             core
             plugins
             plugins/ambient_occlusion
+            plugins/animation_editor
             plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field

@@ -9,6 +9,7 @@ window, and most also run without a window so batch files can use them.
 | texture packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
 | flow field | `flowfield` | Generates the flow field textures that steer the dust particles (`data/effects/flowfield_vortex.png` is the default spiral) |
 | level selector | | Writes `data/config/levels.json` and puts levels into save slots; start the workbench from the game directory |
+| animation editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations; start the workbench from the game directory |
 | cutscene editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | eye positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the tab shows every cycle frame by frame with the helmet on it |
 

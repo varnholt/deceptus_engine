@@ -7,9 +7,10 @@
 
 #include "imgui.h"
 
+#include "textinput.h"
+
 namespace
 {
-constexpr auto typed_path_capacity = 1024;
 constexpr auto listing_height = 220.0f;
 
 struct DirectoryListing
@@ -91,9 +92,7 @@ std::optional<std::filesystem::path> FilePicker::draw()
 {
    std::optional<std::filesystem::path> chosen_file;
 
-   _typed_path.resize(typed_path_capacity);
-   const auto entered = ImGui::InputText("path", _typed_path.data(), _typed_path.size(), ImGuiInputTextFlags_EnterReturnsTrue);
-   _typed_path.resize(_typed_path.find('\0'));
+   const auto entered = inputText("path", _typed_path, ImGuiInputTextFlags_EnterReturnsTrue);
 
    if (entered)
    {
