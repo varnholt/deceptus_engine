@@ -8,6 +8,8 @@
 #include "imgui-SFML.h"
 #include "imgui.h"
 
+#include "directorysearch.h"
+#include "sidebarlayout.h"
 #include "textinput.h"
 
 namespace
@@ -76,7 +78,8 @@ std::string displayedPath(const std::filesystem::path& path, const std::filesyst
 }
 }  // namespace
 
-AnimationEditorPanel::AnimationEditorPanel() : _data_directory(std::filesystem::absolute("data")), _zoom(default_zoom)
+AnimationEditorPanel::AnimationEditorPanel()
+    : _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data"))), _zoom(default_zoom)
 {
 }
 
@@ -99,18 +102,18 @@ void AnimationEditorPanel::draw()
       _playback.advance(sf::seconds(ImGui::GetIO().DeltaTime), definition->_frame_durations_ms, _looped);
    }
 
-   ImGui::BeginChild("settings", {settings_panel_width, 0.0f});
-   drawFileControls();
-   drawAnimationList();
-   drawPlaybackControls();
-   drawSettings();
-   ImGui::EndChild();
-
-   ImGui::SameLine();
-
-   ImGui::BeginChild("preview", {0.0f, 0.0f}, ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
-   drawPreview();
-   ImGui::EndChild();
+   drawSidebarLayout(
+      settings_panel_width,
+      0.0f,
+      [this]()
+      {
+         drawFileControls();
+         drawAnimationList();
+         drawPlaybackControls();
+         drawSettings();
+      },
+      [this]() { drawPreview(); }
+   );
 }
 
 void AnimationEditorPanel::drawFileControls()

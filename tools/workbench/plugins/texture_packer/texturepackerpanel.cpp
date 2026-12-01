@@ -4,10 +4,10 @@
 
 #include "imgui-SFML.h"
 #include "imgui.h"
+#include "sidebarlayout.h"
 
 namespace
 {
-constexpr auto settings_panel_width = 360.0f;
 constexpr auto log_panel_height = 140.0f;
 constexpr auto minimum_zoom = 0.05f;
 constexpr auto maximum_zoom = 8.0f;
@@ -23,15 +23,7 @@ TexturePackerPanel::TexturePackerPanel() : _packer([this](const std::string& lin
 
 void TexturePackerPanel::draw()
 {
-   ImGui::BeginChild("settings", {settings_panel_width, -log_panel_height});
-   drawSettings();
-   ImGui::EndChild();
-
-   ImGui::SameLine();
-
-   ImGui::BeginChild("preview", {0.0f, -log_panel_height}, ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
-   drawPreview();
-   ImGui::EndChild();
+   drawSidebarLayout(default_sidebar_width, log_panel_height, [this]() { drawSettings(); }, [this]() { drawPreview(); });
 
    drawLog();
 }

@@ -48,12 +48,17 @@ add_executable(
     ${IMGUI_DIRECTORY}/imgui-SFML.cpp
     core/commandline.cpp
     core/commandline.h
+    core/directorysearch.cpp
+    core/directorysearch.h
     core/imagefilename.cpp
     core/imagefilename.h
+    core/numberparsing.h
     core/filepicker.cpp
     core/filepicker.h
     core/previewtexture.cpp
     core/previewtexture.h
+    core/sidebarlayout.cpp
+    core/sidebarlayout.h
     core/textinput.cpp
     core/textinput.h
     core/toolwindow.cpp

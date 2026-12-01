@@ -4,6 +4,10 @@
 
 class CommandLine;
 
+//! exit codes every plugin shares; a plugin numbers its own failures from 2 up
+constexpr auto exit_code_success = 0;
+constexpr auto exit_code_bad_arguments = 1;
+
 /// \brief one tool inside the workbench
 ///
 /// a plugin gets a tab in the workbench window and, optionally, a command line mode reached

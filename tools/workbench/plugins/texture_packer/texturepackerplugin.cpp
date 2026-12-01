@@ -1,30 +1,27 @@
 #include "texturepackerplugin.h"
 
 #include <algorithm>
-#include <charconv>
 #include <iostream>
 #include <optional>
 #include <string>
 
 #include "commandline.h"
+#include "numberparsing.h"
 
 namespace
 {
 enum ExitCode
 {
-   exit_code_success = 0,
-   exit_code_bad_arguments = 1,
    exit_code_unreadable_input = 2,
    exit_code_packing_failed = 3,
 };
 
 std::optional<int> parseBlockSize(const std::string& text)
 {
-   auto block_size = 0;
-   const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), block_size);
+   const auto block_size = parseNumber<int>(text);
 
-   const auto is_number = (error == std::errc{}) && (end == text.data() + text.size());
-   if (!is_number || (std::ranges::find(TexturePacker::supported_block_sizes, block_size) == TexturePacker::supported_block_sizes.end()))
+   if (!block_size.has_value() ||
+       (std::ranges::find(TexturePacker::supported_block_sizes, *block_size) == TexturePacker::supported_block_sizes.end()))
    {
       return std::nullopt;
    }

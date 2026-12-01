@@ -8,10 +8,10 @@
 
 #include "imgui-SFML.h"
 #include "imgui.h"
+#include "sidebarlayout.h"
 
 namespace
 {
-constexpr auto controls_panel_width = 360.0f;
 constexpr auto minimum_zoom = 1;
 constexpr auto maximum_zoom = 8;
 
@@ -38,8 +38,6 @@ constexpr auto helmet_outline_color = IM_COL32(255, 200, 0, 255);
 const ImVec4 undetected_text_color{1.0f, 0.4f, 0.4f, 1.0f};
 const ImVec4 changed_text_color{1.0f, 0.8f, 0.0f, 1.0f};
 
-const std::filesystem::path sprites_directory{"data/sprites"};
-
 ImVec2 toScreen(const ImVec2& origin, const sf::Vector2i& local_px, float zoom)
 {
    return {origin.x + static_cast<float>(local_px.x) * zoom, origin.y + static_cast<float>(local_px.y) * zoom};
@@ -62,7 +60,7 @@ void drawEyeMarker(const ImVec2& frame_top_left, const sf::Vector2i& eye_px, flo
 }
 }  // namespace
 
-EyePositionsPanel::EyePositionsPanel() : _paths(spriteDataPaths(sprites_directory))
+EyePositionsPanel::EyePositionsPanel() : _paths(spriteDataPaths(defaultSpritesDirectory()))
 {
 }
 
@@ -73,16 +71,16 @@ void EyePositionsPanel::draw()
       detect();
    }
 
-   ImGui::BeginChild("controls", {controls_panel_width, 0.0f});
-   drawControls();
-   drawCycleList();
-   ImGui::EndChild();
-
-   ImGui::SameLine();
-
-   ImGui::BeginChild("frames", {0.0f, 0.0f}, ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
-   drawSelectedCycle();
-   ImGui::EndChild();
+   drawSidebarLayout(
+      default_sidebar_width,
+      0.0f,
+      [this]()
+      {
+         drawControls();
+         drawCycleList();
+      },
+      [this]() { drawSelectedCycle(); }
+   );
 }
 
 void EyePositionsPanel::drawControls()

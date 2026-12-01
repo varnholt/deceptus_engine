@@ -5,30 +5,14 @@
 #include <format>
 #include <string_view>
 
+#include "directorysearch.h"
 #include "fuzzypatch.h"
 
 namespace
 {
-// the original tool walked up this far from its executable
-constexpr auto maximum_parent_levels = 12;
-
 constexpr std::array<std::string_view, 2> level_directory_candidates{"levels/catacombs", "data/level-catacombs"};
 constexpr std::array<std::string_view, 2> patch_extensions{".diff", ".patch"};
 constexpr std::string_view applied_patches_directory_name = "applied_patches";
-
-std::optional<std::filesystem::path> findLevelDirectoryBelow(const std::filesystem::path& directory)
-{
-   for (const auto& candidate : level_directory_candidates)
-   {
-      const auto candidate_path = directory / candidate;
-      if (std::filesystem::is_directory(candidate_path))
-      {
-         return candidate_path.lexically_normal();
-      }
-   }
-
-   return std::nullopt;
-}
 
 bool isPatchFile(const std::filesystem::directory_entry& entry)
 {
@@ -90,23 +74,7 @@ void moveToAppliedPatches(const std::filesystem::path& patch_path, const PatchLo
 
 std::optional<std::filesystem::path> findLevelDirectory()
 {
-   auto directory = std::filesystem::current_path();
-
-   for (auto parent_level = 0; parent_level <= maximum_parent_levels; parent_level++)
-   {
-      if (const auto level_directory = findLevelDirectoryBelow(directory))
-      {
-         return level_directory;
-      }
-
-      if (!directory.has_parent_path() || (directory.parent_path() == directory))
-      {
-         break;
-      }
-      directory = directory.parent_path();
-   }
-
-   return std::nullopt;
+   return findDirectoryUpwards(level_directory_candidates);
 }
 
 std::vector<std::filesystem::path> findPatchFiles(const std::filesystem::path& directory)

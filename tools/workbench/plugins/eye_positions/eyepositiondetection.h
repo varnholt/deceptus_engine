@@ -20,6 +20,9 @@ struct SpriteDataPaths
    std::filesystem::path _eye_positions;  //!< the file the head torch reads, eye_positions.json
 };
 
+/// \brief `sprites` in the game's data directory, see findDataDirectory()
+[[nodiscard]] std::filesystem::path defaultSpritesDirectory();
+
 [[nodiscard]] SpriteDataPaths spriteDataPaths(const std::filesystem::path& sprites_directory);
 
 /// \brief one animation cycle as animations.json lays it out on the sprite sheet

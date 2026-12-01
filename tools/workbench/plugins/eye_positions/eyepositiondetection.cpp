@@ -9,6 +9,7 @@
 #include <ranges>
 #include <sstream>
 
+#include "directorysearch.h"
 #include "json/json.hpp"
 
 namespace
@@ -461,4 +462,9 @@ bool writeEyePositions(const std::filesystem::path& path, const EyePositionTable
    std::ofstream file(path, std::ios::binary);
    file << formatEyePositions(positions);
    return static_cast<bool>(file);
+}
+
+std::filesystem::path defaultSpritesDirectory()
+{
+   return findDataDirectory().value_or(std::filesystem::path{"data"}) / "sprites";
 }

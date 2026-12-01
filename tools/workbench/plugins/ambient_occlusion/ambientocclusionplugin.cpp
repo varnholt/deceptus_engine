@@ -1,13 +1,13 @@
 #include "ambientocclusionplugin.h"
 
 #include <algorithm>
-#include <charconv>
 #include <cstdint>
 #include <iostream>
 #include <optional>
 #include <string>
 
 #include "commandline.h"
+#include "numberparsing.h"
 
 namespace
 {
@@ -15,24 +15,9 @@ constexpr auto maximum_alpha = 255.0f;
 
 enum ExitCode
 {
-   exit_code_success = 0,
-   exit_code_bad_arguments = 1,
    exit_code_unreadable_input = 2,
    exit_code_unwritable_output = 3,
 };
-
-std::optional<float> parseFloat(const std::string& text)
-{
-   auto value = 0.0f;
-   const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-
-   if ((error != std::errc{}) || (end != text.data() + text.size()))
-   {
-      return std::nullopt;
-   }
-
-   return value;
-}
 
 std::optional<AmbientOcclusionSettings> readSettings(const CommandLine& command_line)
 {
@@ -40,7 +25,7 @@ std::optional<AmbientOcclusionSettings> readSettings(const CommandLine& command_
 
    if (const auto alpha_text = command_line.optionValue("alpha", "a"))
    {
-      const auto alpha = parseFloat(*alpha_text);
+      const auto alpha = parseNumber<float>(*alpha_text);
       if (!alpha.has_value() || (*alpha < 0.0f))
       {
          std::cerr << "[!] bad value for alpha" << std::endl;
@@ -53,7 +38,7 @@ std::optional<AmbientOcclusionSettings> readSettings(const CommandLine& command_
 
    if (const auto softness_text = command_line.optionValue("softness", "s"))
    {
-      const auto softness = parseFloat(*softness_text);
+      const auto softness = parseNumber<float>(*softness_text);
       if (!softness.has_value() || (*softness < 0.0f))
       {
          std::cerr << "[!] bad value for softness" << std::endl;

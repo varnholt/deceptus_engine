@@ -10,12 +10,9 @@ namespace
 {
 enum ExitCode
 {
-   exit_code_success = 0,
    exit_code_unreadable_input = 2,
    exit_code_unwritable_output = 3,
 };
-
-constexpr auto default_sprites_directory = "data/sprites";
 
 void reportDetectionGaps(const EyeDetectionResult& detection)
 {
@@ -59,7 +56,9 @@ void EyePositionsPlugin::drawUi()
 
 int EyePositionsPlugin::runCommandLine(const CommandLine& command_line)
 {
-   const auto paths = spriteDataPaths(command_line.optionValue("sprites", "s").value_or(default_sprites_directory));
+   const auto paths = spriteDataPaths(command_line.optionValue("sprites", "s")
+                                         .transform([](const std::string& text) { return std::filesystem::path{text}; })
+                                         .value_or(defaultSpritesDirectory()));
 
    sf::Image sprite_sheet;
    if (!sprite_sheet.loadFromFile(paths._texture))
@@ -105,7 +104,7 @@ void EyePositionsPlugin::printUsage() const
                 "\n"
                 "options:\n"
                 "  -s, --sprites <dir>     directory holding player.png, animations.json and eye_positions.json\n"
-                "                          (default data/sprites, run from the game directory)\n"
+                "                          (default: data/sprites, searched from here upwards)\n"
                 "  -w, --write             writes eye_positions.json into that directory\n"
                 "  -o, --out <file>        writes the result to this file instead\n";
 }

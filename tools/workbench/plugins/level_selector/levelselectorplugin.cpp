@@ -2,6 +2,7 @@
 
 #include <format>
 
+#include "directorysearch.h"
 #include "imgui.h"
 
 namespace
@@ -39,7 +40,7 @@ void drawSlotCombo(LevelEntry& level)
 }
 }  // namespace
 
-LevelSelectorPlugin::LevelSelectorPlugin() : _data_directory(std::filesystem::absolute("data"))
+LevelSelectorPlugin::LevelSelectorPlugin() : _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data")))
 {
    if (std::filesystem::is_directory(_data_directory))
    {

@@ -14,8 +14,6 @@ constexpr auto patch_combo_width = 500.0f;
 
 enum ExitCode
 {
-   exit_code_success = 0,
-   exit_code_bad_arguments = 1,
    exit_code_patch_failed = 2,
 };
 }  // namespace

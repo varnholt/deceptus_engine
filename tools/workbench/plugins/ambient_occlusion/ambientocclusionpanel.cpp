@@ -2,10 +2,10 @@
 
 #include "imgui-SFML.h"
 #include "imgui.h"
+#include "sidebarlayout.h"
 
 namespace
 {
-constexpr auto settings_panel_width = 360.0f;
 constexpr auto minimum_zoom = 0.05f;
 constexpr auto maximum_zoom = 8.0f;
 constexpr auto maximum_softness = 24.0f;
@@ -23,15 +23,7 @@ std::filesystem::path aoOutputPath(const std::filesystem::path& layer_path)
 
 void AmbientOcclusionPanel::draw()
 {
-   ImGui::BeginChild("settings", {settings_panel_width, 0.0f});
-   drawSettings();
-   ImGui::EndChild();
-
-   ImGui::SameLine();
-
-   ImGui::BeginChild("preview", {0.0f, 0.0f}, ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
-   drawPreview();
-   ImGui::EndChild();
+   drawSidebarLayout(default_sidebar_width, 0.0f, [this]() { drawSettings(); }, [this]() { drawPreview(); });
 }
 
 void AmbientOcclusionPanel::drawSettings()

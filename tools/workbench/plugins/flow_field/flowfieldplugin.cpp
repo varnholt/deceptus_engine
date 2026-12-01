@@ -1,6 +1,5 @@
 #include "flowfieldplugin.h"
 
-#include <charconv>
 #include <cmath>
 #include <iostream>
 
@@ -8,13 +7,14 @@
 #include "imgui.h"
 
 #include "commandline.h"
+#include "numberparsing.h"
+#include "sidebarlayout.h"
+#include "textinput.h"
 
 namespace
 {
-constexpr auto settings_panel_width = 360.0f;
 constexpr auto minimum_size = 16;
 constexpr auto maximum_size = 2048;
-constexpr auto output_path_capacity = 1024;
 constexpr auto preview_extent = 512.0f;
 
 // one arrow every this many preview pixels, enough to read the field without hiding it
@@ -26,18 +26,14 @@ constexpr auto channel_maximum = 255.0f;
 
 enum ExitCode
 {
-   exit_code_success = 0,
-   exit_code_bad_arguments = 1,
    exit_code_unwritable_output = 2,
 };
 
 std::optional<int> parseSize(const std::string& text)
 {
-   auto size = 0;
-   const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), size);
-   const auto is_number = (error == std::errc{}) && (end == text.data() + text.size());
+   const auto size = parseNumber<int>(text);
 
-   if (!is_number || (size < minimum_size) || (size > maximum_size))
+   if (!size.has_value() || (*size < minimum_size) || (*size > maximum_size))
    {
       return std::nullopt;
    }
@@ -70,15 +66,7 @@ void FlowFieldPlugin::drawUi()
       regenerate();
    }
 
-   ImGui::BeginChild("settings", {settings_panel_width, 0.0f});
-   drawSettings();
-   ImGui::EndChild();
-
-   ImGui::SameLine();
-
-   ImGui::BeginChild("preview", {0.0f, 0.0f}, ImGuiChildFlags_Borders);
-   drawPreview();
-   ImGui::EndChild();
+   drawSidebarLayout(default_sidebar_width, 0.0f, [this]() { drawSettings(); }, [this]() { drawPreview(); });
 }
 
 void FlowFieldPlugin::drawSettings()
@@ -105,9 +93,7 @@ void FlowFieldPlugin::drawSettings()
    ImGui::Checkbox("show arrows", &_show_arrows);
 
    ImGui::SeparatorText("output");
-   _output_path.resize(output_path_capacity);
-   ImGui::InputText("file", _output_path.data(), _output_path.size());
-   _output_path.resize(_output_path.find('\0'));
+   inputText("file", _output_path);
 
    if (ImGui::Button("save"))
    {

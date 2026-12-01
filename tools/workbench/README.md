@@ -94,5 +94,12 @@ copy build_workbench\Release\workbench.exe tools\workbench\
 2. Override `runCommandLine()` and `printUsage()` if the tool should also run without a window.
 3. Add it to `createPlugins()` in `plugins/plugins.cpp` and its sources to `CMakeLists.txt`.
 
-Shared building blocks live in `core/`: a file picker, preview textures that cope with
-images larger than the GPU accepts, and the command line reader.
+Shared building blocks live in `core/`; use them instead of writing a plugin's own:
+
+- `filepicker`: browse and pick or name a file, since imgui has no file dialog
+- `textinput`: an imgui text field bound to a `std::string`
+- `sidebarlayout`: the settings column plus main view most tabs use
+- `previewtexture`: shows images larger than the GPU accepts
+- `directorysearch`: finds the game's `data` directory from wherever the workbench was started
+- `commandline` and `numberparsing`: reading a plugin's arguments
+- `workbenchplugin`: the plugin interface and the shared exit codes
