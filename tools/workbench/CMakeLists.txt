@@ -41,6 +41,18 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(LUA)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/lua ${CMAKE_BINARY_DIR}/lua)
 
+# the update page unpacks the release zip with miniz. its release archive is the single file
+# version, built here like any other source, so it gets the static runtime and the workbench's
+# settings; miniz's own cmake predates the policy that applies CMAKE_MSVC_RUNTIME_LIBRARY
+FetchContent_Declare(
+    MINIZ
+    URL https://github.com/richgel999/miniz/releases/download/3.1.2/miniz-3.1.2.zip
+    URL_HASH SHA256=f0446d863f9c19926ad9483c523fdc42e42b8d4a6a431d27e09d49c79a140d9a)
+FetchContent_MakeAvailable(MINIZ)
+enable_language(C)
+add_library(miniz STATIC ${miniz_SOURCE_DIR}/miniz.c ${miniz_SOURCE_DIR}/miniz.h)
+target_include_directories(miniz PUBLIC ${miniz_SOURCE_DIR})
+
 find_package(OpenGL REQUIRED)
 
 # holds imgui, tinyxml2 and json/json.hpp, the libraries the engine reads its data files with
@@ -178,6 +190,22 @@ add_executable(
     plugins/translations/translationchecks.h
     plugins/translations/translationsplugin.cpp
     plugins/translations/translationsplugin.h
+    plugins/update/buildserver.cpp
+    plugins/update/buildserver.h
+    plugins/update/entryreplacement.cpp
+    plugins/update/entryreplacement.h
+    plugins/update/gameupdate.cpp
+    plugins/update/gameupdate.h
+    plugins/update/updatejob.cpp
+    plugins/update/updatejob.h
+    plugins/update/updatelist.cpp
+    plugins/update/updatelist.h
+    plugins/update/updateplugin.cpp
+    plugins/update/updateplugin.h
+    plugins/update/webrequest.cpp
+    plugins/update/webrequest.h
+    plugins/update/zipextraction.cpp
+    plugins/update/zipextraction.h
     main.cpp)
 
 target_include_directories(
@@ -199,12 +227,13 @@ target_include_directories(
             plugins/play
             plugins/rasterize_layer
             plugins/texture_packer
-            plugins/translations)
-target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL lua)
+            plugins/translations
+            plugins/update)
+target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL lua miniz)
 
 # the appearance follows the windows colour setting and themes the native title bar
 if(WIN32)
-    target_link_libraries(workbench PRIVATE advapi32 dwmapi shell32)
+    target_link_libraries(workbench PRIVATE advapi32 dwmapi shell32 winhttp)
 endif()
 
 # msbuild compiles the sources of one project one after another unless the compiler is told to
