@@ -42,7 +42,7 @@ any of these keys for one run without saving them; see [Launch Configuration](..
 | `windowed_width` | int | desktop width | pixels, clamped to at least 640 | Window width when not fullscreen. |
 | `windowed_height` | int | desktop height | pixels, clamped to at least 360 | Window height when not fullscreen. |
 | `view_width` | int | 640 | pixels | Width of the game's logical view (world pixels on screen); used by the camera, effects and render targets. |
-| `view_height` | int | 360 | pixels | Height of the logical view. Required. Keep the same aspect ratio as the window. |
+| `view_height` | int | 360 | pixels | Height of the logical view. Keep the same aspect ratio as the window. |
 | `fullscreen` | bool | false (first run: see above) | | Start fullscreen at the desktop resolution. |
 | `brightness` | float | 0.5 | 0.0 to 1.0 (menu steps 0.01) | Gamma correction: gamma = 2.2 - (brightness - 0.5). |
 | `vsync` | bool | true | | Vertical sync. |
