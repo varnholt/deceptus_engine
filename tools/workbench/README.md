@@ -3,18 +3,32 @@
 The engine's asset tools in one program. Every tool is a plugin with a page in the workbench
 window, and most also run without a window so batch files can use them.
 
-| Plugin | Command | What it does |
-|-|-|-|
-| rasterize layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
-| ambient occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
-| normal maps | `generate_normals` | Writes `<atlas>_normals.png` for tile atlases; every filter stays inside its tile, so detail never bleeds into tiles that are not neighbours in the level |
-| texture packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
-| flow field | `flowfield` | Generates the flow field textures that steer the dust particles (`data/effects/flowfield_vortex.png` is the default spiral) |
-| level selector | | Writes `data/config/levels.json` and puts levels into save slots; start the workbench from the game directory |
-| animation editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations; start the workbench from the game directory |
-| cutscene editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
-| eye positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the tab shows every cycle frame by frame with the helmet on it |
-| level patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
+| Category | Plugin | Command | What it does |
+|-|-|-|-|
+| Level Art | Rasterize Layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
+| | Ambient Occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
+| | Texture Packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
+| | Normal Maps | `generate_normals` | Writes `<atlas>_normals.png` for tile atlases; every filter stays inside its tile, so detail never bleeds into tiles that are not neighbours in the level |
+| Effects | Flow Field | `flowfield` | Generates the flow field textures that steer the dust particles (`data/effects/flowfield_vortex.png` is the default spiral) |
+| Sprites and Scenes | Animation Editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations |
+| | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
+| | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
+| Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
+| | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
+
+Plugins that work on game data find the `data` directory from wherever the workbench is started,
+the game directory, the repository or any directory below them.
+
+## Using it
+
+Start `workbench.exe` without arguments. The sidebar lists the plugins by category; the page of
+the selected one opens with its name and what it is for. Each page has its settings on the left
+and its preview or editor on the right, and marks its main action, such as **Save** or **Pack**,
+in the accent colour. Buttons that show only an icon name their action in a tooltip.
+
+The three buttons at the bottom of the sidebar switch between light, dark and the system's
+appearance. The choice is kept in `%LOCALAPPDATA%\workbench\appearance.txt`; in system mode the
+workbench follows a change of the Windows setting while it runs.
 
 ## Running it
 
@@ -64,8 +78,8 @@ git diff master -- data/level-catacombs/ > data/level-catacombs/add_chest_room_p
 Without git, `diff -u original/catacombs.tmx modified/catacombs.tmx` or WinMerge's
 **Tools > Generate Patch** produce the same format.
 
-To apply it, copy the patch into `data/level-catacombs/`, pick it in the level patcher tab
-(**refresh** re-reads the directory) and press **apply patch**. The log reports each hunk as
+To apply it, copy the patch into `data/level-catacombs/`, pick it on the **Level Patcher** page
+(the refresh button next to the list re-reads the directory) and press **Apply Patch**. The log reports each hunk as
 `applied`, `already applied` or `FAILED`.
 
 - The line numbers in `@@` headers are ignored: each hunk is searched by its context and removed
@@ -81,8 +95,10 @@ To apply it, copy the patch into `data/level-catacombs/`, pick it in the level p
 
 ## Building it
 
-The workbench is a CMake project of its own; it fetches SFML and uses the engine's copy of
-imgui from `thirdparty/imgui` and of nlohmann json from `thirdparty/json`.
+The workbench is a CMake project of its own; it fetches SFML and uses the engine's copies of
+imgui, tinyxml2 and nlohmann json from `thirdparty/`. Windows CI builds it with every pull
+request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
+Studio always does.
 
 ```bat
 cmake -S tools/workbench -B build_workbench -A x64
@@ -93,17 +109,35 @@ copy build_workbench\Release\workbench.exe tools\workbench\
 ## Adding a plugin
 
 1. Create a directory under `plugins/` with a class deriving from `WorkbenchPlugin`
-   (`core/workbenchplugin.h`). `commandName()` is the command line name, `title()` the tab
-   label, `drawUi()` draws the tab's contents.
+   (`core/workbenchplugin.h`):
+   - `commandName()`: the command line name, e.g. `generate_ao`
+   - `title()`: the name in the sidebar and above the page, in title case
+   - `category()`: the sidebar group, one of the existing ones unless a new group is needed
+   - `description()`: one sentence under the title saying what the plugin is for
+   - `icon()`: an icon from `core/icons.h`; a new icon is a code point of Segoe Fluent Icons
+     added there and to `all_icons`
+   - `drawUi()`: draws the page, inside the area below the title
 2. Override `runCommandLine()` and `printUsage()` if the tool should also run without a window.
-3. Add it to `createPlugins()` in `plugins/plugins.cpp` and its sources to `CMakeLists.txt`.
+3. Add it to `createPlugins()` in `plugins/plugins.cpp`, next to the plugins of its category,
+   and its sources to `CMakeLists.txt`.
 
-Shared building blocks live in `core/`; use them instead of writing a plugin's own:
+Shared building blocks live in `core/`; use them instead of writing a plugin's own, so every
+page looks and behaves alike:
 
+- `widgets`: buttons with icons (`iconButton`, `ButtonRole::Primary` for the page's main
+  action), icon-only buttons with tooltips, the empty state of a page and status messages
+- `icons`: the icon set, all of it baked into the font, so text can carry icons via `iconText()`
+- `theme`: colours, fonts and spacing of the light and dark palette; take colours from the
+  imgui style or `successTextColour()` and friends rather than hard coding them, so both
+  palettes stay readable
+- `sidebarlayout`: the settings column plus main view most pages use
 - `filepicker`: browse and pick or name a file, since imgui has no file dialog
 - `textinput`: an imgui text field bound to a `std::string`
-- `sidebarlayout`: the settings column plus main view most tabs use
 - `previewtexture`: shows images larger than the GPU accepts
 - `directorysearch`: finds the game's `data` directory from wherever the workbench was started
 - `commandline` and `numberparsing`: reading a plugin's arguments
+- `appearance`: the light, dark and system setting, and the native title bar
 - `workbenchplugin`: the plugin interface and the shared exit codes
+
+Labels follow one convention: title case for plugin names, buttons, menus and section headings,
+sentence case for field labels and messages.

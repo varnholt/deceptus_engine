@@ -454,7 +454,7 @@ Level with AO enabled
 
 ### First step: Convert your level layer into an image
 
-Since the AO shadows are based on your level's `level` layer, the first tool draws that one layer into a `png`. It lives in the workbench, `tools/workbench/workbench.exe`, which bundles the engine's asset tools: start it without arguments, open the 'rasterize layer' tab, pick your `tmx` file, click the `level` layer and press 'save'.
+Since the AO shadows are based on your level's `level` layer, the first tool draws that one layer into a `png`. It lives in Deceptus Workbench, `tools/workbench/workbench.exe`, which bundles the engine's asset tools: start it without arguments, pick **Rasterize Layer** in the sidebar, pick your `tmx` file, click the `level` layer and press **Save**.
 
 The image always has exactly your map's size (map width times tile width by map height times tile height) with the map origin in its top left corner, which is the coordinate system the engine uses. Tiled's own rasterizer sizes its image from all layers and their pixel offsets instead, so its output does not line up with the level. A pixel offset on the drawn layer itself is not applied.
 
@@ -466,9 +466,9 @@ C:\git\build\data\level-malte>..\..\tools\workbench\workbench.exe rasterize_laye
 
 ### Second step: Generate a shadow texture out of the level texture
 
-The workbench's 'ambient occlusion' tool turns all color information in your level layer black, then blurs it and makes it rather transparent so the shadows won't be too intense.
+The workbench's **Ambient Occlusion** tool turns all color information in your level layer black, then blurs it and makes it rather transparent so the shadows won't be too intense.
 
-Start the workbench without arguments, open the 'ambient occlusion' tab and pick the `png` you generated in the first step. Two sliders tune the result while you watch the preview: 'amount' is the shadow's opacity, 'softness' how far it spreads. 'save' writes `level_ao.png` next to your layer.
+Start the workbench without arguments, pick **Ambient Occlusion** in the sidebar and pick the `png` you generated in the first step. Two sliders tune the result while you watch the preview: **Amount** is the shadow's opacity, **Softness** how far it spreads. **Save** writes `level_ao.png` next to your layer.
 
 The same works without a window, which is what the script at the end of this section uses:
 
@@ -484,9 +484,9 @@ C:\git\build\data\level-malte>..\..\tools\workbench\workbench.exe generate_ao le
 
 Your GPU would probably implode if we loaded a texture into it that has the texture size of your level, so we're gonna turn it into tiles.
 
-The workbench's 'texture packer' tab does this. It loads a very large texture, turns it into a grid and saves every cell that is not entirely empty to a 'packed texture'. Identical cells are stored only once. The output is therefore a new texture plus a 'UV file' which will tell the Deceptus Engine where each cell shall be drawn.
+The workbench's **Texture Packer** does this. It loads a very large texture, turns it into a grid and saves every cell that is not entirely empty to a 'packed texture'. Identical cells are stored only once. The output is therefore a new texture plus a 'UV file' which will tell the Deceptus Engine where each cell shall be drawn.
 
-Anyway, you should select a 'good' block size (32x32 is good in most cases) that will allow packing to a texture that is as small as possible. You can play around with the block size and press 'pack' until you generate a texture that is equal or smaller than 4096 x 4096px. It really shouldn't be larger than that. The preview marks every block that was kept in red and every repetition of a block in blue.
+Anyway, you should select a 'good' block size (32x32 is good in most cases) that will allow packing to a texture that is as small as possible. You can play around with the block size and press **Pack** until you generate a texture that is equal or smaller than 4096 x 4096px. It really shouldn't be larger than that. The preview marks every block that was kept in red and every repetition of a block in blue.
 
 Without a window: `workbench.exe packtexture --input=level_ao.png --size=32`.
 
