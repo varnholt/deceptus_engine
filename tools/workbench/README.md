@@ -7,6 +7,7 @@ window, and most also run without a window so batch files can use them.
 |-|-|-|
 | ambient occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
 | texture packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
+| flow field | `flowfield` | Generates the flow field textures that steer the dust particles (`data/effects/flowfield_vortex.png` is the default spiral) |
 | level selector | | Writes `data/config/levels.json` and puts levels into save slots; start the workbench from the game directory |
 
 ## Running it

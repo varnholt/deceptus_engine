@@ -62,6 +62,10 @@ add_executable(
     plugins/ambient_occlusion/ambientocclusionpanel.h
     plugins/ambient_occlusion/ambientocclusionplugin.cpp
     plugins/ambient_occlusion/ambientocclusionplugin.h
+    plugins/flow_field/flowfield.cpp
+    plugins/flow_field/flowfield.h
+    plugins/flow_field/flowfieldplugin.cpp
+    plugins/flow_field/flowfieldplugin.h
     plugins/level_selector/levelselection.cpp
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
@@ -82,6 +86,7 @@ target_include_directories(
             core
             plugins
             plugins/ambient_occlusion
+            plugins/flow_field
             plugins/level_selector
             plugins/texture_packer)
 target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL)
