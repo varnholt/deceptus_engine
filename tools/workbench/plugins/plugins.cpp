@@ -30,7 +30,7 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServi
    plugins.push_back(std::make_unique<RecordingPlugin>(services._game_session, services._output));
 
    // levels
-   plugins.push_back(std::make_unique<LevelChecksPlugin>());
+   plugins.push_back(std::make_unique<LevelChecksPlugin>(services._game_session));
    plugins.push_back(std::make_unique<LevelPatcherPlugin>());
    plugins.push_back(std::make_unique<LevelSelectorPlugin>());
 

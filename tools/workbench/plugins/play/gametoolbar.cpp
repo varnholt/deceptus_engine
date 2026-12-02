@@ -87,6 +87,22 @@ void drawLevelCombo(GameSession& session)
    ImGui::EndDisabled();
 }
 
+void drawOpenInTiledButton(GameSession& session)
+{
+   const auto map_file = session.selectedLevelMap();
+   const auto has_tiled = session.tiledExecutable().has_value();
+   const auto tooltip = !has_tiled             ? std::string{"Tiled was not found; set it in Settings"}
+                        : map_file.has_value() ? std::format("Open {} in Tiled", map_file->filename().string())
+                                               : std::string{"Pick a level to open its map in Tiled"};
+
+   ImGui::BeginDisabled(!has_tiled || !map_file.has_value());
+   if (iconOnlyButton("open in tiled", Icon::open, tooltip) && map_file.has_value())
+   {
+      session.openInTiled(*map_file);
+   }
+   ImGui::EndDisabled();
+}
+
 void drawRunButtons(GameSession& session)
 {
    const auto platform = session.selectedPlatform();
@@ -144,6 +160,8 @@ ToolbarRequest drawGameToolbar(GameSession& session)
    drawPlatformCombo(session);
    ImGui::SameLine(0.0f, group_spacing);
    drawLevelCombo(session);
+   ImGui::SameLine();
+   drawOpenInTiledButton(session);
    ImGui::SameLine(0.0f, group_spacing);
    drawRunButtons(session);
    ImGui::SameLine(0.0f, group_spacing);

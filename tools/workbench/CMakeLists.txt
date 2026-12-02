@@ -120,6 +120,8 @@ add_executable(
     core/textinput.h
     core/theme.cpp
     core/theme.h
+    core/tiledlauncher.cpp
+    core/tiledlauncher.h
     core/toolwindow.cpp
     core/toolwindow.h
     core/utf8.cpp

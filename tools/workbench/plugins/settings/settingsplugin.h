@@ -26,9 +26,11 @@ private:
    void drawRepositorySection();
    void drawGameSection();
    void drawSwitchSection();
+   void drawTiledSection();
 
    GameSession& _session;
    std::string _repository_text;           //!< the repository directory as typed or picked
    std::string _deploy_directory_text;     //!< the deploy folder as typed or picked
    std::string _emulator_executable_text;  //!< the emulator executable as typed or picked
+   std::string _tiled_executable_text;     //!< the map editor as typed or picked, empty for the installed one
 };

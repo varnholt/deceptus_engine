@@ -1,5 +1,7 @@
 #include "settingsplugin.h"
 
+#include <format>
+
 #include "imgui.h"
 
 #include "icons.h"
@@ -15,7 +17,8 @@ SettingsPlugin::SettingsPlugin(GameSession& session)
     : _session(session),
       _repository_text(session.settings()._repository_directory.string()),
       _deploy_directory_text(session.settings()._deploy_directory.string()),
-      _emulator_executable_text(session.settings()._emulator_executable.string())
+      _emulator_executable_text(session.settings()._emulator_executable.string()),
+      _tiled_executable_text(session.settings()._tiled_executable.string())
 {
 }
 
@@ -54,6 +57,7 @@ void SettingsPlugin::drawUi()
    ImGui::BeginChild("settings", {page_width, 0.0f});
    drawRepositorySection();
    drawGameSection();
+   drawTiledSection();
    drawSwitchSection();
    ImGui::EndChild();
 }
@@ -102,4 +106,31 @@ void SettingsPlugin::drawSwitchSection()
       _session.saveSettings();
    }
    drawHint("Ryujinx.exe, which runs the Switch build.");
+}
+
+void SettingsPlugin::drawTiledSection()
+{
+   ImGui::SeparatorText("Tiled");
+   if (inputPath("Tiled", _tiled_executable_text, {._extensions = {".exe"}}))
+   {
+      _session.settings()._tiled_executable = std::filesystem::path(_tiled_executable_text);
+      _session.saveSettings();
+   }
+
+   const auto tiled_executable = _session.tiledExecutable();
+   if (!tiled_executable.has_value())
+   {
+      ImGui::PushStyleColor(ImGuiCol_Text, errorTextColour());
+      ImGui::TextWrapped("Tiled was not found: set Tiled.exe here, or install it in its usual place.");
+      ImGui::PopStyleColor();
+   }
+   else if (_tiled_executable_text.empty())
+   {
+      drawHint(std::format("Found {}.", tiled_executable->string()));
+   }
+
+   drawHint(
+      "Tiled.exe, which opens maps from the toolbar and from Level Checks. When empty, the one installed in "
+      "Program Files or in AppData's Programs folder."
+   );
 }

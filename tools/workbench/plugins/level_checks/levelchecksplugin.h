@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "gamesession.h"
 #include "levelchecks.h"
 #include "widgets.h"
 #include "workbenchplugin.h"
@@ -16,7 +17,7 @@
 class LevelChecksPlugin : public WorkbenchPlugin
 {
 public:
-   LevelChecksPlugin();
+   explicit LevelChecksPlugin(GameSession& session);
 
    [[nodiscard]] std::string_view commandName() const override;
    [[nodiscard]] std::string_view title() const override;
@@ -38,8 +39,10 @@ private:
    void drawLevelList();
    void drawMapFileInputs();
    void drawResults() const;
+   void drawOpenInTiledButton(const LevelCheckFinding& finding, const FindingLocation& location, bool has_tiled) const;
    void runChecks();
 
+   GameSession& _session;  //!< opens a finding's map in tiled, with the path set in settings
    std::filesystem::path _game_directory;
    std::vector<std::string> _level_names;  //!< entries of levels.json
    int _selected_level_index = 0;

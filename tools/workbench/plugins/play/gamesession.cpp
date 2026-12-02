@@ -6,6 +6,7 @@
 #include "browser.h"
 #include "directorysearch.h"
 #include "levellist.h"
+#include "tiledlauncher.h"
 
 namespace
 {
@@ -54,9 +55,12 @@ std::filesystem::path defaultRepositoryDirectory(const std::filesystem::path& da
 }  // namespace
 
 GameSession::GameSession(OutputLog& output)
-    : _output(output), _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data"))), _settings(loadPlaySettings())
+    : _output(output),
+      _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data"))),
+      _settings(loadPlaySettings()),
+      _installed_tiled_executable(findInstalledTiled())
 {
-   _level_names = readLevelNames(_data_directory);
+   readLevels();
 
    const auto game_executable = findGameExecutable(_data_directory);
    if (game_executable.has_value())
@@ -133,7 +137,7 @@ const std::vector<std::string>& GameSession::levelNames() const
 
 void GameSession::reloadLevelNames()
 {
-   _level_names = readLevelNames(_data_directory);
+   readLevels();
    _launch_choices._selected_level_index = -1;
 }
 
@@ -187,6 +191,57 @@ bool GameSession::hasRepository() const
 std::string& GameSession::gameExecutable()
 {
    return _game_executable;
+}
+
+std::optional<std::filesystem::path> GameSession::tiledExecutable() const
+{
+   if (!_settings._tiled_executable.empty())
+   {
+      std::error_code error;
+      if (!std::filesystem::is_regular_file(_settings._tiled_executable, error))
+      {
+         return std::nullopt;
+      }
+      return _settings._tiled_executable;
+   }
+
+   return _installed_tiled_executable;
+}
+
+void GameSession::openInTiled(const std::filesystem::path& map_file)
+{
+   const auto tiled_executable = tiledExecutable();
+   if (!tiled_executable.has_value())
+   {
+      reportFailure(StatusMessage::error("Tiled was not found; set it in Settings."));
+      return;
+   }
+
+   if (const auto opened = ::openInTiled(*tiled_executable, map_file); !opened)
+   {
+      reportFailure(StatusMessage::error(opened.error()));
+   }
+}
+
+std::optional<std::filesystem::path> GameSession::selectedLevelMap() const
+{
+   const auto level_index = _launch_choices._selected_level_index;
+   if ((level_index < 0) || (level_index >= static_cast<int>(_level_names.size())))
+   {
+      return std::nullopt;
+   }
+
+   return _level_maps[level_index];
+}
+
+void GameSession::readLevels()
+{
+   _level_names = readLevelNames(_data_directory);
+   _level_maps.clear();
+   for (const auto& level_name : _level_names)
+   {
+      _level_maps.push_back(readLevelMap(_data_directory, level_name));
+   }
 }
 
 void GameSession::build(Platform platform)

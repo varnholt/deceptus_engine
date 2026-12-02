@@ -88,6 +88,15 @@ public:
    /// \brief the windows game: found next to the data directory, built, deployed, typed or picked
    [[nodiscard]] std::string& gameExecutable();
 
+   /// \brief the map editor: the one set in Settings, else the one installed in its usual place
+   [[nodiscard]] std::optional<std::filesystem::path> tiledExecutable() const;
+
+   /// \brief opens a map in Tiled, which runs on its own rather than as the session's game; a failure shows in the status
+   void openInTiled(const std::filesystem::path& map_file);
+
+   /// \brief the map of the level selected in the toolbar, nothing for the main menu or a level json without a map
+   [[nodiscard]] std::optional<std::filesystem::path> selectedLevelMap() const;
+
    void build(Platform platform);
 
    /// \brief starts the game with the launch setup the choices describe; a failure shows in the status
@@ -128,13 +137,18 @@ private:
    void finishCommands(const CommandSequence::Ending& ending);
    void reportFailure(StatusMessage status);
 
+   /// \brief reads levels.json and the map of every level, which the toolbar needs every frame
+   void readLevels();
+
    OutputLog& _output;
    std::filesystem::path _data_directory;
-   std::vector<std::string> _level_names;  //!< entries of levels.json
+   std::vector<std::string> _level_names;                          //!< entries of levels.json
+   std::vector<std::optional<std::filesystem::path>> _level_maps;  //!< the map of each level, read with the names
    LaunchChoices _launch_choices;
    Platform _selected_platform = Platform::Windows;
 
    PlaySettings _settings;
+   std::optional<std::filesystem::path> _installed_tiled_executable;  //!< looked up once, the toolbar asks every frame
    std::string _game_executable;
    BackgroundTask<CopyReport> _deployment;  //!< copying data is many files, so it runs in the background like a build
 

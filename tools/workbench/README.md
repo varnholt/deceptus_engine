@@ -50,7 +50,7 @@ Start `workbench.exe` without arguments. The window has four parts:
 
 **Settings** holds the paths the workbench needs once: the engine repository the platforms are
 built from (the checkout the workbench runs in by default), the Windows game executable, the
-deploy folder and the Switch emulator. They are kept in `%LOCALAPPDATA%\workbench\play.json`,
+deploy folder, Tiled and the Switch emulator. They are kept in `%LOCALAPPDATA%\workbench\play.json`,
 except the executable, which follows the last Windows build or deploy.
 
 ## Running it
@@ -296,6 +296,14 @@ e.g. for an engine in `D:\deceptus\deceptus_engine`:
 A map from `deceptus_game` starts the engine's level whose map has the same file name, so the game
 plays the engine's copy of it: sync the level first to play the latest change. The level checks
 run on the artist's map itself.
+
+The other way round, the workbench opens maps in Tiled: the button next to the toolbar's level
+picker opens the selected level's map, and **Level Checks** has one next to every finding in a
+map. Tiled's command line takes only files, so it opens the map and cannot select the object; the
+button's tooltip names the object to look for. Tiled runs on its own, not as the toolbar's game,
+and stays open when the workbench closes. The buttons are disabled while Tiled is not found: set
+**Tiled** in Settings, or leave it empty for the one installed in `%ProgramFiles%\Tiled` or
+`%LOCALAPPDATA%\Programs\Tiled`.
 
 ## Run setup and release
 
