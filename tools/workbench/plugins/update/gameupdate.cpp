@@ -49,61 +49,58 @@ float fraction(std::uint64_t done, std::uint64_t total)
 }
 
 std::expected<std::vector<std::filesystem::path>, std::string>
-readEntries(const std::filesystem::path& game_directory, const std::filesystem::path& build_directory, UpdateObserver& observer)
+readEntries(const std::filesystem::path& game_directory, const std::filesystem::path& build_directory, ProgressReport& report)
 {
    const auto installed_list = game_directory / update_list_file_name;
    const auto list_file = std::filesystem::exists(installed_list) ? installed_list : (build_directory / update_list_file_name);
-   observer.log({std::format("Reading the update list {}", list_file.string())});
+   report.addLine(std::format("Reading the update list {}", list_file.string()));
    return readUpdateList(list_file);
 }
 
-void logReplacement(const EntryReplacement& replacement, UpdateObserver& observer)
+void logReplacement(const EntryReplacement& replacement, ProgressReport& report)
 {
    for (const auto& entry : replacement._replaced_entries)
    {
-      observer.log({std::format("Replaced {}", entry.generic_string())});
+      report.addLine(std::format("Replaced {}", entry.generic_string()));
    }
 
    for (const auto& entry : replacement._added_entries)
    {
-      observer.log({std::format("Added {}", entry.generic_string())});
+      report.addLine(std::format("Added {}", entry.generic_string()));
    }
 
    for (const auto& entry : replacement._unchanged_entries)
    {
-      observer.log({std::format("The build has no {}; the installed one stays", entry.generic_string()), UpdateLogLine::Level::Warning});
+      report.addLine(std::format("The build has no {}; the installed one stays", entry.generic_string()), LogLine::Level::Warning);
    }
 
    if (!replacement._backup_directory.empty())
    {
-      observer.log({std::format("The replaced files are in {}", replacement._backup_directory.string())});
+      report.addLine(std::format("The replaced files are in {}", replacement._backup_directory.string()));
    }
 }
 
-std::expected<std::filesystem::path, std::string> downloadArtifact(
-   const BuildRelease& release,
-   const std::filesystem::path& work_directory,
-   UpdateObserver& observer,
-   std::stop_token stop_token
-)
+std::expected<std::filesystem::path, std::string>
+downloadArtifact(const BuildRelease& release, const std::filesystem::path& work_directory, ProgressReport& report)
 {
+   const auto stop_token = report.stopToken();
    const auto artifact = findZipArtifact(release._job_id, stop_token);
    if (!artifact.has_value())
    {
       return std::unexpected(artifact.error());
    }
 
-   observer.beginStep("Downloading");
-   observer.log(
-      {std::format("Downloading {} ({:.1f} MB)", artifact->_file_name, static_cast<double>(artifact->_size) / bytes_per_megabyte)}
+   report.beginStep("Downloading");
+   report.addLine(
+      std::format("Downloading {} ({:.1f} MB)", artifact->_file_name, static_cast<double>(artifact->_size) / bytes_per_megabyte)
    );
 
    const auto zip_file = work_directory / artifact->_file_name;
    const auto downloaded = downloadFile(
       artifactAddress(release._job_id, artifact->_file_name),
       zip_file,
-      [&observer, &artifact](std::uint64_t received_bytes, std::uint64_t total_bytes)
-      { observer.setStepProgress(fraction(received_bytes, (total_bytes > 0) ? total_bytes : artifact->_size)); },
+      [&report, &artifact](std::uint64_t received_bytes, std::uint64_t total_bytes)
+      { report.setFraction(fraction(received_bytes, (total_bytes > 0) ? total_bytes : artifact->_size)); },
       stop_token
    );
 
@@ -116,33 +113,32 @@ std::expected<std::filesystem::path, std::string> downloadArtifact(
 }
 }  // namespace
 
-std::expected<GameUpdate, std::string>
-updateGameDirectory(const std::filesystem::path& game_directory, UpdateObserver& observer, std::stop_token stop_token)
+std::expected<GameUpdate, std::string> updateGameDirectory(const std::filesystem::path& game_directory, ProgressReport& report)
 {
-   observer.beginStep("Finding the latest build");
+   const auto stop_token = report.stopToken();
+   report.beginStep("Finding the latest build");
    const auto release = findLatestRelease(stop_token);
    if (!release.has_value())
    {
       return std::unexpected(release.error());
    }
-   observer.log(
-      {std::format("Latest build {} from {}: {}", release->_version, formatBuildTime(release->_finished_time), release->_commit_message)}
+   report.addLine(
+      std::format("Latest build {} from {}: {}", release->_version, formatBuildTime(release->_finished_time), release->_commit_message)
    );
 
    const WorkDirectory work_directory(game_directory);
-   const auto zip_file = downloadArtifact(*release, work_directory.path(), observer, stop_token);
+   const auto zip_file = downloadArtifact(*release, work_directory.path(), report);
    if (!zip_file.has_value())
    {
       return std::unexpected(zip_file.error());
    }
 
-   observer.beginStep("Unpacking");
+   report.beginStep("Unpacking");
    const auto build_directory = work_directory.path() / build_directory_name;
    const auto extracted = extractZip(
       *zip_file,
       build_directory,
-      [&observer](std::size_t extracted_count, std::size_t total_count)
-      { observer.setStepProgress(fraction(extracted_count, total_count)); },
+      [&report](std::size_t extracted_count, std::size_t total_count) { report.setFraction(fraction(extracted_count, total_count)); },
       stop_token
    );
    if (!extracted.has_value())
@@ -150,7 +146,7 @@ updateGameDirectory(const std::filesystem::path& game_directory, UpdateObserver&
       return std::unexpected(extracted.error());
    }
 
-   const auto entries = readEntries(game_directory, build_directory, observer);
+   const auto entries = readEntries(game_directory, build_directory, report);
    if (!entries.has_value())
    {
       return std::unexpected(entries.error());
@@ -161,14 +157,14 @@ updateGameDirectory(const std::filesystem::path& game_directory, UpdateObserver&
       return std::unexpected("the update was cancelled");
    }
 
-   observer.beginStep("Installing");
+   report.beginStep("Installing");
    const auto replacement = replaceEntries(build_directory, game_directory, *entries);
    if (!replacement.has_value())
    {
       return std::unexpected(replacement.error());
    }
 
-   observer.setStepProgress(1.0f);
-   logReplacement(*replacement, observer);
+   report.setFraction(1.0f);
+   logReplacement(*replacement, report);
    return GameUpdate{*release, *replacement};
 }

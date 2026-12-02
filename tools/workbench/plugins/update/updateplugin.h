@@ -4,18 +4,33 @@
 #include <optional>
 #include <string>
 
-#include "gameupdate.h"
+#include "backgroundtask.h"
+#include "buildserver.h"
 #include "outputlog.h"
-#include "updatejob.h"
 #include "widgets.h"
 #include "workbenchplugin.h"
+
+/// \brief how a release check or an update ended
+struct UpdateOutcome
+{
+   enum class Kind
+   {
+      Success,
+      Failure,
+      Cancelled,  //!< ended on request, the game directory unchanged
+   };
+
+   Kind _kind = Kind::Success;
+   std::string _text;
+   std::optional<BuildRelease> _release;  //!< the newest build the task found or installed
+};
 
 /// \brief updates a game directory to the latest build of the build server
 ///
 /// the workbench ships in the game's release zip, so by default the page updates the
 /// installation it sits in. only what `update_list.json` names is replaced, the workbench
 /// itself included; artists' level files are left alone, and everything replaced is kept in
-/// `backups/`.
+/// `backups/`. the network, unpacking and installing take minutes, so they run as a background task
 class UpdatePlugin : public WorkbenchPlugin
 {
 public:
@@ -34,7 +49,7 @@ private:
    void drawGameDirectorySection();
    void drawLatestBuildSection();
    void drawUpdateSection();
-   void collectJobOutput();
+   void collectTaskOutput();
    void inspectGameDirectory();
 
    OutputLog& _output;                             //!< where the update writes what it downloads and replaces
@@ -42,8 +57,9 @@ private:
    std::optional<std::string> _directory_problem;  //!< why the game directory cannot be updated
    std::string _update_list_summary;               //!< what the game directory's update list says
 
-   UpdateJob _job;
-   bool _is_release_check_started = false;  //!< the latest build is looked up once the page is first shown
+   BackgroundTask<UpdateOutcome> _task;          //!< looks for the latest build or runs an update
+   std::optional<BuildRelease> _latest_release;  //!< the newest build the last task found
+   bool _is_release_check_started = false;       //!< the latest build is looked up once the page is first shown
 
    StatusMessage _status;
 };

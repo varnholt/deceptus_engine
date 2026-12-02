@@ -266,8 +266,6 @@ add_executable(
     plugins/update/entryreplacement.h
     plugins/update/gameupdate.cpp
     plugins/update/gameupdate.h
-    plugins/update/updatejob.cpp
-    plugins/update/updatejob.h
     plugins/update/updatelist.cpp
     plugins/update/updatelist.h
     plugins/update/updateplugin.cpp

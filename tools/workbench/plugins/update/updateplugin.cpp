@@ -6,6 +6,7 @@
 #include "imgui.h"
 
 #include "commandline.h"
+#include "gameupdate.h"
 #include "icons.h"
 #include "pathinput.h"
 #include "theme.h"
@@ -64,30 +65,15 @@ std::string summarizeUpdateList(const std::filesystem::path& directory)
    );
 }
 
-LogLine::Level toLogLevel(UpdateLogLine::Level level)
-{
-   switch (level)
-   {
-      case UpdateLogLine::Level::Warning:
-         return LogLine::Level::Warning;
-      case UpdateLogLine::Level::Error:
-         return LogLine::Level::Error;
-      case UpdateLogLine::Level::Information:
-         break;
-   }
-
-   return LogLine::Level::Information;
-}
-
-StatusMessage toStatusMessage(const UpdateJob::Outcome& outcome)
+StatusMessage toStatusMessage(const UpdateOutcome& outcome)
 {
    switch (outcome._kind)
    {
-      case UpdateJob::Outcome::Kind::Success:
+      case UpdateOutcome::Kind::Success:
          return StatusMessage::success(outcome._text);
-      case UpdateJob::Outcome::Kind::Cancelled:
+      case UpdateOutcome::Kind::Cancelled:
          return StatusMessage::information(outcome._text);
-      case UpdateJob::Outcome::Kind::Failure:
+      case UpdateOutcome::Kind::Failure:
          break;
    }
 
@@ -101,25 +87,41 @@ void drawHint(const std::string& text)
    ImGui::PopStyleColor();
 }
 
-/// \brief prints what an update does on the console
-class ConsoleObserver : public UpdateObserver
+UpdateOutcome checkLatestRelease(ProgressReport& report)
 {
-public:
-   void beginStep(std::string_view step) override
+   report.beginStep("Finding the latest build");
+
+   const auto release = findLatestRelease(report.stopToken());
+   if (!release.has_value())
    {
-      std::cout << step << "...\n";
+      return {UpdateOutcome::Kind::Failure, std::format("The latest build could not be found: {}", release.error())};
    }
 
-   void setStepProgress(float /*fraction*/) override
+   return {UpdateOutcome::Kind::Success, std::format("The latest build is {}.", release->_version), *release};
+}
+
+UpdateOutcome updateToLatestRelease(const std::filesystem::path& game_directory, ProgressReport& report)
+{
+   const auto game_update = updateGameDirectory(game_directory, report);
+   if (!game_update.has_value())
    {
+      if (report.isStopRequested())
+      {
+         return {UpdateOutcome::Kind::Cancelled, "The update was cancelled; nothing was changed."};
+      }
+
+      report.addLine(game_update.error(), LogLine::Level::Error);
+      return {UpdateOutcome::Kind::Failure, std::format("The update failed: {}", game_update.error())};
    }
 
-   void log(UpdateLogLine line) override
-   {
-      auto& stream = (line._level == UpdateLogLine::Level::Information) ? std::cout : std::cerr;
-      stream << "  " << line._text << "\n";
-   }
-};
+   const auto restart_hint =
+      game_update->_replacement._has_replaced_running_executable ? " Restart the workbench to use its new version." : "";
+   return {
+      UpdateOutcome::Kind::Success,
+      std::format("Updated to build {}.{}", game_update->_release._version, restart_hint),
+      game_update->_release,
+   };
+}
 }  // namespace
 
 UpdatePlugin::UpdatePlugin(OutputLog& output) : _output(output), _game_directory_text(gameDirectory().string())
@@ -157,10 +159,10 @@ void UpdatePlugin::drawUi()
    if (!_is_release_check_started)
    {
       _is_release_check_started = true;
-      _job.startReleaseCheck();
+      _task.start(checkLatestRelease);
    }
 
-   collectJobOutput();
+   collectTaskOutput();
    ImGui::BeginChild("update", {page_width, 0.0f});
    drawGameDirectorySection();
    drawLatestBuildSection();
@@ -172,7 +174,7 @@ void UpdatePlugin::drawGameDirectorySection()
 {
    ImGui::SeparatorText("Game Directory");
 
-   ImGui::BeginDisabled(_job.isRunning());
+   ImGui::BeginDisabled(_task.isRunning());
    if (inputPath("Directory", _game_directory_text, {._purpose = FilePicker::Purpose::Folder}))
    {
       inspectGameDirectory();
@@ -194,22 +196,21 @@ void UpdatePlugin::drawLatestBuildSection()
 {
    ImGui::SeparatorText("Latest Build");
 
-   const auto release = _job.latestRelease();
-   if (release.has_value())
+   if (_latest_release.has_value())
    {
-      ImGui::Text("Version %s", release->_version.c_str());
-      ImGui::Text("Built %s", formatBuildTime(release->_finished_time).c_str());
-      drawHint(release->_commit_message);
+      ImGui::Text("Version %s", _latest_release->_version.c_str());
+      ImGui::Text("Built %s", formatBuildTime(_latest_release->_finished_time).c_str());
+      drawHint(_latest_release->_commit_message);
    }
    else
    {
-      drawHint(_job.isRunning() ? "Asking the build server..." : "Not known yet.");
+      drawHint(_task.isRunning() ? "Asking the build server..." : "Not known yet.");
    }
 
-   ImGui::BeginDisabled(_job.isRunning());
+   ImGui::BeginDisabled(_task.isRunning());
    if (iconButton(Icon::refresh, "Check Again"))
    {
-      _job.startReleaseCheck();
+      _task.start(checkLatestRelease);
    }
    ImGui::EndDisabled();
 }
@@ -218,13 +219,14 @@ void UpdatePlugin::drawUpdateSection()
 {
    ImGui::SeparatorText("Update");
 
-   const auto is_running = _job.isRunning();
+   const auto is_running = _task.isRunning();
    ImGui::BeginDisabled(is_running || _directory_problem.has_value());
    if (iconButton(Icon::download, "Update", ButtonRole::Primary))
    {
       _output.beginSection(std::format("update {}", _game_directory_text));
       _status = StatusMessage::information("Updating...");
-      _job.startUpdate(std::filesystem::path(_game_directory_text));
+      _task.start([game_directory = std::filesystem::path(_game_directory_text)](ProgressReport& report)
+                  { return updateToLatestRelease(game_directory, report); });
    }
    ImGui::EndDisabled();
 
@@ -232,13 +234,13 @@ void UpdatePlugin::drawUpdateSection()
    ImGui::BeginDisabled(!is_running);
    if (iconButton(Icon::cancel, "Cancel"))
    {
-      _job.cancel();
+      _task.requestStop();
    }
    ImGui::EndDisabled();
 
    if (is_running)
    {
-      const auto progress = _job.progress();
+      const auto progress = _task.progress();
       ImGui::ProgressBar(progress._fraction, {progress_bar_width, 0.0f}, progress._step.c_str());
    }
 
@@ -246,16 +248,21 @@ void UpdatePlugin::drawUpdateSection()
    drawHint("The replaced files and directories are kept in backups\\backup-<date> in the game directory.");
 }
 
-void UpdatePlugin::collectJobOutput()
+void UpdatePlugin::collectTaskOutput()
 {
-   for (const auto& line : _job.takeLogLines())
+   for (const auto& line : _task.takeLines())
    {
-      _output.add(line._text, toLogLevel(line._level));
+      _output.add(line._text, line._level);
    }
 
-   const auto outcome = _job.takeOutcome();
+   const auto outcome = _task.takeResult();
    if (outcome.has_value())
    {
+      if (outcome->_release.has_value())
+      {
+         _latest_release = outcome->_release;
+      }
+
       _status = toStatusMessage(*outcome);
       if (_status._kind == StatusMessage::Kind::Error)
       {
@@ -286,8 +293,8 @@ int UpdatePlugin::runCommandLine(const CommandLine& command_line)
       return exit_code_bad_arguments;
    }
 
-   ConsoleObserver observer;
-   const auto game_update = updateGameDirectory(game_directory, observer, {});
+   ConsoleProgressReport report;
+   const auto game_update = updateGameDirectory(game_directory, report);
    if (!game_update.has_value())
    {
       std::cerr << "[!] the update failed: " << game_update.error() << "\n";
