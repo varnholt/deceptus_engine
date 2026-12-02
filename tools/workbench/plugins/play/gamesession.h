@@ -1,10 +1,10 @@
 #pragma once
 
 #include <filesystem>
-#include <future>
 #include <string>
 #include <vector>
 
+#include "backgroundtask.h"
 #include "commandsequence.h"
 #include "deployment.h"
 #include "launchsetup.h"
@@ -96,7 +96,7 @@ private:
 
    PlaySettings _settings;
    std::string _game_executable;
-   std::future<CopyReport> _deployment;  //!< the copy running in the background, invalid when none is
+   BackgroundTask<CopyReport> _deployment;  //!< copying data is many files, so it runs in the background like a build
 
    CommandSequence _commands;
    Platform _running_platform = Platform::Windows;  //!< the platform of the last commands run

@@ -1,6 +1,5 @@
 #include "gamesession.h"
 
-#include <chrono>
 #include <format>
 
 #include "browser.h"
@@ -222,13 +221,10 @@ void GameSession::deploy()
    _output.beginSection(std::format("deploy {} and data to {}", _game_executable, _settings._deploy_directory.string()));
    _status = StatusMessage::information("Deploying...");
 
-   // copying data is many files, so it runs in the background like a build
-   _deployment = std::async(
-      std::launch::async,
-      [repository_directory = _settings._repository_directory,
-       game_executable = std::filesystem::path(_game_executable),
-       deploy_directory = _settings._deploy_directory]() { return deployGame(repository_directory, game_executable, deploy_directory); }
-   );
+   _deployment.start([repository_directory = _settings._repository_directory,
+                      game_executable = std::filesystem::path(_game_executable),
+                      deploy_directory = _settings._deploy_directory](ProgressReport& /*report*/)
+                     { return deployGame(repository_directory, game_executable, deploy_directory); });
 }
 
 void GameSession::packageRelease()
@@ -243,7 +239,7 @@ bool GameSession::isRunning() const
 
 bool GameSession::isBusy() const
 {
-   return _commands.isRunning() || _deployment.valid();
+   return _commands.isRunning() || _deployment.isRunning();
 }
 
 Platform GameSession::runningPlatform() const
@@ -289,16 +285,16 @@ void GameSession::runCommands(Platform platform, Action action, std::vector<Plat
 
 void GameSession::collectDeployment()
 {
-   if (!_deployment.valid() || (_deployment.wait_for(std::chrono::seconds(0)) != std::future_status::ready))
+   const auto report = _deployment.takeResult();
+   if (!report.has_value())
    {
       return;
    }
 
-   const auto report = _deployment.get();
-   reportCopy(report, "Deploy");
+   reportCopy(*report, "Deploy");
 
    // the deployed game runs with the deployed data, which is what a deploy is for
-   if (report._is_complete)
+   if (report->_is_complete)
    {
       _game_executable = (_settings._deploy_directory / std::filesystem::path(_game_executable).filename()).string();
    }
