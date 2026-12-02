@@ -29,7 +29,7 @@ std::span<const Platform> availablePlatforms()
 
 NativeBuildLayout nativeBuildLayout()
 {
-   // the release build directory is the one build_windows_release.bat uses
+   // the release build directory is the one the shipping build has always used on windows
    return {
       ._development_build_directory = "build_windows",
       ._release_build_directory = "build_release",

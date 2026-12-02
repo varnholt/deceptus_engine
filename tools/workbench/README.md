@@ -390,8 +390,7 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
   these choices into the player's settings. The WebAssembly and Switch builds start as usual.
 - The **Release** page (Ship group) has **Deploy**, which copies the repository's `data`, the
   game with the libraries and symbols next to it, and `workbench.exe` into the deploy
-  folder, the folder the game is run from (what `deploy.bat` and `deploy_rel.bat` do). Only
-  missing or changed files are copied, so a deploy after a data change is quick; afterwards the
+  folder, the folder the game is run from. Only missing or changed files are copied, so a deploy after a data change is quick; afterwards the
   game is the deployed one. Only `.dll` libraries and `.pdb` symbols are copied with the game,
   so on Linux and macOS a deployed development build still finds its libraries in the build tree.
 - The game saves tuning, such as `data/config/camera.json` and `data/config/physics.json`, relative
@@ -403,10 +402,9 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
   copies it into the repository's `data` with its time, so the next deploy finds both current.
 - **Package Release** on the same page builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`,
   data packed into `data.pak`) into `build_release` (`build_linux_release`, `build_macos_release`)
-  and collects the game and `data.pak` in `release/<platform>`; on Windows that is
-  `release\windows`, like `build_windows_release.bat`.
+  and collects the game and `data.pak` in `release/<platform>`, e.g. `release/windows`.
 - `workbench.exe release deploy --executable=<game> [--to=<deploy folder>]` deploys without a
-  window, for an IDE's build step in place of `deploy.bat` and `deploy_rel.bat`. Run it from the
+  window, for an IDE's build step. Run it from the
   repository. When the deploying workbench is the one in the deploy folder, it leaves itself as it
   is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
   the build folder. It exits with 0 when files of the game's were kept, which is no failure, and

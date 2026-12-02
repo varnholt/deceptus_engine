@@ -56,14 +56,13 @@ struct StartContext
 [[nodiscard]] std::filesystem::path nativeBuildExecutable(const std::filesystem::path& repository_directory);
 
 /// \brief the commands that build the shipping native game, without the development instrumentation
-///        and with the data packed into one archive, like build_windows_release.bat
+///        and with the data packed into one archive
 [[nodiscard]] std::vector<PlatformCommand> releaseBuildCommands(const std::filesystem::path& repository_directory);
 
 /// \brief what a player gets of the shipping native build: the executable and the data archive
 [[nodiscard]] std::vector<std::filesystem::path> releaseFiles(const std::filesystem::path& repository_directory);
 
-/// \brief where the shipping native build is collected, `release/<platform>`; on windows the folder
-///        build_windows_release.bat fills
+/// \brief where the shipping native build is collected, `release/<platform>`, which Package Release fills
 [[nodiscard]] std::filesystem::path releaseDirectory(const std::filesystem::path& repository_directory);
 
 /// \brief the page the web assembly build is served at once it has been started
