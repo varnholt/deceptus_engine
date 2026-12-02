@@ -58,6 +58,14 @@ enable_language(C)
 add_library(miniz STATIC ${miniz_SOURCE_DIR}/miniz.c ${miniz_SOURCE_DIR}/miniz.h)
 target_include_directories(miniz PUBLIC ${miniz_SOURCE_DIR})
 
+# the recording page writes its gifs with gif-h, a public domain single header; pinned to a commit
+# because the repository has no releases
+FetchContent_Declare(
+    GIF_H
+    GIT_REPOSITORY https://github.com/charlietangora/gif-h.git
+    GIT_TAG 05dd65662f03f10880070f1a673f271a267b2fe8)
+FetchContent_MakeAvailable(GIF_H)
+
 find_package(OpenGL REQUIRED)
 
 # holds imgui, tinyxml2 and json/json.hpp, the libraries the engine reads its data files with
@@ -205,6 +213,26 @@ add_executable(
     plugins/rasterize_layer/rasterizelayerplugin.h
     plugins/rasterize_layer/tilemapfile.cpp
     plugins/rasterize_layer/tilemapfile.h
+    plugins/recording/backgroundtask.cpp
+    plugins/recording/backgroundtask.h
+    plugins/recording/gamerecorder.cpp
+    plugins/recording/gamerecorder.h
+    plugins/recording/gifencoder.cpp
+    plugins/recording/gifencoder.h
+    plugins/recording/imagescaling.cpp
+    plugins/recording/imagescaling.h
+    plugins/recording/masterfile.cpp
+    plugins/recording/masterfile.h
+    plugins/recording/mediaderivation.cpp
+    plugins/recording/mediaderivation.h
+    plugins/recording/mp4encoder.cpp
+    plugins/recording/mp4encoder.h
+    plugins/recording/mp4faststart.cpp
+    plugins/recording/mp4faststart.h
+    plugins/recording/recordingplugin.cpp
+    plugins/recording/recordingplugin.h
+    plugins/recording/windowcapture.cpp
+    plugins/recording/windowcapture.h
     plugins/texture_packer/texturepacker.cpp
     plugins/texture_packer/texturepacker.h
     plugins/texture_packer/texturepackerpanel.cpp
@@ -244,6 +272,7 @@ target_include_directories(
             ${THIRDPARTY_DIRECTORY}
             ${THIRDPARTY_DIRECTORY}/lua
             ${THIRDPARTY_DIRECTORY}/tinyxml2
+            ${gif_h_SOURCE_DIR}
             core
             plugins
             plugins/ambient_occlusion
@@ -258,6 +287,7 @@ target_include_directories(
             plugins/normal_map
             plugins/play
             plugins/rasterize_layer
+            plugins/recording
             plugins/texture_packer
             plugins/translations
             plugins/update)
@@ -272,9 +302,22 @@ target_link_libraries(
             lua
             miniz)
 
-# the appearance follows the windows colour setting and themes the native title bar
+# the appearance follows the windows colour setting and themes the native title bar; the recording
+# page captures with windows.graphics.capture and direct3d 11, keeps its master with the
+# compression api and encodes mp4 with media foundation, all of which ship with windows
 if(WIN32)
-    target_link_libraries(workbench PRIVATE advapi32 dwmapi shell32 winhttp)
+    target_link_libraries(
+        workbench
+        PRIVATE advapi32
+                cabinet
+                d3d11
+                dwmapi
+                mfplat
+                mfreadwrite
+                mfuuid
+                shell32
+                runtimeobject
+                winhttp)
 endif()
 
 # msbuild compiles the sources of one project one after another unless the compiler is told to

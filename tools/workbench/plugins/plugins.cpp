@@ -12,6 +12,7 @@
 #include "normal_map/normalmapplugin.h"
 #include "play/playplugin.h"
 #include "rasterize_layer/rasterizelayerplugin.h"
+#include "recording/recordingplugin.h"
 #include "texture_packer/texturepackerplugin.h"
 #include "translations/translationsplugin.h"
 #include "update/updateplugin.h"
@@ -34,6 +35,7 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
    plugins.push_back(std::make_unique<LevelChecksPlugin>());
    plugins.push_back(std::make_unique<PlayPlugin>());
    plugins.push_back(std::make_unique<UpdatePlugin>());
+   plugins.push_back(std::make_unique<RecordingPlugin>());
    plugins.push_back(std::make_unique<TranslationsPlugin>());
    return plugins;
 }

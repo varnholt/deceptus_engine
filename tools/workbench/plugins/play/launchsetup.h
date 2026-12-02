@@ -20,6 +20,7 @@ struct LaunchSetup
    std::optional<bool> _fullscreen;           //!< overrides the player's fullscreen setting when set
    std::optional<int32_t> _windowed_width;    //!< overrides the player's window width when set
    std::optional<int32_t> _windowed_height;   //!< overrides the player's window height when set
+   std::optional<bool> _splash_screen;        //!< overrides whether the game shows its splash screen when set
 };
 
 /// \brief the json text of the launch configuration

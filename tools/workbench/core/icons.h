@@ -45,6 +45,7 @@ constexpr char16_t download = 0xE896;
 constexpr char16_t play = 0xE768;
 constexpr char16_t pause = 0xE769;
 constexpr char16_t stop = 0xE71A;
+constexpr char16_t record = 0xE7C8;
 constexpr char16_t previous = 0xE892;
 constexpr char16_t next = 0xE893;
 
@@ -80,6 +81,6 @@ constexpr std::array all_icons{
    refresh,     reset,      apply,     package,         search,      cancel,      play,    pause,   stop,
    previous,    next,       folder,    parent_folder,   image,       document,    success, warning, error,
    information, light_mode, dark_mode, system_mode,     translate,   folder_sync, pending, history, build,
-   desktop,     terminal,   globe,     game_controller, checklist,   music,       download,
+   desktop,     terminal,   globe,     game_controller, checklist,   music,       download,    record,
 };
 }  // namespace Icon
