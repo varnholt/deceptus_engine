@@ -10,6 +10,7 @@
 #include "icons.h"
 #include "textinput.h"
 #include "theme.h"
+#include "widgets.h"
 
 namespace
 {
@@ -27,12 +28,13 @@ std::string toLowercase(std::string text)
    return text;
 }
 
-bool hasExtension(const std::filesystem::directory_entry& entry, const std::string& extension)
+bool hasOneOfExtensions(const std::filesystem::directory_entry& entry, const std::vector<std::string>& extensions)
 {
-   return entry.is_regular_file() && (toLowercase(entry.path().extension().string()) == extension);
+   return entry.is_regular_file() && std::ranges::contains(extensions, toLowercase(entry.path().extension().string()));
 }
 
-DirectoryListing listDirectory(const std::filesystem::path& directory, const std::string& extension)
+/// \param extensions the files listed; none lists no files
+DirectoryListing listDirectory(const std::filesystem::path& directory, const std::vector<std::string>& extensions)
 {
    DirectoryListing listing;
    std::error_code error;
@@ -43,7 +45,7 @@ DirectoryListing listDirectory(const std::filesystem::path& directory, const std
       {
          listing._directories.push_back(entry.path());
       }
-      else if (hasExtension(entry, extension))
+      else if (hasOneOfExtensions(entry, extensions))
       {
          listing._matching_files.push_back(entry.path());
       }
@@ -55,9 +57,19 @@ DirectoryListing listDirectory(const std::filesystem::path& directory, const std
 }
 }  // namespace
 
-FilePicker::FilePicker(std::string extension, Purpose purpose) : _extension(std::move(extension)), _purpose(purpose)
+FilePicker::FilePicker(std::string extension, Purpose purpose) : FilePicker(std::vector{std::move(extension)}, purpose)
+{
+}
+
+FilePicker::FilePicker(std::vector<std::string> extensions, Purpose purpose)
+    : _extensions((purpose == Purpose::Folder) ? std::vector<std::string>{} : std::move(extensions)), _purpose(purpose)
 {
    changeDirectory(std::filesystem::current_path());
+}
+
+void FilePicker::showDirectory(const std::filesystem::path& directory)
+{
+   changeDirectory(directory);
 }
 
 void FilePicker::changeDirectory(const std::filesystem::path& directory)
@@ -82,9 +94,9 @@ std::optional<std::filesystem::path> FilePicker::pathToSave(const std::filesyste
 
    // a bare file name lands in the listed directory, not in the workbench's working directory
    auto path_to_save = typed_path.is_absolute() ? typed_path : (_directory / typed_path);
-   if (!path_to_save.has_extension())
+   if (!path_to_save.has_extension() && !_extensions.empty())
    {
-      path_to_save += _extension;
+      path_to_save += _extensions.front();
    }
 
    return path_to_save;
@@ -103,7 +115,7 @@ std::optional<std::filesystem::path> FilePicker::draw()
       {
          changeDirectory(typed_path);
       }
-      else if (std::filesystem::is_regular_file(typed_path))
+      else if ((_purpose != Purpose::Folder) && std::filesystem::is_regular_file(typed_path))
       {
          chosen_file = typed_path;
       }
@@ -115,12 +127,14 @@ std::optional<std::filesystem::path> FilePicker::draw()
 
    // the listing is rebuilt every frame on purpose: it is a handful of entries and stays current
    // while files are written next to it
-   const auto listing = listDirectory(_directory, _extension);
+   const auto listing = listDirectory(_directory, _extensions);
 
    ImGui::BeginChild("listing", {0.0f, listing_height}, ImGuiChildFlags_Borders);
 
-   if (_directory.has_parent_path() && (_directory.parent_path() != _directory) &&
-       ImGui::Selectable((iconText(Icon::parent_folder) + "  ..").c_str()))
+   if (
+      _directory.has_parent_path() && (_directory.parent_path() != _directory) &&
+      ImGui::Selectable((iconText(Icon::parent_folder) + "  ..").c_str())
+   )
    {
       changeDirectory(_directory.parent_path());
    }
@@ -144,5 +158,11 @@ std::optional<std::filesystem::path> FilePicker::draw()
    }
 
    ImGui::EndChild();
+
+   if ((_purpose == Purpose::Folder) && iconButton(Icon::apply, "Use This Folder", ButtonRole::Primary))
+   {
+      chosen_file = _directory;
+   }
+
    return chosen_file;
 }

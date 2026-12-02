@@ -12,6 +12,7 @@
 #include "commandline.h"
 #include "icons.h"
 #include "numberparsing.h"
+#include "pathinput.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
 #include "theme.h"
@@ -138,7 +139,7 @@ void FlowFieldPlugin::drawSettings()
       ImGui::EndCombo();
    }
 
-   inputText("Script file", _script_path);
+   inputPath("Script file", _script_path, {._extensions = {".lua"}, ._purpose = FilePicker::Purpose::Save});
    ImGui::BeginDisabled(_script_path.empty());
    if (iconButton(Icon::save, "Save Script"))
    {
@@ -155,7 +156,7 @@ void FlowFieldPlugin::drawSettings()
    ImGui::Checkbox("Show arrows", &_show_arrows);
 
    ImGui::SeparatorText("Output");
-   inputText("File", _output_path);
+   inputPath("File", _output_path, {._extensions = {".png"}, ._purpose = FilePicker::Purpose::Save});
    ImGui::BeginDisabled(!_field.has_value());
    if (iconButton(Icon::save, "Save Texture"))
    {

@@ -73,7 +73,7 @@ bool containsIgnoringCase(std::string_view text, std::string_view part)
    return !match.empty();
 }
 
-/// rief the level of a compiler or linker diagnostic, which follows the source position:
+/// \brief the level of a compiler or linker diagnostic, which follows the source position:
 ///        "game.cpp(12): error C2065: ..." from msvc, "game.cpp:12:5: warning: ..." from gcc and clang
 GameLogLine::Level readDiagnosticLevel(std::string_view text)
 {

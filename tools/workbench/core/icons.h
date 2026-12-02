@@ -20,6 +20,8 @@ constexpr char16_t camera = 0xE714;
 constexpr char16_t flag = 0xE7C1;
 constexpr char16_t merge = 0xEA3C;
 constexpr char16_t translate = 0xF2B7;
+constexpr char16_t checklist = 0xE9D5;
+constexpr char16_t music = 0xE8D6;
 
 // actions
 constexpr char16_t add = 0xE710;
@@ -37,11 +39,13 @@ constexpr char16_t package = 0xE7B8;
 constexpr char16_t search = 0xE721;
 constexpr char16_t cancel = 0xE711;
 constexpr char16_t folder_sync = 0xE8F7;
+constexpr char16_t download = 0xE896;
 
 // playback
 constexpr char16_t play = 0xE768;
 constexpr char16_t pause = 0xE769;
 constexpr char16_t stop = 0xE71A;
+constexpr char16_t record = 0xE7C8;
 constexpr char16_t previous = 0xE892;
 constexpr char16_t next = 0xE893;
 
@@ -77,6 +81,6 @@ constexpr std::array all_icons{
    refresh,     reset,      apply,     package,         search,      cancel,      play,    pause,   stop,
    previous,    next,       folder,    parent_folder,   image,       document,    success, warning, error,
    information, light_mode, dark_mode, system_mode,     translate,   folder_sync, pending, history, build,
-   desktop,     terminal,   globe,     game_controller,
+   desktop,     terminal,   globe,     game_controller, checklist,   music,       download,    record,
 };
 }  // namespace Icon

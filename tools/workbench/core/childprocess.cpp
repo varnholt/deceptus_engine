@@ -408,6 +408,20 @@ bool ChildProcess::isRunning() const
    return (_implementation->_state != nullptr) && _implementation->_state->_is_running;
 }
 
+std::optional<std::uint32_t> ChildProcess::processId() const
+{
+   if (!isRunning())
+   {
+      return std::nullopt;
+   }
+
+#ifdef _WIN32
+   return static_cast<std::uint32_t>(GetProcessId(_implementation->_state->_process));
+#else
+   return std::nullopt;
+#endif
+}
+
 std::vector<std::string> ChildProcess::takeOutputLines()
 {
    if (_implementation->_state == nullptr)

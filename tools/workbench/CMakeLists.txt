@@ -19,7 +19,12 @@ set(BUILD_SHARED_LIBS
 set(SFML_USE_STATIC_STD_LIBS
     ON
     CACHE BOOL "" FORCE)
+# the music converter decodes with sfml's audio module and encodes with the vorbis it builds;
+# its dependencies are fetched and built from source so they link into the one executable
 set(SFML_BUILD_AUDIO
+    ON
+    CACHE BOOL "" FORCE)
+set(SFML_USE_SYSTEM_DEPS
     OFF
     CACHE BOOL "" FORCE)
 set(SFML_BUILD_NETWORK
@@ -40,6 +45,26 @@ FetchContent_Declare(
     GIT_TAG v5.4.7)
 FetchContent_MakeAvailable(LUA)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/lua ${CMAKE_BINARY_DIR}/lua)
+
+# the update page unpacks the release zip with miniz. its release archive is the single file
+# version, built here like any other source, so it gets the static runtime and the workbench's
+# settings; miniz's own cmake predates the policy that applies CMAKE_MSVC_RUNTIME_LIBRARY
+FetchContent_Declare(
+    MINIZ
+    URL https://github.com/richgel999/miniz/releases/download/3.1.2/miniz-3.1.2.zip
+    URL_HASH SHA256=f0446d863f9c19926ad9483c523fdc42e42b8d4a6a431d27e09d49c79a140d9a)
+FetchContent_MakeAvailable(MINIZ)
+enable_language(C)
+add_library(miniz STATIC ${miniz_SOURCE_DIR}/miniz.c ${miniz_SOURCE_DIR}/miniz.h)
+target_include_directories(miniz PUBLIC ${miniz_SOURCE_DIR})
+
+# the recording page writes its gifs with gif-h, a public domain single header; pinned to a commit
+# because the repository has no releases
+FetchContent_Declare(
+    GIF_H
+    GIT_REPOSITORY https://github.com/charlietangora/gif-h.git
+    GIT_TAG 05dd65662f03f10880070f1a673f271a267b2fe8)
+FetchContent_MakeAvailable(GIF_H)
 
 find_package(OpenGL REQUIRED)
 
@@ -68,7 +93,11 @@ add_executable(
     core/imagefilename.cpp
     core/icons.h
     core/imagefilename.h
+    core/levellist.cpp
+    core/levellist.h
     core/numberparsing.h
+    core/pathinput.cpp
+    core/pathinput.h
     core/filepicker.cpp
     core/filepicker.h
     core/previewtexture.cpp
@@ -127,12 +156,33 @@ add_executable(
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
     plugins/level_selector/levelselectorplugin.h
+    plugins/music_converter/musicconversion.cpp
+    plugins/music_converter/musicconversion.h
+    plugins/music_converter/musicconversionjob.cpp
+    plugins/music_converter/musicconversionjob.h
+    plugins/music_converter/musicconverterplugin.cpp
+    plugins/music_converter/musicconverterplugin.h
+    plugins/music_converter/oggvorbisencoder.cpp
+    plugins/music_converter/oggvorbisencoder.h
     plugins/normal_map/normalmapgenerator.cpp
     plugins/normal_map/normalmapgenerator.h
     plugins/normal_map/normalmappanel.cpp
     plugins/normal_map/normalmappanel.h
     plugins/normal_map/normalmapplugin.cpp
     plugins/normal_map/normalmapplugin.h
+    plugins/level_checks/duplicatenamecheck.cpp
+    plugins/level_checks/duplicatenamecheck.h
+    plugins/level_checks/filereferencecheck.cpp
+    plugins/level_checks/filereferencecheck.h
+    plugins/level_checks/levelcheckresult.h
+    plugins/level_checks/levelchecks.cpp
+    plugins/level_checks/levelchecks.h
+    plugins/level_checks/levelchecksplugin.cpp
+    plugins/level_checks/levelchecksplugin.h
+    plugins/level_checks/scriptreferencecheck.cpp
+    plugins/level_checks/scriptreferencecheck.h
+    plugins/level_checks/xmlfile.cpp
+    plugins/level_checks/xmlfile.h
     plugins/level_patcher/fuzzypatch.cpp
     plugins/level_patcher/fuzzypatch.h
     plugins/level_patcher/levelpatcherplugin.cpp
@@ -141,6 +191,8 @@ add_executable(
     plugins/level_patcher/patchfile.h
     plugins/play/commandsequence.cpp
     plugins/play/commandsequence.h
+    plugins/play/deployment.cpp
+    plugins/play/deployment.h
     plugins/play/gamelog.cpp
     plugins/play/gamelog.h
     plugins/play/launchsetup.cpp
@@ -161,6 +213,26 @@ add_executable(
     plugins/rasterize_layer/rasterizelayerplugin.h
     plugins/rasterize_layer/tilemapfile.cpp
     plugins/rasterize_layer/tilemapfile.h
+    plugins/recording/backgroundtask.cpp
+    plugins/recording/backgroundtask.h
+    plugins/recording/gamerecorder.cpp
+    plugins/recording/gamerecorder.h
+    plugins/recording/gifencoder.cpp
+    plugins/recording/gifencoder.h
+    plugins/recording/imagescaling.cpp
+    plugins/recording/imagescaling.h
+    plugins/recording/masterfile.cpp
+    plugins/recording/masterfile.h
+    plugins/recording/mediaderivation.cpp
+    plugins/recording/mediaderivation.h
+    plugins/recording/mp4encoder.cpp
+    plugins/recording/mp4encoder.h
+    plugins/recording/mp4faststart.cpp
+    plugins/recording/mp4faststart.h
+    plugins/recording/recordingplugin.cpp
+    plugins/recording/recordingplugin.h
+    plugins/recording/windowcapture.cpp
+    plugins/recording/windowcapture.h
     plugins/texture_packer/texturepacker.cpp
     plugins/texture_packer/texturepacker.h
     plugins/texture_packer/texturepackerpanel.cpp
@@ -176,6 +248,22 @@ add_executable(
     plugins/translations/translationchecks.h
     plugins/translations/translationsplugin.cpp
     plugins/translations/translationsplugin.h
+    plugins/update/buildserver.cpp
+    plugins/update/buildserver.h
+    plugins/update/entryreplacement.cpp
+    plugins/update/entryreplacement.h
+    plugins/update/gameupdate.cpp
+    plugins/update/gameupdate.h
+    plugins/update/updatejob.cpp
+    plugins/update/updatejob.h
+    plugins/update/updatelist.cpp
+    plugins/update/updatelist.h
+    plugins/update/updateplugin.cpp
+    plugins/update/updateplugin.h
+    plugins/update/webrequest.cpp
+    plugins/update/webrequest.h
+    plugins/update/zipextraction.cpp
+    plugins/update/zipextraction.h
     main.cpp)
 
 target_include_directories(
@@ -184,6 +272,7 @@ target_include_directories(
             ${THIRDPARTY_DIRECTORY}
             ${THIRDPARTY_DIRECTORY}/lua
             ${THIRDPARTY_DIRECTORY}/tinyxml2
+            ${gif_h_SOURCE_DIR}
             core
             plugins
             plugins/ambient_occlusion
@@ -191,16 +280,48 @@ target_include_directories(
             plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field
+            plugins/level_checks
             plugins/level_patcher
             plugins/level_selector
+            plugins/music_converter
             plugins/normal_map
             plugins/play
             plugins/rasterize_layer
+            plugins/recording
             plugins/texture_packer
-            plugins/translations)
-target_link_libraries(workbench PRIVATE SFML::Graphics SFML::Window SFML::System OpenGL::GL lua)
+            plugins/translations
+            plugins/update)
+target_link_libraries(
+    workbench
+    PRIVATE SFML::Audio
+            SFML::Graphics
+            SFML::Window
+            SFML::System
+            Vorbis::vorbisenc
+            OpenGL::GL
+            lua
+            miniz)
 
-# the appearance follows the windows colour setting and themes the native title bar
+# the appearance follows the windows colour setting and themes the native title bar; the recording
+# page captures with windows.graphics.capture and direct3d 11, keeps its master with the
+# compression api and encodes mp4 with media foundation, all of which ship with windows
 if(WIN32)
-    target_link_libraries(workbench PRIVATE advapi32 dwmapi shell32)
+    target_link_libraries(
+        workbench
+        PRIVATE advapi32
+                cabinet
+                d3d11
+                dwmapi
+                mfplat
+                mfreadwrite
+                mfuuid
+                shell32
+                runtimeobject
+                winhttp)
+endif()
+
+# msbuild compiles the sources of one project one after another unless the compiler is told to
+# spread them over the cores; --parallel only runs separate projects side by side
+if(MSVC)
+    target_compile_options(workbench PRIVATE /MP)
 endif()

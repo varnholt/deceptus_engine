@@ -1,6 +1,7 @@
 #include "playplugin.h"
 
 #include <algorithm>
+#include <chrono>
 #include <format>
 
 #include "imgui.h"
@@ -9,6 +10,8 @@
 #include "directorysearch.h"
 #include "icons.h"
 #include "launchsetup.h"
+#include "levellist.h"
+#include "pathinput.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
 #include "theme.h"
@@ -27,13 +30,6 @@ constexpr auto maximum_log_lines = 20000u;
 
 constexpr auto main_menu_label = "Main menu";
 constexpr auto filter_width = 240.0f;
-
-std::string levelLabel(const std::string& level_name)
-{
-   // "data/level-catacombs/level.json" reads best as its directory, "level-catacombs"
-   const auto directory_name = std::filesystem::path(level_name).parent_path().filename().string();
-   return directory_name.empty() ? level_name : directory_name;
-}
 
 ImVec4 textColour(GameLogLine::Level level)
 {
@@ -117,8 +113,7 @@ PlayPlugin::PlayPlugin()
    const auto game_executable = findGameExecutable(_data_directory);
    if (game_executable.has_value())
    {
-      _game_executable = *game_executable;
-      _executable_picker.showFile(*game_executable);
+      _game_executable = game_executable->string();
    }
 
    if (_settings._repository_directory.empty())
@@ -126,11 +121,8 @@ PlayPlugin::PlayPlugin()
       _settings._repository_directory = defaultRepositoryDirectory(_data_directory);
    }
    _repository_text = _settings._repository_directory.string();
-
-   if (!_settings._emulator_executable.empty())
-   {
-      _emulator_picker.showFile(_settings._emulator_executable);
-   }
+   _emulator_executable_text = _settings._emulator_executable.string();
+   _deploy_directory_text = _settings._deploy_directory.string();
 }
 
 std::string_view PlayPlugin::commandName() const
@@ -177,6 +169,7 @@ void PlayPlugin::drawPlatformSection()
    ImGui::SeparatorText("Platforms");
 
    const auto is_running = _commands.isRunning();
+   const auto is_busy = is_running || _deployment.valid();
    const auto has_repository = isRepositoryDirectory(_settings._repository_directory);
 
    if (ImGui::BeginTable("platforms", 3, ImGuiTableFlags_SizingFixedFit))
@@ -192,7 +185,7 @@ void PlayPlugin::drawPlatformSection()
          ImGui::TextUnformatted(std::format("{}  {}", iconText(platformIcon(platform)), platformName(platform)).c_str());
 
          ImGui::TableNextColumn();
-         ImGui::BeginDisabled(is_running || !has_repository);
+         ImGui::BeginDisabled(is_busy || !has_repository);
          if (iconButton(Icon::build, "Build"))
          {
             buildPlatform(platform);
@@ -200,7 +193,7 @@ void PlayPlugin::drawPlatformSection()
          ImGui::EndDisabled();
 
          ImGui::TableNextColumn();
-         ImGui::BeginDisabled(is_running);
+         ImGui::BeginDisabled(is_busy);
          if (iconButton(Icon::play, "Start", ButtonRole::Primary))
          {
             startPlatform(platform);
@@ -227,7 +220,7 @@ void PlayPlugin::drawPlatformSection()
 
 void PlayPlugin::drawRepositorySetting()
 {
-   if (inputText("Repository", _repository_text))
+   if (inputPath("Repository", _repository_text, {._purpose = FilePicker::Purpose::Folder}))
    {
       _settings._repository_directory = std::filesystem::path(_repository_text);
       if (isRepositoryDirectory(_settings._repository_directory))
@@ -246,40 +239,112 @@ void PlayPlugin::drawRepositorySetting()
 
 void PlayPlugin::drawEmulatorSetting()
 {
-   if (ImGui::CollapsingHeader("Switch Emulator"))
+   if (inputPath("Switch emulator", _emulator_executable_text, {._extensions = {".exe"}}))
    {
-      drawHint(
-         _settings._emulator_executable.empty() ? "Pick Ryujinx.exe to start the Switch build."
-                                                : _settings._emulator_executable.string().c_str()
-      );
-      if (const auto chosen_file = _emulator_picker.draw())
-      {
-         _settings._emulator_executable = *chosen_file;
-         savePlaySettings(_settings);
-      }
+      _settings._emulator_executable = std::filesystem::path(_emulator_executable_text);
+      savePlaySettings(_settings);
+   }
+
+   if (_emulator_executable_text.empty())
+   {
+      drawHint("Choose Ryujinx.exe to start the Switch build.");
    }
 }
 
 void PlayPlugin::drawGameSection()
 {
    ImGui::SeparatorText("Windows Game");
+   inputPath("Executable", _game_executable, {._extensions = {".exe"}});
 
    if (_game_executable.empty())
    {
-      ImGui::TextWrapped("No game next to %s. Build Windows or pick the game executable.", _data_directory.string().c_str());
-   }
-   else
-   {
-      drawHint(_game_executable.string().c_str());
+      drawHint("No game next to the data directory. Build Windows or choose the game executable.");
    }
 
-   if (ImGui::CollapsingHeader("Other Executable"))
+   drawDeploySetting();
+
+   const auto is_busy = _commands.isRunning() || _deployment.valid();
+   const auto has_repository = isRepositoryDirectory(_settings._repository_directory);
+
+   ImGui::BeginDisabled(is_busy || !has_repository || _game_executable.empty() || _settings._deploy_directory.empty());
+   if (iconButton(Icon::folder_sync, "Deploy"))
    {
-      if (const auto chosen_file = _executable_picker.draw())
-      {
-         _game_executable = *chosen_file;
-      }
+      deployGame();
    }
+   ImGui::EndDisabled();
+
+   ImGui::SameLine();
+   ImGui::BeginDisabled(is_busy || !has_repository);
+   if (iconButton(Icon::package, "Package Release"))
+   {
+      packageRelease();
+   }
+   ImGui::EndDisabled();
+
+   if (has_repository)
+   {
+      drawHint(
+         std::format("Package Release builds the shipping game into {}.", windowsReleaseDirectory(_settings._repository_directory).string())
+            .c_str()
+      );
+   }
+}
+
+void PlayPlugin::drawDeploySetting()
+{
+   if (inputPath("Deploy folder", _deploy_directory_text, {._purpose = FilePicker::Purpose::Folder}))
+   {
+      _settings._deploy_directory = std::filesystem::path(_deploy_directory_text);
+      savePlaySettings(_settings);
+   }
+}
+
+void PlayPlugin::deployGame()
+{
+   _log_lines.clear();
+   addLogLine(std::format("> deploy {} and data to {}", _game_executable, _settings._deploy_directory.string()));
+   _status = StatusMessage::information("Deploying...");
+
+   // copying data is many files, so it runs in the background like a build
+   _deployment = std::async(
+      std::launch::async,
+      [repository_directory = _settings._repository_directory,
+       game_executable = std::filesystem::path(_game_executable),
+       deploy_directory = _settings._deploy_directory]() { return ::deployGame(repository_directory, game_executable, deploy_directory); }
+   );
+}
+
+void PlayPlugin::packageRelease()
+{
+   runCommands(Platform::Windows, Action::PackageRelease, windowsReleaseCommands(_settings._repository_directory));
+}
+
+void PlayPlugin::collectDeployment()
+{
+   if (!_deployment.valid() || (_deployment.wait_for(std::chrono::seconds(0)) != std::future_status::ready))
+   {
+      return;
+   }
+
+   const auto report = _deployment.get();
+   reportCopy(report, "Deploy");
+
+   // the deployed game runs with the deployed data, which is what a deploy is for
+   if (report._is_complete)
+   {
+      _game_executable = (_settings._deploy_directory / std::filesystem::path(_game_executable).filename()).string();
+   }
+}
+
+void PlayPlugin::reportCopy(const CopyReport& report, std::string_view action)
+{
+   for (const auto& message : report._messages)
+   {
+      addLogLine(message);
+   }
+
+   _status = report._is_complete ? StatusMessage::success(std::format("{} finished.", action))
+                                 : StatusMessage::error(std::format("{} did not copy every file; the log shows which.", action));
 }
 
 void PlayPlugin::drawStartSection()
@@ -426,7 +491,7 @@ void PlayPlugin::startPlatform(Platform platform)
       platform,
       {
          ._repository_directory = _settings._repository_directory,
-         ._windows_executable = _game_executable,
+         ._windows_executable = std::filesystem::path(_game_executable),
          ._emulator_executable = _settings._emulator_executable,
          ._launch_configuration_file = *launch_configuration_file,
       }
@@ -449,12 +514,23 @@ void PlayPlugin::runCommands(Platform platform, Action action, std::vector<Platf
    _log_lines.clear();
    _commands.start(std::move(commands));
 
-   const auto verb = (action == Action::Build) ? "Building" : "Running";
-   _status = StatusMessage::information(std::format("{} {}...", verb, platformName(platform)));
+   switch (action)
+   {
+      case Action::Build:
+         _status = StatusMessage::information(std::format("Building {}...", platformName(platform)));
+         break;
+      case Action::Start:
+         _status = StatusMessage::information(std::format("Running {}...", platformName(platform)));
+         break;
+      case Action::PackageRelease:
+         _status = StatusMessage::information("Building the shipping Windows game...");
+         break;
+   }
 }
 
 void PlayPlugin::collectOutput()
 {
+   collectDeployment();
    _commands.update();
    for (const auto& raw_line : _commands.takeOutputLines())
    {
@@ -493,11 +569,21 @@ void PlayPlugin::finishCommands(const CommandSequence::Ending& ending)
 
    _status = describeBuildEnding(_running_platform, ending._last_command);
 
+   if (_running_action == Action::PackageRelease)
+   {
+      if (isSuccess(ending._last_command))
+      {
+         const auto release_directory = windowsReleaseDirectory(_settings._repository_directory);
+         addLogLine(std::format("> collect the release in {}", release_directory.string()));
+         reportCopy(collectFiles(windowsReleaseFiles(_settings._repository_directory), release_directory), "Package Release");
+      }
+      return;
+   }
+
    // a fresh windows build is what the next windows start should run
    if ((_running_platform == Platform::Windows) && isSuccess(ending._last_command))
    {
-      _game_executable = windowsBuildExecutable(_settings._repository_directory);
-      _executable_picker.showFile(_game_executable);
+      _game_executable = windowsBuildExecutable(_settings._repository_directory).string();
    }
 }
 

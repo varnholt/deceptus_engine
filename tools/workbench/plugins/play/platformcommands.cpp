@@ -16,6 +16,12 @@ constexpr auto windows_build_directory = "build_windows";
 constexpr auto windows_build_configuration = "Release";
 constexpr auto game_target = "deceptus";
 
+// the shipping build has a directory of its own, as its cmake options differ from the development build's
+constexpr auto windows_release_build_directory = "build_release";
+constexpr auto windows_release_directory = "release/windows";
+constexpr auto shipping_option = "-DDECEPTUS_DEVELOPMENT_MODE=OFF";
+constexpr auto data_archive = "data.pak";
+
 // the image docker_interactive.bat builds from docker/Dockerfile.dev, with the game's linux libraries
 constexpr auto linux_image = "deceptus-engine-dev";
 constexpr auto linux_build_directory = "build_linux";
@@ -35,7 +41,7 @@ constexpr auto switch_program = "deceptus.nro";
 constexpr auto container_workspace = "/workspace";
 constexpr auto container_launch_configuration = "/tmp/launch_configuration.json";
 
-/// rief the cmake visual studio ships, newest version first, or the one on the PATH when there is none
+/// \brief the cmake visual studio ships, newest version first, or the one on the PATH when there is none
 ///
 /// a cmake on the PATH can be older than the installed visual studio and then finds no generator for it
 std::filesystem::path findCmake()
@@ -115,6 +121,29 @@ PlatformCommand containerCommand(
    auto command = localCommand("docker", std::move(arguments), repository_directory);
    command._container_name = container_name;
    return command;
+}
+
+std::vector<PlatformCommand> windowsBuildCommands(
+   const std::filesystem::path& repository_directory,
+   const std::filesystem::path& build_directory,
+   std::vector<std::string> configure_options
+)
+{
+   const auto cmake = findCmake();
+   std::vector<std::string> configure_arguments{"-S", repository_directory.string(), "-B", build_directory.string()};
+   configure_arguments.insert(configure_arguments.end(), configure_options.begin(), configure_options.end());
+
+   auto configure = localCommand(cmake, std::move(configure_arguments), repository_directory);
+   auto build = localCommand(
+      cmake,
+      {"--build", build_directory.string(), "--config", windows_build_configuration, "--target", game_target, "--parallel"},
+      repository_directory
+   );
+
+   // msbuild keeps worker nodes alive after a build, and they would hold the output pipe open
+   // so the build would never be seen to end
+   build._start._additional_environment = {{"MSBUILDDISABLENODEREUSE", "1"}};
+   return {std::move(configure), std::move(build)};
 }
 
 std::string containerName(Platform platform, std::string_view purpose)
@@ -276,19 +305,7 @@ std::vector<PlatformCommand> buildCommands(Platform platform, const std::filesys
    {
       case Platform::Windows:
       {
-         const auto build_directory = (repository_directory / windows_build_directory).string();
-         const auto cmake = findCmake();
-         auto configure = localCommand(cmake, {"-S", repository_directory.string(), "-B", build_directory}, repository_directory);
-         auto build = localCommand(
-            cmake,
-            {"--build", build_directory, "--config", windows_build_configuration, "--target", game_target, "--parallel"},
-            repository_directory
-         );
-
-         // msbuild keeps worker nodes alive after a build, and they would hold the output pipe open
-         // so the build would never be seen to end
-         build._start._additional_environment = {{"MSBUILDDISABLENODEREUSE", "1"}};
-         return {std::move(configure), std::move(build)};
+         return windowsBuildCommands(repository_directory, repository_directory / windows_build_directory, {});
       }
       case Platform::Linux:
       {
@@ -341,6 +358,25 @@ std::expected<PlatformCommand, std::string> startCommand(Platform platform, cons
 std::filesystem::path windowsBuildExecutable(const std::filesystem::path& repository_directory)
 {
    return repository_directory / windows_build_directory / windows_build_configuration / (std::string{game_target} + ".exe");
+}
+
+std::vector<PlatformCommand> windowsReleaseCommands(const std::filesystem::path& repository_directory)
+{
+   return windowsBuildCommands(repository_directory, repository_directory / windows_release_build_directory, {shipping_option});
+}
+
+std::vector<std::filesystem::path> windowsReleaseFiles(const std::filesystem::path& repository_directory)
+{
+   const auto build_directory = repository_directory / windows_release_build_directory;
+   return {
+      build_directory / windows_build_configuration / (std::string{game_target} + ".exe"),
+      build_directory / data_archive,
+   };
+}
+
+std::filesystem::path windowsReleaseDirectory(const std::filesystem::path& repository_directory)
+{
+   return repository_directory / windows_release_directory;
 }
 
 std::string_view webAssemblyAddress()

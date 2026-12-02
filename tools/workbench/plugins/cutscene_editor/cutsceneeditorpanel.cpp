@@ -2,6 +2,7 @@
 
 #include "icons.h"
 #include "imgui.h"
+#include "pathinput.h"
 #include "theme.h"
 #include "widgets.h"
 
@@ -28,7 +29,6 @@ constexpr auto list_panel_width_ratio = 0.35f;
 constexpr auto list_buttons_padding = 4.0f;
 
 constexpr size_t text_capacity = 256;
-constexpr size_t path_capacity = 512;
 
 /// \brief the small and the ctrl-held step of a number input's +/- buttons
 struct InputSteps
@@ -541,7 +541,7 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       }
       case ActionType::PlayMusic:
       {
-         changed |= inputText("File path", entry._file, path_capacity);
+         changed |= inputPath("File path", entry._file, {._extensions = {".ogg"}, ._relative_to = gameDirectory()});
          changed |= comboOptions("Transition", entry._transition, transition_options);
          changed |= ImGui::InputInt("Duration (ms)", &entry._duration_ms, millisecond_step, millisecond_fast_step);
          changed |= comboOptions("Post action", entry._post_action, post_action_options);
@@ -555,7 +555,7 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       case ActionType::CreateSprite:
       {
          changed |= inputText("Sprite name", entry._name, text_capacity);
-         changed |= inputText("Animation file", entry._animation_file, path_capacity);
+         changed |= inputPath("Animation file", entry._animation_file, {._extensions = {".json"}, ._relative_to = gameDirectory()});
          changed |= inputText("Animation", entry._animation, text_capacity);
          changed |= inputFloat("X", entry._x, pixel_steps, "%.1f");
          changed |= inputFloat("Y", entry._y, pixel_steps, "%.1f");

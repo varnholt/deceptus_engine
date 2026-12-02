@@ -13,9 +13,13 @@ window, and most also run without a window so batch files can use them.
 | Sprites and Scenes | Animation Editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations |
 | | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
 | | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
+| Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music` |
 | Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
 | | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
+| | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
 | | Play | | Builds the game for Windows, Linux, WebAssembly or Switch and starts it, in a chosen level, checkpoint and window, following its log |
+| | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it |
+| | Recording | `make_media` | Records the game into a lossless master while it is played and cuts the README and itch.io media from it: stills, screenshot, thumbnail, MP4 and GIFs within a size budget |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
 Plugins that work on game data find the `data` directory from wherever the workbench is started,
@@ -43,8 +47,12 @@ workbench.exe generate_normals --tile-size=24 tilesets/level-diffuse.png
 workbench.exe flowfield --script=my_field.lua --size=256 flowfield_mine.png
 workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
+workbench.exe check_level                       :: checks every level in levels.json, exit code 2 on findings
+workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.ogg
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
+workbench.exe update                            :: updates the game directory to the latest build
+workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
 
@@ -99,6 +107,24 @@ translation, and an empty translation shows the English text. The workflow follo
 Segoe UI has no Japanese characters, so the workbench adds the ones the locale files use from
 Yu Gothic, Meiryo or MS Gothic, whichever Windows has.
 
+## Music
+
+The game plays its music from Ogg Vorbis files in `data/music`. The **Music Converter** page turns
+an mp3, wav, flac or ogg file into one, without ffmpeg or any other program: decoding and
+encoding are linked into the workbench.
+
+- **Input** is the file to convert. Choosing it sets **Output** to `data/music/<name>.ogg`, or to
+  the input's directory when there is no game directory; change it afterwards if needed.
+- **Quality** uses the scale of `oggenc -q` and `ffmpeg -qscale:a`, from -1 to 10. The default, 5,
+  is what `ffmpeg -i input.mp3 -c:a libvorbis -qscale:a 5 output.ogg` gave, about 160 kbit/s for
+  stereo music.
+- **Convert** runs in the background with a progress bar, and **Cancel** stops it. The file is
+  written under a temporary name first, so a failed or cancelled conversion leaves an existing
+  output as it was. Mono and stereo files are converted; the sample rate stays as it is.
+
+On the command line, `workbench.exe convert_music <input> [<output.ogg>] [--quality=<-1 to 10>]`
+does the same.
+
 ## Level patches
 
 The level patcher hands TMX edits made on one branch to someone on another branch without a
@@ -126,6 +152,35 @@ To apply it, copy the patch into `data/level-catacombs/`, pick it on the **Level
 - Tile data repeats a lot. A hunk whose context lines are not unique in the file is applied at
   the first match, which may not be the place it was made for; check the result in Tiled.
 
+## Level checks
+
+A level that comes over from `deceptus_game` can break the engine side without any error: the
+engine finds mechanisms by their TMX object name, so a renamed or doubled name leaves a lever,
+dialogue or door silently doing nothing. The **Level Checks** page runs three checks on a level
+from `levels.json`, or on a map and level script picked by hand, and lists the findings per
+check with the file, line and object, so they can be found in Tiled or the script.
+
+| Check | Command line name | Finds |
+|-|-|-|
+| Duplicate Object Names | `duplicate_names` | names used by more than one object of the map, each with its id, layer and position; unnamed objects such as platform nodes are left out |
+| Script References | `script_references` | names `level.lua` resolves that the map does not have: `setMechanismEnabled` and `setMechanismVisible` in the layer they name (`imagelayers` for an image layer), `showDialogue` in `dialogues`, `object_id == "..."` in any layer; commented-out calls are skipped |
+| File References | `file_references` | files the map refers to that are missing, resolved the way the engine loads them: `script` under `data/scripts/enemies/`, `sample`, `sample_open`, `sample_locked` and `filename` under `data/sounds/`, `texture` on the `static_lights` and `lights` layers under `data/light/` and elsewhere relative to the game directory, like `flowfield_texture`, `normal_map` and `texture_normal`; tilesets and image layers relative to the map, images inside a tileset relative to the tileset |
+
+The level script is the `level.lua` next to the map, as in the game. Some findings are old and
+known (the catacombs have three script references to objects that no longer exist, and both
+large levels reuse names such as `enter_area_a`), so after a sync compare the findings with
+those on `master`: they have to match, not merely be few.
+
+```bat
+workbench.exe check_level                                       :: every level in levels.json
+workbench.exe check_level data/level-catacombs/level.json      :: one level
+workbench.exe check_level ../deceptus_game/levels/catacombs/catacombs.tmx --script=data/level-catacombs/level.lua
+workbench.exe check_level --checks=script_references,file_references
+```
+
+The command prints the same findings and exits with 2 when any check found something, so CI can
+run it.
+
 ## Play
 
 The **Play** page builds the game for each platform and starts it. Every platform has a **Build**
@@ -143,10 +198,17 @@ The page calls CMake, Docker and uv directly, not the batch files in the reposit
 
 - **Repository** is the engine checkout the platforms are built from. It defaults to the checkout
   the workbench runs in and is kept in `%LOCALAPPDATA%\workbench\play.json`, together with the
-  Ryujinx executable picked under **Switch Emulator**.
+  Ryujinx executable set under **Switch emulator** and the **Deploy folder**.
 - **Windows Game** is `deceptus.exe` in the game directory, the one holding `data`, until a Windows
-  build succeeds; then it is that build. Pick another under **Other Executable**. A game without
+  build succeeds; then it is that build. Choose another under **Executable**. A game without
   `data` next to it runs in the repository.
+- **Deploy** copies the repository's `data`, the Windows game with the libraries and symbols next
+  to it, and `workbench.exe` into the **Deploy folder**, the folder the game is run from (what
+  `deploy.bat` and `deploy_rel.bat` do). Only missing or changed files are copied, so a deploy after
+  a data change is quick; afterwards **Executable** points at the deployed game.
+- **Package Release** builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`, data packed into
+  `data.pak`) into `build_release` and collects `deceptus.exe` and `data.pak` in `release\windows`,
+  like `build_windows_release.bat`.
 - **Level** lists `data/config/levels.json`; **Main menu** starts the game as usual. A level can
   start at a checkpoint.
 - **Windowed** and **Window size** override the player's window settings.
@@ -163,11 +225,118 @@ The page calls CMake, Docker and uv directly, not the batch files in the reposit
 Closing the workbench leaves a running build or game running. Building and starting are only
 supported on Windows.
 
+## Update
+
+The release zip that AppVeyor builds from every push to `master` holds the game, its data, the
+workbench and `update_list.json`. The **Update** page brings such a game directory up to the
+latest build:
+
+1. It asks AppVeyor for the newest successful build of a pushed `master` commit. The newest
+   build is often still queued or was cancelled by a later push, and pull request builds are
+   listed under `master` too, so the page searches the build history rather than taking the
+   newest entry. The page shows that build's version, time and commit message as soon as it is
+   first opened; **Check Again** asks once more.
+2. **Update** downloads the build's zip into `.update` inside the game directory and unpacks it
+   there.
+3. Every entry of `update_list.json` (files or whole directories, relative to the game
+   directory) moves into `backups\backup-<yyyymmdd>` (`-2`, `-3` for further updates on the same
+   day), and the build's entry moves into its place. The list names only what the build owns:
+   `data/level-catacombs` is left out apart from its tilesets, so levels changed in the game
+   directory survive an update. The game directory's own list is used, or the build's if it has
+   none; the list replaces itself, so a new build can add entries.
+4. `.update` is removed.
+
+Installing only renames files on one disk, which also works for running programs: the running
+workbench replaces itself (it keeps running from its backup copy; restart it to use the new
+version), and so does a running game. When a rename fails, typically because a program holds a
+file of the game open, every rename done so far is undone and the game directory stays as it
+was. **Cancel** stops the download or unpacking; installing is never interrupted.
+
+The page refuses a git checkout, whose game files are tracked sources rather than an
+installation. `workbench.exe update [--directory=<game directory>]` runs the same update
+without a window.
+
+## Recording
+
+The **Recording** page replaces `lab/record_gameplay` and `lab/media_assets`. It records the game
+once into a lossless master and derives every publishable asset from that master, as often as
+needed with other choices, without playing again.
+
+**Record** starts the **Windows Game** like the Play page does, with a launch configuration
+(`doc/launch_configuration.md`) that picks the **Level** and **Checkpoint**, a window of
+**Width** x **Height** (1280x720 by default, twice the engine's 640x360 view) and no splash
+screen. Once the game logs `level loading finished` and the **Settle time** has passed, the game
+window comes to the front and its client area is captured at 60 fps for **Duration** seconds;
+play the game meanwhile. Without a level the recording starts when a level is loaded from the
+menu. **Close the game afterwards** ends it when the capture is done.
+
+- The capture uses Windows.Graphics.Capture, which reads the window's own surface from the
+  desktop window manager. Another window on top of the game, the workbench included, never ends
+  up in the recording, unlike the old screen-region capture, which had to keep the game topmost
+  and checked that nothing covered it. A minimised window is restored first, since it shows no
+  picture. The mouse pointer is left out.
+- Only the client area is kept, located through `GetClientRect`, `ClientToScreen` and the
+  window's extended frame bounds, so neither title bar nor border reaches the master. The capture
+  thread is per monitor DPI aware: a DPI unaware thread gets window coordinates scaled to 96 DPI
+  while the captured surface is in physical pixels, which at 125% would cut the wrong region.
+- A capture tick that comes late, because the system was busy, repeats the newest picture for
+  the ticks it missed, so the master keeps the game's real timing; the log reports how many
+  frames that were. The window must keep its size during the recording.
+
+The master is `<Output>/master.frames` (`output/recording` in the repository by default, which
+git ignores). It holds the exact RGBA pixels, each frame stored as its exclusive or with the
+frame before and compressed with the Windows compression API (XPRESS) on several threads. Where
+the picture holds still the difference costs almost nothing; where the camera pans a frame
+costs about what it costs compressed on its own.
+
+**Make Media** (or `workbench.exe make_media`) derives from the master:
+
+| Asset | What it is | Used for |
+|-|-|-|
+| `stills/still_<t>s.png` | full resolution frames at the **Stills** timestamps | picking a hero image, itch.io screenshots, bug reports |
+| `screenshot.png` | the **Hero still**, the first still unless set | README hero image |
+| `thumbnail.png` | the hero still at 640 pixels wide | small previews |
+| `gameplay.mp4` | H.264 High profile at full resolution, from the Media Foundation encoder Windows ships, quality based rate control (**Video quality**, 90 by default, in place of x264's CRF 18), movie header in front like ffmpeg's `+faststart` | websites, Discord, the README link |
+| `gameplay.gif` | animation within the **GIF budget**, 8 MB by default | README |
+| `gameplay_itch.gif` | animation within the **itch.io budget**, 3 MB by default | itch.io, which takes images only and caps uploads at 3 MB |
+
+WebM is gone: Windows has no VP9 encoder, and the README cannot embed video anyway (GitHub strips
+`<video>`), so only the MP4 link and the images matter.
+
+The animations use the **Frame rate** (20 fps by default; GIF frame durations are hundredths of a
+second, so only 50, 25, 20, 10 and 5 play steadily), cut from **Start** for **Length** seconds
+when those are set. Downscaling averages the pixels each target pixel covers, like ffmpeg's
+`area` scaler: halving 2x tile art returns the identical pixel per 2x2 block while text and shader
+output are antialiased.
+
+The GIFs are written with [gif-h](https://github.com/charlietangora/gif-h) (public domain,
+fetched at a pinned commit). Every frame gets its own median-cut palette from the pixels that
+changed since the frame before, and unchanged pixels are written transparent, which is what
+`palettegen=stats_mode=diff` and `paletteuse=diff_mode=rectangle` did. There is no dither: it
+changes every pixel of every frame and defeats the compression. When a GIF misses its budget the
+ladder gives up palette size first (256, 128, then 64 colours; gif-h's palettes are powers of
+two), then frame rate, and only then width, down to 640 pixels (**GIF width** starts it lower).
+The itch.io GIF skips rungs the README GIF already found too large. When nothing fits, the
+smallest attempt is kept and the log says so.
+
+**Install into doc/screenshots** copies `screenshot.png`, `gameplay.gif` and `gameplay.mp4`,
+what the README references, into `doc/screenshots/`; everything else stays in the output
+directory.
+
+Without a window: `workbench.exe make_media --help` lists the options, which follow the old
+script (`--input`, `--output-directory`, `--assets`, `--stills`, `--hero-still`, `--fps`,
+`--start`, `--duration`, `--gif-width`, `--gif-megabytes`, `--itch-megabytes`,
+`--video-quality`, `--install`). Recording itself needs the page, since the game is played while
+it records.
+
 ## Building it
 
-The workbench is a CMake project of its own; it fetches SFML and uses the engine's copies of
-imgui, tinyxml2 and nlohmann json from `thirdparty/`. Windows CI builds it with every pull
-request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
+The workbench is a CMake project of its own. It fetches SFML (whose audio module builds ogg,
+vorbis and flac from source), Lua, miniz (which unpacks the update page's release zip) and gif-h
+(which writes the recording page's GIFs), and uses the engine's copies of imgui, tinyxml2 and
+nlohmann json from `thirdparty/`. Everything is linked statically; downloads, capture, video
+encoding and compression use Windows' own APIs, so the executable needs no other files. Windows
+CI builds it with every pull request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
 Studio always does.
 
 ```bat
@@ -202,12 +371,16 @@ page looks and behaves alike:
   palettes stay readable; `requestGlyphs()` adds characters beyond Latin, such as Japanese,
   to the font atlas
 - `sidebarlayout`: the settings column plus main view most pages use
-- `filepicker`: browse and pick or name a file, since imgui has no file dialog
+- `filepicker`: browse and pick or name a file, or pick a directory, since imgui has no file dialog
+- `pathinput`: the path field every page uses for a file or directory: a text field with a browse
+  button that opens a `filepicker`; data paths such as `data/sprites/player.png` stay relative to
+  the game directory
 - `childprocess`: start a program with extra environment variables and read its output line by
   line on a background thread (Windows only)
 - `textinput`: an imgui text field bound to a `std::string`
 - `previewtexture`: shows images larger than the GPU accepts
 - `directorysearch`: finds the game's `data` directory from wherever the workbench was started
+- `levellist`: the levels listed in `data/config/levels.json`, and their names for a list
 - `commandline` and `numberparsing`: reading a plugin's arguments
 - `utf8`: decoding utf-8 text character by character
 - `appearance`: the light, dark and system setting, and the native title bar

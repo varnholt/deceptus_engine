@@ -1,7 +1,6 @@
 #include "launchsetup.h"
 
 #include <fstream>
-#include <iterator>
 
 #include "json/json.hpp"
 
@@ -11,34 +10,6 @@ constexpr auto game_executable_name = "deceptus.exe";
 constexpr auto launch_configuration_file_name = "workbench_launch_configuration.json";
 constexpr auto json_indentation = 3;
 }  // namespace
-
-std::vector<std::string> readLevelNames(const std::filesystem::path& data_directory)
-{
-   std::ifstream file(data_directory / "config" / "levels.json", std::ios::binary);
-   if (!file)
-   {
-      return {};
-   }
-
-   const std::string contents{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
-   const auto levels = nlohmann::json::parse(contents, nullptr, false);
-   if (!levels.is_array())
-   {
-      return {};
-   }
-
-   std::vector<std::string> level_names;
-   for (const auto& level : levels)
-   {
-      const auto level_name_it = level.find("levelname");
-      if ((level_name_it != level.end()) && level_name_it->is_string())
-      {
-         level_names.push_back(level_name_it->get<std::string>());
-      }
-   }
-
-   return level_names;
-}
 
 std::string serializeLaunchSetup(const LaunchSetup& launch_setup)
 {
@@ -70,6 +41,11 @@ std::string serializeLaunchSetup(const LaunchSetup& launch_setup)
    if (launch_setup._windowed_height.has_value())
    {
       game_configuration["windowed_height"] = *launch_setup._windowed_height;
+   }
+
+   if (launch_setup._splash_screen.has_value())
+   {
+      game_configuration["splash_screen"] = *launch_setup._splash_screen;
    }
 
    if (!game_configuration.empty())

@@ -10,6 +10,7 @@ namespace
 {
 constexpr auto repository_directory_key = "repository_directory";
 constexpr auto emulator_executable_key = "emulator_executable";
+constexpr auto deploy_directory_key = "deploy_directory";
 constexpr auto json_indentation = 3;
 
 std::filesystem::path settingsFilePath()
@@ -47,6 +48,7 @@ PlaySettings loadPlaySettings()
    return {
       ._repository_directory = readPath(settings, repository_directory_key),
       ._emulator_executable = readPath(settings, emulator_executable_key),
+      ._deploy_directory = readPath(settings, deploy_directory_key),
    };
 }
 
@@ -60,6 +62,7 @@ void savePlaySettings(const PlaySettings& settings)
    const nlohmann::json stored{
       {repository_directory_key, writePath(settings._repository_directory)},
       {emulator_executable_key, writePath(settings._emulator_executable)},
+      {deploy_directory_key, writePath(settings._deploy_directory)},
    };
 
    std::ofstream file(path, std::ios::trunc);

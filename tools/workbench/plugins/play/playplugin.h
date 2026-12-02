@@ -2,12 +2,13 @@
 
 #include <deque>
 #include <filesystem>
+#include <future>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "commandsequence.h"
-#include "filepicker.h"
+#include "deployment.h"
 #include "gamelog.h"
 #include "platformcommands.h"
 #include "playsettings.h"
@@ -37,6 +38,7 @@ private:
    {
       Build,
       Start,
+      PackageRelease,  //!< builds the shipping windows game and collects it in the release folder
    };
 
    void drawSettings();
@@ -44,6 +46,11 @@ private:
    void drawRepositorySetting();
    void drawEmulatorSetting();
    void drawGameSection();
+   void drawDeploySetting();
+   void deployGame();
+   void packageRelease();
+   void collectDeployment();
+   void reportCopy(const CopyReport& report, std::string_view action);
    void drawStartSection();
    void drawWindowSection();
    void drawLog();
@@ -55,8 +62,7 @@ private:
    void addLogLine(std::string_view raw_line);
 
    std::filesystem::path _data_directory;
-   std::filesystem::path _game_executable;  //!< the windows game, found next to the data directory, built or picked
-   FilePicker _executable_picker{".exe"};
+   std::string _game_executable;           //!< the windows game, found next to the data directory, built, typed or picked
    std::vector<std::string> _level_names;  //!< entries of levels.json
    int _selected_level_index = -1;         //!< index into _level_names, the main menu when negative
    bool _is_checkpoint_set = false;
@@ -67,8 +73,10 @@ private:
    int _window_height = 0;
 
    PlaySettings _settings;
-   std::string _repository_text;  //!< the repository directory as typed
-   FilePicker _emulator_picker{".exe"};
+   std::string _repository_text;           //!< the repository directory as typed or picked
+   std::string _emulator_executable_text;  //!< the emulator executable as typed or picked
+   std::string _deploy_directory_text;     //!< the deploy folder as typed or picked
+   std::future<CopyReport> _deployment;    //!< the copy running in the background, invalid when none is
 
    CommandSequence _commands;
    Platform _running_platform = Platform::Windows;  //!< the platform of the last commands run
