@@ -20,6 +20,7 @@ constexpr char16_t camera = 0xE714;
 constexpr char16_t flag = 0xE7C1;
 constexpr char16_t merge = 0xEA3C;
 constexpr char16_t translate = 0xF2B7;
+constexpr char16_t checklist = 0xE9D5;
 
 // actions
 constexpr char16_t add = 0xE710;
@@ -77,6 +78,6 @@ constexpr std::array all_icons{
    refresh,     reset,      apply,     package,         search,      cancel,      play,    pause,   stop,
    previous,    next,       folder,    parent_folder,   image,       document,    success, warning, error,
    information, light_mode, dark_mode, system_mode,     translate,   folder_sync, pending, history, build,
-   desktop,     terminal,   globe,     game_controller,
+   desktop,     terminal,   globe,     game_controller, checklist,
 };
 }  // namespace Icon
