@@ -100,6 +100,7 @@ add_executable(
     core/logline.cpp
     core/logline.h
     core/numberparsing.h
+    core/orderedjson.h
     core/outputlog.cpp
     core/outputlog.h
     core/outputpanel.cpp
@@ -271,7 +272,6 @@ add_executable(
     plugins/texture_packer/texturepackerplugin.h
     plugins/translations/localefile.cpp
     plugins/translations/localefile.h
-    plugins/translations/orderedjson.h
     plugins/translations/sourceextraction.cpp
     plugins/translations/sourceextraction.h
     plugins/translations/translationchecks.cpp
