@@ -19,6 +19,7 @@ window, and most also run without a window so batch files can use them.
 |  | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
 |  | Cutscene Editor |  | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music`, optionally normalized to a loudness; normalizes a whole folder of music in place |
+|  | Audio Report | `audio_report` | Lists the duration, loudness and sample peak of everything in `data/music` and `data/sounds` and flags music off the loudness target, effects peaking at full scale and effects far quieter than their variants; sets the gain of a selected file |
 | Ship | Release |  | Deploys the Windows game with its data into the folder it is run from, and packages the shipping game into `release\windows` |
 |  | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
@@ -67,6 +68,7 @@ workbench.exe check_level                       :: checks every level in levels.
 workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.ogg
 workbench.exe convert_music my_song.mp3 --normalize   :: the same at -16 LUFS
 workbench.exe convert_music --normalize-folder   :: brings data/music to -16 LUFS, backups in %LOCALAPPDATA%\workbench
+workbench.exe audio_report                      :: loudness and peak of every music and sound file, with flags
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe update                            :: updates the game directory to the latest build
@@ -177,6 +179,36 @@ workbench.exe convert_music --normalize-folder my_music --target=-18
 
 A target is written with `=`. `--normalize` without one takes the next argument as its value, so
 put it after the files.
+
+## Audio report
+
+The **Audio Report** page measures every ogg file in `data/music` and `data/sounds` in the
+background when it is first opened (**Scan Again** repeats it) and lists each file's duration,
+integrated loudness and sample peak; a click on a column header sorts by it. Sounds shorter than
+one 400 ms block have no integrated loudness and show `too short`; `silent` means no block passed
+the gates. Three things are flagged:
+
+| Flag | Files | When |
+|-|-|-|
+| `above` / `below the target` | music | more than 1 LU off the **Music target** (-16 LUFS by default), twice the tolerance Normalize Folder leaves, so freshly normalized music is never flagged |
+| `peaks at full scale` | effects | the sample peak reaches -0.1 dBFS: mixed with music or another effect the sum clips |
+| `below its group` | effects | more than 12 dB below the median loudness of the other files of its group |
+
+An effect's group is its file name without the variant and side markers at its end: trailing
+`_<number>`, `_l` and `_r` parts are dropped one after another, so `player_footstep_grass_l_0` and
+`player_footstep_grass_r_2` are both `player_footstep_grass`, `weather_thunder_03` is
+`weather_thunder` and `mechanism_cannon_boom_1` stays apart from `mechanism_cannon_1`. Comparing
+with the median of the others keeps a single quiet variant from pulling the reference down to
+itself. Files that are too short to measure are not compared, which leaves out most footsteps and
+sword swings.
+
+The report changes nothing by itself. **Set Gain** encodes the selected file again in place, at
+quality 5, with the gain in decibels, through a temporary file and with the replaced file copied to
+`%LOCALAPPDATA%\workbench\audio_backups\<yyyymmdd-hhmmss>\` like Normalize Folder. The gain never
+lifts the sample peak above -1 dBFS; a file that already peaks there is left alone and the page
+says why. The row shows the new measurement afterwards.
+
+`workbench.exe audio_report [--target=<lufs>]` prints the same table and flags and exits with 0.
 
 ## Level patches
 

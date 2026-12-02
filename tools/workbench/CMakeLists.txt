@@ -142,6 +142,10 @@ add_executable(
     plugins/animation_editor/animationfile.h
     plugins/animation_editor/animationplayback.cpp
     plugins/animation_editor/animationplayback.h
+    plugins/audio_report/audioreport.cpp
+    plugins/audio_report/audioreport.h
+    plugins/audio_report/audioreportplugin.cpp
+    plugins/audio_report/audioreportplugin.h
     plugins/cutscene_editor/actiontype.cpp
     plugins/cutscene_editor/actiontype.h
     plugins/cutscene_editor/cutscenedocument.cpp
@@ -297,6 +301,7 @@ target_include_directories(
             plugins
             plugins/ambient_occlusion
             plugins/animation_editor
+            plugins/audio_report
             plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field

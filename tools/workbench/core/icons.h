@@ -22,6 +22,7 @@ constexpr char16_t merge = 0xEA3C;
 constexpr char16_t translate = 0xF2B7;
 constexpr char16_t checklist = 0xE9D5;
 constexpr char16_t music = 0xE8D6;
+constexpr char16_t volume = 0xE767;
 
 // actions
 constexpr char16_t add = 0xE710;
@@ -83,5 +84,6 @@ constexpr std::array all_icons{
    previous,    next,       folder,    parent_folder,   image,       document,    success,  warning, error,
    information, light_mode, dark_mode, system_mode,     translate,   folder_sync, pending,  history, build,
    desktop,     terminal,   globe,     game_controller, checklist,   music,       download, record,  settings,
+   volume,
 };
 }  // namespace Icon
