@@ -10,6 +10,7 @@
 #include "commandline.h"
 #include "directorysearch.h"
 #include "icons.h"
+#include "levellist.h"
 #include "numberparsing.h"
 #include "pathinput.h"
 #include "platformcommands.h"
@@ -111,13 +112,6 @@ std::optional<std::vector<double>> parseSecondsList(std::string_view text)
       seconds.push_back(*value);
    }
    return seconds;
-}
-
-std::string levelLabel(const std::string& level_name)
-{
-   // "data/level-catacombs/level.json" reads best as its directory, "level-catacombs"
-   const auto directory_name = std::filesystem::path(level_name).parent_path().filename().string();
-   return directory_name.empty() ? level_name : directory_name;
 }
 
 void drawHint(const char* text)
@@ -382,7 +376,7 @@ void RecordingPlugin::drawSettings()
 void RecordingPlugin::drawGameSection()
 {
    ImGui::SeparatorText("Game");
-   inputPath("Executable", _game_executable, {._extension = ".exe"});
+   inputPath("Executable", _game_executable, {._extensions = {".exe"}});
 
    const auto has_level = (_selected_level_index >= 0) && (_selected_level_index < static_cast<int>(_level_names.size()));
    const auto selected_label = has_level ? levelLabel(_level_names[_selected_level_index]) : std::string{main_menu_label};
@@ -460,7 +454,7 @@ void RecordingPlugin::drawRecordingSection()
 void RecordingPlugin::drawMediaSection()
 {
    ImGui::SeparatorText("Media");
-   inputPath("Master", _master_path, {._extension = ".frames"});
+   inputPath("Master", _master_path, {._extensions = {".frames"}});
 
    inputText("Stills", _still_seconds_text);
    ImGui::Checkbox("Hero still", &_is_hero_still_set);

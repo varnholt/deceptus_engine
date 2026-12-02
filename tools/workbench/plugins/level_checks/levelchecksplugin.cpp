@@ -247,8 +247,8 @@ void LevelChecksPlugin::drawLevelList()
 
 void LevelChecksPlugin::drawMapFileInputs()
 {
-   inputPath("Map file", _map_path, {._extension = ".tmx"});
-   inputPath("Level script", _script_path, {._extension = ".lua"});
+   inputPath("Map file", _map_path, {._extensions = {".tmx"}});
+   inputPath("Level script", _script_path, {._extensions = {".lua"}});
 
    ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
    ImGui::TextWrapped("Leave the level script empty to use the level.lua next to the map, as the game does.");
