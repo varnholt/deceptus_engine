@@ -141,12 +141,12 @@ void MusicConverterPlugin::drawOutput()
 
 void MusicConverterPlugin::drawConversion()
 {
-   if (_job.isRunning())
+   if (_conversion.isRunning())
    {
-      ImGui::ProgressBar(_job.progress(), {-1.0f, 0.0f});
+      ImGui::ProgressBar(_conversion.progress()._fraction, {-1.0f, 0.0f});
       if (iconButton(Icon::cancel, "Cancel"))
       {
-         _job.cancel();
+         _conversion.requestStop();
       }
       return;
    }
@@ -164,13 +164,19 @@ void MusicConverterPlugin::drawConversion()
 void MusicConverterPlugin::startConversion()
 {
    // an absolute path stays as it is when joined, a relative one is a data path in the game directory
-   _job.start({._input_path = _game_directory / _input_path, ._output_path = _game_directory / _output_path, ._quality = _quality});
+   const MusicConversionRequest request{
+      ._input_path = _game_directory / _input_path, ._output_path = _game_directory / _output_path, ._quality = _quality
+   };
+   _conversion.start(
+      [request](ProgressReport& report)
+      { return convertToOggVorbis(request, report.stopToken(), [&report](float fraction) { report.setFraction(fraction); }); }
+   );
    _status = {};
 }
 
 void MusicConverterPlugin::collectOutcome()
 {
-   const auto outcome = _job.takeOutcome();
+   const auto outcome = _conversion.takeResult();
    if (!outcome.has_value())
    {
       return;

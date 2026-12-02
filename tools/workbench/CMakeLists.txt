@@ -166,8 +166,6 @@ add_executable(
     plugins/level_selector/levelselectorplugin.h
     plugins/music_converter/musicconversion.cpp
     plugins/music_converter/musicconversion.h
-    plugins/music_converter/musicconversionjob.cpp
-    plugins/music_converter/musicconversionjob.h
     plugins/music_converter/musicconverterplugin.cpp
     plugins/music_converter/musicconverterplugin.h
     plugins/music_converter/oggvorbisencoder.cpp

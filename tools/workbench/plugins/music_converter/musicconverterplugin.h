@@ -3,8 +3,8 @@
 #include <filesystem>
 #include <string>
 
+#include "backgroundtask.h"
 #include "musicconversion.h"
-#include "musicconversionjob.h"
 #include "widgets.h"
 #include "workbenchplugin.h"
 
@@ -37,5 +37,5 @@ private:
    std::string _output_path;  //!< set from the input whenever the input changes, then free to edit
    float _quality = default_music_quality;
    StatusMessage _status;
-   MusicConversionJob _job;
+   BackgroundTask<ConversionOutcome> _conversion;  //!< decoding and encoding a song takes seconds, far longer than a frame
 };
