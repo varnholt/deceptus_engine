@@ -101,7 +101,10 @@ std::size_t frameByteCount(const MasterHeader& header)
 void combineFrames(std::span<const std::uint8_t> frame, std::span<const std::uint8_t> previous_frame, std::span<std::uint8_t> difference)
 {
    std::ranges::transform(
-      frame, previous_frame, difference.begin(), [](std::uint8_t value, std::uint8_t previous_value) { return value ^ previous_value; }
+      frame,
+      previous_frame,
+      difference.begin(),
+      [](std::uint8_t value, std::uint8_t previous_value) { return static_cast<std::uint8_t>(value ^ previous_value); }
    );
 }
 
