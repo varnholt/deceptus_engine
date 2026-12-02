@@ -80,6 +80,7 @@ Below you will find a description of all enemies including a table of their prop
 |Property|Type|Description|
 |-|-|-|
 |z|int|Layer z index where the enemy is located in. This includes projectiles fired by the enemy.|
+|sprite|string|Replaces the sprite sheet the enemy's script uses, e.g. `data/sprites/insect-blue.png` for a recoloured insect. The image needs the same layout as the script's own sprite sheet.|
 
 
 ### Arrow Trap
