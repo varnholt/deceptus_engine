@@ -535,6 +535,15 @@ page looks and behaves alike:
 - `childprocess`: start a program with extra environment variables and read its output line by
   line on a background thread (Windows only)
 - `textinput`: an imgui text field bound to a `std::string`
+- `settingsrows`: rows of named settings (number field plus slider, checkbox, text, choice,
+  colour) with group headers, an inline problem per row and a help pane that explains the row
+  under the pointer or the one being dragged
+- `orderedjson`: nlohmann json whose objects keep their keys in file order
+- `jsontextpatch`: json pointers, a diff of two documents, and saving a json file by rewriting only
+  the changed values, so hand written files keep their layout byte for byte
+- `gamesettingsdirectory`: where the game keeps the player's `game.json`, `controls.json` and
+  `savestate.json` (`%APPDATA%\deceptus-dev\settings` for development builds,
+  `%APPDATA%\deceptus\settings` for release builds)
 - `previewtexture`: shows images larger than the GPU accepts
 - `directorysearch`: finds the game's `data` directory from wherever the workbench was started
 - `levellist`: the levels listed in `data/config/levels.json`, and their names for a list

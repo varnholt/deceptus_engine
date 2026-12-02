@@ -92,9 +92,13 @@ add_executable(
     core/commandline.h
     core/directorysearch.cpp
     core/directorysearch.h
+    core/gamesettingsdirectory.cpp
+    core/gamesettingsdirectory.h
     core/imagefilename.cpp
     core/icons.h
     core/imagefilename.h
+    core/jsontextpatch.cpp
+    core/jsontextpatch.h
     core/levellist.cpp
     core/levellist.h
     core/logline.cpp
@@ -115,6 +119,8 @@ add_executable(
     core/runningexecutable.h
     core/settingsdirectory.cpp
     core/settingsdirectory.h
+    core/settingsrows.cpp
+    core/settingsrows.h
     core/sidebarlayout.cpp
     core/sidebarlayout.h
     core/textinput.cpp
