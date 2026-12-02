@@ -21,8 +21,10 @@ public:
 
 private:
    void drawDeploySection();
+   void drawCopyBackSection();
    void drawPackageSection();
    [[nodiscard]] int deployFromCommandLine(const CommandLine& command_line);
 
    GameSession& _session;
+   bool _is_overwriting_newer = false;  //!< deploys replace the game's newer data files too, e.g. to drop its tuning
 };

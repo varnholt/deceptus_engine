@@ -22,6 +22,7 @@ namespace
 {
 constexpr auto level_combo_width = 320.0f;
 constexpr auto check_separator = ',';
+constexpr auto map_extension = ".tmx";
 
 enum ExitCode
 {
@@ -150,7 +151,7 @@ collectLevelFiles(const CommandLine& command_line, const std::filesystem::path& 
 }
 }  // namespace
 
-LevelChecksPlugin::LevelChecksPlugin() : _game_directory(gameDirectory())
+LevelChecksPlugin::LevelChecksPlugin(GameSession& session) : _session(session), _game_directory(gameDirectory())
 {
    _level_names = readLevelNames(_game_directory / "data");
 }
@@ -261,6 +262,8 @@ void LevelChecksPlugin::drawResults() const
       return;
    }
 
+   const auto has_tiled = _session.tiledExecutable().has_value();
+
    ImGui::BeginChild("results");
    for (const auto& result : _results)
    {
@@ -285,6 +288,7 @@ void LevelChecksPlugin::drawResults() const
             {
                for (const auto& location : finding._locations)
                {
+                  drawOpenInTiledButton(finding, location, has_tiled);
                   ImGui::TextUnformatted(describeLocation(location, _game_directory).c_str());
                }
                ImGui::TreePop();
@@ -388,4 +392,28 @@ void LevelChecksPlugin::printUsage() const
                 "options:\n"
                 "  -s, --script <file>     the level script for a single map, instead of the level.lua next to it\n"
                 "  -c, --checks <names>    comma separated checks to run (default: all)\n";
+}
+
+void LevelChecksPlugin::drawOpenInTiledButton(const LevelCheckFinding& finding, const FindingLocation& location, bool has_tiled) const
+{
+   if (location._file.extension() != map_extension)
+   {
+      return;
+   }
+
+   // tiled opens files only, it cannot be told to select an object, so the tooltip names what to look for
+   const auto tooltip =
+      has_tiled
+         ? std::format("Open {} in Tiled; look for {} ({})", location._file.filename().string(), location._description, finding._message)
+         : std::string{"Tiled was not found; set it in Settings"};
+
+   ImGui::PushID(&location);
+   ImGui::BeginDisabled(!has_tiled);
+   if (iconOnlyButton("open in tiled", Icon::open, tooltip))
+   {
+      _session.openInTiled(location._file);
+   }
+   ImGui::EndDisabled();
+   ImGui::PopID();
+   ImGui::SameLine();
 }

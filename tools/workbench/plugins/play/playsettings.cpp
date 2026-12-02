@@ -11,6 +11,7 @@ namespace
 constexpr auto repository_directory_key = "repository_directory";
 constexpr auto emulator_executable_key = "emulator_executable";
 constexpr auto deploy_directory_key = "deploy_directory";
+constexpr auto tiled_executable_key = "tiled_executable";
 constexpr auto json_indentation = 3;
 
 std::filesystem::path settingsFilePath()
@@ -49,6 +50,7 @@ PlaySettings loadPlaySettings()
       ._repository_directory = readPath(settings, repository_directory_key),
       ._emulator_executable = readPath(settings, emulator_executable_key),
       ._deploy_directory = readPath(settings, deploy_directory_key),
+      ._tiled_executable = readPath(settings, tiled_executable_key),
    };
 }
 
@@ -63,6 +65,7 @@ void savePlaySettings(const PlaySettings& settings)
       {repository_directory_key, writePath(settings._repository_directory)},
       {emulator_executable_key, writePath(settings._emulator_executable)},
       {deploy_directory_key, writePath(settings._deploy_directory)},
+      {tiled_executable_key, writePath(settings._tiled_executable)},
    };
 
    std::ofstream file(path, std::ios::trunc);

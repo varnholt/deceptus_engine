@@ -50,7 +50,7 @@ Start `workbench.exe` without arguments. The window has four parts:
 
 **Settings** holds the paths the workbench needs once: the engine repository the platforms are
 built from (the checkout the workbench runs in by default), the Windows game executable, the
-deploy folder and the Switch emulator. They are kept in `%LOCALAPPDATA%\workbench\play.json`,
+deploy folder, Tiled and the Switch emulator. They are kept in `%LOCALAPPDATA%\workbench\play.json`,
 except the executable, which follows the last Windows build or deploy.
 
 ## Running it
@@ -72,6 +72,7 @@ workbench.exe audio_report                      :: loudness and peak of every mu
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe update                            :: updates the game directory to the latest build
+workbench.exe play --map=data/level-catacombs/catacombs.tmx --checkpoint=2   :: plays the level of a map
 workbench.exe release deploy --executable=build_rel\deceptus.exe --to=..\build   :: deploys a build, e.g. from an ide's build step
 workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install
 workbench.exe <command> --help                  :: a plugin's arguments
@@ -266,6 +267,44 @@ workbench.exe check_level --checks=script_references,file_references
 The command prints the same findings and exits with 2 when any check found something, so CI can
 run it.
 
+## Tiled
+
+The repository's `deceptus.tiled-project` has two commands that run the workbench on the open map
+(Tiled's **File > Commands**, or the command button in the toolbar; Tiled saves the map first and
+shows the output in its **Debug Console**):
+
+| Command | Shortcut | Runs |
+|-|-|-|
+| Play level | F5 | `workbench.exe play "--map=%mapfile"`: the Windows game in the map's level |
+| Check level | F6 | `workbench.exe check_level "%mapfile"`: the level checks on the map |
+
+Both run `tools/workbench/workbench.exe` in the repository (`%projectpath`), in the repository as
+working directory, so the workbench finds `data` and `levels.json` there. Tiled assigns no
+function keys of its own besides F2 (rename), so F5 and F6 clash with nothing; F5 matches Play in
+the workbench.
+
+The artists' repository, `deceptus_game`, has no Tiled project of its own. To get the same
+commands there, add them in Tiled's **Edit Commands** dialog (they are then kept in Tiled's own
+settings rather than a project) with the engine checkout as executable and working directory,
+e.g. for an engine in `D:\deceptus\deceptus_engine`:
+
+- Executable `D:\deceptus\deceptus_engine\tools\workbench\workbench.exe`
+- Arguments `play "--map=%mapfile"` or `check_level "%mapfile"`
+- Working directory `D:\deceptus\deceptus_engine`
+- Shortcut F5 or F6, **Save map before executing** and **Show output in Console view** on
+
+A map from `deceptus_game` starts the engine's level whose map has the same file name, so the game
+plays the engine's copy of it: sync the level first to play the latest change. The level checks
+run on the artist's map itself.
+
+The other way round, the workbench opens maps in Tiled: the button next to the toolbar's level
+picker opens the selected level's map, and **Level Checks** has one next to every finding in a
+map. Tiled's command line takes only files, so it opens the map and cannot select the object; the
+button's tooltip names the object to look for. Tiled runs on its own, not as the toolbar's game,
+and stays open when the workbench closes. The buttons are disabled while Tiled is not found: set
+**Tiled** in Settings, or leave it empty for the one installed in `%ProgramFiles%\Tiled` or
+`%LOCALAPPDATA%\Programs\Tiled`.
+
 ## Run setup and release
 
 The toolbar builds and starts the selected platform; the **Run Setup** page has a **Build** and a
@@ -286,6 +325,13 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
   next to it runs in the repository.
 - The toolbar's level list is `data/config/levels.json`; **Main menu** starts the game as usual. A
   level can start at a checkpoint. **Reload levels.json** on Run Setup reads the list again.
+- `workbench.exe play --map=<map.tmx> [--checkpoint=<index>]` starts the Windows game in the level
+  whose level json names that map, without a window: with the same launch configuration as
+  **Play**, the game's output printed, and the game's exit code as its own. A map from another
+  checkout, such as `deceptus_game`, starts the level whose map has the same file name. The game is
+  the one next to the data directory, else `deceptus.exe` in the deploy folder, else the
+  repository's Windows build; `--executable=<game>` names another. `--dry-run` prints the level and
+  the launch configuration without starting anything.
 - **Windowed** and **Window size** override the player's window settings; **Skip the splash
   screen** is on by default, since a start from the workbench is about the level.
 - **Play** and **Start** write these choices as a launch configuration
@@ -298,6 +344,13 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
   folder, the folder the game is run from (what `deploy.bat` and `deploy_rel.bat` do). Only
   missing or changed files are copied, so a deploy after a data change is quick; afterwards the
   Windows game is the deployed one.
+- The game saves tuning, such as `data/config/camera.json` and `data/config/physics.json`, relative
+  to its working directory, so into the deploy folder. A deploy keeps a data file there that is
+  newer than the repository's and differs from it: the Output warns `kept the game's newer <file>`
+  and the summary counts it. **Overwrite newer files** on the Release page (`--overwrite` on the
+  command line) replaces such files with the repository's anyway. **Copy Back to Repository**
+  lists what the last deploy kept, or what **Find** finds in the deploy folder's `data/config`, and
+  copies it into the repository's `data` with its time, so the next deploy finds both current.
 - **Package Release** on the same page builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`,
   data packed into `data.pak`) into `build_release` and collects `deceptus.exe` and `data.pak` in
   `release\windows`, like `build_windows_release.bat`.
@@ -305,7 +358,8 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
   window, for an IDE's build step in place of `deploy.bat` and `deploy_rel.bat`. Run it from the
   repository. When the deploying workbench is the one in the deploy folder, it leaves itself as it
   is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
-  the build folder.
+  the build folder. It exits with 0 when files of the game's were kept, which is no failure, and
+  with 2 only when a file could not be copied.
 - Everything they run writes to the **Output**, each command's line first.
 
 Closing the workbench leaves a running build or game running. Building and starting are only
@@ -431,6 +485,15 @@ Studio always does.
 cmake -S tools/workbench -B build_workbench -A x64
 cmake --build build_workbench --config Release
 copy build_workbench\Release\workbench.exe tools\workbench\
+```
+
+The application icon, a dark W on an amber rounded square, is `resources/workbench.ico`, compiled
+into the executable through `resources/workbench.rc` and set on the window at start. It is drawn
+by `resources/make_icon.py` (needs Pillow), which draws every size of the icon on its own so 16
+and 24 pixels stay sharp; change the drawing there and run it again rather than editing the icon:
+
+```bat
+python tools/workbench/resources/make_icon.py --preview icon_preview.png
 ```
 
 ## Adding a plugin

@@ -6,6 +6,7 @@
 #include "browser.h"
 #include "directorysearch.h"
 #include "levellist.h"
+#include "tiledlauncher.h"
 
 namespace
 {
@@ -54,9 +55,12 @@ std::filesystem::path defaultRepositoryDirectory(const std::filesystem::path& da
 }  // namespace
 
 GameSession::GameSession(OutputLog& output)
-    : _output(output), _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data"))), _settings(loadPlaySettings())
+    : _output(output),
+      _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data"))),
+      _settings(loadPlaySettings()),
+      _installed_tiled_executable(findInstalledTiled())
 {
-   _level_names = readLevelNames(_data_directory);
+   readLevels();
 
    const auto game_executable = findGameExecutable(_data_directory);
    if (game_executable.has_value())
@@ -116,6 +120,11 @@ void GameSession::selectPlatform(Platform platform)
    _selected_platform = platform;
 }
 
+const std::filesystem::path& GameSession::dataDirectory() const
+{
+   return _data_directory;
+}
+
 LaunchChoices& GameSession::launchChoices()
 {
    return _launch_choices;
@@ -128,7 +137,7 @@ const std::vector<std::string>& GameSession::levelNames() const
 
 void GameSession::reloadLevelNames()
 {
-   _level_names = readLevelNames(_data_directory);
+   readLevels();
    _launch_choices._selected_level_index = -1;
 }
 
@@ -182,6 +191,57 @@ bool GameSession::hasRepository() const
 std::string& GameSession::gameExecutable()
 {
    return _game_executable;
+}
+
+std::optional<std::filesystem::path> GameSession::tiledExecutable() const
+{
+   if (!_settings._tiled_executable.empty())
+   {
+      std::error_code error;
+      if (!std::filesystem::is_regular_file(_settings._tiled_executable, error))
+      {
+         return std::nullopt;
+      }
+      return _settings._tiled_executable;
+   }
+
+   return _installed_tiled_executable;
+}
+
+void GameSession::openInTiled(const std::filesystem::path& map_file)
+{
+   const auto tiled_executable = tiledExecutable();
+   if (!tiled_executable.has_value())
+   {
+      reportFailure(StatusMessage::error("Tiled was not found; set it in Settings."));
+      return;
+   }
+
+   if (const auto opened = ::openInTiled(*tiled_executable, map_file); !opened)
+   {
+      reportFailure(StatusMessage::error(opened.error()));
+   }
+}
+
+std::optional<std::filesystem::path> GameSession::selectedLevelMap() const
+{
+   const auto level_index = _launch_choices._selected_level_index;
+   if ((level_index < 0) || (level_index >= static_cast<int>(_level_names.size())))
+   {
+      return std::nullopt;
+   }
+
+   return _level_maps[level_index];
+}
+
+void GameSession::readLevels()
+{
+   _level_names = readLevelNames(_data_directory);
+   _level_maps.clear();
+   for (const auto& level_name : _level_names)
+   {
+      _level_maps.push_back(readLevelMap(_data_directory, level_name));
+   }
 }
 
 void GameSession::build(Platform platform)
@@ -253,15 +313,45 @@ void GameSession::stop()
    _commands.stop();
 }
 
-void GameSession::deploy()
+void GameSession::deploy(NewerFilePolicy newer_file_policy)
 {
    _output.beginSection(std::format("deploy {} and data to {}", _game_executable, _settings._deploy_directory.string()));
    _status = StatusMessage::information("Deploying...");
 
    _deployment.start([repository_directory = _settings._repository_directory,
                       game_executable = std::filesystem::path(_game_executable),
-                      deploy_directory = _settings._deploy_directory](ProgressReport& /*report*/)
-                     { return deployGame(repository_directory, game_executable, deploy_directory); });
+                      deploy_directory = _settings._deploy_directory,
+                      newer_file_policy](ProgressReport& /*report*/)
+                     { return deployGame(repository_directory, game_executable, deploy_directory, newer_file_policy); });
+}
+
+const std::vector<NewerDeployedFile>& GameSession::newerDeployedFiles() const
+{
+   return _newer_deployed_files;
+}
+
+void GameSession::findNewerDeployedFiles()
+{
+   _newer_deployed_files = findNewerDeployedConfiguration(_settings._repository_directory, _settings._deploy_directory);
+   _status = StatusMessage::information(
+      std::format("{} newer files of the game's in {}.", _newer_deployed_files.size(), _settings._deploy_directory.string())
+   );
+}
+
+void GameSession::copyNewerFilesToRepository()
+{
+   _output.beginSection(std::format("copy the game's newer files back to {}", _settings._repository_directory.string()));
+   for (const auto& file : _newer_deployed_files)
+   {
+      _output.add(std::format("{} -> {}", file._deployed_file.string(), file._repository_file.string()));
+   }
+
+   const auto report = copyBackToRepository(_newer_deployed_files);
+   reportCopy(report, "Copy back");
+   if (report._is_complete)
+   {
+      _newer_deployed_files.clear();
+   }
 }
 
 void GameSession::packageRelease()
@@ -334,6 +424,7 @@ void GameSession::collectDeployment()
       return;
    }
 
+   _newer_deployed_files = report->_kept_files;
    reportCopy(*report, "Deploy");
 
    // the deployed game runs with the deployed data, which is what a deploy is for
@@ -350,13 +441,24 @@ void GameSession::reportCopy(const CopyReport& report, std::string_view action)
       _output.add(message);
    }
 
-   if (report._is_complete)
+   if (!report._is_complete)
    {
-      _status = StatusMessage::success(std::format("{} finished.", action));
+      reportFailure(StatusMessage::error(std::format("{} did not copy every file; the output shows which.", action)));
       return;
    }
 
-   reportFailure(StatusMessage::error(std::format("{} did not copy every file; the output shows which.", action)));
+   // kept files are not a failure, the game's tuning is safe, but they still wait to be copied back, so
+   // the output with their warnings opens
+   if (!report._kept_files.empty())
+   {
+      _output.requestAttention();
+      _status = StatusMessage::information(
+         std::format("{} finished and kept {} newer files of the game's; Release can copy them back.", action, report._kept_files.size())
+      );
+      return;
+   }
+
+   _status = StatusMessage::success(std::format("{} finished.", action));
 }
 
 void GameSession::finishCommands(const CommandSequence::Ending& ending)

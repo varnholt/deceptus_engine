@@ -1,6 +1,27 @@
 {
     "automappingRulesFile": "",
-    "commands": [],
+    "commands": [
+        {
+            "arguments": "play \"--map=%mapfile\"",
+            "command": "%projectpath/tools/workbench/workbench.exe",
+            "enabled": true,
+            "name": "Play level",
+            "saveBeforeExecute": true,
+            "shortcut": "F5",
+            "showOutput": true,
+            "workingDirectory": "%projectpath"
+        },
+        {
+            "arguments": "check_level \"%mapfile\"",
+            "command": "%projectpath/tools/workbench/workbench.exe",
+            "enabled": true,
+            "name": "Check level",
+            "saveBeforeExecute": true,
+            "shortcut": "F6",
+            "showOutput": true,
+            "workingDirectory": "%projectpath"
+        }
+    ],
     "extensionsPath": "extensions",
     "folders": [
         "data"
