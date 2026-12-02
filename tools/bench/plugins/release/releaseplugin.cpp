@@ -66,7 +66,7 @@ void ReleasePlugin::drawDeploySection()
 
    const auto& deploy_directory = _session.settings()._deploy_directory;
    drawHint(
-      "Copies the repository's data, the game with the libraries and symbols next to it, and this tool "
+      "Copies the repository's data and the game with the libraries, symbols and this tool its build put next to it "
       "into the deploy folder. Only missing or changed files are copied."
    );
 
@@ -204,8 +204,8 @@ void ReleasePlugin::printUsage() const
    std::cout << "usage: " << tool_name
              << " release deploy --executable=<game executable> [--to=<deploy folder>] [--overwrite]\n"
                 "\n"
-                "copies the repository's data, the game with the libraries and symbols next to it, and this\n"
-                "tool into the deploy folder; only missing or changed files are copied. without --to,\n"
+                "copies the repository's data and the game with the libraries, symbols and this tool its build\n"
+                "put next to it into the deploy folder; only missing or changed files are copied. without --to,\n"
                 "the deploy folder set on the release page is used. a data file the game saved in the deploy\n"
                 "folder, newer than the repository's and different, is kept with a warning unless --overwrite\n"
                 "is given. exit code 2 when a file could not be copied, e.g. because the game is running;\n"

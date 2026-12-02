@@ -1,12 +1,9 @@
 #pragma once
 
-// cmake writes toolname.h from this file; the name itself is set at the top of CMakeLists.txt
+// cmake writes toolname.h from this file; the name itself is set in toolname.cmake
 
 //! the tool's name: its executable, its command, its settings folder and the texts that name it
 constexpr auto tool_name = "@TOOL_NAME@";
 
 //! the title of the tool's window and of its command line help
 constexpr auto tool_title = "@TOOL_TITLE@";
-
-//! the prebuilt windows executable, relative to the repository, which a deploy copies next to the game
-constexpr auto prebuilt_executable_path = "@PREBUILT_EXECUTABLE_PATH@";

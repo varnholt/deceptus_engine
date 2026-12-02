@@ -1622,3 +1622,59 @@ install(
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES LICENSE.md DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY LICENSES/ DESTINATION ${CMAKE_INSTALL_BINDIR}/LICENSES)
+
+# ----------------------------------------------------------------------------------------------------
+# developer tools
+# ----------------------------------------------------------------------------------------------------
+
+# the developer tool in tools/bench is built and installed next to the game, so a deploy copies the
+# tool that matches the game's sources. it is a separate build of its own project rather than part
+# of this tree: it ships as one file with sfml linked statically, while the game links sfml shared,
+# and one tree builds sfml only one way. the browser and the switch have no use for it
+if(NOT EMSCRIPTEN AND NOT NINTENDO_SWITCH)
+    option(BUILD_DEVELOPER_TOOLS "build the developer tool in tools/bench next to the game" ON)
+endif()
+
+if(BUILD_DEVELOPER_TOOLS
+   AND NOT EMSCRIPTEN
+   AND NOT NINTENDO_SWITCH)
+    include(ExternalProject)
+
+    set(TOOL_SOURCE_DIRECTORY ${CMAKE_SOURCE_DIR}/tools/bench)
+    include(${TOOL_SOURCE_DIRECTORY}/toolname.cmake)
+
+    # a multi-config generator (visual studio) picks the configuration when it builds, the others
+    # when they configure
+    get_property(IS_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+    if(IS_MULTI_CONFIG)
+        set(TOOL_INSTALL_OPTIONS --config $<CONFIG>)
+    else()
+        set(TOOL_CONFIGURE_OPTIONS -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE})
+    endif()
+
+    # the cached compilers, the ones cmake found or was given: on macos the branch above switches
+    # the game to homebrew's llvm through plain variables, while the tool builds with the system's
+    # compiler. visual studio picks its own
+    if(NOT CMAKE_GENERATOR MATCHES "^Visual Studio")
+        list(APPEND TOOL_CONFIGURE_OPTIONS -DCMAKE_C_COMPILER=$CACHE{CMAKE_C_COMPILER}
+             -DCMAKE_CXX_COMPILER=$CACHE{CMAKE_CXX_COMPILER}
+             -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM})
+    endif()
+
+    # BUILD_ALWAYS hands every build to the tool's own build system, which finds out what changed;
+    # the install copies the executable next to the game only when it differs
+    ExternalProject_Add(
+        ${TOOL_NAME}
+        SOURCE_DIR ${TOOL_SOURCE_DIRECTORY}
+        BINARY_DIR ${CMAKE_BINARY_DIR}/${TOOL_NAME}_build
+        CMAKE_ARGS ${TOOL_CONFIGURE_OPTIONS}
+        BUILD_ALWAYS ON
+        INSTALL_COMMAND ${CMAKE_COMMAND} --install <BINARY_DIR> ${TOOL_INSTALL_OPTIONS} --component
+                        ${TOOL_NAME} --prefix $<TARGET_FILE_DIR:deceptus>
+        USES_TERMINAL_CONFIGURE ON
+        USES_TERMINAL_BUILD ON
+        USES_TERMINAL_INSTALL ON)
+
+    install(PROGRAMS $<TARGET_FILE_DIR:deceptus>/${TOOL_NAME}${CMAKE_EXECUTABLE_SUFFIX}
+            DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()

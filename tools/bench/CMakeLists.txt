@@ -1,12 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
 
-# the tool's name, set here and nowhere else: the executable, its command line, its settings
-# folder and every text that names the tool derive from it through core/toolname.h.in. the files
-# that cannot read it are listed in README.md
-set(TOOL_NAME bench)
+include(${CMAKE_CURRENT_SOURCE_DIR}/toolname.cmake)
 
-# the tool is a project of its own: artists run the prebuilt executable next to these sources, so
-# everything is linked statically and the whole tool ships as a single file
+# the tool is a project of its own and ships as a single file, so everything is linked statically.
+# the engine's root CMakeLists.txt builds it as a separate build of this project, because the game's
+# desktop build links sfml as shared libraries
 project(${TOOL_NAME} LANGUAGES CXX)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -89,10 +87,6 @@ string(TOUPPER ${TOOL_NAME_INITIAL} TOOL_NAME_INITIAL)
 string(SUBSTRING ${TOOL_NAME} 1 -1 TOOL_NAME_REST)
 set(TOOL_TITLE "Deceptus ${TOOL_NAME_INITIAL}${TOOL_NAME_REST}")
 
-# the prebuilt windows executable in the repository, which a deploy copies next to the game
-file(RELATIVE_PATH TOOL_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../.. ${CMAKE_CURRENT_SOURCE_DIR})
-set(PREBUILT_EXECUTABLE_PATH "${TOOL_SOURCE_DIRECTORY}/${TOOL_NAME}.exe")
-
 set(GENERATED_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generated)
 configure_file(core/toolname.h.in ${GENERATED_DIRECTORY}/toolname.h @ONLY)
 
@@ -155,6 +149,7 @@ add_executable(
     core/sidebarlayout.h
     core/textinput.cpp
     core/textinput.h
+    core/textjoin.h
     core/theme.cpp
     core/theme.h
     core/tiledlauncher.cpp
@@ -430,3 +425,7 @@ endif()
 if(MSVC)
     target_compile_options(${TOOL_NAME} PRIVATE /MP)
 endif()
+
+# the engine's build installs only this component next to the game, not the headers and libraries of
+# the dependencies fetched above
+install(TARGETS ${TOOL_NAME} RUNTIME DESTINATION . COMPONENT ${TOOL_NAME})

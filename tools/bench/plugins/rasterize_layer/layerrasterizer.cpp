@@ -145,8 +145,9 @@ std::expected<RasterizedLayer, std::string> rasterizeLayer(const TileMapFile& ma
 
    std::unordered_map<std::uint32_t, sf::Image> oriented_tiles;
 
-   for (const auto& [cell_index, tile_id_with_flags] : std::views::enumerate(*tile_ids))
+   for (std::size_t cell_index = 0; cell_index < tile_ids->size(); ++cell_index)
    {
+      const auto tile_id_with_flags = (*tile_ids)[cell_index];
       if (tile_id_with_flags == 0)
       {
          continue;

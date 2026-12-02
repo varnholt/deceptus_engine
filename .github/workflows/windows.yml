@@ -32,13 +32,6 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      # the bench ships prebuilt in tools/bench; building it here keeps its sources from
-      # drifting away from the executable artists run
-      - name: Build bench
-        run: |
-          cmake -S tools/bench -B build_bench -A x64
-          cmake --build build_bench --config Release --parallel
-
       - name: Install
         run: cmake --install build --config Release
 
