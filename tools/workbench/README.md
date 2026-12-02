@@ -18,6 +18,7 @@ window, and most also run without a window so batch files can use them.
 | | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
 | | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
 | | Play | | Builds the game for Windows, Linux, WebAssembly or Switch and starts it, in a chosen level, checkpoint and window, following its log |
+| | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
 Plugins that work on game data find the `data` directory from wherever the workbench is started,
@@ -49,6 +50,7 @@ workbench.exe check_level                       :: checks every level in levels.
 workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.ogg
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
+workbench.exe update                            :: updates the game directory to the latest build
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
 
@@ -221,11 +223,43 @@ The page calls CMake, Docker and uv directly, not the batch files in the reposit
 Closing the workbench leaves a running build or game running. Building and starting are only
 supported on Windows.
 
+## Update
+
+The release zip that AppVeyor builds from every push to `master` holds the game, its data, the
+workbench and `update_list.json`. The **Update** page brings such a game directory up to the
+latest build:
+
+1. It asks AppVeyor for the newest successful build of a pushed `master` commit. The newest
+   build is often still queued or was cancelled by a later push, and pull request builds are
+   listed under `master` too, so the page searches the build history rather than taking the
+   newest entry. The page shows that build's version, time and commit message as soon as it is
+   first opened; **Check Again** asks once more.
+2. **Update** downloads the build's zip into `.update` inside the game directory and unpacks it
+   there.
+3. Every entry of `update_list.json` (files or whole directories, relative to the game
+   directory) moves into `backups\backup-<yyyymmdd>` (`-2`, `-3` for further updates on the same
+   day), and the build's entry moves into its place. The list names only what the build owns:
+   `data/level-catacombs` is left out apart from its tilesets, so levels changed in the game
+   directory survive an update. The game directory's own list is used, or the build's if it has
+   none; the list replaces itself, so a new build can add entries.
+4. `.update` is removed.
+
+Installing only renames files on one disk, which also works for running programs: the running
+workbench replaces itself (it keeps running from its backup copy; restart it to use the new
+version), and so does a running game. When a rename fails, typically because a program holds a
+file of the game open, every rename done so far is undone and the game directory stays as it
+was. **Cancel** stops the download or unpacking; installing is never interrupted.
+
+The page refuses a git checkout, whose game files are tracked sources rather than an
+installation. `workbench.exe update [--directory=<game directory>]` runs the same update
+without a window.
+
 ## Building it
 
 The workbench is a CMake project of its own; it fetches SFML, whose audio module builds ogg,
-vorbis and flac from source, and uses the engine's copies of imgui, tinyxml2 and nlohmann json
-from `thirdparty/`. Windows CI builds it with every pull
+vorbis and flac from source, Lua and miniz (which unpacks the release zip of the update page),
+and uses the engine's copies of imgui, tinyxml2 and nlohmann json from `thirdparty/`. Downloads
+go through Windows' own WinHTTP, so the executable still needs no other files. Windows CI builds it with every pull
 request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
 Studio always does.
 

@@ -39,6 +39,7 @@ constexpr char16_t package = 0xE7B8;
 constexpr char16_t search = 0xE721;
 constexpr char16_t cancel = 0xE711;
 constexpr char16_t folder_sync = 0xE8F7;
+constexpr char16_t download = 0xE896;
 
 // playback
 constexpr char16_t play = 0xE768;
@@ -79,6 +80,6 @@ constexpr std::array all_icons{
    refresh,     reset,      apply,     package,         search,      cancel,      play,    pause,   stop,
    previous,    next,       folder,    parent_folder,   image,       document,    success, warning, error,
    information, light_mode, dark_mode, system_mode,     translate,   folder_sync, pending, history, build,
-   desktop,     terminal,   globe,     game_controller, checklist,   music,
+   desktop,     terminal,   globe,     game_controller, checklist,   music,       download,
 };
 }  // namespace Icon
