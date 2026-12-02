@@ -142,6 +142,12 @@ The engine uses C++23, so the compiler has to be recent. CI builds with gcc 14, 
 Homebrew LLVM, the latest Emscripten and devkitPro's aarch64 toolchain. Anything older than
 gcc 13 or Clang 15 will not do.
 
+The desktop builds also build [Deceptus Bench](tools/bench/README.md), the engine's asset tools,
+and put `bench` (`bench.exe`) next to the game executable; `cmake --install` installs it next to
+the game as well. It is a separate CMake build of `tools/bench` inside the build directory, since
+it links SFML statically into one file while the game links it shared, so its first build fetches
+and builds its own SFML. `-DBUILD_DEVELOPER_TOOLS=OFF` leaves it out.
+
 [Web](#web-webassembly) and [Nintendo Switch](#nintendo-switch-homebrew) come out of the same
 CMake project as the rest, with `EMSCRIPTEN` and `NINTENDO_SWITCH` branches where the platforms
 differ. Their cross compilers are not something you install next to a system compiler, so both

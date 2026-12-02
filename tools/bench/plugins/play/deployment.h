@@ -30,7 +30,8 @@ enum class NewerFilePolicy
 };
 
 /// \brief copies the game into the folder it is run from: the repository's `data`, the game
-///        executable with the libraries and symbols next to it, and the tool
+///        executable with the libraries and symbols next to it, and the tool the engine's build put
+///        next to the game
 /// \details only files that are missing or differ in size or time are copied, so a deploy after a
 ///          small data change is quick. the game saves tuning such as `data/config/camera.json`
 ///          relative to its working directory, i.e. into the deploy folder; with NewerFilePolicy::Keep

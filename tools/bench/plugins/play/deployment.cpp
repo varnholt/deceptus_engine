@@ -5,6 +5,7 @@
 #include <fstream>
 #include <vector>
 
+#include "executablefile.h"
 #include "runningexecutable.h"
 #include "toolname.h"
 
@@ -206,8 +207,9 @@ CopyReport deployGame(
       }
    }
 
-   const auto prebuilt_tool = repository_directory / prebuilt_executable_path;
-   const auto deployed_tool = deploy_directory / prebuilt_tool.filename();
+   // the engine's build puts the tool next to the game, built from the same sources
+   const auto built_tool = game_executable.parent_path() / executableFileName(tool_name);
+   const auto deployed_tool = deploy_directory / built_tool.filename();
    std::error_code comparison_error;
    if (std::filesystem::equivalent(deployed_tool, runningExecutable(), comparison_error))
    {
@@ -215,9 +217,16 @@ CopyReport deployGame(
       // replace the running program; it is not an error, the game is deployed all the same
       report._messages.push_back(std::format("{} is running the deploy, so it is left as it is", deployed_tool.string()));
    }
-   else if (std::filesystem::is_regular_file(prebuilt_tool))
+   else if (std::filesystem::is_regular_file(built_tool))
    {
-      copyFile(prebuilt_tool, deployed_tool, report);
+      copyFile(built_tool, deployed_tool, report);
+   }
+   else
+   {
+      // a game built with BUILD_DEVELOPER_TOOLS=OFF has no tool next to it; the game is deployed all the same
+      report._messages.push_back(
+         std::format("no {} next to the game, so the deploy folder's is left as it is", built_tool.filename().string())
+      );
    }
 
    addSummary(report);

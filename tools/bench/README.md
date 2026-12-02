@@ -391,8 +391,8 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
   the file mounted). The variable is set for the game process only, and the game never saves
   these choices into the player's settings. The WebAssembly and Switch builds start as usual.
 - The **Release** page (Ship group) has **Deploy**, which copies the repository's `data`, the
-  game with the libraries and symbols next to it, and `bench.exe` into the deploy
-  folder, the folder the game is run from. Only missing or changed files are copied, so a deploy after a data change is quick; afterwards the
+  game with the libraries and symbols next to it, and the `bench.exe` the engine's build put next
+  to the game into the deploy folder, the folder the game is run from. Only missing or changed files are copied, so a deploy after a data change is quick; afterwards the
   game is the deployed one. Only `.dll` libraries and `.pdb` symbols are copied with the game,
   so on Linux and macOS a deployed development build still finds its libraries in the build tree.
 - The game saves tuning, such as `data/config/camera.json` and `data/config/physics.json`, relative
@@ -408,7 +408,8 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
 - `bench.exe release deploy --executable=<game> [--to=<deploy folder>]` deploys without a
   window, for an IDE's build step. Run it from the
   repository. When the deploying bench is the one in the deploy folder, it leaves itself as it
-  is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
+  is; a game built with `BUILD_DEVELOPER_TOOLS=OFF` has no bench next to it, and the deploy
+  folder's bench stays as it is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
   the build folder. It exits with 0 when files of the game's were kept, which is no failure, and
   with 2 only when a file could not be copied.
 - Everything they run writes to the **Output**, each command's line first.
@@ -534,12 +535,24 @@ copies of imgui, tinyxml2 and nlohmann json from `thirdparty/`. On Windows it al
 (which unpacks the update page's release zip) and gif-h (which writes the recording page's GIFs).
 Everything is linked statically, so the executable needs no other files; on Linux the C++
 runtime is linked in too, while the C library, X11, OpenGL and udev that SFML's window needs stay
-the system's. The Windows, Linux and macOS CI build it with every pull request.
+the system's.
 
-The name is set once, as `TOOL_NAME` at the top of `CMakeLists.txt`: the executable, its command
-line, its settings folder and every text the code shows derive from it. What cannot read it spells
-it out and has to change with it: this directory's name, `update_list.json`, the CI workflows in
-`.github/workflows`, `deploy_appveyor.bat`, `deceptus.tiled-project`,
+The engine's own build builds it too: on Windows, Linux and macOS the root `CMakeLists.txt` adds
+this directory as a separate CMake build (`ExternalProject_Add`) in `bench_build` inside the
+engine's build directory, with the same generator, configuration and compiler, and copies the
+executable next to the game's, e.g. `build/Release/bench.exe` beside `build/Release/deceptus.exe`
+with Visual Studio or `build/bench` beside `build/deceptus` with Ninja. It has to be a build of
+its own because the game links SFML as shared libraries and the bench links it statically, and one
+CMake tree builds SFML only one way. Every build of the engine hands the bench to its own build
+system, which rebuilds only what changed, so a build without changes stays quick. `cmake --install`
+of the engine installs it next to the game, which is how the AppVeyor zip gets it, and the CI of
+every desktop platform builds it with every pull request. Configure the engine with
+`-DBUILD_DEVELOPER_TOOLS=OFF` to leave it out; the WebAssembly and Switch builds never build it.
+
+The name is set once, as `TOOL_NAME` in `toolname.cmake`, which both this directory's
+`CMakeLists.txt` and the engine's include: the executable, its command line, its settings folder
+and every text the code shows derive from it. What cannot read it spells it out and has to change
+with it: this directory's name, `update_list.json`, `deploy_appveyor.bat`, `deceptus.tiled-project`,
 `data/level-catacombs/generate_ao.bat` and the documentation in `doc/`, `lab/` and the READMEs.
 
 Windows has pages Linux and macOS do not: **Recording** and **Update** use Windows APIs (see their
@@ -550,8 +563,9 @@ differs per system sits behind one interface each: `core/process_windows.cpp` an
 game is built. Smaller differences (the settings folder, the running executable's path, the
 browser, the window icon) are `#ifdef`s in their one source file.
 
-On Windows, use a CMake that knows your Visual Studio version; the one that ships with Visual
-Studio always does. `bench.exe` in this directory ships prebuilt, so copy a new build here
+It still builds on its own, without the game. On Windows, use a CMake that knows your Visual
+Studio version; the one that ships with Visual Studio always does. `bench.exe` in this directory
+ships prebuilt for the Tiled commands and for anyone without a build, so copy a new build here
 whenever the sources change:
 
 ```bat
