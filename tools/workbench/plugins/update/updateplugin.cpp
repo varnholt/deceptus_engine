@@ -14,7 +14,6 @@
 
 namespace
 {
-// the log of one update is a few dozen lines; this only guards against an endless stream
 constexpr auto page_width = 560.0f;
 
 constexpr auto progress_bar_width = -FLT_MIN;  // the full width of the column

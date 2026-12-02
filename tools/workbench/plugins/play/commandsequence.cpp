@@ -64,8 +64,7 @@ void CommandSequence::update()
    }
 
    _running_container_name.reset();
-   const auto is_success = !ending->_was_stopped && !ending->_is_crash && (ending->_exit_code == 0);
-   if (is_success && !_pending_commands.empty())
+   if (ending->isSuccess() && !_pending_commands.empty())
    {
       startNextCommand();
       return;

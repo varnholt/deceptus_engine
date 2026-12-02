@@ -46,11 +46,6 @@ StatusMessage describeBuildEnding(Platform platform, const ChildProcess::Ending&
    return StatusMessage::success(std::format("The {} build is ready.", name));
 }
 
-bool isSuccess(const ChildProcess::Ending& ending)
-{
-   return !ending._was_stopped && !ending._is_crash && (ending._exit_code == 0);
-}
-
 std::filesystem::path defaultRepositoryDirectory(const std::filesystem::path& data_directory)
 {
    const auto repository_directory = data_directory.parent_path();
@@ -374,7 +369,7 @@ void GameSession::finishCommands(const CommandSequence::Ending& ending)
       return;
    }
 
-   const auto is_success = isSuccess(ending._last_command);
+   const auto is_success = ending._last_command.isSuccess();
    const auto status = (_running_action == Action::Start) ? describeGameEnding(_running_platform, ending._last_command)
                                                           : describeBuildEnding(_running_platform, ending._last_command);
    if (is_success || ending._last_command._was_stopped)
