@@ -10,6 +10,7 @@ window, and most also run without a window so batch files can use them.
 | Levels | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
 |  | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
 |  | Level Selector |  | Writes `data/config/levels.json` and puts levels into save slots |
+| Configuration | Configuration |  | Edits every file in `data/config` except `levels.json`, and the player's `game.json`, `controls.json` and `savestate.json` in the game's settings folder, checked against `doc/configuration` |
 | Art | Rasterize Layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
 |  | Ambient Occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
 |  | Texture Packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
@@ -266,6 +267,41 @@ workbench.exe check_level --checks=script_references,file_references
 
 The command prints the same findings and exits with 2 when any check found something, so CI can
 run it.
+
+## Configuration
+
+The Configuration page lists the files of `data/config` on the left and edits the selected one on
+the right. `levels.json` is the Level Selector's.
+
+- **Schemas.** What each key is, its type, default, range, unit and a short help text is written
+  down once in `plugins/configuration/configschemas.cpp`, from `doc/configuration`. Change both
+  together when the game reads a new key.
+- **Rows.** A number is a field plus a slider, a flag a checkbox, a fixed list a combo box. The
+  pane at the bottom explains the row under the pointer, or the one being dragged. Rows are grouped
+  the way the docs and the game's own F3/F7 editors group them. Lists of records (achievements,
+  treasures, menu transitions, footstep surfaces, splash layers and save slots) get a list with Add, Remove,
+  Up and Down, and the rows of the selected record. A tailored view of one file would be a class of
+  its own that the page picks by file name before the generic `ConfigEditor`.
+- **Missing and unknown keys.** A documented key missing from the file shows its default, dimmed,
+  and is only written once it is changed. A key the docs do not know is listed read-only under
+  "Not documented" and kept when saving.
+- **Validation.** A value of the wrong type, outside its documented range or not one of its choices
+  is marked at its row, and Save stays disabled until it is fixed.
+- **Saving.** Save shows the changed keys, old and new value, before it writes, and logs them to the
+  Output. Only the changed values are rewritten, so the file keeps its key order and layout. A file
+  changed outside the workbench is reloaded when the page is shown again, or reported if there are
+  unsaved edits.
+- **Your settings.** The game reads `game.json`, `controls.json` and `savestate.json` from its
+  settings folder, `%APPDATA%\deceptus-dev\settings` for development builds and
+  `%APPDATA%\deceptus\settings` for release builds, and copies them from `data/config` only when
+  they are missing. The list shows those copies first, for the build chosen above them, and the
+  repository's files below as the defaults. Reset to Defaults copies the repository's file over
+  yours after asking. Settings for a single run belong in Run Setup.
+- **The game's saved tuning.** The game's Save Configuration in the F3 camera and F7 physics editors
+  writes `data/config/camera.json` and `physics.json` into the folder it runs from, the deploy
+  folder in Settings. When that copy differs from the repository's, the page lists the differing
+  keys with both values, and Use the Game's Values copies it into the repository, as the Release
+  page's copy back does.
 
 ## Tiled
 
