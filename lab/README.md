@@ -1,7 +1,7 @@
 # Lab
 
 Harnesses and platform experiments that are not part of the engine build. Tools for preparing
-game assets live in the workbench (`tools/workbench`), not here; one-off probes and
+game assets live in the bench (`tools/bench`), not here; one-off probes and
 investigations do not stay once their question is answered.
 
 | Folder | What it is for |

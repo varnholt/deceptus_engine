@@ -45,5 +45,5 @@ player makes to one of these settings during the run is not saved.
 `~/.local/share/deceptus/settings` on Linux and macOS. The copies in `data/config` are only the
 defaults a settings file starts from when it does not exist yet.
 
-The workbench's **Play** page writes a launch configuration and starts the game with it; see
-`tools/workbench/README.md`.
+The bench's **Play** page writes a launch configuration and starts the game with it; see
+`tools/bench/README.md`.

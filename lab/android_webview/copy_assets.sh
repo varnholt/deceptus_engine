@@ -3,7 +3,7 @@
 # Copies the Emscripten WASM build artifacts from ../../build_wasm and the mobile touch
 # shell from ../mobile_controls into the Android app's assets, so they get packed into the APK.
 #
-# Run this after every WASM rebuild (the workbench's WebAssembly Build), then rebuild the APK.
+# Run this after every WASM rebuild (the bench's WebAssembly Build), then rebuild the APK.
 #
 set -euo pipefail
 
@@ -13,7 +13,7 @@ SHELL_HTML="$SCRIPT_DIR/../mobile_controls/mobile.html"
 ASSET_DIR="$SCRIPT_DIR/app/src/main/assets/game"
 
 if [ ! -d "$BUILD_DIR" ]; then
-    echo "error: build_wasm not found at $BUILD_DIR — build WebAssembly in the workbench first" >&2
+    echo "error: build_wasm not found at $BUILD_DIR — build WebAssembly in the bench first" >&2
     exit 1
 fi
 

@@ -1,6 +1,6 @@
-# Deceptus Workbench
+# Deceptus Bench
 
-The engine's asset tools in one program. Every tool is a plugin with a page in the workbench
+The engine's asset tools in one program. Every tool is a plugin with a page in the bench
 window, and most also run without a window so batch files can use them.
 
 | Category | Plugin | Command | What it does |
@@ -25,12 +25,12 @@ window, and most also run without a window so batch files can use them.
 |  | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it; Windows only |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
-Plugins that work on game data find the `data` directory from wherever the workbench is started,
+Plugins that work on game data find the `data` directory from wherever the bench is started,
 the game directory, the repository or any directory below them.
 
 ## Using it
 
-Start `workbench.exe` (`workbench` on Linux and macOS) without arguments. The window has four parts:
+Start `bench.exe` (`bench` on Linux and macOS) without arguments. The window has four parts:
 
 - **Toolbar**, always at the top: the platform, the level and checkpoint, and **Play** (F5),
   **Stop** (Shift+F5) and **Build** (Ctrl+B) for the selected platform. The game can be started
@@ -39,7 +39,7 @@ Start `workbench.exe` (`workbench` on Linux and macOS) without arguments. The wi
 - **Sidebar**: the pages by group (Run, Levels, Art, Audio, Ship, Localization). The gear at its
   bottom opens the **Settings**, and the three buttons next to it switch between light, dark and
   the system's appearance. The appearance is kept in `appearance.txt` in the settings folder; in
-  system mode the workbench follows a change of the Windows setting while it runs. Linux and
+  system mode the bench follows a change of the Windows setting while it runs. Linux and
   macOS are not asked, so there the system's appearance is dark.
 - **Page**: the selected page with its name and what it is for. Pages mark their main action,
   such as **Save** or **Pack**, in the accent colour. Buttons that show only an icon name their
@@ -50,42 +50,44 @@ Start `workbench.exe` (`workbench` on Linux and macOS) without arguments. The wi
   Closed, its header still shows the newest line; it opens by itself when something fails, and
   its top edge can be dragged.
 
-**Settings** holds the paths the workbench needs once: the engine repository the platforms are
-built from (the checkout the workbench runs in by default), the game executable of the system the
-workbench runs on, the deploy folder, Tiled and the Switch emulator. They are kept in `play.json`
+**Settings** holds the paths the bench needs once: the engine repository the platforms are
+built from (the checkout the bench runs in by default), the game executable of the system the
+bench runs on, the deploy folder, Tiled and the Switch emulator. They are kept in `play.json`
 in the settings folder, except the executable, which follows the last build or deploy.
 
-The settings folder is `%LOCALAPPDATA%\workbench` on Windows, `$XDG_CONFIG_HOME/workbench` (by
-default `~/.config/workbench`) on Linux and `~/Library/Application Support/workbench` on macOS.
+The settings folder is `%LOCALAPPDATA%\bench` on Windows, `$XDG_CONFIG_HOME/bench` (by
+default `~/.config/bench`) on Linux and `~/Library/Application Support/bench` on macOS.
+When it does not exist yet, the first start copies the settings folder of the tool's previous
+name next to it, if there is one.
 
 ## Running it
 
 ```bat
-workbench.exe                                   :: opens the window
-workbench.exe rasterize_layer --show-layer level level.tmx level.png
-workbench.exe generate_ao level.png             :: writes level_ao.png
-workbench.exe packtexture --input=level_ao.png --size=64
-workbench.exe generate_normals --tile-size=24 tilesets/level-diffuse.png
-workbench.exe flowfield --script=my_field.lua --size=256 flowfield_mine.png
-workbench.exe eye_positions --write             :: run from the game directory
-workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
-workbench.exe check_level                       :: checks every level in levels.json, exit code 2 on findings
-workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.ogg
-workbench.exe convert_music my_song.mp3 --normalize   :: the same at -16 LUFS
-workbench.exe convert_music --normalize-folder   :: brings data/music to -16 LUFS, backups in the settings folder
-workbench.exe audio_report                      :: loudness and peak of every music and sound file, with flags
-workbench.exe extract_translations              :: adds new source strings to every locale file
-workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
-workbench.exe update                            :: updates the game directory to the latest build (Windows only)
-workbench.exe play --map=data/level-catacombs/catacombs.tmx --checkpoint=2   :: plays the level of a map
-workbench.exe release deploy --executable=build_rel\deceptus.exe --to=..\build   :: deploys a build, e.g. from an ide's build step
-workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install   :: Windows only
-workbench.exe <command> --help                  :: a plugin's arguments
+bench.exe                                   :: opens the window
+bench.exe rasterize_layer --show-layer level level.tmx level.png
+bench.exe generate_ao level.png             :: writes level_ao.png
+bench.exe packtexture --input=level_ao.png --size=64
+bench.exe generate_normals --tile-size=24 tilesets/level-diffuse.png
+bench.exe flowfield --script=my_field.lua --size=256 flowfield_mine.png
+bench.exe eye_positions --write             :: run from the game directory
+bench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
+bench.exe check_level                       :: checks every level in levels.json, exit code 2 on findings
+bench.exe convert_music my_song.mp3          :: writes data/music/my_song.ogg
+bench.exe convert_music my_song.mp3 --normalize   :: the same at -16 LUFS
+bench.exe convert_music --normalize-folder   :: brings data/music to -16 LUFS, backups in the settings folder
+bench.exe audio_report                      :: loudness and peak of every music and sound file, with flags
+bench.exe extract_translations              :: adds new source strings to every locale file
+bench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
+bench.exe update                            :: updates the game directory to the latest build (Windows only)
+bench.exe play --map=data/level-catacombs/catacombs.tmx --checkpoint=2   :: plays the level of a map
+bench.exe release deploy --executable=build_rel\deceptus.exe --to=..\build   :: deploys a build, e.g. from an ide's build step
+bench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install   :: Windows only
+bench.exe <command> --help                  :: a plugin's arguments
 ```
 
-`workbench.exe` in this directory is the prebuilt Windows executable. It is linked statically
+`bench.exe` in this directory is the prebuilt Windows executable. It is linked statically
 and needs no other files. On Linux and macOS, build it as described under [Building it](#building-it)
-and run `workbench` with the same commands.
+and run `bench` with the same commands.
 
 ## Eye positions
 
@@ -111,7 +113,7 @@ Player cycles that get no entry, and why that is correct:
 The game looks every text up by its English source text, so the locale files map source text to
 translation, and an empty translation shows the English text. The workflow follows Qt's tools:
 
-1. **Update from Sources** (or `workbench.exe extract_translations`) plays lupdate's part. It
+1. **Update from Sources** (or `bench.exe extract_translations`) plays lupdate's part. It
    collects the literals of `tr()`, `sftr()`, `setTitle()`, `setCaption()` and `updateRowLabel()`,
    the `._text` of menu labels, the string tables translated entry by entry, the dialogue
    (`00`, `01`, ...) and button hint (`text`, `text_0`, ...) properties of the TMX maps and the
@@ -132,15 +134,15 @@ translation, and an empty translation shows the English text. The workflow follo
    saving an unchanged file changes nothing. Sections such as `@font` and `@line_break` are
    kept as they are.
 
-Segoe UI has no Japanese characters, so the workbench adds the ones the locale files use from
+Segoe UI has no Japanese characters, so the bench adds the ones the locale files use from
 Yu Gothic, Meiryo or MS Gothic, whichever Windows has. Linux and macOS have none of these fonts,
-so there the workbench draws with imgui's built-in font, without Japanese characters and icons.
+so there the bench draws with imgui's built-in font, without Japanese characters and icons.
 
 ## Music
 
 The game plays its music from Ogg Vorbis files in `data/music`. The **Music Converter** page turns
 an mp3, wav, flac or ogg file into one, without ffmpeg or any other program: decoding and
-encoding are linked into the workbench.
+encoding are linked into the bench.
 
 - **Input** is the file to convert. Choosing it sets **Output** to `data/music/<name>.ogg`, or to
   the input's directory when there is no game directory; change it afterwards if needed.
@@ -156,7 +158,7 @@ encoding are linked into the workbench.
 ### Loudness
 
 Loudness is the integrated loudness of ITU-R BS.1770-4, the measure of EBU R128, computed by the
-workbench itself: the K-weighting filters with coefficients derived for the file's sample rate,
+bench itself: the K-weighting filters with coefficients derived for the file's sample rate,
 mean square over 400 ms blocks every 100 ms, an absolute gate at -70 LUFS and a relative gate
 10 LU below the blocks above it. Left and right have the weight 1; mono and stereo files are
 measured. It matches ffmpeg's `ebur128` filter to 0.1 LU on the same samples. ffmpeg's ogg decoder
@@ -178,11 +180,11 @@ a little quality. The replaced files are copied to
 `data`, they are never deployed, packed or committed by accident.
 
 ```bat
-workbench.exe convert_music <input> [<output.ogg>] [--quality=<-1 to 10>] [--normalize[=<lufs>]]
-workbench.exe convert_music my_song.mp3 --normalize            :: data/music/my_song.ogg at -16 LUFS
-workbench.exe convert_music my_song.mp3 --normalize=-14
-workbench.exe convert_music --normalize-folder                 :: data/music at -16 LUFS
-workbench.exe convert_music --normalize-folder my_music --target=-18
+bench.exe convert_music <input> [<output.ogg>] [--quality=<-1 to 10>] [--normalize[=<lufs>]]
+bench.exe convert_music my_song.mp3 --normalize            :: data/music/my_song.ogg at -16 LUFS
+bench.exe convert_music my_song.mp3 --normalize=-14
+bench.exe convert_music --normalize-folder                 :: data/music at -16 LUFS
+bench.exe convert_music --normalize-folder my_music --target=-18
 ```
 
 A target is written with `=`. `--normalize` without one takes the next argument as its value, so
@@ -216,7 +218,7 @@ quality 5, with the gain in decibels, through a temporary file and with the repl
 lifts the sample peak above -1 dBFS; a file that already peaks there is left alone and the page
 says why. The row shows the new measurement afterwards.
 
-`workbench.exe audio_report [--target=<lufs>]` prints the same table and flags and exits with 0.
+`bench.exe audio_report [--target=<lufs>]` prints the same table and flags and exits with 0.
 
 ## Level patches
 
@@ -265,10 +267,10 @@ large levels reuse names such as `enter_area_a`), so after a sync compare the fi
 those on `master`: they have to match, not merely be few.
 
 ```bat
-workbench.exe check_level                                       :: every level in levels.json
-workbench.exe check_level data/level-catacombs/level.json      :: one level
-workbench.exe check_level ../deceptus_game/levels/catacombs/catacombs.tmx --script=data/level-catacombs/level.lua
-workbench.exe check_level --checks=script_references,file_references
+bench.exe check_level                                       :: every level in levels.json
+bench.exe check_level data/level-catacombs/level.json      :: one level
+bench.exe check_level ../deceptus_game/levels/catacombs/catacombs.tmx --script=data/level-catacombs/level.lua
+bench.exe check_level --checks=script_references,file_references
 ```
 
 The command prints the same findings and exits with 2 when any check found something, so CI can
@@ -295,7 +297,7 @@ the right. `levels.json` is the Level Selector's.
   is marked at its row, and Save stays disabled until it is fixed.
 - **Saving.** Save shows the changed keys, old and new value, before it writes, and logs them to the
   Output. Only the changed values are rewritten, so the file keeps its key order and layout. A file
-  changed outside the workbench is reloaded when the page is shown again, or reported if there are
+  changed outside the bench is reloaded when the page is shown again, or reported if there are
   unsaved edits.
 - **Your settings.** The game reads `game.json`, `controls.json` and `savestate.json` from its
   settings folder, `%APPDATA%\deceptus-dev\settings` for development builds and
@@ -311,26 +313,26 @@ the right. `levels.json` is the Level Selector's.
 
 ## Tiled
 
-The repository's `deceptus.tiled-project` has two commands that run the workbench on the open map
+The repository's `deceptus.tiled-project` has two commands that run the bench on the open map
 (Tiled's **File > Commands**, or the command button in the toolbar; Tiled saves the map first and
 shows the output in its **Debug Console**):
 
 | Command | Shortcut | Runs |
 |-|-|-|
-| Play level | F5 | `workbench.exe play "--map=%mapfile"`: the game in the map's level |
-| Check level | F6 | `workbench.exe check_level "%mapfile"`: the level checks on the map |
+| Play level | F5 | `bench.exe play "--map=%mapfile"`: the game in the map's level |
+| Check level | F6 | `bench.exe check_level "%mapfile"`: the level checks on the map |
 
-Both run `tools/workbench/workbench.exe` in the repository (`%projectpath`), in the repository as
-working directory, so the workbench finds `data` and `levels.json` there. Tiled assigns no
+Both run `tools/bench/bench.exe` in the repository (`%projectpath`), in the repository as
+working directory, so the bench finds `data` and `levels.json` there. Tiled assigns no
 function keys of its own besides F2 (rename), so F5 and F6 clash with nothing; F5 matches Play in
-the workbench.
+the bench.
 
 The artists' repository, `deceptus_game`, has no Tiled project of its own. To get the same
 commands there, add them in Tiled's **Edit Commands** dialog (they are then kept in Tiled's own
 settings rather than a project) with the engine checkout as executable and working directory,
 e.g. for an engine in `D:\deceptus\deceptus_engine`:
 
-- Executable `D:\deceptus\deceptus_engine\tools\workbench\workbench.exe`
+- Executable `D:\deceptus\deceptus_engine\tools\bench\bench.exe`
 - Arguments `play "--map=%mapfile"` or `check_level "%mapfile"`
 - Working directory `D:\deceptus\deceptus_engine`
 - Shortcut F5 or F6, **Save map before executing** and **Show output in Console view** on
@@ -339,11 +341,11 @@ A map from `deceptus_game` starts the engine's level whose map has the same file
 plays the engine's copy of it: sync the level first to play the latest change. The level checks
 run on the artist's map itself.
 
-The other way round, the workbench opens maps in Tiled: the button next to the toolbar's level
+The other way round, the bench opens maps in Tiled: the button next to the toolbar's level
 picker opens the selected level's map, and **Level Checks** has one next to every finding in a
 map. Tiled's command line takes only files, so it opens the map and cannot select the object; the
 button's tooltip names the object to look for. Tiled runs on its own, not as the toolbar's game,
-and stays open when the workbench closes. The buttons are disabled while Tiled is not found: set
+and stays open when the bench closes. The buttons are disabled while Tiled is not found: set
 **Tiled** in Settings, or leave it empty for the one installed in `%ProgramFiles%\Tiled` or
 `%LOCALAPPDATA%\Programs\Tiled` on Windows, `tiled` on the PATH on Linux and macOS, or
 `/Applications/Tiled.app` on macOS.
@@ -374,7 +376,7 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
   next to it runs in the repository.
 - The toolbar's level list is `data/config/levels.json`; **Main menu** starts the game as usual. A
   level can start at a checkpoint. **Reload levels.json** on Run Setup reads the list again.
-- `workbench.exe play --map=<map.tmx> [--checkpoint=<index>]` starts the system's own game in the level
+- `bench.exe play --map=<map.tmx> [--checkpoint=<index>]` starts the system's own game in the level
   whose level json names that map, without a window: with the same launch configuration as
   **Play**, the game's output printed, and the game's exit code as its own. A map from another
   checkout, such as `deceptus_game`, starts the level whose map has the same file name. The game is
@@ -382,14 +384,14 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
   the repository's build of the system's own game; `--executable=<game>` names another. `--dry-run` prints the level and
   the launch configuration without starting anything.
 - **Windowed** and **Window size** override the player's window settings; **Skip the splash
-  screen** is on by default, since a start from the workbench is about the level.
+  screen** is on by default, since a start from the bench is about the level.
 - **Play** and **Start** write these choices as a launch configuration
-  (`doc/launch_configuration.md`) to `%TEMP%\workbench_launch_configuration.json` and start the
+  (`doc/launch_configuration.md`) to `%TEMP%\bench_launch_configuration.json` and start the
   desktop game with `GAME_LAUNCH_CONFIGURATION` pointing at it (the Linux container gets
   the file mounted). The variable is set for the game process only, and the game never saves
   these choices into the player's settings. The WebAssembly and Switch builds start as usual.
 - The **Release** page (Ship group) has **Deploy**, which copies the repository's `data`, the
-  game with the libraries and symbols next to it, and `workbench.exe` into the deploy
+  game with the libraries and symbols next to it, and `bench.exe` into the deploy
   folder, the folder the game is run from. Only missing or changed files are copied, so a deploy after a data change is quick; afterwards the
   game is the deployed one. Only `.dll` libraries and `.pdb` symbols are copied with the game,
   so on Linux and macOS a deployed development build still finds its libraries in the build tree.
@@ -403,20 +405,20 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
 - **Package Release** on the same page builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`,
   data packed into `data.pak`) into `build_release` (`build_linux_release`, `build_macos_release`)
   and collects the game and `data.pak` in `release/<platform>`, e.g. `release/windows`.
-- `workbench.exe release deploy --executable=<game> [--to=<deploy folder>]` deploys without a
+- `bench.exe release deploy --executable=<game> [--to=<deploy folder>]` deploys without a
   window, for an IDE's build step. Run it from the
-  repository. When the deploying workbench is the one in the deploy folder, it leaves itself as it
+  repository. When the deploying bench is the one in the deploy folder, it leaves itself as it
   is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
   the build folder. It exits with 0 when files of the game's were kept, which is no failure, and
   with 2 only when a file could not be copied.
 - Everything they run writes to the **Output**, each command's line first.
 
-Closing the workbench leaves a running build or game running.
+Closing the bench leaves a running build or game running.
 
 ## Update
 
 The release zip that AppVeyor builds from every push to `master` holds the game, its data, the
-workbench and `update_list.json`. The **Update** page brings such a game directory up to the
+bench and `update_list.json`. The **Update** page brings such a game directory up to the
 latest build:
 
 1. It asks AppVeyor for the newest successful build of a pushed `master` commit. The newest
@@ -435,17 +437,17 @@ latest build:
 4. `.update` is removed.
 
 Installing only renames files on one disk, which also works for running programs: the running
-workbench replaces itself (it keeps running from its backup copy; restart it to use the new
+bench replaces itself (it keeps running from its backup copy; restart it to use the new
 version), and so does a running game. When a rename fails, typically because a program holds a
 file of the game open, every rename done so far is undone and the game directory stays as it
 was. **Cancel** stops the download or unpacking; installing is never interrupted.
 
 The page refuses a git checkout, whose game files are tracked sources rather than an
-installation. `workbench.exe update [--directory=<game directory>]` runs the same update
+installation. `bench.exe update [--directory=<game directory>]` runs the same update
 without a window.
 
 The page exists only on Windows: it downloads over HTTPS through WinHTTP, and the libraries the
-workbench links bring no HTTPS client for other systems. The AppVeyor zip is a Windows build anyway.
+bench links bring no HTTPS client for other systems. The AppVeyor zip is a Windows build anyway.
 
 ## Recording
 
@@ -466,7 +468,7 @@ game like any other: its output goes to the output panel, **Play** waits until i
 **Stop** in the toolbar ends it, keeping the frames captured so far in the master.
 
 - The capture uses Windows.Graphics.Capture, which reads the window's own surface from the
-  desktop window manager. Another window on top of the game, the workbench included, never ends
+  desktop window manager. Another window on top of the game, the bench included, never ends
   up in the recording, unlike the old screen-region capture, which had to keep the game topmost
   and checked that nothing covered it. A minimised window is restored first, since it shows no
   picture. The mouse pointer is left out.
@@ -484,7 +486,7 @@ frame before and compressed with the Windows compression API (XPRESS) on several
 the picture holds still the difference costs almost nothing; where the camera pans a frame
 costs about what it costs compressed on its own.
 
-**Make Media** (or `workbench.exe make_media`) derives from the master:
+**Make Media** (or `bench.exe make_media`) derives from the master:
 
 | Asset | What it is | Used for |
 |-|-|-|
@@ -518,7 +520,7 @@ smallest attempt is kept and the log says so.
 what the README references, into `doc/screenshots/`; everything else stays in the output
 directory.
 
-Without a window: `workbench.exe make_media --help` lists the options, which follow the old
+Without a window: `bench.exe make_media --help` lists the options, which follow the old
 script (`--input`, `--output-directory`, `--assets`, `--stills`, `--hero-still`, `--fps`,
 `--start`, `--duration`, `--gif-width`, `--gif-megabytes`, `--itch-megabytes`,
 `--video-quality`, `--install`). Recording itself needs the page, since the game is played while
@@ -526,13 +528,19 @@ it records.
 
 ## Building it
 
-The workbench is a CMake project of its own that builds on Windows, Linux and macOS. It fetches
+The bench is a CMake project of its own that builds on Windows, Linux and macOS. It fetches
 SFML (whose audio module builds ogg, vorbis and flac from source) and Lua, and uses the engine's
 copies of imgui, tinyxml2 and nlohmann json from `thirdparty/`. On Windows it also fetches miniz
 (which unpacks the update page's release zip) and gif-h (which writes the recording page's GIFs).
 Everything is linked statically, so the executable needs no other files; on Linux the C++
 runtime is linked in too, while the C library, X11, OpenGL and udev that SFML's window needs stay
 the system's. The Windows, Linux and macOS CI build it with every pull request.
+
+The name is set once, as `TOOL_NAME` at the top of `CMakeLists.txt`: the executable, its command
+line, its settings folder and every text the code shows derive from it. What cannot read it spells
+it out and has to change with it: this directory's name, `update_list.json`, the CI workflows in
+`.github/workflows`, `deploy_appveyor.bat`, `deceptus.tiled-project`,
+`data/level-catacombs/generate_ao.bat` and the documentation in `doc/`, `lab/` and the READMEs.
 
 Windows has pages Linux and macOS do not: **Recording** and **Update** use Windows APIs (see their
 sections), so their sources are compiled and the pages registered only there. The code that
@@ -543,13 +551,13 @@ game is built. Smaller differences (the settings folder, the running executable'
 browser, the window icon) are `#ifdef`s in their one source file.
 
 On Windows, use a CMake that knows your Visual Studio version; the one that ships with Visual
-Studio always does. `workbench.exe` in this directory ships prebuilt, so copy a new build here
+Studio always does. `bench.exe` in this directory ships prebuilt, so copy a new build here
 whenever the sources change:
 
 ```bat
-cmake -S tools/workbench -B build_workbench -A x64
-cmake --build build_workbench --config Release
-copy build_workbench\Release\workbench.exe tools\workbench\
+cmake -S tools/bench -B build_bench -A x64
+cmake --build build_bench --config Release
+copy build_bench\Release\bench.exe tools\bench\
 ```
 
 On Linux, install a compiler with C++23 (GCC 14 or newer) and the development packages SFML's
@@ -558,28 +566,28 @@ libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl-dev` and friends). On m
 command line tools suffice. Then:
 
 ```sh
-cmake -S tools/workbench -B build_workbench -DCMAKE_BUILD_TYPE=Release
-cmake --build build_workbench --parallel
-build_workbench/workbench --help
+cmake -S tools/bench -B build_bench -DCMAKE_BUILD_TYPE=Release
+cmake --build build_bench --parallel
+build_bench/bench --help
 ```
 
 The build directory stays out of git. Linux and macOS have no prebuilt executable in the
 repository.
 
-The application icon, a dark W on an amber rounded square, is `resources/workbench.ico`, compiled
-into the Windows executable through `resources/workbench.rc` and set on the window at start; on
+The application icon, a dark W on an amber rounded square, is `resources/applicationicon.ico`, compiled
+into the Windows executable through `resources/applicationicon.rc` and set on the window at start; on
 Linux and macOS its largest size, `resources/applicationiconpng.h`, is handed to SFML. Both are
 drawn by `resources/make_icon.py` (needs Pillow), which draws every size of the icon on its own so
 16 and 24 pixels stay sharp; change the drawing there and run it again rather than editing them:
 
 ```bat
-python tools/workbench/resources/make_icon.py --preview icon_preview.png
+python tools/bench/resources/make_icon.py --preview icon_preview.png
 ```
 
 ## Adding a plugin
 
-1. Create a directory under `plugins/` with a class deriving from `WorkbenchPlugin`
-   (`core/workbenchplugin.h`):
+1. Create a directory under `plugins/` with a class deriving from `Plugin`
+   (`core/plugin.h`):
    - `commandName()`: the command line name, e.g. `generate_ao`
    - `title()`: the name in the sidebar and above the page, in title case
    - `category()`: the sidebar group, one of the existing ones unless a new group is needed
@@ -626,12 +634,12 @@ page looks and behaves alike:
   `savestate.json` (`%APPDATA%\deceptus-dev\settings` for development builds,
   `%APPDATA%\deceptus\settings` for release builds)
 - `previewtexture`: shows images larger than the GPU accepts
-- `directorysearch`: finds the game's `data` directory from wherever the workbench was started
+- `directorysearch`: finds the game's `data` directory from wherever the bench was started
 - `levellist`: the levels listed in `data/config/levels.json`, and their names for a list
 - `commandline` and `numberparsing`: reading a plugin's arguments
 - `utf8`: decoding utf-8 text character by character
 - `appearance`: the light, dark and system setting, and the native title bar
-- `workbenchplugin`: the plugin interface and the shared exit codes
+- `plugin`: the plugin interface and the shared exit codes
 
 Labels follow one convention: title case for plugin names, buttons, menus and section headings,
 sentence case for field labels and messages.

@@ -163,4 +163,4 @@ Here's an overview of the game's folder structure and some guidance how to set u
     - `📁 level_design`: This is what you are staring at right now
     - `📁 lua_interface`: A description of the lua interface used by the game's enemies
   - `📁 tools`
-    - `📁 workbench`: The asset tools in one program, from layer rasterizing and ambient occlusion to the animation and cutscene editors; see its `README.md`
+    - `📁 bench`: The asset tools in one program, from layer rasterizing and ambient occlusion to the animation and cutscene editors; see its `README.md`

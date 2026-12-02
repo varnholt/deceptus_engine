@@ -56,7 +56,7 @@ Emscripten with no off-switch, so it would mean patching a third-party fork and 
 ## Prerequisites
 
 - **uv** (for the `run.py` driver). The driver itself has no Python dependencies.
-- A completed **WASM build** in `../../build_wasm/`. Produce it with the workbench's WebAssembly
+- A completed **WASM build** in `../../build_wasm/`. Produce it with the bench's WebAssembly
   **Build**, or let the driver do it with `--wasm` (needs **Docker**; slow).
 - **Android SDK** (this machine: `ANDROID_HOME=D:\android_sdk`), platform **android-36**,
   build-tools **36.0.0**, a **JDK 17+** (Temurin 21 here).
@@ -121,7 +121,7 @@ adb shell am start -n com.deceptus.webview/.MainActivity
 # 5. tap the screen once (TAP TO PLAY) — this user gesture also resumes the AudioContext
 ```
 
-To rebuild the WASM target itself: the workbench's WebAssembly **Build** (Docker
+To rebuild the WASM target itself: the bench's WebAssembly **Build** (Docker
 emscripten/emsdk), or `run.py --wasm`.
 
 ## Release build & signing
