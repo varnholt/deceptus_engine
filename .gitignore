@@ -27,7 +27,7 @@ build_*/*
 /thunderstorm_sounds/
 *.tmx.crc
 
-# emulator stdout captured by run_switch.bat
+# emulator output logs
 logs/
 
 # written by imgui in the working directory whenever a debug editor is opened

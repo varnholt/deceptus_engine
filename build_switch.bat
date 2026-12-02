@@ -4,8 +4,7 @@ rem
 rem   build_switch.bat                                  -> the game into build_switch_engine
 rem   build_switch.bat lab/switch_smoke  build_switch   -> a diagnostic project instead
 rem
-rem Building the game with no arguments matches build_wasm.bat, and is the case that actually
-rem gets typed. docker/build_switch.sh still defaults to the smoke test when called directly,
+rem Building the game with no arguments is the case that actually gets typed. docker/build_switch.sh still defaults to the smoke test when called directly,
 rem because that is the toolchain canary CI builds first; CI passes both arguments explicitly
 rem either way.
 rem
