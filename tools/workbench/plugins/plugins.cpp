@@ -3,6 +3,7 @@
 #include "ambient_occlusion/ambientocclusionplugin.h"
 #include "animation_editor/animationeditorplugin.h"
 #include "audio_report/audioreportplugin.h"
+#include "configuration/configurationplugin.h"
 #include "cutscene_editor/cutsceneeditorplugin.h"
 #include "eye_positions/eyepositionsplugin.h"
 #include "flow_field/flowfieldplugin.h"
@@ -33,6 +34,9 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServi
    plugins.push_back(std::make_unique<LevelChecksPlugin>(services._game_session));
    plugins.push_back(std::make_unique<LevelPatcherPlugin>());
    plugins.push_back(std::make_unique<LevelSelectorPlugin>());
+
+   // configuration
+   plugins.push_back(std::make_unique<ConfigurationPlugin>(services._game_session, services._output));
 
    // art
    plugins.push_back(std::make_unique<RasterizeLayerPlugin>());

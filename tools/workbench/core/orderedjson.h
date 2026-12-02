@@ -11,8 +11,9 @@
 
 /// \brief a map that keeps its keys in insertion order, as the object type of nlohmann json
 ///
-/// the engine's json release predates nlohmann's own ordered_json. locale files are diffed and
-/// reviewed, so their keys have to stay in the order they were written rather than be sorted.
+/// the engine's json release predates nlohmann's own ordered_json. locale and configuration files
+/// are diffed and reviewed, so their keys have to stay in the order they were written rather than
+/// be sorted.
 /// lookups are linear, which is fine for a few hundred keys.
 template <class Key, class Value, class IgnoredCompare = std::less<Key>, class Allocator = std::allocator<std::pair<const Key, Value>>>
 class OrderedMap : public std::vector<std::pair<const Key, Value>, Allocator>

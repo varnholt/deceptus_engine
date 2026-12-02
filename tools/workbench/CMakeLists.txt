@@ -92,14 +92,19 @@ add_executable(
     core/commandline.h
     core/directorysearch.cpp
     core/directorysearch.h
+    core/gamesettingsdirectory.cpp
+    core/gamesettingsdirectory.h
     core/imagefilename.cpp
     core/icons.h
     core/imagefilename.h
+    core/jsontextpatch.cpp
+    core/jsontextpatch.h
     core/levellist.cpp
     core/levellist.h
     core/logline.cpp
     core/logline.h
     core/numberparsing.h
+    core/orderedjson.h
     core/outputlog.cpp
     core/outputlog.h
     core/outputpanel.cpp
@@ -114,6 +119,8 @@ add_executable(
     core/runningexecutable.h
     core/settingsdirectory.cpp
     core/settingsdirectory.h
+    core/settingsrows.cpp
+    core/settingsrows.h
     core/sidebarlayout.cpp
     core/sidebarlayout.h
     core/textinput.cpp
@@ -150,6 +157,14 @@ add_executable(
     plugins/audio_report/audioreport.h
     plugins/audio_report/audioreportplugin.cpp
     plugins/audio_report/audioreportplugin.h
+    plugins/configuration/configdocument.cpp
+    plugins/configuration/configdocument.h
+    plugins/configuration/configeditor.cpp
+    plugins/configuration/configeditor.h
+    plugins/configuration/configschema.h
+    plugins/configuration/configschemas.cpp
+    plugins/configuration/configurationplugin.cpp
+    plugins/configuration/configurationplugin.h
     plugins/cutscene_editor/actiontype.cpp
     plugins/cutscene_editor/actiontype.h
     plugins/cutscene_editor/cutscenedocument.cpp
@@ -271,7 +286,6 @@ add_executable(
     plugins/texture_packer/texturepackerplugin.h
     plugins/translations/localefile.cpp
     plugins/translations/localefile.h
-    plugins/translations/orderedjson.h
     plugins/translations/sourceextraction.cpp
     plugins/translations/sourceextraction.h
     plugins/translations/translationchecks.cpp
@@ -306,6 +320,7 @@ target_include_directories(
             plugins/ambient_occlusion
             plugins/animation_editor
             plugins/audio_report
+            plugins/configuration
             plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field
