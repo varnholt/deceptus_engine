@@ -93,7 +93,7 @@ std::string_view FlowFieldPlugin::title() const
 
 std::string_view FlowFieldPlugin::category() const
 {
-   return "effects";
+   return "art";
 }
 
 std::string_view FlowFieldPlugin::description() const

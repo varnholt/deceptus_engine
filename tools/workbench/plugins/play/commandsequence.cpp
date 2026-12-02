@@ -64,8 +64,7 @@ void CommandSequence::update()
    }
 
    _running_container_name.reset();
-   const auto is_success = !ending->_was_stopped && !ending->_is_crash && (ending->_exit_code == 0);
-   if (is_success && !_pending_commands.empty())
+   if (ending->isSuccess() && !_pending_commands.empty())
    {
       startNextCommand();
       return;
@@ -77,6 +76,11 @@ void CommandSequence::update()
 bool CommandSequence::isRunning() const
 {
    return _is_running;
+}
+
+std::optional<std::uint32_t> CommandSequence::processId() const
+{
+   return _process.processId();
 }
 
 std::vector<std::string> CommandSequence::takeOutputLines()

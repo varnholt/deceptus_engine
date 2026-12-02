@@ -82,6 +82,8 @@ add_executable(
     ${THIRDPARTY_DIRECTORY}/tinyxml2/tinyxml2.cpp
     core/appearance.cpp
     core/appearance.h
+    core/backgroundtask.cpp
+    core/backgroundtask.h
     core/browser.cpp
     core/browser.h
     core/childprocess.cpp
@@ -95,7 +97,13 @@ add_executable(
     core/imagefilename.h
     core/levellist.cpp
     core/levellist.h
+    core/logline.cpp
+    core/logline.h
     core/numberparsing.h
+    core/outputlog.cpp
+    core/outputlog.h
+    core/outputpanel.cpp
+    core/outputpanel.h
     core/pathinput.cpp
     core/pathinput.h
     core/filepicker.cpp
@@ -158,8 +166,6 @@ add_executable(
     plugins/level_selector/levelselectorplugin.h
     plugins/music_converter/musicconversion.cpp
     plugins/music_converter/musicconversion.h
-    plugins/music_converter/musicconversionjob.cpp
-    plugins/music_converter/musicconversionjob.h
     plugins/music_converter/musicconverterplugin.cpp
     plugins/music_converter/musicconverterplugin.h
     plugins/music_converter/oggvorbisencoder.cpp
@@ -193,8 +199,10 @@ add_executable(
     plugins/play/commandsequence.h
     plugins/play/deployment.cpp
     plugins/play/deployment.h
-    plugins/play/gamelog.cpp
-    plugins/play/gamelog.h
+    plugins/play/gamesession.cpp
+    plugins/play/gamesession.h
+    plugins/play/gametoolbar.cpp
+    plugins/play/gametoolbar.h
     plugins/play/launchsetup.cpp
     plugins/play/launchsetup.h
     plugins/play/platformcommands.cpp
@@ -213,8 +221,6 @@ add_executable(
     plugins/rasterize_layer/rasterizelayerplugin.h
     plugins/rasterize_layer/tilemapfile.cpp
     plugins/rasterize_layer/tilemapfile.h
-    plugins/recording/backgroundtask.cpp
-    plugins/recording/backgroundtask.h
     plugins/recording/gamerecorder.cpp
     plugins/recording/gamerecorder.h
     plugins/recording/gifencoder.cpp
@@ -233,6 +239,10 @@ add_executable(
     plugins/recording/recordingplugin.h
     plugins/recording/windowcapture.cpp
     plugins/recording/windowcapture.h
+    plugins/release/releaseplugin.cpp
+    plugins/release/releaseplugin.h
+    plugins/settings/settingsplugin.cpp
+    plugins/settings/settingsplugin.h
     plugins/texture_packer/texturepacker.cpp
     plugins/texture_packer/texturepacker.h
     plugins/texture_packer/texturepackerpanel.cpp
@@ -254,8 +264,6 @@ add_executable(
     plugins/update/entryreplacement.h
     plugins/update/gameupdate.cpp
     plugins/update/gameupdate.h
-    plugins/update/updatejob.cpp
-    plugins/update/updatejob.h
     plugins/update/updatelist.cpp
     plugins/update/updatelist.h
     plugins/update/updateplugin.cpp
@@ -288,6 +296,8 @@ target_include_directories(
             plugins/play
             plugins/rasterize_layer
             plugins/recording
+            plugins/release
+            plugins/settings
             plugins/texture_packer
             plugins/translations
             plugins/update)

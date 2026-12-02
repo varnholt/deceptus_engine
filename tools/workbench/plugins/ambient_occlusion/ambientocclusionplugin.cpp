@@ -65,7 +65,7 @@ std::string_view AmbientOcclusionPlugin::title() const
 
 std::string_view AmbientOcclusionPlugin::category() const
 {
-   return "level art";
+   return "art";
 }
 
 std::string_view AmbientOcclusionPlugin::description() const

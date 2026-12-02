@@ -52,7 +52,7 @@ std::string_view EyePositionsPlugin::title() const
 
 std::string_view EyePositionsPlugin::category() const
 {
-   return "sprites and scenes";
+   return "art";
 }
 
 std::string_view EyePositionsPlugin::description() const

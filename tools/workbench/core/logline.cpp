@@ -1,4 +1,4 @@
-#include "gamelog.h"
+#include "logline.h"
 
 #include <algorithm>
 #include <cctype>
@@ -43,22 +43,22 @@ std::string removeColourCodes(std::string_view raw_line)
    return text;
 }
 
-GameLogLine::Level readLevel(std::string_view text)
+LogLine::Level readLevel(std::string_view text)
 {
    if ((text.size() < marker_length) || (text.front() != '[') || (text[marker_length - 1] != ']'))
    {
-      return GameLogLine::Level::Information;
+      return LogLine::Level::Information;
    }
 
    switch (std::tolower(static_cast<unsigned char>(text[marker_letter_position])))
    {
       case 'w':
-         return GameLogLine::Level::Warning;
+         return LogLine::Level::Warning;
       case 'e':
       case 'f':
-         return GameLogLine::Level::Error;
+         return LogLine::Level::Error;
       default:
-         return GameLogLine::Level::Information;
+         return LogLine::Level::Information;
    }
 }
 
@@ -75,31 +75,31 @@ bool containsIgnoringCase(std::string_view text, std::string_view part)
 
 /// \brief the level of a compiler or linker diagnostic, which follows the source position:
 ///        "game.cpp(12): error C2065: ..." from msvc, "game.cpp:12:5: warning: ..." from gcc and clang
-GameLogLine::Level readDiagnosticLevel(std::string_view text)
+LogLine::Level readDiagnosticLevel(std::string_view text)
 {
    if (containsIgnoringCase(text, ": error") || containsIgnoringCase(text, ": fatal error"))
    {
-      return GameLogLine::Level::Error;
+      return LogLine::Level::Error;
    }
 
    if (containsIgnoringCase(text, ": warning"))
    {
-      return GameLogLine::Level::Warning;
+      return LogLine::Level::Warning;
    }
 
-   return GameLogLine::Level::Information;
+   return LogLine::Level::Information;
 }
 }  // namespace
 
-GameLogLine parseGameLogLine(std::string_view raw_line)
+LogLine parseLogLine(std::string_view raw_line)
 {
    auto text = removeColourCodes(raw_line);
    const auto marker_level = readLevel(text);
-   const auto level = (marker_level == GameLogLine::Level::Information) ? readDiagnosticLevel(text) : marker_level;
+   const auto level = (marker_level == LogLine::Level::Information) ? readDiagnosticLevel(text) : marker_level;
    return {std::move(text), level};
 }
 
-bool matchesFilter(const GameLogLine& line, std::string_view filter)
+bool matchesFilter(const LogLine& line, std::string_view filter)
 {
    if (filter.empty())
    {

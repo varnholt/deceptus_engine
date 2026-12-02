@@ -12,7 +12,6 @@
 #include "numberparsing.h"
 #include "oggvorbisencoder.h"
 #include "pathinput.h"
-#include "theme.h"
 
 namespace
 {
@@ -132,21 +131,17 @@ void MusicConverterPlugin::drawOutput()
    inputPath("File", _output_path, {._extensions = {".ogg"}, ._purpose = FilePicker::Purpose::Save, ._relative_to = _game_directory});
    ImGui::SliderFloat("Quality", &_quality, minimum_vorbis_quality, maximum_vorbis_quality, "%.1f");
 
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped(
-      "5 is what ffmpeg -qscale:a 5 encodes at, about 160 kbit/s for stereo music. Higher sounds better and makes larger files."
-   );
-   ImGui::PopStyleColor();
+   drawHint("5 is what ffmpeg -qscale:a 5 encodes at, about 160 kbit/s for stereo music. Higher sounds better and makes larger files.");
 }
 
 void MusicConverterPlugin::drawConversion()
 {
-   if (_job.isRunning())
+   if (_conversion.isRunning())
    {
-      ImGui::ProgressBar(_job.progress(), {-1.0f, 0.0f});
+      ImGui::ProgressBar(_conversion.progress()._fraction, {-1.0f, 0.0f});
       if (iconButton(Icon::cancel, "Cancel"))
       {
-         _job.cancel();
+         _conversion.requestStop();
       }
       return;
    }
@@ -164,13 +159,19 @@ void MusicConverterPlugin::drawConversion()
 void MusicConverterPlugin::startConversion()
 {
    // an absolute path stays as it is when joined, a relative one is a data path in the game directory
-   _job.start({._input_path = _game_directory / _input_path, ._output_path = _game_directory / _output_path, ._quality = _quality});
+   const MusicConversionRequest request{
+      ._input_path = _game_directory / _input_path, ._output_path = _game_directory / _output_path, ._quality = _quality
+   };
+   _conversion.start(
+      [request](ProgressReport& report)
+      { return convertToOggVorbis(request, report.stopToken(), [&report](float fraction) { report.setFraction(fraction); }); }
+   );
    _status = {};
 }
 
 void MusicConverterPlugin::collectOutcome()
 {
-   const auto outcome = _job.takeOutcome();
+   const auto outcome = _conversion.takeResult();
    if (!outcome.has_value())
    {
       return;

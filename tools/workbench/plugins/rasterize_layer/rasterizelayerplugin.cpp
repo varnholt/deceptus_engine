@@ -32,7 +32,7 @@ std::string_view RasterizeLayerPlugin::title() const
 
 std::string_view RasterizeLayerPlugin::category() const
 {
-   return "level art";
+   return "art";
 }
 
 std::string_view RasterizeLayerPlugin::description() const

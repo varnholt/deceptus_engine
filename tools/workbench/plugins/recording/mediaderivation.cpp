@@ -419,7 +419,9 @@ std::expected<void, std::string> deriveGifWithinBudget(
 
    if (smallest_size.has_value() && (*smallest_size > budget_bytes))
    {
-      report.addLine(std::format("    warning: could not reach {:.2f} MB, keeping the smallest attempt", budget_megabytes));
+      report.addLine(
+         std::format("    warning: could not reach {:.2f} MB, keeping the smallest attempt", budget_megabytes), LogLine::Level::Warning
+      );
    }
 
    return {};
@@ -518,7 +520,7 @@ std::expected<void, std::string> deriveAll(const MediaSettings& settings, const 
 }
 }  // namespace
 
-BackgroundTask::Result deriveMedia(const MediaSettings& settings, ProgressReport& report)
+TaskSummary deriveMedia(const MediaSettings& settings, ProgressReport& report)
 {
    const auto reader = MasterReader::open(settings._master_path);
    if (!reader.has_value())

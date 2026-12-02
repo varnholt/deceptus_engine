@@ -1,0 +1,408 @@
+#include "gamesession.h"
+
+#include <format>
+#include <utility>
+
+#include "browser.h"
+#include "directorysearch.h"
+#include "levellist.h"
+
+namespace
+{
+StatusMessage describeGameEnding(Platform platform, const ChildProcess::Ending& ending)
+{
+   const auto name = platformName(platform);
+   if (ending._was_stopped)
+   {
+      return StatusMessage::information(std::format("{} was stopped.", name));
+   }
+
+   if (ending._is_crash)
+   {
+      return StatusMessage::error(std::format("{} crashed with exception code 0x{:08X}.", name, ending._exit_code));
+   }
+
+   if (ending._exit_code != 0)
+   {
+      return StatusMessage::error(std::format("{} ended with exit code {}.", name, ending._exit_code));
+   }
+
+   return StatusMessage::success(std::format("{} ended normally.", name));
+}
+
+StatusMessage describeBuildEnding(Platform platform, const ChildProcess::Ending& ending)
+{
+   const auto name = platformName(platform);
+   if (ending._was_stopped)
+   {
+      return StatusMessage::information(std::format("The {} build was stopped.", name));
+   }
+
+   if (ending._exit_code != 0)
+   {
+      return StatusMessage::error(std::format("The {} build failed with exit code {}; the output shows why.", name, ending._exit_code));
+   }
+
+   return StatusMessage::success(std::format("The {} build is ready.", name));
+}
+
+std::filesystem::path defaultRepositoryDirectory(const std::filesystem::path& data_directory)
+{
+   const auto repository_directory = data_directory.parent_path();
+   return isRepositoryDirectory(repository_directory) ? repository_directory : std::filesystem::path{};
+}
+}  // namespace
+
+GameSession::GameSession(OutputLog& output)
+    : _output(output), _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data"))), _settings(loadPlaySettings())
+{
+   _level_names = readLevelNames(_data_directory);
+
+   const auto game_executable = findGameExecutable(_data_directory);
+   if (game_executable.has_value())
+   {
+      _game_executable = game_executable->string();
+   }
+
+   if (_settings._repository_directory.empty())
+   {
+      _settings._repository_directory = defaultRepositoryDirectory(_data_directory);
+   }
+}
+
+void GameSession::update()
+{
+   collectDeployment();
+
+   _commands.update();
+   for (const auto& raw_line : _commands.takeOutputLines())
+   {
+      _output.add(raw_line);
+
+      // the server announces its address once it is about to listen, which is when the page can load
+      const auto is_web_assembly_start = (_running_platform == Platform::WebAssembly) && (_running_action == Action::Start);
+      if (is_web_assembly_start && !_is_browser_opened && (raw_line.find(webAssemblyAddress()) != std::string::npos))
+      {
+         openInBrowser(webAssemblyAddress());
+         _is_browser_opened = true;
+      }
+
+      if (_observer != nullptr)
+      {
+         _observer->onOutputLine(raw_line);
+      }
+   }
+
+   const auto ending = _commands.takeEnding();
+   if (!ending.has_value())
+   {
+      return;
+   }
+
+   finishCommands(*ending);
+   if (auto* observer = std::exchange(_observer, nullptr); observer != nullptr)
+   {
+      observer->onGameEnded(*ending);
+   }
+}
+
+Platform GameSession::selectedPlatform() const
+{
+   return _selected_platform;
+}
+
+void GameSession::selectPlatform(Platform platform)
+{
+   _selected_platform = platform;
+}
+
+LaunchChoices& GameSession::launchChoices()
+{
+   return _launch_choices;
+}
+
+const std::vector<std::string>& GameSession::levelNames() const
+{
+   return _level_names;
+}
+
+void GameSession::reloadLevelNames()
+{
+   _level_names = readLevelNames(_data_directory);
+   _launch_choices._selected_level_index = -1;
+}
+
+LaunchSetup GameSession::launchSetup() const
+{
+   LaunchSetup launch_setup;
+   const auto level_index = _launch_choices._selected_level_index;
+   if ((level_index >= 0) && (level_index < static_cast<int>(_level_names.size())))
+   {
+      launch_setup._level_name = _level_names[level_index];
+      if (_launch_choices._is_checkpoint_set)
+      {
+         launch_setup._checkpoint_index = _launch_choices._checkpoint_index;
+      }
+   }
+
+   if (_launch_choices._is_windowed)
+   {
+      launch_setup._fullscreen = false;
+   }
+
+   if (_launch_choices._is_window_size_set)
+   {
+      launch_setup._windowed_width = _launch_choices._window_width;
+      launch_setup._windowed_height = _launch_choices._window_height;
+   }
+
+   if (_launch_choices._is_splash_screen_skipped)
+   {
+      launch_setup._splash_screen = false;
+   }
+
+   return launch_setup;
+}
+
+PlaySettings& GameSession::settings()
+{
+   return _settings;
+}
+
+void GameSession::saveSettings() const
+{
+   savePlaySettings(_settings);
+}
+
+bool GameSession::hasRepository() const
+{
+   return isRepositoryDirectory(_settings._repository_directory);
+}
+
+std::string& GameSession::gameExecutable()
+{
+   return _game_executable;
+}
+
+void GameSession::build(Platform platform)
+{
+   runCommands(platform, Action::Build, buildCommands(platform, _settings._repository_directory));
+}
+
+void GameSession::start(Platform platform)
+{
+   if (const auto started = startGame(platform, launchSetup()); !started)
+   {
+      reportFailure(StatusMessage::error(started.error()));
+   }
+}
+
+std::expected<void, std::string> GameSession::startObserved(Platform platform, const LaunchSetup& launch_setup, GameObserver& observer)
+{
+   const auto started = startGame(platform, launch_setup);
+   if (started)
+   {
+      _observer = &observer;
+   }
+   return started;
+}
+
+void GameSession::removeObserver(const GameObserver& observer)
+{
+   if (_observer == &observer)
+   {
+      _observer = nullptr;
+   }
+}
+
+std::expected<void, std::string> GameSession::startGame(Platform platform, const LaunchSetup& launch_setup)
+{
+   if (isBusy())
+   {
+      return std::unexpected(std::string{"a build or the game is already running"});
+   }
+
+   const auto launch_configuration_file = writeLaunchConfigurationFile(launch_setup);
+   if (!launch_configuration_file.has_value())
+   {
+      return std::unexpected(launch_configuration_file.error());
+   }
+
+   const auto command = startCommand(
+      platform,
+      {
+         ._repository_directory = _settings._repository_directory,
+         ._windows_executable = std::filesystem::path(_game_executable),
+         ._emulator_executable = _settings._emulator_executable,
+         ._launch_configuration_file = *launch_configuration_file,
+      }
+   );
+
+   if (!command.has_value())
+   {
+      return std::unexpected(command.error());
+   }
+
+   _is_browser_opened = false;
+   runCommands(platform, Action::Start, {*command});
+   return {};
+}
+
+void GameSession::stop()
+{
+   _commands.stop();
+}
+
+void GameSession::deploy()
+{
+   _output.beginSection(std::format("deploy {} and data to {}", _game_executable, _settings._deploy_directory.string()));
+   _status = StatusMessage::information("Deploying...");
+
+   _deployment.start([repository_directory = _settings._repository_directory,
+                      game_executable = std::filesystem::path(_game_executable),
+                      deploy_directory = _settings._deploy_directory](ProgressReport& /*report*/)
+                     { return deployGame(repository_directory, game_executable, deploy_directory); });
+}
+
+void GameSession::packageRelease()
+{
+   runCommands(Platform::Windows, Action::PackageRelease, windowsReleaseCommands(_settings._repository_directory));
+}
+
+bool GameSession::isRunning() const
+{
+   return _commands.isRunning();
+}
+
+bool GameSession::isBusy() const
+{
+   return _commands.isRunning() || _deployment.isRunning();
+}
+
+std::optional<std::uint32_t> GameSession::gameProcessId() const
+{
+   const auto is_game_running = _commands.isRunning() && (_running_action == Action::Start);
+   return is_game_running ? _commands.processId() : std::nullopt;
+}
+
+Platform GameSession::runningPlatform() const
+{
+   return _running_platform;
+}
+
+GameSession::Action GameSession::runningAction() const
+{
+   return _running_action;
+}
+
+const StatusMessage& GameSession::status() const
+{
+   return _status;
+}
+
+void GameSession::runCommands(Platform platform, Action action, std::vector<PlatformCommand> commands)
+{
+   if (isBusy())
+   {
+      return;
+   }
+
+   _running_platform = platform;
+   _running_action = action;
+   _output.clear();
+   _commands.start(std::move(commands));
+
+   switch (action)
+   {
+      case Action::Build:
+         _status = StatusMessage::information(std::format("Building {}...", platformName(platform)));
+         break;
+      case Action::Start:
+         _status = StatusMessage::information(std::format("Running {}...", platformName(platform)));
+         break;
+      case Action::PackageRelease:
+         _status = StatusMessage::information("Building the shipping Windows game...");
+         break;
+   }
+}
+
+void GameSession::collectDeployment()
+{
+   const auto report = _deployment.takeResult();
+   if (!report.has_value())
+   {
+      return;
+   }
+
+   reportCopy(*report, "Deploy");
+
+   // the deployed game runs with the deployed data, which is what a deploy is for
+   if (report->_is_complete)
+   {
+      _game_executable = (_settings._deploy_directory / std::filesystem::path(_game_executable).filename()).string();
+   }
+}
+
+void GameSession::reportCopy(const CopyReport& report, std::string_view action)
+{
+   for (const auto& message : report._messages)
+   {
+      _output.add(message);
+   }
+
+   if (report._is_complete)
+   {
+      _status = StatusMessage::success(std::format("{} finished.", action));
+      return;
+   }
+
+   reportFailure(StatusMessage::error(std::format("{} did not copy every file; the output shows which.", action)));
+}
+
+void GameSession::finishCommands(const CommandSequence::Ending& ending)
+{
+   if (!ending._start_error.empty())
+   {
+      reportFailure(
+         StatusMessage::error(std::format("Could not run a command for {}: {}", platformName(_running_platform), ending._start_error))
+      );
+      return;
+   }
+
+   const auto is_success = ending._last_command.isSuccess();
+   const auto status = (_running_action == Action::Start) ? describeGameEnding(_running_platform, ending._last_command)
+                                                          : describeBuildEnding(_running_platform, ending._last_command);
+   if (is_success || ending._last_command._was_stopped)
+   {
+      _status = status;
+   }
+   else
+   {
+      reportFailure(status);
+   }
+
+   if (!is_success)
+   {
+      return;
+   }
+
+   if (_running_action == Action::PackageRelease)
+   {
+      const auto release_directory = windowsReleaseDirectory(_settings._repository_directory);
+      _output.add(std::format("> collect the release in {}", release_directory.string()));
+      reportCopy(collectFiles(windowsReleaseFiles(_settings._repository_directory), release_directory), "Package Release");
+      return;
+   }
+
+   // a fresh windows build is what the next windows start should run
+   if ((_running_action == Action::Build) && (_running_platform == Platform::Windows))
+   {
+      _game_executable = windowsBuildExecutable(_settings._repository_directory).string();
+   }
+}
+
+void GameSession::reportFailure(StatusMessage status)
+{
+   _status = std::move(status);
+   _output.requestAttention();
+}

@@ -107,12 +107,10 @@ void EyePositionsPanel::drawControls()
    ImGui::SeparatorText("Review");
    ImGui::SliderInt("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%dx");
    ImGui::Checkbox("Show helmet", &_show_helmet);
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped(
+   drawHint(
       "Frame outline: green where the eye was found, red where it was interpolated. Cyan marks the eye, magenta the stored position where "
       "eye_positions.json differs."
    );
-   ImGui::PopStyleColor();
 }
 
 void EyePositionsPanel::drawCycleList()
@@ -292,12 +290,14 @@ void EyePositionsPanel::readStoredPositions()
 
    const auto changed_count =
       std::ranges::count_if(_review_cycle_names, [this](const auto& cycle_name) { return differsFromStoredFile(cycle_name); });
-   _status = StatusMessage::information(std::format(
-      "{} cycles detected, {} without an eye, {} differ from eye_positions.json.",
-      _detection._positions.size(),
-      _detection._undetected_cycles.size(),
-      changed_count
-   ));
+   _status = StatusMessage::information(
+      std::format(
+         "{} cycles detected, {} without an eye, {} differ from eye_positions.json.",
+         _detection._positions.size(),
+         _detection._undetected_cycles.size(),
+         changed_count
+      )
+   );
 }
 
 std::optional<EyePositionsPanel::ReviewFrames> EyePositionsPanel::reviewFrames(const std::string& cycle_name) const

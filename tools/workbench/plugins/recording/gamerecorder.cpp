@@ -3,12 +3,10 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
-#include <iterator>
 #include <thread>
 #include <utility>
 
 #include "masterfile.h"
-#include "platformcommands.h"
 #include "windowcapture.h"
 
 namespace
@@ -33,7 +31,7 @@ std::chrono::steady_clock::duration toDuration(double seconds)
 ///
 /// a tick that comes too late, because the system was busy, repeats the newest picture for the
 /// ticks it missed, so the master keeps the game's real timing
-BackgroundTask::Result
+TaskSummary
 captureMaster(NativeWindowHandle window, std::uint32_t frame_count, const std::filesystem::path& master_path, ProgressReport& report)
 {
    auto capture = WindowCapture::create(window);
@@ -101,7 +99,9 @@ captureMaster(NativeWindowHandle window, std::uint32_t frame_count, const std::f
 
    if (repeated_frame_count > 0)
    {
-      report.addLine(std::format("warning: the capture fell behind, {} frames repeat the one before", repeated_frame_count));
+      report.addLine(
+         std::format("warning: the capture fell behind, {} frames repeat the one before", repeated_frame_count), LogLine::Level::Warning
+      );
    }
 
    std::error_code error;
@@ -115,6 +115,15 @@ captureMaster(NativeWindowHandle window, std::uint32_t frame_count, const std::f
 }
 }  // namespace
 
+GameRecorder::GameRecorder(GameSession& session) : _session(session)
+{
+}
+
+GameRecorder::~GameRecorder()
+{
+   _session.removeObserver(*this);
+}
+
 std::expected<void, std::string> GameRecorder::start(const RecordingSettings& settings)
 {
    if (_phase != Phase::Idle)
@@ -122,32 +131,14 @@ std::expected<void, std::string> GameRecorder::start(const RecordingSettings& se
       return std::unexpected(std::string{"a recording is in progress"});
    }
 
-   const auto launch_configuration_file = writeLaunchConfigurationFile(settings._launch_setup);
-   if (!launch_configuration_file.has_value())
-   {
-      return std::unexpected(launch_configuration_file.error());
-   }
-
-   const auto command = startCommand(
-      Platform::Windows,
-      {
-         ._repository_directory = settings._repository_directory,
-         ._windows_executable = settings._game_executable,
-         ._launch_configuration_file = *launch_configuration_file,
-      }
-   );
-   if (!command.has_value())
-   {
-      return std::unexpected(command.error());
-   }
-
-   if (const auto started = _game.start(command->_start); !started)
+   if (const auto started = _session.startObserved(Platform::Windows, settings._launch_setup, *this); !started)
    {
       return std::unexpected(started.error());
    }
 
    _settings = settings;
    _phase = Phase::WaitingForLevel;
+   _is_game_running = true;
    _deadline = std::chrono::steady_clock::now() + level_load_timeout;
    _result.reset();
    return {};
@@ -156,13 +147,11 @@ std::expected<void, std::string> GameRecorder::start(const RecordingSettings& se
 void GameRecorder::stop()
 {
    _capture.requestStop();
-   _game.stop();
+   stopGame();
 }
 
 void GameRecorder::update()
 {
-   followGame();
-
    switch (_phase)
    {
       case Phase::Idle:
@@ -170,7 +159,7 @@ void GameRecorder::update()
       case Phase::WaitingForLevel:
          if (std::chrono::steady_clock::now() > _deadline)
          {
-            _game.stop();
+            stopGame();
             finish(std::unexpected(std::string{"the level did not finish loading within a minute"}));
          }
          break;
@@ -181,12 +170,11 @@ void GameRecorder::update()
          }
          break;
       case Phase::Capturing:
-         std::ranges::move(_capture.takeLines(), std::back_inserter(_lines));
          if (auto result = _capture.takeResult(); result.has_value())
          {
             if (_settings._is_game_closed_afterwards)
             {
-               _game.stop();
+               stopGame();
             }
             finish(std::move(*result));
          }
@@ -201,55 +189,68 @@ GameRecorder::Phase GameRecorder::phase() const
 
 float GameRecorder::captureFraction() const
 {
-   return (_phase == Phase::Capturing) ? _capture.fraction() : 0.0f;
+   return (_phase == Phase::Capturing) ? _capture.progress()._fraction : 0.0f;
 }
 
-std::vector<std::string> GameRecorder::takeLines()
+std::vector<LogLine> GameRecorder::takeLines()
 {
-   return std::exchange(_lines, {});
+   return _capture.takeLines();
 }
 
-std::optional<BackgroundTask::Result> GameRecorder::takeResult()
+std::optional<TaskSummary> GameRecorder::takeResult()
 {
    return std::exchange(_result, std::nullopt);
 }
 
-void GameRecorder::followGame()
+void GameRecorder::onOutputLine(std::string_view raw_line)
 {
-   for (auto& line : _game.takeOutputLines())
+   if ((_phase == Phase::WaitingForLevel) && raw_line.contains(level_loaded_marker))
    {
-      if ((_phase == Phase::WaitingForLevel) && line.contains(level_loaded_marker))
-      {
-         _phase = Phase::Settling;
-         _deadline = std::chrono::steady_clock::now() + toDuration(_settings._settle_seconds);
-      }
-      _lines.push_back(std::move(line));
+      _phase = Phase::Settling;
+      _deadline = std::chrono::steady_clock::now() + toDuration(_settings._settle_seconds);
+   }
+}
+
+void GameRecorder::onGameEnded(const CommandSequence::Ending& ending)
+{
+   _is_game_running = false;
+
+   // stopped from the toolbar while capturing: the master keeps the frames captured so far
+   if (_phase == Phase::Capturing)
+   {
+      _capture.requestStop();
+      return;
    }
 
    // the game ending on its own is only a failure while it is still needed
-   const auto ending = _game.takeEnding();
    const auto is_game_needed = (_phase == Phase::WaitingForLevel) || (_phase == Phase::Settling);
-   if (!ending.has_value() || !is_game_needed)
+   if (!is_game_needed)
    {
       return;
    }
 
-   if (ending->_was_stopped)
+   if (!ending._start_error.empty())
+   {
+      finish(std::unexpected(std::format("the game could not be started: {}", ending._start_error)));
+      return;
+   }
+
+   if (ending._last_command._was_stopped)
    {
       finish(std::unexpected(std::string{"stopped before the recording started"}));
       return;
    }
 
-   finish(std::unexpected(std::format("the game ended before the recording started (exit code {})", ending->_exit_code)));
+   finish(std::unexpected(std::format("the game ended before the recording started (exit code {})", ending._last_command._exit_code)));
 }
 
 void GameRecorder::startCapture()
 {
-   const auto process_id = _game.processId();
+   const auto process_id = _session.gameProcessId();
    const auto window = process_id.has_value() ? findProcessWindow(*process_id) : std::nullopt;
    if (!window.has_value())
    {
-      _game.stop();
+      stopGame();
       finish(std::unexpected(std::string{"the game has no window to record"}));
       return;
    }
@@ -263,7 +264,16 @@ void GameRecorder::startCapture()
                   { return captureMaster(window, frame_count, master_path, report); });
 }
 
-void GameRecorder::finish(BackgroundTask::Result result)
+void GameRecorder::stopGame()
+{
+   // once the recorder's game has ended, the session may already run something else
+   if (_is_game_running)
+   {
+      _session.stop();
+   }
+}
+
+void GameRecorder::finish(TaskSummary result)
 {
    _phase = Phase::Idle;
    _result = std::move(result);

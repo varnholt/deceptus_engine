@@ -33,6 +33,12 @@ public:
       std::uint32_t _exit_code = 0;
       bool _is_crash = false;     //!< ended by an unhandled exception rather than by returning
       bool _was_stopped = false;  //!< ended by stop() rather than by itself
+
+      /// \return whether the program ended by itself, returning zero
+      [[nodiscard]] bool isSuccess() const
+      {
+         return !_was_stopped && !_is_crash && (_exit_code == 0);
+      }
    };
 
    ChildProcess();

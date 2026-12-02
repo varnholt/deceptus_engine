@@ -11,7 +11,9 @@
 
 #include "appearance.h"
 #include "commandline.h"
+#include "gametoolbar.h"
 #include "icons.h"
+#include "outputpanel.h"
 #include "plugins.h"
 #include "theme.h"
 #include "toolwindow.h"
@@ -46,12 +48,16 @@ void printUsage(const Plugins& plugins)
    }
 }
 
-/// \brief the workbench window: plugins grouped by category on the left, the selected one on the right
+/// \brief the workbench window: the game toolbar on top, plugins grouped by category on the left,
+///        the selected one on the right with the output below it
 class WorkbenchWindow
 {
 public:
-   explicit WorkbenchWindow(const Plugins& plugins) : _plugins(plugins)
+   WorkbenchWindow(const Plugins& plugins, GameSession& game_session, OutputLog& output)
+       : _plugins(plugins), _game_session(game_session), _output(output)
    {
+      _settings_index = findPlugin(settings_command);
+      _selected_index = findPlugin(first_page_command);
    }
 
    void prepareContext(sf::Window& window)
@@ -66,19 +72,52 @@ public:
    {
       followSystemAppearance();
 
+      // the game runs on whatever page is open, so its output is collected every frame
+      _game_session.update();
+      handleGameShortcuts(_game_session);
+
       const auto* viewport = ImGui::GetMainViewport();
       ImGui::SetNextWindowPos(viewport->WorkPos);
       ImGui::SetNextWindowSize(viewport->WorkSize);
       ImGui::Begin("workbench", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus);
 
+      drawToolbar();
       drawNavigation();
       ImGui::SameLine();
-      drawSelectedPlugin();
+      drawPageAndOutput();
 
       ImGui::End();
    }
 
 private:
+   [[nodiscard]] std::size_t findPlugin(std::string_view command_name) const
+   {
+      const auto plugin =
+         std::ranges::find_if(_plugins, [command_name](const auto& candidate) { return candidate->commandName() == command_name; });
+      return (plugin != _plugins.end()) ? static_cast<std::size_t>(plugin - _plugins.begin()) : 0u;
+   }
+
+   void drawToolbar()
+   {
+      ImGui::BeginChild("toolbar", {0.0f, ImGui::GetFrameHeightWithSpacing() + toolbar_padding}, ImGuiChildFlags_AlwaysUseWindowPadding);
+      if (drawGameToolbar(_game_session)._is_output_requested)
+      {
+         _output_panel.open();
+      }
+      ImGui::EndChild();
+      ImGui::Separator();
+   }
+
+   void drawPageAndOutput()
+   {
+      ImGui::BeginGroup();
+      ImGui::BeginChild("page area", {0.0f, -_output_panel.height()});
+      drawSelectedPlugin();
+      ImGui::EndChild();
+      _output_panel.draw(_output);
+      ImGui::EndGroup();
+   }
+
    void drawNavigation()
    {
       ImGui::BeginChild("navigation", {navigation_width, 0.0f}, ImGuiChildFlags_AlwaysUseWindowPadding);
@@ -87,6 +126,11 @@ private:
       for (auto plugin_index = 0u; plugin_index < _plugins.size(); plugin_index++)
       {
          const auto& plugin = _plugins[plugin_index];
+         if (!plugin->isListedInNavigation())
+         {
+            continue;
+         }
+
          if (plugin->category() != current_category)
          {
             current_category = plugin->category();
@@ -103,9 +147,15 @@ private:
          drawNavigationLabel(*plugin, is_selected);
       }
 
-      // the appearance switch sits at the bottom of the navigation, below however many plugins there are
+      // the settings and the appearance switch sit at the bottom of the navigation, below however
+      // many plugins there are
       const auto switch_top = ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - ImGui::GetFrameHeight();
       ImGui::SetCursorPosY(std::max(ImGui::GetCursorPosY(), switch_top));
+      if (iconOnlyButton("settings", Icon::settings, "Settings", _selected_index == _settings_index))
+      {
+         _selected_index = _settings_index;
+      }
+      ImGui::SameLine(0.0f, settings_spacing);
       drawAppearanceSwitch();
 
       ImGui::EndChild();
@@ -236,7 +286,12 @@ private:
       ImGui::EndGroup();
    }
 
+   static constexpr auto settings_command = "settings";
+   static constexpr auto first_page_command = "play";
+
    static constexpr auto navigation_width = 230.0f;
+   static constexpr auto toolbar_padding = 8.0f;
+   static constexpr auto settings_spacing = 16.0f;
    static constexpr auto navigation_item_height = 30.0f;
    static constexpr auto navigation_icon_indent = 6.0f;
    static constexpr auto navigation_title_indent = 34.0f;
@@ -248,6 +303,10 @@ private:
    static constexpr auto system_check_interval = sf::seconds(1.0f);
 
    const Plugins& _plugins;
+   GameSession& _game_session;
+   OutputLog& _output;
+   OutputPanel _output_panel;
+   std::size_t _settings_index = 0;
    std::size_t _selected_index = 0;
    Appearance _appearance = Appearance::System;
    bool _is_dark = true;
@@ -258,11 +317,13 @@ private:
 
 int main(int argument_count, char* arguments[])
 {
-   const auto plugins = createPlugins();
+   OutputLog output;
+   GameSession game_session(output);
+   const auto plugins = createPlugins({._game_session = game_session, ._output = output});
 
    if (argument_count < first_plugin_argument_index)
    {
-      WorkbenchWindow window(plugins);
+      WorkbenchWindow window(plugins, game_session, output);
       return runToolWindow(
                 application_name,
                 [&window](sf::Window& native_window) { window.prepareContext(native_window); },

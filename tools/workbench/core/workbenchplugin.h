@@ -33,6 +33,10 @@ public:
    //! the navigation icon, a code point of the windows icon font (segoe fluent icons)
    [[nodiscard]] virtual char16_t icon() const = 0;
 
+   /// \brief whether the page is listed in the navigation; a page opened another way, such as the
+   ///        settings behind the gear, is not
+   [[nodiscard]] virtual bool isListedInNavigation() const;
+
    /// \brief draws the plugin's interface into its page, filling the available region
    virtual void drawUi() = 0;
 

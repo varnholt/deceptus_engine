@@ -34,6 +34,9 @@ struct ConversionFailure
    bool _was_cancelled = false;  //!< stopped on request rather than failed
 };
 
+//! the converted file, or why there is none
+using ConversionOutcome = std::expected<ConvertedMusic, ConversionFailure>;
+
 //! receives the share of the input converted so far, from 0 to 1
 using ConversionProgress = std::function<void(float fraction)>;
 
@@ -41,7 +44,7 @@ using ConversionProgress = std::function<void(float fraction)>;
 ///
 /// the file is written under a temporary name and renamed when complete, so a failed or
 /// cancelled conversion leaves an existing output untouched. runs on the calling thread.
-[[nodiscard]] std::expected<ConvertedMusic, ConversionFailure>
+[[nodiscard]] ConversionOutcome
 convertToOggVorbis(const MusicConversionRequest& request, std::stop_token stop_token, const ConversionProgress& report_progress);
 
 /// \brief where a converted file goes unless another path is chosen

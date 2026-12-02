@@ -5,21 +5,22 @@ window, and most also run without a window so batch files can use them.
 
 | Category | Plugin | Command | What it does |
 |-|-|-|-|
-| Level Art | Rasterize Layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
-| | Ambient Occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
-| | Texture Packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
-| | Normal Maps | `generate_normals` | Writes `<atlas>_normals.png` for tile atlases; every filter stays inside its tile, so detail never bleeds into tiles that are not neighbours in the level |
-| Effects | Flow Field | `flowfield` | Turns a Lua script, `flow(x, y)` returning a direction, into the flow field textures that steer the dust particles; gradient, swirl and spiral are presets to start from, the spiral is `data/effects/flowfield_vortex.png` |
-| Sprites and Scenes | Animation Editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations |
-| | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
-| | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
+| Run | Run Setup |  | The window and splash screen choices of a start, and a Build and a Start button for every platform: Windows, Linux, WebAssembly and Switch; the toolbar starts the selected one |
+|  | Recording | `make_media` | Records the game into a lossless master while it is played and cuts the README and itch.io media from it: stills, screenshot, thumbnail, MP4 and GIFs within a size budget |
+| Levels | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
+|  | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
+|  | Level Selector |  | Writes `data/config/levels.json` and puts levels into save slots |
+| Art | Rasterize Layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
+|  | Ambient Occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
+|  | Texture Packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
+|  | Normal Maps | `generate_normals` | Writes `<atlas>_normals.png` for tile atlases; every filter stays inside its tile, so detail never bleeds into tiles that are not neighbours in the level |
+|  | Flow Field | `flowfield` | Turns a Lua script, `flow(x, y)` returning a direction, into the flow field textures that steer the dust particles; gradient, swirl and spiral are presets to start from, the spiral is `data/effects/flowfield_vortex.png` |
+|  | Animation Editor |  | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations |
+|  | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
+|  | Cutscene Editor |  | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music` |
-| Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
-| | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
-| | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
-| | Play | | Builds the game for Windows, Linux, WebAssembly or Switch and starts it, in a chosen level, checkpoint and window, following its log |
-| | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it |
-| | Recording | `make_media` | Records the game into a lossless master while it is played and cuts the README and itch.io media from it: stills, screenshot, thumbnail, MP4 and GIFs within a size budget |
+| Ship | Release |  | Deploys the Windows game with its data into the folder it is run from, and packages the shipping game into `release\windows` |
+|  | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
 Plugins that work on game data find the `data` directory from wherever the workbench is started,
@@ -27,14 +28,29 @@ the game directory, the repository or any directory below them.
 
 ## Using it
 
-Start `workbench.exe` without arguments. The sidebar lists the plugins by category; the page of
-the selected one opens with its name and what it is for. Each page has its settings on the left
-and its preview or editor on the right, and marks its main action, such as **Save** or **Pack**,
-in the accent colour. Buttons that show only an icon name their action in a tooltip.
+Start `workbench.exe` without arguments. The window has four parts:
 
-The three buttons at the bottom of the sidebar switch between light, dark and the system's
-appearance. The choice is kept in `%LOCALAPPDATA%\workbench\appearance.txt`; in system mode the
-workbench follows a change of the Windows setting while it runs.
+- **Toolbar**, always at the top: the platform, the level and checkpoint, and **Play** (F5),
+  **Stop** (Shift+F5) and **Build** (Ctrl+B) for the selected platform. The game can be started
+  from whatever page is open. The status next to the buttons says what runs or how it ended;
+  clicking it opens the output.
+- **Sidebar**: the pages by group (Run, Levels, Art, Audio, Ship, Localization). The gear at its
+  bottom opens the **Settings**, and the three buttons next to it switch between light, dark and
+  the system's appearance. The appearance is kept in `%LOCALAPPDATA%\workbench\appearance.txt`; in
+  system mode the workbench follows a change of the Windows setting while it runs.
+- **Page**: the selected page with its name and what it is for. Pages mark their main action,
+  such as **Save** or **Pack**, in the accent colour. Buttons that show only an icon name their
+  action in a tooltip.
+- **Output**, docked below the page: what builds, the running game, deploys, updates and
+  recordings write. It follows new lines like `tail -f` until it is scrolled up, colours warnings
+  and errors (the game's and the compiler's), counts them in its header and filters by text.
+  Closed, its header still shows the newest line; it opens by itself when something fails, and
+  its top edge can be dragged.
+
+**Settings** holds the paths the workbench needs once: the engine repository the platforms are
+built from (the checkout the workbench runs in by default), the Windows game executable, the
+deploy folder and the Switch emulator. They are kept in `%LOCALAPPDATA%\workbench\play.json`,
+except the executable, which follows the last Windows build or deploy.
 
 ## Running it
 
@@ -181,11 +197,11 @@ workbench.exe check_level --checks=script_references,file_references
 The command prints the same findings and exits with 2 when any check found something, so CI can
 run it.
 
-## Play
+## Run setup and release
 
-The **Play** page builds the game for each platform and starts it. Every platform has a **Build**
-and a **Start** button of its own; one build or game runs at a time, and **Stop** ends it at once,
-together with everything it started.
+The toolbar builds and starts the selected platform; the **Run Setup** page has a **Build** and a
+**Start** button for every platform, and the window and splash screen choices of a start. One
+build or game runs at a time, and **Stop** ends it at once, together with everything it started.
 
 | Platform | Build | Start |
 |---|---|---|
@@ -194,33 +210,29 @@ together with everything it started.
 | WebAssembly | `emscripten/emsdk` builds `build_wasm` | `lab/wasm_browser_test/serve.py` serves it and the browser opens the page |
 | Switch | `devkitpro/devkita64` (the tag `build_switch.bat` pins) builds `build_switch_engine` | Ryujinx runs `deceptus.nro` |
 
-The page calls CMake, Docker and uv directly, not the batch files in the repository.
+Building and starting call CMake, Docker and uv directly, not the batch files in the repository.
 
-- **Repository** is the engine checkout the platforms are built from. It defaults to the checkout
-  the workbench runs in and is kept in `%LOCALAPPDATA%\workbench\play.json`, together with the
-  Ryujinx executable set under **Switch emulator** and the **Deploy folder**.
-- **Windows Game** is `deceptus.exe` in the game directory, the one holding `data`, until a Windows
-  build succeeds; then it is that build. Choose another under **Executable**. A game without
-  `data` next to it runs in the repository.
-- **Deploy** copies the repository's `data`, the Windows game with the libraries and symbols next
-  to it, and `workbench.exe` into the **Deploy folder**, the folder the game is run from (what
-  `deploy.bat` and `deploy_rel.bat` do). Only missing or changed files are copied, so a deploy after
-  a data change is quick; afterwards **Executable** points at the deployed game.
-- **Package Release** builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`, data packed into
-  `data.pak`) into `build_release` and collects `deceptus.exe` and `data.pak` in `release\windows`,
-  like `build_windows_release.bat`.
-- **Level** lists `data/config/levels.json`; **Main menu** starts the game as usual. A level can
-  start at a checkpoint.
-- **Windowed** and **Window size** override the player's window settings.
-- **Start** writes the choices as a launch configuration (`doc/launch_configuration.md`) to
-  `%TEMP%\workbench_launch_configuration.json` and starts the Windows or Linux game with
-  `GAME_LAUNCH_CONFIGURATION` pointing at it (the Linux container gets the file mounted). The
-  variable is set for the game process only, and the game never saves these choices into the
-  player's settings. The WebAssembly and Switch builds start as usual.
-- The log follows the build or game like `tail -f`: new lines keep the end in view until it is
-  scrolled up, and scrolling back to the end follows again. Each command's line comes first,
-  warnings and errors (the game's and the compiler's) are coloured, the filter shows only lines
-  containing its text, and the status line says how the build or game ended.
+- The **Windows Game** (set in Settings) is `deceptus.exe` in the game directory, the one holding
+  `data`, until a Windows build or a deploy succeeds; then it is that one. A game without `data`
+  next to it runs in the repository.
+- The toolbar's level list is `data/config/levels.json`; **Main menu** starts the game as usual. A
+  level can start at a checkpoint. **Reload levels.json** on Run Setup reads the list again.
+- **Windowed** and **Window size** override the player's window settings; **Skip the splash
+  screen** is on by default, since a start from the workbench is about the level.
+- **Play** and **Start** write these choices as a launch configuration
+  (`doc/launch_configuration.md`) to `%TEMP%\workbench_launch_configuration.json` and start the
+  Windows or Linux game with `GAME_LAUNCH_CONFIGURATION` pointing at it (the Linux container gets
+  the file mounted). The variable is set for the game process only, and the game never saves
+  these choices into the player's settings. The WebAssembly and Switch builds start as usual.
+- The **Release** page (Ship group) has **Deploy**, which copies the repository's `data`, the
+  Windows game with the libraries and symbols next to it, and `workbench.exe` into the deploy
+  folder, the folder the game is run from (what `deploy.bat` and `deploy_rel.bat` do). Only
+  missing or changed files are copied, so a deploy after a data change is quick; afterwards the
+  Windows game is the deployed one.
+- **Package Release** on the same page builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`,
+  data packed into `data.pak`) into `build_release` and collects `deceptus.exe` and `data.pak` in
+  `release\windows`, like `build_windows_release.bat`.
+- Everything they run writes to the **Output**, each command's line first.
 
 Closing the workbench leaves a running build or game running. Building and starting are only
 supported on Windows.
@@ -268,7 +280,9 @@ needed with other choices, without playing again.
 screen. Once the game logs `level loading finished` and the **Settle time** has passed, the game
 window comes to the front and its client area is captured at 60 fps for **Duration** seconds;
 play the game meanwhile. Without a level the recording starts when a level is loaded from the
-menu. **Close the game afterwards** ends it when the capture is done.
+menu. **Close the game afterwards** ends it when the capture is done. The game is the toolbar's
+game like any other: its output goes to the output panel, **Play** waits until it has ended, and
+**Stop** in the toolbar ends it, keeping the frames captured so far in the master.
 
 - The capture uses Windows.Graphics.Capture, which reads the window's own surface from the
   desktop window manager. Another window on top of the game, the workbench included, never ends
@@ -364,7 +378,13 @@ Shared building blocks live in `core/`; use them instead of writing a plugin's o
 page looks and behaves alike:
 
 - `widgets`: buttons with icons (`iconButton`, `ButtonRole::Primary` for the page's main
-  action), icon-only buttons with tooltips, the empty state of a page and status messages
+  action), icon-only buttons with tooltips, the empty state of a page, status messages, the dim
+  hint below a field (`drawHint`) and the text colours of output lines and status messages
+- `backgroundtask`: runs work that takes longer than a frame on a thread of its own; the work
+  reports lines, a step and a fraction to a `ProgressReport` and hands back a result of its own
+  type, and the command line runs the same work with a `ConsoleProgressReport` that prints
+- `outputlog` and `outputpanel`: the output below every page that builds, the game and the
+  tasks write to
 - `icons`: the icon set, all of it baked into the font, so text can carry icons via `iconText()`
 - `theme`: colours, fonts and spacing of the light and dark palette; take colours from the
   imgui style or `successTextColour()` and friends rather than hard coding them, so both

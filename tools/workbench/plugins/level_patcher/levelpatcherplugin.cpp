@@ -8,7 +8,6 @@
 #include "icons.h"
 #include "patchfile.h"
 #include "pathinput.h"
-#include "theme.h"
 #include "widgets.h"
 
 namespace
@@ -39,7 +38,7 @@ std::string_view LevelPatcherPlugin::title() const
 
 std::string_view LevelPatcherPlugin::category() const
 {
-   return "game setup";
+   return "levels";
 }
 
 std::string_view LevelPatcherPlugin::description() const
@@ -79,9 +78,7 @@ void LevelPatcherPlugin::drawDirectoryInput()
       return;
    }
 
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped("Copy a .diff or .patch file into this directory, then refresh the list and apply it.");
-   ImGui::PopStyleColor();
+   drawHint("Copy a .diff or .patch file into this directory, then refresh the list and apply it.");
 }
 
 void LevelPatcherPlugin::drawPatchSelection()
