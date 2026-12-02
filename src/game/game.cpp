@@ -284,7 +284,10 @@ void Game::initializeWindow()
    _window->setKeyRepeatEnabled(false);
    _window->setMouseCursorVisible(!game_config._fullscreen);
 
-   SplashScreen::show(*_window, "data/config/splash.json");
+   if (game_config._splash_screen_enabled)
+   {
+      SplashScreen::show(*_window, "data/config/splash.json");
+   }
 
    showGpu();
 

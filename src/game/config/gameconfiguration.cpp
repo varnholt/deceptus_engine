@@ -51,6 +51,7 @@ json GameConfiguration::collectSettings() const
           {"fullscreen", _fullscreen},
           {"brightness", _brightness},
           {"vsync", _vsync_enabled},
+          {"splash_screen", _splash_screen_enabled},
           {"preserve_pixel_precision", _preserve_pixel_precision},
           {"preserve_aspect_ratio", _preserve_aspect_ratio},
           {"render_target_profile", _render_target_profile},
@@ -123,6 +124,7 @@ void GameConfiguration::deserialize(const std::string& data)
       readIfPresent(section, "language", _language);
       readIfPresent(section, "render_target_profile", _render_target_profile);
       readIfPresent(section, "preserve_pixel_precision", _preserve_pixel_precision);
+      readIfPresent(section, "splash_screen", _splash_screen_enabled);
       readIfPresent(section, "preserve_aspect_ratio", _preserve_aspect_ratio);
    }
    catch (const std::exception& e)
