@@ -9,8 +9,10 @@
 #include "imgui.h"
 
 #include "commandline.h"
+#include "executablefile.h"
 #include "icons.h"
 #include "levellist.h"
+#include "nativebuild.h"
 #include "numberparsing.h"
 #include "theme.h"
 #include "widgets.h"
@@ -28,8 +30,6 @@ constexpr auto exit_code_game_not_started = 3;
 
 // how often the command line looks for the game's output; it only prints, so a few frames are fine
 constexpr auto output_poll_interval = std::chrono::milliseconds(50);
-
-constexpr auto deployed_game_name = "deceptus.exe";
 
 std::filesystem::path pathFromUtf8(const std::string& text)
 {
@@ -107,7 +107,7 @@ void PlayPlugin::drawPlatformSection()
    if (ImGui::BeginTable("platforms", 3, ImGuiTableFlags_SizingFixedFit))
    {
       ImGui::TableSetupColumn("platform", ImGuiTableColumnFlags_WidthStretch);
-      for (const auto platform : all_platforms)
+      for (const auto platform : availablePlatforms())
       {
          ImGui::PushID(static_cast<int>(platform));
          ImGui::TableNextRow();
@@ -142,7 +142,9 @@ void PlayPlugin::drawPlatformSection()
       drawHint("Set the engine repository in Settings to build.");
    }
 
-   drawHint("The Windows game is the executable set in Settings, or the last Windows build or deploy.");
+   drawHint(
+      std::format("The {0} game is the executable set in Settings, or the last {0} build or deploy.", platformName(nativePlatform()))
+   );
 }
 
 void PlayPlugin::drawLevelSection()
@@ -176,7 +178,7 @@ void PlayPlugin::drawWindowSection()
 
    ImGui::Checkbox("Skip the splash screen", &choices._is_splash_screen_skipped);
 
-   drawHint("These apply to the Windows and Linux game for this run only; the player's settings stay as they are.");
+   drawHint("These apply to the desktop game for this run only; the player's settings stay as they are.");
 }
 
 int PlayPlugin::runCommandLine(const CommandLine& command_line)
@@ -245,19 +247,19 @@ std::filesystem::path PlayPlugin::commandLineGameExecutable(const CommandLine& c
 
    // the window remembers the last build or deploy only while it runs; without it the deployed game is
    // the one that is played, and a build in the repository the last resort
-   const auto deployed_game = _session.settings()._deploy_directory / deployed_game_name;
+   const auto deployed_game = _session.settings()._deploy_directory / executableFileName(game_target_name);
    if (!_session.settings()._deploy_directory.empty() && std::filesystem::is_regular_file(deployed_game))
    {
       return deployed_game;
    }
 
-   return windowsBuildExecutable(_session.settings()._repository_directory);
+   return nativeBuildExecutable(_session.settings()._repository_directory);
 }
 
 int PlayPlugin::runGame(const LaunchSetup& launch_setup)
 {
    ConsoleGameObserver observer;
-   if (const auto started = _session.startObserved(Platform::Windows, launch_setup, observer); !started)
+   if (const auto started = _session.startObserved(nativePlatform(), launch_setup, observer); !started)
    {
       std::cerr << std::format("[!] could not start the game: {}\n", started.error());
       return exit_code_game_not_started;
@@ -283,11 +285,11 @@ void PlayPlugin::printUsage() const
 {
    std::cout << "usage: workbench play --map=<map.tmx> [--checkpoint=<index>] [--executable=<game>] [--dry-run]\n"
                 "\n"
-                "starts the windows game in the level of data/config/levels.json that plays the map, like the\n"
+                "starts the native game in the level of data/config/levels.json that plays the map, like the\n"
                 "toolbar's play, prints what the game writes and exits with the game's exit code. a map in\n"
                 "another checkout, such as the artists' repository, starts the level whose map has its file\n"
                 "name. the game is the one next to the data directory, else the one in the deploy folder set\n"
-                "in settings, else the repository's windows build. --dry-run prints the level and the launch\n"
+                "in settings, else the repository's native build. --dry-run prints the level and the launch\n"
                 "configuration without starting the game. exit code 1 when no level plays the map, 3 when the\n"
                 "game could not be started.\n";
 }

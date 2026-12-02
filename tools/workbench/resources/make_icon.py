@@ -5,13 +5,14 @@ Every size of the icon is drawn on its own instead of scaling one large picture 
 radius and stroke edges snapped to whole pixels, so their vertical edges and flat ends stay sharp.
 Each size is drawn at a multiple of its size and box-filtered down, which keeps the diagonals smooth.
 
-    python make_icon.py                 writes workbench.ico next to this script
+    python make_icon.py                 writes workbench.ico and applicationiconpng.h next to this script
     python make_icon.py --preview p.png also writes a sheet of every size, enlarged, to check by eye
 
 Needs Pillow.
 """
 
 import argparse
+import io
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -23,6 +24,9 @@ ICON_SIZES = (16, 20, 24, 32, 40, 48, 64, 256)
 
 # drawn this many times larger, then averaged down: smooth diagonals without blurring snapped edges
 SUPERSAMPLING = 16
+
+# bytes per line of the png header, which the formatter is told to leave as written
+HEADER_BYTES_PER_LINE = 16
 
 # up to this size the stroke edges are snapped to whole pixels; above it the drawing is fine enough
 LARGEST_SNAPPED_SIZE = 48
@@ -134,15 +138,44 @@ def write_preview(images, path):
     sheet.save(path)
 
 
+def write_png_header(image, path):
+    """The largest size as png bytes in a c++ header: linux and macos have no icon resources, so the
+    window code hands this picture to sfml, and the executable stays a single file."""
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", optimize=True)
+    data = buffer.getvalue()
+
+    lines = []
+    for start in range(0, len(data), HEADER_BYTES_PER_LINE):
+        chunk = data[start : start + HEADER_BYTES_PER_LINE]
+        lines.append("   " + ", ".join(f"0x{byte:02x}" for byte in chunk) + ",")
+
+    text = (
+        "#pragma once\n"
+        "\n"
+        "// written by make_icon.py from the same drawing as workbench.ico; do not edit\n"
+        "\n"
+        "#include <array>\n"
+        "#include <cstdint>\n"
+        "\n"
+        "// clang-format off\n"
+        f"inline constexpr std::array<std::uint8_t, {len(data)}> application_icon_png{{\n" + "\n".join(lines) + "\n};\n"
+        "// clang-format on\n"
+    )
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("workbench.ico"))
+    parser.add_argument("--header", type=Path, default=Path(__file__).with_name("applicationiconpng.h"))
     parser.add_argument("--preview", type=Path, help="also writes a preview sheet of every size")
     arguments = parser.parse_args()
 
     images = [draw_icon(size) for size in ICON_SIZES]
     largest = images[-1]
     largest.save(arguments.output, format="ICO", sizes=[(size, size) for size in ICON_SIZES], append_images=images[:-1])
+    write_png_header(largest, arguments.header)
 
     if arguments.preview:
         write_preview(images, arguments.preview)

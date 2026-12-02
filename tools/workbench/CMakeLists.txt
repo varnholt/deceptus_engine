@@ -16,9 +16,13 @@ set(SFML_BUILD_SHARED_LIBS
 set(BUILD_SHARED_LIBS
     OFF
     CACHE BOOL "" FORCE)
-set(SFML_USE_STATIC_STD_LIBS
-    ON
-    CACHE BOOL "" FORCE)
+# sfml offers the static runtime only for windows compilers; on linux the c++ runtime is linked
+# statically by the link options below, and macos always has its own
+if(WIN32)
+    set(SFML_USE_STATIC_STD_LIBS
+        ON
+        CACHE BOOL "" FORCE)
+endif()
 # the music converter decodes with sfml's audio module and encodes with the vorbis it builds;
 # its dependencies are fetched and built from source so they link into the one executable
 set(SFML_BUILD_AUDIO
@@ -46,25 +50,29 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(LUA)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/lua ${CMAKE_BINARY_DIR}/lua)
 
-# the update page unpacks the release zip with miniz. its release archive is the single file
-# version, built here like any other source, so it gets the static runtime and the workbench's
-# settings; miniz's own cmake predates the policy that applies CMAKE_MSVC_RUNTIME_LIBRARY
-FetchContent_Declare(
-    MINIZ
-    URL https://github.com/richgel999/miniz/releases/download/3.1.2/miniz-3.1.2.zip
-    URL_HASH SHA256=f0446d863f9c19926ad9483c523fdc42e42b8d4a6a431d27e09d49c79a140d9a)
-FetchContent_MakeAvailable(MINIZ)
-enable_language(C)
-add_library(miniz STATIC ${miniz_SOURCE_DIR}/miniz.c ${miniz_SOURCE_DIR}/miniz.h)
-target_include_directories(miniz PUBLIC ${miniz_SOURCE_DIR})
+# the update and recording pages exist only on windows (see plugins.cpp), and so do the libraries
+# only they use
+if(WIN32)
+    # the update page unpacks the release zip with miniz. its release archive is the single file
+    # version, built here like any other source, so it gets the static runtime and the workbench's
+    # settings; miniz's own cmake predates the policy that applies CMAKE_MSVC_RUNTIME_LIBRARY
+    FetchContent_Declare(
+        MINIZ
+        URL https://github.com/richgel999/miniz/releases/download/3.1.2/miniz-3.1.2.zip
+        URL_HASH SHA256=f0446d863f9c19926ad9483c523fdc42e42b8d4a6a431d27e09d49c79a140d9a)
+    FetchContent_MakeAvailable(MINIZ)
+    enable_language(C)
+    add_library(miniz STATIC ${miniz_SOURCE_DIR}/miniz.c ${miniz_SOURCE_DIR}/miniz.h)
+    target_include_directories(miniz PUBLIC ${miniz_SOURCE_DIR})
 
-# the recording page writes its gifs with gif-h, a public domain single header; pinned to a commit
-# because the repository has no releases
-FetchContent_Declare(
-    GIF_H
-    GIT_REPOSITORY https://github.com/charlietangora/gif-h.git
-    GIT_TAG 05dd65662f03f10880070f1a673f271a267b2fe8)
-FetchContent_MakeAvailable(GIF_H)
+    # the recording page writes its gifs with gif-h, a public domain single header; pinned to a
+    # commit because the repository has no releases
+    FetchContent_Declare(
+        GIF_H
+        GIT_REPOSITORY https://github.com/charlietangora/gif-h.git
+        GIT_TAG 05dd65662f03f10880070f1a673f271a267b2fe8)
+    FetchContent_MakeAvailable(GIF_H)
+endif()
 
 find_package(OpenGL REQUIRED)
 
@@ -90,8 +98,11 @@ add_executable(
     core/childprocess.h
     core/commandline.cpp
     core/commandline.h
+    core/detachedprocess.h
     core/directorysearch.cpp
     core/directorysearch.h
+    core/executablefile.cpp
+    core/executablefile.h
     core/gamesettingsdirectory.cpp
     core/gamesettingsdirectory.h
     core/imagefilename.cpp
@@ -103,6 +114,7 @@ add_executable(
     core/levellist.h
     core/logline.cpp
     core/logline.h
+    core/nativeprocess.h
     core/numberparsing.h
     core/orderedjson.h
     core/outputlog.cpp
@@ -240,6 +252,7 @@ add_executable(
     plugins/play/gametoolbar.h
     plugins/play/launchsetup.cpp
     plugins/play/launchsetup.h
+    plugins/play/nativebuild.h
     plugins/play/platformcommands.cpp
     plugins/play/platformcommands.h
     plugins/play/playplugin.cpp
@@ -256,24 +269,6 @@ add_executable(
     plugins/rasterize_layer/rasterizelayerplugin.h
     plugins/rasterize_layer/tilemapfile.cpp
     plugins/rasterize_layer/tilemapfile.h
-    plugins/recording/gamerecorder.cpp
-    plugins/recording/gamerecorder.h
-    plugins/recording/gifencoder.cpp
-    plugins/recording/gifencoder.h
-    plugins/recording/imagescaling.cpp
-    plugins/recording/imagescaling.h
-    plugins/recording/masterfile.cpp
-    plugins/recording/masterfile.h
-    plugins/recording/mediaderivation.cpp
-    plugins/recording/mediaderivation.h
-    plugins/recording/mp4encoder.cpp
-    plugins/recording/mp4encoder.h
-    plugins/recording/mp4faststart.cpp
-    plugins/recording/mp4faststart.h
-    plugins/recording/recordingplugin.cpp
-    plugins/recording/recordingplugin.h
-    plugins/recording/windowcapture.cpp
-    plugins/recording/windowcapture.h
     plugins/release/releaseplugin.cpp
     plugins/release/releaseplugin.h
     plugins/settings/settingsplugin.cpp
@@ -292,20 +287,6 @@ add_executable(
     plugins/translations/translationchecks.h
     plugins/translations/translationsplugin.cpp
     plugins/translations/translationsplugin.h
-    plugins/update/buildserver.cpp
-    plugins/update/buildserver.h
-    plugins/update/entryreplacement.cpp
-    plugins/update/entryreplacement.h
-    plugins/update/gameupdate.cpp
-    plugins/update/gameupdate.h
-    plugins/update/updatelist.cpp
-    plugins/update/updatelist.h
-    plugins/update/updateplugin.cpp
-    plugins/update/updateplugin.h
-    plugins/update/webrequest.cpp
-    plugins/update/webrequest.h
-    plugins/update/zipextraction.cpp
-    plugins/update/zipextraction.h
     main.cpp)
 
 target_include_directories(
@@ -314,7 +295,6 @@ target_include_directories(
             ${THIRDPARTY_DIRECTORY}
             ${THIRDPARTY_DIRECTORY}/lua
             ${THIRDPARTY_DIRECTORY}/tinyxml2
-            ${gif_h_SOURCE_DIR}
             core
             plugins
             plugins/ambient_occlusion
@@ -331,12 +311,10 @@ target_include_directories(
             plugins/normal_map
             plugins/play
             plugins/rasterize_layer
-            plugins/recording
             plugins/release
             plugins/settings
             plugins/texture_packer
             plugins/translations
-            plugins/update
             resources)
 target_link_libraries(
     workbench
@@ -346,16 +324,57 @@ target_link_libraries(
             SFML::System
             Vorbis::vorbisenc
             OpenGL::GL
-            lua
-            miniz)
+            lua)
 
-# the appearance follows the windows colour setting and themes the native title bar; the recording
-# page captures with windows.graphics.capture and direct3d 11, keeps its master with the
-# compression api and encodes mp4 with media foundation, all of which ship with windows
 if(WIN32)
+    target_sources(
+        workbench
+        PRIVATE core/process_windows.cpp
+                plugins/play/nativebuild_windows.cpp
+                plugins/recording/gamerecorder.cpp
+                plugins/recording/gamerecorder.h
+                plugins/recording/gifencoder.cpp
+                plugins/recording/gifencoder.h
+                plugins/recording/imagescaling.cpp
+                plugins/recording/imagescaling.h
+                plugins/recording/masterfile.cpp
+                plugins/recording/masterfile.h
+                plugins/recording/mediaderivation.cpp
+                plugins/recording/mediaderivation.h
+                plugins/recording/mp4encoder.cpp
+                plugins/recording/mp4encoder.h
+                plugins/recording/mp4faststart.cpp
+                plugins/recording/mp4faststart.h
+                plugins/recording/recordingplugin.cpp
+                plugins/recording/recordingplugin.h
+                plugins/recording/windowcapture.cpp
+                plugins/recording/windowcapture.h
+                plugins/update/buildserver.cpp
+                plugins/update/buildserver.h
+                plugins/update/entryreplacement.cpp
+                plugins/update/entryreplacement.h
+                plugins/update/gameupdate.cpp
+                plugins/update/gameupdate.h
+                plugins/update/updatelist.cpp
+                plugins/update/updatelist.h
+                plugins/update/updateplugin.cpp
+                plugins/update/updateplugin.h
+                plugins/update/webrequest.cpp
+                plugins/update/webrequest.h
+                plugins/update/zipextraction.cpp
+                plugins/update/zipextraction.h
+                # the icon resource is what the explorer and the taskbar show; resources/make_icon.py draws it
+                resources/workbench.rc)
+    target_include_directories(workbench PRIVATE ${gif_h_SOURCE_DIR} plugins/recording plugins/update)
+
+    # the appearance follows the windows colour setting and themes the native title bar; the
+    # recording page captures with windows.graphics.capture and direct3d 11, keeps its master with
+    # the compression api and encodes mp4 with media foundation, and the update page downloads with
+    # winhttp, all of which ship with windows
     target_link_libraries(
         workbench
-        PRIVATE advapi32
+        PRIVATE miniz
+                advapi32
                 cabinet
                 d3d11
                 dwmapi
@@ -365,9 +384,22 @@ if(WIN32)
                 shell32
                 runtimeobject
                 winhttp)
+else()
+    # the window icon is drawn from resources/applicationiconpng.h, which make_icon.py writes
+    target_sources(workbench PRIVATE core/process_posix.cpp resources/applicationiconpng.h)
 
-    # the icon resource is what the explorer and the taskbar show; resources/make_icon.py draws it
-    target_sources(workbench PRIVATE resources/workbench.rc)
+    find_package(Threads REQUIRED)
+    target_link_libraries(workbench PRIVATE Threads::Threads)
+
+    if(APPLE)
+        target_sources(workbench PRIVATE plugins/play/nativebuild_macos.cpp)
+    else()
+        target_sources(workbench PRIVATE plugins/play/nativebuild_linux.cpp)
+
+        # the c++ runtime goes into the executable like everything else, so it runs on distributions
+        # with an older one; the c library and the system's x11 and opengl stay shared
+        target_link_options(workbench PRIVATE -static-libstdc++ -static-libgcc)
+    endif()
 endif()
 
 # msbuild compiles the sources of one project one after another unless the compiler is told to

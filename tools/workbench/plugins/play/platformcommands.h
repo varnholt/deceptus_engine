@@ -1,9 +1,9 @@
 #pragma once
 
-#include <array>
 #include <expected>
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -13,13 +13,18 @@
 /// \brief a platform the game is built for and started on from the workbench
 enum class Platform
 {
-   Windows,      //!< built with the local cmake and visual studio, started directly
-   Linux,        //!< built and started in a docker container, shown through wslg
+   Windows,      //!< built with the local cmake and visual studio on windows, started directly
+   Linux,        //!< built with the local cmake on linux; on windows built and run in a docker container shown through wslg
+   MacOS,        //!< built with the local cmake on macos, started directly
    WebAssembly,  //!< built in the emscripten container, served locally and opened in the browser
    Switch,       //!< built in the devkitpro container, started in the ryujinx emulator
 };
 
-constexpr std::array all_platforms{Platform::Windows, Platform::Linux, Platform::WebAssembly, Platform::Switch};
+/// \brief the platform of the system the workbench runs on, whose game is built with the local cmake
+[[nodiscard]] Platform nativePlatform();
+
+/// \brief the platforms the workbench builds and starts on this system, the native one first
+[[nodiscard]] std::span<const Platform> availablePlatforms();
 
 /// \brief one program run while building or starting the game
 struct PlatformCommand
@@ -32,7 +37,7 @@ struct PlatformCommand
 struct StartContext
 {
    std::filesystem::path _repository_directory;
-   std::filesystem::path _windows_executable;         //!< the game the windows platform starts
+   std::filesystem::path _native_executable;          //!< the game the native platform starts
    std::filesystem::path _emulator_executable;        //!< ryujinx, which runs the switch build
    std::filesystem::path _launch_configuration_file;  //!< the launch configuration of this run
 };
@@ -47,18 +52,19 @@ struct StartContext
 /// \return the command, or why the platform cannot be started yet, e.g. because it is not built
 [[nodiscard]] std::expected<PlatformCommand, std::string> startCommand(Platform platform, const StartContext& context);
 
-/// \brief the windows build's executable in the repository, where buildCommands() puts it
-[[nodiscard]] std::filesystem::path windowsBuildExecutable(const std::filesystem::path& repository_directory);
+/// \brief the native build's executable in the repository, where buildCommands() puts it
+[[nodiscard]] std::filesystem::path nativeBuildExecutable(const std::filesystem::path& repository_directory);
 
-/// \brief the commands that build the shipping windows game, without the development instrumentation
+/// \brief the commands that build the shipping native game, without the development instrumentation
 ///        and with the data packed into one archive, like build_windows_release.bat
-[[nodiscard]] std::vector<PlatformCommand> windowsReleaseCommands(const std::filesystem::path& repository_directory);
+[[nodiscard]] std::vector<PlatformCommand> releaseBuildCommands(const std::filesystem::path& repository_directory);
 
-/// \brief what a player gets of the shipping windows build: the executable and the data archive
-[[nodiscard]] std::vector<std::filesystem::path> windowsReleaseFiles(const std::filesystem::path& repository_directory);
+/// \brief what a player gets of the shipping native build: the executable and the data archive
+[[nodiscard]] std::vector<std::filesystem::path> releaseFiles(const std::filesystem::path& repository_directory);
 
-/// \brief where the shipping windows build is collected, the folder build_windows_release.bat fills
-[[nodiscard]] std::filesystem::path windowsReleaseDirectory(const std::filesystem::path& repository_directory);
+/// \brief where the shipping native build is collected, `release/<platform>`; on windows the folder
+///        build_windows_release.bat fills
+[[nodiscard]] std::filesystem::path releaseDirectory(const std::filesystem::path& repository_directory);
 
 /// \brief the page the web assembly build is served at once it has been started
 [[nodiscard]] std::string_view webAssemblyAddress();

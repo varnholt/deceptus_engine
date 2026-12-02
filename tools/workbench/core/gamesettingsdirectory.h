@@ -23,6 +23,7 @@ enum class GameBuild
 );
 
 /// \brief the folder game.json, controls.json and savestate.json are read from and written to,
-///        `<game data dir>/settings`, for this process's environment
-/// \return nothing when neither %APPDATA% nor %USERPROFILE% is set
+///        `<game data dir>/settings`, for this process's environment; outside windows the game
+///        data dir is `~/.local/share/<folder>`
+/// \return nothing when neither %APPDATA% nor %USERPROFILE% is set, or $HOME outside windows
 [[nodiscard]] std::optional<std::filesystem::path> gameSettingsDirectory(GameBuild build);

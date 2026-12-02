@@ -4,8 +4,10 @@
 
 #include "imgui.h"
 
+#include "executablefile.h"
 #include "icons.h"
 #include "pathinput.h"
+#include "platformcommands.h"
 #include "theme.h"
 
 namespace
@@ -85,9 +87,14 @@ void SettingsPlugin::drawRepositorySection()
 
 void SettingsPlugin::drawGameSection()
 {
-   ImGui::SeparatorText("Windows Game");
-   inputPath("Executable", _session.gameExecutable(), {._extensions = {".exe"}});
-   drawHint("What Play starts on Windows. A Windows build or a deploy points it at its result; it is not kept between sessions.");
+   const auto native_platform_name = platformName(nativePlatform());
+   ImGui::SeparatorText(std::format("{} Game", native_platform_name).c_str());
+   inputPath("Executable", _session.gameExecutable(), {._extensions = executableFileExtensions()});
+   drawHint(
+      std::format(
+         "What Play starts on {0}. A {0} build or a deploy points it at its result; it is not kept between sessions.", native_platform_name
+      )
+   );
 
    if (inputPath("Deploy folder", _deploy_directory_text, {._purpose = FilePicker::Purpose::Folder}))
    {
@@ -100,18 +107,18 @@ void SettingsPlugin::drawGameSection()
 void SettingsPlugin::drawSwitchSection()
 {
    ImGui::SeparatorText("Switch");
-   if (inputPath("Emulator", _emulator_executable_text, {._extensions = {".exe"}}))
+   if (inputPath("Emulator", _emulator_executable_text, {._extensions = executableFileExtensions()}))
    {
       _session.settings()._emulator_executable = std::filesystem::path(_emulator_executable_text);
       _session.saveSettings();
    }
-   drawHint("Ryujinx.exe, which runs the Switch build.");
+   drawHint("Ryujinx, which runs the Switch build.");
 }
 
 void SettingsPlugin::drawTiledSection()
 {
    ImGui::SeparatorText("Tiled");
-   if (inputPath("Tiled", _tiled_executable_text, {._extensions = {".exe"}}))
+   if (inputPath("Tiled", _tiled_executable_text, {._extensions = executableFileExtensions()}))
    {
       _session.settings()._tiled_executable = std::filesystem::path(_tiled_executable_text);
       _session.saveSettings();
@@ -121,7 +128,7 @@ void SettingsPlugin::drawTiledSection()
    if (!tiled_executable.has_value())
    {
       ImGui::PushStyleColor(ImGuiCol_Text, errorTextColour());
-      ImGui::TextWrapped("Tiled was not found: set Tiled.exe here, or install it in its usual place.");
+      ImGui::TextWrapped("Tiled was not found: set its program here, or install it in its usual place.");
       ImGui::PopStyleColor();
    }
    else if (_tiled_executable_text.empty())
@@ -130,7 +137,8 @@ void SettingsPlugin::drawTiledSection()
    }
 
    drawHint(
-      "Tiled.exe, which opens maps from the toolbar and from Level Checks. When empty, the one installed in "
-      "Program Files or in AppData's Programs folder."
+      "The Tiled program, which opens maps from the toolbar and from Level Checks. When empty, the one installed in its "
+      "usual place: Program Files or AppData's Programs folder on Windows, the PATH elsewhere, and the Applications "
+      "folder on macOS."
    );
 }

@@ -1,24 +1,20 @@
 #include "webrequest.h"
 
-#include <format>
-#include <fstream>
-#include <span>
-#include <vector>
-
-#ifdef _WIN32
 #include <windows.h>
 
 #include <winhttp.h>
 
+#include <format>
+#include <fstream>
 #include <memory>
-#endif
+#include <span>
+#include <vector>
 
 namespace
 {
 /// \brief takes one received chunk; returns false to end the transfer
 using ChunkReceiver = std::function<bool(std::span<const char> chunk)>;
 
-#ifdef _WIN32
 constexpr auto user_agent = L"workbench";
 constexpr auto json_accept_header = L"Accept: application/json";
 constexpr DWORD http_status_ok = 200;
@@ -249,20 +245,6 @@ std::expected<void, std::string> transfer(
       }
    }
 }
-#else
-std::expected<void, std::string> transfer(
-   const std::string& /*address*/,
-   const wchar_t* /*extra_header*/,
-   const ChunkReceiver& /*receive*/,
-   const TransferProgress& /*progress*/,
-   std::stop_token /*stop_token*/
-)
-{
-   return std::unexpected("downloading is only supported on windows");
-}
-
-constexpr const wchar_t* json_accept_header = nullptr;
-#endif
 }  // namespace
 
 std::expected<nlohmann::json, std::string> downloadJson(const std::string& address, std::stop_token stop_token)

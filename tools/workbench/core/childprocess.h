@@ -13,8 +13,8 @@
 ///
 /// the program gets the workbench's environment plus the variables it is started with, which
 /// reach only this process. its output is read on a background thread and handed over to the
-/// caller's thread through takeOutputLines(), so a page can poll it once per frame.
-/// only windows is supported; elsewhere start() reports that it is not.
+/// caller's thread through takeOutputLines(), so a page can poll it once per frame. stop() ends
+/// the program together with every program it started.
 class ChildProcess
 {
 public:
@@ -31,7 +31,7 @@ public:
    struct Ending
    {
       std::uint32_t _exit_code = 0;
-      bool _is_crash = false;     //!< ended by an unhandled exception rather than by returning
+      bool _is_crash = false;     //!< ended by an unhandled exception or a signal rather than by returning
       bool _was_stopped = false;  //!< ended by stop() rather than by itself
 
       /// \return whether the program ended by itself, returning zero

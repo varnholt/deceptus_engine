@@ -15,7 +15,8 @@ using TransferProgress = std::function<void(std::uint64_t received_bytes, std::u
 /// \brief fetches a json document over https
 ///
 /// requests go through the windows http stack (winhttp), which brings the system's certificate
-/// store and proxy settings and needs no library of its own. only windows is supported.
+/// store and proxy settings and needs no library of its own. only windows has it, so the update page
+/// is built only there.
 /// \return the parsed document, otherwise why it could not be fetched or parsed;
 ///         a stop request ends the transfer early and returns an error
 [[nodiscard]] std::expected<nlohmann::json, std::string> downloadJson(const std::string& address, std::stop_token stop_token);

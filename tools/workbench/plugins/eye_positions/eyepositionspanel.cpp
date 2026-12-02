@@ -265,7 +265,7 @@ void EyePositionsPanel::detect()
    _sprite_texture = std::move(sprite_texture);
 
    _review_cycle_names = _detection._positions | std::views::keys | std::ranges::to<std::vector<std::string>>();
-   _review_cycle_names.append_range(_detection._undetected_cycles);
+   _review_cycle_names.insert(_review_cycle_names.end(), _detection._undetected_cycles.begin(), _detection._undetected_cycles.end());
    std::ranges::sort(_review_cycle_names);
 
    readStoredPositions();

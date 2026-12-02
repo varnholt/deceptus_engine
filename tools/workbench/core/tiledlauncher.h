@@ -5,9 +5,10 @@
 #include <optional>
 #include <string>
 
-/// \brief Tiled.exe where its installers put it: `%ProgramFiles%\Tiled` for all users,
-///        `%LOCALAPPDATA%\Programs\Tiled` for one
-/// \return nothing when Tiled is in neither place
+/// \brief Tiled where it is usually installed: on windows where its installers put Tiled.exe,
+///        `%ProgramFiles%\Tiled` for all users and `%LOCALAPPDATA%\Programs\Tiled` for one; elsewhere
+///        `tiled` on the PATH, and on macos also `/Applications/Tiled.app`
+/// \return nothing when Tiled is in none of these places
 [[nodiscard]] std::optional<std::filesystem::path> findInstalledTiled();
 
 /// \brief opens a map in Tiled as a program of its own, which keeps running when the workbench is closed

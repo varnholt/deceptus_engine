@@ -60,7 +60,7 @@ public:
    {
       Build,
       Start,
-      PackageRelease,  //!< builds the shipping windows game and collects it in the release folder
+      PackageRelease,  //!< builds the shipping native game and collects it in the release folder
    };
 
    explicit GameSession(OutputLog& output);
@@ -155,7 +155,7 @@ private:
    std::vector<std::string> _level_names;                          //!< entries of levels.json
    std::vector<std::optional<std::filesystem::path>> _level_maps;  //!< the map of each level, read with the names
    LaunchChoices _launch_choices;
-   Platform _selected_platform = Platform::Windows;
+   Platform _selected_platform = nativePlatform();
 
    PlaySettings _settings;
    std::optional<std::filesystem::path> _installed_tiled_executable;  //!< looked up once, the toolbar asks every frame
@@ -164,9 +164,9 @@ private:
    BackgroundTask<CopyReport> _deployment;                //!< copying data is many files, so it runs in the background like a build
 
    CommandSequence _commands;
-   Platform _running_platform = Platform::Windows;  //!< the platform of the last commands run
-   Action _running_action = Action::Build;          //!< what the last commands run did
-   bool _is_browser_opened = false;                 //!< whether the served web assembly build has been opened yet
+   Platform _running_platform = nativePlatform();  //!< the platform of the last commands run
+   Action _running_action = Action::Build;         //!< what the last commands run did
+   bool _is_browser_opened = false;                //!< whether the served web assembly build has been opened yet
    StatusMessage _status;
    GameObserver* _observer = nullptr;  //!< told about the running game, when a page started it with startObserved()
 };

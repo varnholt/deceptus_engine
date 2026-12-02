@@ -40,7 +40,7 @@ std::string_view ReleasePlugin::category() const
 
 std::string_view ReleasePlugin::description() const
 {
-   return "Deploys the Windows game to the folder it is run from, or packages the shipping game.";
+   return "Deploys the game to the folder it is run from, or packages the shipping game.";
 }
 
 char16_t ReleasePlugin::icon() const
@@ -65,7 +65,7 @@ void ReleasePlugin::drawDeploySection()
 
    const auto& deploy_directory = _session.settings()._deploy_directory;
    drawHint(
-      "Copies the repository's data, the Windows game with the libraries and symbols next to it, and the workbench "
+      "Copies the repository's data, the game with the libraries and symbols next to it, and the workbench "
       "into the deploy folder. Only missing or changed files are copied."
    );
 
@@ -141,7 +141,7 @@ void ReleasePlugin::drawPackageSection()
          std::format(
             "Builds the shipping game, without the development instrumentation and with its data packed into data.pak, "
             "and collects it in {}.",
-            windowsReleaseDirectory(_session.settings()._repository_directory).string()
+            releaseDirectory(_session.settings()._repository_directory).string()
          )
       );
    }
