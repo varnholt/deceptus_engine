@@ -6,7 +6,6 @@
 #include <vector>
 
 #include "executablefile.h"
-#include "runningexecutable.h"
 #include "toolname.h"
 
 namespace
@@ -67,6 +66,39 @@ void copyFile(const std::filesystem::path& source, const std::filesystem::path& 
    }
 
    report._copied_count++;
+}
+
+// a running program cannot be overwritten, but it can be renamed; the next start uses the new copy
+constexpr auto replaced_executable_extension = ".previous";
+
+/// \brief copies the tool, moving a running copy at the target aside first
+void copyTool(const std::filesystem::path& source, const std::filesystem::path& target, CopyReport& report)
+{
+   auto replaced_target = target;
+   replaced_target += replaced_executable_extension;
+
+   // a copy moved aside by an earlier deploy can go once that program has been closed
+   std::error_code error;
+   std::filesystem::remove(replaced_target, error);
+
+   if (isCurrent(source, target))
+   {
+      report._unchanged_count++;
+      return;
+   }
+
+   if (std::filesystem::exists(target, error))
+   {
+      std::filesystem::rename(target, replaced_target, error);
+      if (error)
+      {
+         report._messages.push_back(std::format("could not move {} aside: {}", target.string(), error.message()));
+         report._is_complete = false;
+         return;
+      }
+   }
+
+   copyFile(source, target, report);
 }
 
 bool haveSameContents(const std::filesystem::path& first, const std::filesystem::path& second)
@@ -210,16 +242,10 @@ CopyReport deployGame(
    // the engine's build puts the tool next to the game, built from the same sources
    const auto built_tool = game_executable.parent_path() / executableFileName(tool_name);
    const auto deployed_tool = deploy_directory / built_tool.filename();
-   std::error_code comparison_error;
-   if (std::filesystem::equivalent(deployed_tool, runningExecutable(), comparison_error))
+   if (std::filesystem::is_regular_file(built_tool))
    {
-      // a deploy started by the deployed tool itself, e.g. from an ide's build step, cannot
-      // replace the running program; it is not an error, the game is deployed all the same
-      report._messages.push_back(std::format("{} is running the deploy, so it is left as it is", deployed_tool.string()));
-   }
-   else if (std::filesystem::is_regular_file(built_tool))
-   {
-      copyFile(built_tool, deployed_tool, report);
+      // the deployed tool may be open, or may even be running this deploy; it is replaced either way
+      copyTool(built_tool, deployed_tool, report);
    }
    else
    {
