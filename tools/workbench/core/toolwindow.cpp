@@ -24,7 +24,7 @@ bool runToolWindow(
 {
    sf::RenderWindow window(sf::VideoMode({initial_window_width, initial_window_height}), title);
    window.setVerticalSyncEnabled(true);
-   applyApplicationIcon(window.getNativeHandle());
+   applyApplicationIcon(window);
 
    if (!ImGui::SFML::Init(window))
    {

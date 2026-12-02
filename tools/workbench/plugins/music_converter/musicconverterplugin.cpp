@@ -303,8 +303,9 @@ void MusicConverterPlugin::drawFolderNormalization()
    drawHint(
       std::format(
          "Encodes every ogg file again whose loudness is more than {:.1f} LU off the target, in place. The replaced files are kept in "
-         "%LOCALAPPDATA%\\workbench\\audio_backups\\<date-time>. Each file's loudness before and after goes to the output.",
-         normalization_tolerance_lu
+         "{}. Each file's loudness before and after goes to the output.",
+         normalization_tolerance_lu,
+         (audioBackupsDirectory() / "<date-time>").string()
       )
    );
 }
@@ -433,13 +434,14 @@ void MusicConverterPlugin::printUsage() const
       "  --normalize-folder [<folder>]\n"
       "                             encodes every ogg file of the folder again that is more than {} LU off\n"
       "                             the target, in place (default folder: {}); replaced files are\n"
-      "                             kept in %LOCALAPPDATA%\\workbench\\audio_backups\\<date-time>\n"
+      "                             kept in {}\n"
       "  -t, --target=<lufs>        the target of --normalize-folder (default: {})\n",
       default_music_quality,
       default_loudness_target_lufs,
       peak_ceiling_dbfs,
       normalization_tolerance_lu,
       game_music_directory,
+      (audioBackupsDirectory() / "<date-time>").string(),
       default_loudness_target_lufs
    );
 }

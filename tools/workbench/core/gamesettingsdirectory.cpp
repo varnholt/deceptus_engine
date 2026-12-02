@@ -20,6 +20,23 @@ std::optional<std::filesystem::path> environmentPath(const char* name)
    return std::filesystem::path{value};
 }
 
+std::string gameFolderName(GameBuild build)
+{
+   return (build == GameBuild::Development) ? development_folder_name : release_folder_name;
+}
+
+#ifndef _WIN32
+/// \brief the folder the game keeps its data in on linux and macos, `~/.local/share/<folder>`
+std::optional<std::filesystem::path> homeGameDataDirectory(GameBuild build, const std::optional<std::filesystem::path>& home)
+{
+   if (!home.has_value())
+   {
+      return std::nullopt;
+   }
+   return *home / ".local" / "share" / gameFolderName(build);
+}
+#endif
+
 }  // namespace
 
 std::optional<std::filesystem::path> gameDataDirectory(
@@ -28,7 +45,7 @@ std::optional<std::filesystem::path> gameDataDirectory(
    const std::optional<std::filesystem::path>& user_profile
 )
 {
-   const std::string folder_name = (build == GameBuild::Development) ? development_folder_name : release_folder_name;
+   const auto folder_name = gameFolderName(build);
    if (application_data.has_value())
    {
       return *application_data / folder_name;
@@ -44,7 +61,11 @@ std::optional<std::filesystem::path> gameDataDirectory(
 
 std::optional<std::filesystem::path> gameSettingsDirectory(GameBuild build)
 {
+#ifdef _WIN32
    const auto data_directory = gameDataDirectory(build, environmentPath("APPDATA"), environmentPath("USERPROFILE"));
+#else
+   const auto data_directory = homeGameDataDirectory(build, environmentPath("HOME"));
+#endif
    if (!data_directory.has_value())
    {
       return std::nullopt;

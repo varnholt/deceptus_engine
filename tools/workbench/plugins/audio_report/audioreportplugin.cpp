@@ -337,9 +337,10 @@ void AudioReportPlugin::drawGainChange()
    drawHint(
       std::format(
          "Encodes the file again at quality {:.0f} with the gain, never past a peak of {:.0f} dBFS. The replaced file is kept in "
-         "%LOCALAPPDATA%\\workbench\\audio_backups\\<date-time>.",
+         "{}.",
          default_music_quality,
-         peak_ceiling_dbfs
+         peak_ceiling_dbfs,
+         (audioBackupsDirectory() / "<date-time>").string()
       )
    );
 }

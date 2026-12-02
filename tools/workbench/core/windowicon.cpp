@@ -22,11 +22,17 @@ HICON loadIcon(int width_metric, int height_metric)
    ));
 }
 }  // namespace
+#else
+#include <SFML/Graphics/Image.hpp>
+
+#include "applicationiconpng.h"
 #endif
 
-void applyApplicationIcon(sf::WindowHandle window_handle)
+void applyApplicationIcon(sf::Window& window)
 {
 #ifdef _WIN32
+   // sfml's setIcon would give both places one scaled picture, which blurs the 16 pixel title bar icon
+   const auto window_handle = window.getNativeHandle();
    const auto big_icon = loadIcon(SM_CXICON, SM_CYICON);
    const auto small_icon = loadIcon(SM_CXSMICON, SM_CYSMICON);
    if (big_icon != nullptr)
@@ -39,6 +45,10 @@ void applyApplicationIcon(sf::WindowHandle window_handle)
       SendMessageW(window_handle, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(small_icon));
    }
 #else
-   static_cast<void>(window_handle);
+   sf::Image icon;
+   if (icon.loadFromMemory(application_icon_png.data(), application_icon_png.size()))
+   {
+      window.setIcon(icon.getSize(), icon.getPixelsPtr());
+   }
 #endif
 }

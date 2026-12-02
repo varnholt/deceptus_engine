@@ -2,14 +2,13 @@
 
 #include <array>
 #include <cstdlib>
-#include <format>
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
+#include "detachedprocess.h"
+#include "executablefile.h"
 
 namespace
 {
+#ifdef _WIN32
 constexpr auto tiled_executable_name = "Tiled.exe";
 
 /// \brief where an installer puts Tiled below a folder an environment variable names
@@ -23,18 +22,20 @@ constexpr std::array install_locations{
    InstallLocation{"ProgramFiles", "Tiled"},
    InstallLocation{"LOCALAPPDATA", "Programs/Tiled"},
 };
+#else
+// the name linux packages and the appimage install it under
+constexpr auto tiled_executable_name = "tiled";
+#endif
 
-#ifdef _WIN32
-/// \brief one argument of a windows command line, quoted so a path with spaces stays one argument
-std::wstring quotedArgument(const std::filesystem::path& path)
-{
-   return L"\"" + path.wstring() + L"\"";
-}
+#ifdef __APPLE__
+// the application bundle a mac user drags into the applications folder
+constexpr auto tiled_application_bundle_executable = "/Applications/Tiled.app/Contents/MacOS/Tiled";
 #endif
 }  // namespace
 
 std::optional<std::filesystem::path> findInstalledTiled()
 {
+#ifdef _WIN32
    for (const auto& location : install_locations)
    {
       const auto* base_directory = std::getenv(location._environment_variable);
@@ -50,46 +51,32 @@ std::optional<std::filesystem::path> findInstalledTiled()
          return executable;
       }
    }
+#else
+   if (const auto executable = findExecutable(tiled_executable_name); executable.has_value())
+   {
+      return *executable;
+   }
+#endif
+
+#ifdef __APPLE__
+   std::error_code error;
+   if (std::filesystem::is_regular_file(tiled_application_bundle_executable, error))
+   {
+      return tiled_application_bundle_executable;
+   }
+#endif
 
    return std::nullopt;
 }
 
 std::expected<void, std::string> openInTiled(const std::filesystem::path& tiled_executable, const std::filesystem::path& map_file)
 {
-#ifdef _WIN32
    // tiled starts in the map's folder, where a relative path would no longer lead to the map
    const auto absolute_map_file = std::filesystem::absolute(map_file);
-   auto command_line = quotedArgument(tiled_executable) + L" " + quotedArgument(absolute_map_file);
+   const auto utf8_map_file = absolute_map_file.u8string();
 
-   STARTUPINFOW startup_info{};
-   startup_info.cb = sizeof(startup_info);
-   PROCESS_INFORMATION process_information{};
-
-   // no handles are inherited and nothing waits for it: tiled belongs to the user, not to the workbench
-   if (
-      CreateProcessW(
-         tiled_executable.c_str(),
-         command_line.data(),
-         nullptr,
-         nullptr,
-         FALSE,
-         CREATE_NEW_PROCESS_GROUP,
-         nullptr,
-         absolute_map_file.parent_path().c_str(),
-         &startup_info,
-         &process_information
-      ) == 0
-   )
-   {
-      return std::unexpected(std::format("Could not start {}: error {}", tiled_executable.string(), GetLastError()));
-   }
-
-   CloseHandle(process_information.hThread);
-   CloseHandle(process_information.hProcess);
-   return {};
-#else
-   static_cast<void>(tiled_executable);
-   static_cast<void>(map_file);
-   return std::unexpected(std::string{"Opening Tiled is only supported on Windows."});
-#endif
+   // tiled belongs to the user, not to the workbench, and keeps running when the workbench is closed
+   return startDetachedProcess(
+      tiled_executable, {std::string(utf8_map_file.begin(), utf8_map_file.end())}, absolute_map_file.parent_path()
+   );
 }

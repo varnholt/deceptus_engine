@@ -3,7 +3,7 @@
 #include "gamesession.h"
 #include "workbenchplugin.h"
 
-/// \brief gets the windows game out of the repository: into the folder it is run from, or into a
+/// \brief gets the native game out of the repository: into the folder it is run from, or into a
 ///        shipping release
 class ReleasePlugin : public WorkbenchPlugin
 {

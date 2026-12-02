@@ -2,25 +2,21 @@
 
 #include <algorithm>
 #include <cctype>
-#include <cstdlib>
 #include <format>
 #include <utility>
 
 #include "icons.h"
 #include "launchsetup.h"
+#include "nativebuild.h"
 
 namespace
 {
-// the windows build gets a directory of its own, so it never shares a cmake cache with an ide's build
-constexpr auto windows_build_directory = "build_windows";
-constexpr auto windows_build_configuration = "Release";
-constexpr auto game_target = "deceptus";
+constexpr auto native_build_configuration = "Release";
 
-// the shipping build has a directory of its own, as its cmake options differ from the development build's
-constexpr auto windows_release_build_directory = "build_release";
-constexpr auto windows_release_directory = "release/windows";
+// the shipping build's cmake options differ from the development build's
 constexpr auto shipping_option = "-DDECEPTUS_DEVELOPMENT_MODE=OFF";
 constexpr auto data_archive = "data.pak";
+constexpr auto release_directory_name = "release";
 
 // the image docker_interactive.bat builds from docker/Dockerfile.dev, with the game's linux libraries
 constexpr auto linux_image = "deceptus-engine-dev";
@@ -40,54 +36,6 @@ constexpr auto switch_program = "deceptus.nro";
 
 constexpr auto container_workspace = "/workspace";
 constexpr auto container_launch_configuration = "/tmp/launch_configuration.json";
-
-/// \brief the cmake visual studio ships, newest version first, or the one on the PATH when there is none
-///
-/// a cmake on the PATH can be older than the installed visual studio and then finds no generator for it
-std::filesystem::path findCmake()
-{
-   const auto* program_files = std::getenv("ProgramFiles");
-   if (program_files == nullptr)
-   {
-      return "cmake";
-   }
-
-   // installations are laid out as <version>/<edition>, e.g. 18/Community. up to 2022 the version
-   // directory was named by year, since visual studio 2026 by major version, which makes every
-   // short name newer than every year
-   struct Candidate
-   {
-      bool _is_named_by_major_version = false;
-      int _version = 0;
-      std::filesystem::path _cmake;
-   };
-
-   std::vector<Candidate> candidates;
-   std::error_code error;
-   for (const auto& version : std::filesystem::directory_iterator(std::filesystem::path(program_files) / "Microsoft Visual Studio", error))
-   {
-      for (const auto& edition : std::filesystem::directory_iterator(version.path(), error))
-      {
-         const auto cmake = edition.path() / "Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe";
-         const auto version_name = version.path().filename().string();
-         const auto version_number = std::atoi(version_name.c_str());
-         if ((version_number > 0) && std::filesystem::is_regular_file(cmake, error))
-         {
-            candidates.push_back({._is_named_by_major_version = (version_name.size() <= 2), ._version = version_number, ._cmake = cmake});
-         }
-      }
-   }
-
-   if (candidates.empty())
-   {
-      return "cmake";
-   }
-
-   const auto newest = std::ranges::max(
-      candidates, {}, [](const Candidate& candidate) { return std::pair{candidate._is_named_by_major_version, candidate._version}; }
-   );
-   return newest._cmake;
-}
 
 PlatformCommand
 localCommand(std::filesystem::path executable, std::vector<std::string> arguments, const std::filesystem::path& working_directory)
@@ -123,35 +71,48 @@ PlatformCommand containerCommand(
    return command;
 }
 
-std::vector<PlatformCommand> windowsBuildCommands(
+std::vector<PlatformCommand> nativeBuildCommands(
    const std::filesystem::path& repository_directory,
    const std::filesystem::path& build_directory,
-   std::vector<std::string> configure_options
+   const std::vector<std::string>& configure_options
 )
 {
    const auto cmake = findCmake();
+   const auto layout = nativeBuildLayout();
    std::vector<std::string> configure_arguments{"-S", repository_directory.string(), "-B", build_directory.string()};
+   configure_arguments.insert(configure_arguments.end(), layout._configure_options.begin(), layout._configure_options.end());
    configure_arguments.insert(configure_arguments.end(), configure_options.begin(), configure_options.end());
 
    auto configure = localCommand(cmake, std::move(configure_arguments), repository_directory);
    auto build = localCommand(
       cmake,
-      {"--build", build_directory.string(), "--config", windows_build_configuration, "--target", game_target, "--parallel"},
+      {"--build",
+       build_directory.string(),
+       "--config",
+       native_build_configuration,
+       "--target",
+       std::string{game_target_name},
+       "--parallel"},
       repository_directory
    );
 
    // msbuild keeps worker nodes alive after a build, and they would hold the output pipe open
-   // so the build would never be seen to end
+   // so the build would never be seen to end; other build tools ignore the variable
    build._start._additional_environment = {{"MSBUILDDISABLENODEREUSE", "1"}};
    return {std::move(configure), std::move(build)};
 }
 
-std::string containerName(Platform platform, std::string_view purpose)
+std::string lowercasePlatformName(Platform platform)
 {
    std::string name{platformName(platform)};
    std::ranges::transform(name, name.begin(), [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
    std::ranges::replace(name, ' ', '-');
-   return std::format("workbench-{}-{}", name, purpose);
+   return name;
+}
+
+std::string containerName(Platform platform, std::string_view purpose)
+{
+   return std::format("workbench-{}-{}", lowercasePlatformName(platform), purpose);
 }
 
 std::vector<std::string> wslgDisplayOptions()
@@ -184,27 +145,36 @@ std::expected<void, std::string> requireFile(const std::filesystem::path& file, 
    return std::unexpected(std::format("{} does not exist. {}", file.string(), hint));
 }
 
-std::expected<PlatformCommand, std::string> windowsStartCommand(const StartContext& context)
+std::expected<PlatformCommand, std::string> nativeStartCommand(const StartContext& context)
 {
-   if (const auto found = requireFile(context._windows_executable, "Build it first or pick another executable."); !found)
+   if (const auto found = requireFile(context._native_executable, "Build it first or pick another executable."); !found)
    {
       return std::unexpected(found.error());
    }
 
    // a development build reads the loose data directory relative to its working directory, so a game
    // without data next to it runs in the repository
-   const auto executable_directory = context._windows_executable.parent_path();
+   const auto executable_directory = context._native_executable.parent_path();
    const auto working_directory =
       std::filesystem::is_directory(executable_directory / "data") ? executable_directory : context._repository_directory;
 
-   auto command = localCommand(context._windows_executable, {}, working_directory);
+   auto command = localCommand(context._native_executable, {}, working_directory);
    command._start._additional_environment = {{launch_configuration_variable, context._launch_configuration_file.string()}};
    return command;
 }
 
-std::expected<PlatformCommand, std::string> linuxStartCommand(const StartContext& context)
+std::vector<PlatformCommand> linuxContainerBuildCommands(const std::filesystem::path& repository_directory)
 {
-   const auto game = context._repository_directory / linux_build_directory / game_target;
+   // cached by docker after the first run, so it costs nothing while the dockerfile is unchanged
+   auto image = localCommand("docker", {"build", "--tag", linux_image, "--file", "docker/Dockerfile.dev", "docker"}, repository_directory);
+   auto build =
+      containerCommand(repository_directory, containerName(Platform::Linux, "build"), {}, linux_image, {"bash", "docker/build.sh"});
+   return {std::move(image), std::move(build)};
+}
+
+std::expected<PlatformCommand, std::string> linuxContainerStartCommand(const StartContext& context)
+{
+   const auto game = context._repository_directory / linux_build_directory / game_target_name;
    if (const auto found = requireFile(game, "Build Linux first."); !found)
    {
       return std::unexpected(found.error());
@@ -226,8 +196,17 @@ std::expected<PlatformCommand, std::string> linuxStartCommand(const StartContext
       containerName(Platform::Linux, "game"),
       std::move(options),
       linux_image,
-      {std::format("./{}/{}", linux_build_directory, game_target)}
+      {std::format("./{}/{}", linux_build_directory, game_target_name)}
    );
+}
+
+std::vector<PlatformCommand> webAssemblyBuildCommands(const std::filesystem::path& repository_directory)
+{
+   const auto script =
+      std::format("emcmake cmake -S . -B {0} -DCMAKE_BUILD_TYPE=Release && cmake --build {0} -j$(nproc)", web_assembly_build_directory);
+   return {
+      containerCommand(repository_directory, containerName(Platform::WebAssembly, "build"), {}, web_assembly_image, {"bash", "-c", script})
+   };
 }
 
 std::expected<PlatformCommand, std::string> webAssemblyStartCommand(const StartContext& context)
@@ -248,9 +227,20 @@ std::expected<PlatformCommand, std::string> webAssemblyStartCommand(const StartC
    return command;
 }
 
+std::vector<PlatformCommand> switchBuildCommands(const std::filesystem::path& repository_directory)
+{
+   return {containerCommand(
+      repository_directory,
+      containerName(Platform::Switch, "build"),
+      {},
+      switch_image,
+      {"bash", "docker/build_switch.sh", ".", switch_build_directory}
+   )};
+}
+
 std::expected<PlatformCommand, std::string> switchStartCommand(const StartContext& context)
 {
-   if (const auto found = requireFile(context._emulator_executable, "Pick Ryujinx.exe under Switch emulator."); !found)
+   if (const auto found = requireFile(context._emulator_executable, "Pick the Ryujinx executable under Switch emulator."); !found)
    {
       return std::unexpected(found.error());
    }
@@ -273,6 +263,8 @@ std::string_view platformName(Platform platform)
          return "Windows";
       case Platform::Linux:
          return "Linux";
+      case Platform::MacOS:
+         return "macOS";
       case Platform::WebAssembly:
          return "WebAssembly";
       case Platform::Switch:
@@ -287,6 +279,7 @@ char16_t platformIcon(Platform platform)
    switch (platform)
    {
       case Platform::Windows:
+      case Platform::MacOS:
          return Icon::desktop;
       case Platform::Linux:
          return Icon::terminal;
@@ -301,38 +294,23 @@ char16_t platformIcon(Platform platform)
 
 std::vector<PlatformCommand> buildCommands(Platform platform, const std::filesystem::path& repository_directory)
 {
+   if (platform == nativePlatform())
+   {
+      return nativeBuildCommands(repository_directory, repository_directory / nativeBuildLayout()._development_build_directory, {});
+   }
+
    switch (platform)
    {
-      case Platform::Windows:
-      {
-         return windowsBuildCommands(repository_directory, repository_directory / windows_build_directory, {});
-      }
       case Platform::Linux:
-      {
-         // cached by docker after the first run, so it costs nothing while the dockerfile is unchanged
-         auto image =
-            localCommand("docker", {"build", "--tag", linux_image, "--file", "docker/Dockerfile.dev", "docker"}, repository_directory);
-         auto build =
-            containerCommand(repository_directory, containerName(platform, "build"), {}, linux_image, {"bash", "docker/build.sh"});
-         return {std::move(image), std::move(build)};
-      }
+         return linuxContainerBuildCommands(repository_directory);
       case Platform::WebAssembly:
-      {
-         const auto script = std::format(
-            "emcmake cmake -S . -B {0} -DCMAKE_BUILD_TYPE=Release && cmake --build {0} -j$(nproc)", web_assembly_build_directory
-         );
-         return {containerCommand(repository_directory, containerName(platform, "build"), {}, web_assembly_image, {"bash", "-c", script})};
-      }
+         return webAssemblyBuildCommands(repository_directory);
       case Platform::Switch:
-      {
-         return {containerCommand(
-            repository_directory,
-            containerName(platform, "build"),
-            {},
-            switch_image,
-            {"bash", "docker/build_switch.sh", ".", switch_build_directory}
-         )};
-      }
+         return switchBuildCommands(repository_directory);
+      case Platform::Windows:
+      case Platform::MacOS:
+         // built only on their own system, which availablePlatforms() reflects
+         return {};
    }
 
    return {};
@@ -340,43 +318,51 @@ std::vector<PlatformCommand> buildCommands(Platform platform, const std::filesys
 
 std::expected<PlatformCommand, std::string> startCommand(Platform platform, const StartContext& context)
 {
+   if (platform == nativePlatform())
+   {
+      return nativeStartCommand(context);
+   }
+
    switch (platform)
    {
-      case Platform::Windows:
-         return windowsStartCommand(context);
       case Platform::Linux:
-         return linuxStartCommand(context);
+         return linuxContainerStartCommand(context);
       case Platform::WebAssembly:
          return webAssemblyStartCommand(context);
       case Platform::Switch:
          return switchStartCommand(context);
+      case Platform::Windows:
+      case Platform::MacOS:
+         break;
    }
 
-   return std::unexpected("unknown platform");
+   return std::unexpected(std::format("{} is started only on {} itself.", platformName(platform), platformName(platform)));
 }
 
-std::filesystem::path windowsBuildExecutable(const std::filesystem::path& repository_directory)
+std::filesystem::path nativeBuildExecutable(const std::filesystem::path& repository_directory)
 {
-   return repository_directory / windows_build_directory / windows_build_configuration / (std::string{game_target} + ".exe");
+   const auto layout = nativeBuildLayout();
+   return repository_directory / layout._development_build_directory / layout._game_in_build_directory;
 }
 
-std::vector<PlatformCommand> windowsReleaseCommands(const std::filesystem::path& repository_directory)
+std::vector<PlatformCommand> releaseBuildCommands(const std::filesystem::path& repository_directory)
 {
-   return windowsBuildCommands(repository_directory, repository_directory / windows_release_build_directory, {shipping_option});
+   return nativeBuildCommands(repository_directory, repository_directory / nativeBuildLayout()._release_build_directory, {shipping_option});
 }
 
-std::vector<std::filesystem::path> windowsReleaseFiles(const std::filesystem::path& repository_directory)
+std::vector<std::filesystem::path> releaseFiles(const std::filesystem::path& repository_directory)
 {
-   const auto build_directory = repository_directory / windows_release_build_directory;
+   const auto layout = nativeBuildLayout();
+   const auto build_directory = repository_directory / layout._release_build_directory;
    return {
-      build_directory / windows_build_configuration / (std::string{game_target} + ".exe"),
+      build_directory / layout._game_in_build_directory,
       build_directory / data_archive,
    };
 }
 
-std::filesystem::path windowsReleaseDirectory(const std::filesystem::path& repository_directory)
+std::filesystem::path releaseDirectory(const std::filesystem::path& repository_directory)
 {
-   return repository_directory / windows_release_directory;
+   return repository_directory / release_directory_name / lowercasePlatformName(nativePlatform());
 }
 
 std::string_view webAssemblyAddress()

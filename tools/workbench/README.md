@@ -5,8 +5,8 @@ window, and most also run without a window so batch files can use them.
 
 | Category | Plugin | Command | What it does |
 |-|-|-|-|
-| Run | Run Setup |  | The window and splash screen choices of a start, and a Build and a Start button for every platform: Windows, Linux, WebAssembly and Switch; the toolbar starts the selected one |
-|  | Recording | `make_media` | Records the game into a lossless master while it is played and cuts the README and itch.io media from it: stills, screenshot, thumbnail, MP4 and GIFs within a size budget |
+| Run | Run Setup |  | The window and splash screen choices of a start, and a Build and a Start button for every platform the system builds: its own (Windows, Linux or macOS), the Linux container on Windows, WebAssembly and Switch; the toolbar starts the selected one |
+|  | Recording | `make_media` | Records the game into a lossless master while it is played and cuts the README and itch.io media from it: stills, screenshot, thumbnail, MP4 and GIFs within a size budget; Windows only |
 | Levels | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
 |  | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
 |  | Level Selector |  | Writes `data/config/levels.json` and puts levels into save slots |
@@ -21,8 +21,8 @@ window, and most also run without a window so batch files can use them.
 |  | Cutscene Editor |  | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music`, optionally normalized to a loudness; normalizes a whole folder of music in place |
 |  | Audio Report | `audio_report` | Lists the duration, loudness and sample peak of everything in `data/music` and `data/sounds` and flags music off the loudness target, effects peaking at full scale and effects far quieter than their variants; sets the gain of a selected file |
-| Ship | Release |  | Deploys the Windows game with its data into the folder it is run from, and packages the shipping game into `release\windows` |
-|  | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it |
+| Ship | Release |  | Deploys the game with its data into the folder it is run from, and packages the shipping game into `release/<platform>` |
+|  | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it; Windows only |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
 Plugins that work on game data find the `data` directory from wherever the workbench is started,
@@ -30,7 +30,7 @@ the game directory, the repository or any directory below them.
 
 ## Using it
 
-Start `workbench.exe` without arguments. The window has four parts:
+Start `workbench.exe` (`workbench` on Linux and macOS) without arguments. The window has four parts:
 
 - **Toolbar**, always at the top: the platform, the level and checkpoint, and **Play** (F5),
   **Stop** (Shift+F5) and **Build** (Ctrl+B) for the selected platform. The game can be started
@@ -38,8 +38,9 @@ Start `workbench.exe` without arguments. The window has four parts:
   clicking it opens the output.
 - **Sidebar**: the pages by group (Run, Levels, Art, Audio, Ship, Localization). The gear at its
   bottom opens the **Settings**, and the three buttons next to it switch between light, dark and
-  the system's appearance. The appearance is kept in `%LOCALAPPDATA%\workbench\appearance.txt`; in
-  system mode the workbench follows a change of the Windows setting while it runs.
+  the system's appearance. The appearance is kept in `appearance.txt` in the settings folder; in
+  system mode the workbench follows a change of the Windows setting while it runs. Linux and
+  macOS are not asked, so there the system's appearance is dark.
 - **Page**: the selected page with its name and what it is for. Pages mark their main action,
   such as **Save** or **Pack**, in the accent colour. Buttons that show only an icon name their
   action in a tooltip.
@@ -50,9 +51,12 @@ Start `workbench.exe` without arguments. The window has four parts:
   its top edge can be dragged.
 
 **Settings** holds the paths the workbench needs once: the engine repository the platforms are
-built from (the checkout the workbench runs in by default), the Windows game executable, the
-deploy folder, Tiled and the Switch emulator. They are kept in `%LOCALAPPDATA%\workbench\play.json`,
-except the executable, which follows the last Windows build or deploy.
+built from (the checkout the workbench runs in by default), the game executable of the system the
+workbench runs on, the deploy folder, Tiled and the Switch emulator. They are kept in `play.json`
+in the settings folder, except the executable, which follows the last build or deploy.
+
+The settings folder is `%LOCALAPPDATA%\workbench` on Windows, `$XDG_CONFIG_HOME/workbench` (by
+default `~/.config/workbench`) on Linux and `~/Library/Application Support/workbench` on macOS.
 
 ## Running it
 
@@ -68,19 +72,20 @@ workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
 workbench.exe check_level                       :: checks every level in levels.json, exit code 2 on findings
 workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.ogg
 workbench.exe convert_music my_song.mp3 --normalize   :: the same at -16 LUFS
-workbench.exe convert_music --normalize-folder   :: brings data/music to -16 LUFS, backups in %LOCALAPPDATA%\workbench
+workbench.exe convert_music --normalize-folder   :: brings data/music to -16 LUFS, backups in the settings folder
 workbench.exe audio_report                      :: loudness and peak of every music and sound file, with flags
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
-workbench.exe update                            :: updates the game directory to the latest build
+workbench.exe update                            :: updates the game directory to the latest build (Windows only)
 workbench.exe play --map=data/level-catacombs/catacombs.tmx --checkpoint=2   :: plays the level of a map
 workbench.exe release deploy --executable=build_rel\deceptus.exe --to=..\build   :: deploys a build, e.g. from an ide's build step
-workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install
+workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install   :: Windows only
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
 
 `workbench.exe` in this directory is the prebuilt Windows executable. It is linked statically
-and needs no other files.
+and needs no other files. On Linux and macOS, build it as described under [Building it](#building-it)
+and run `workbench` with the same commands.
 
 ## Eye positions
 
@@ -128,7 +133,8 @@ translation, and an empty translation shows the English text. The workflow follo
    kept as they are.
 
 Segoe UI has no Japanese characters, so the workbench adds the ones the locale files use from
-Yu Gothic, Meiryo or MS Gothic, whichever Windows has.
+Yu Gothic, Meiryo or MS Gothic, whichever Windows has. Linux and macOS have none of these fonts,
+so there the workbench draws with imgui's built-in font, without Japanese characters and icons.
 
 ## Music
 
@@ -168,7 +174,7 @@ temporary file like a conversion, and the output lists every file's loudness bef
 Files within 0.5 LU, files the peak ceiling already holds back, and files too short or silent to
 measure stay as they are, so a second run changes nothing; every re-encoding of a lossy file costs
 a little quality. The replaced files are copied to
-`%LOCALAPPDATA%\workbench\audio_backups\<yyyymmdd-hhmmss>\<folder name>\` first: kept outside
+`audio_backups/<yyyymmdd-hhmmss>/<folder name>/` in the settings folder first: kept outside
 `data`, they are never deployed, packed or committed by accident.
 
 ```bat
@@ -206,7 +212,7 @@ sword swings.
 
 The report changes nothing by itself. **Set Gain** encodes the selected file again in place, at
 quality 5, with the gain in decibels, through a temporary file and with the replaced file copied to
-`%LOCALAPPDATA%\workbench\audio_backups\<yyyymmdd-hhmmss>\` like Normalize Folder. The gain never
+`audio_backups/<yyyymmdd-hhmmss>/` in the settings folder like Normalize Folder. The gain never
 lifts the sample peak above -1 dBFS; a file that already peaks there is left alone and the page
 says why. The row shows the new measurement afterwards.
 
@@ -311,7 +317,7 @@ shows the output in its **Debug Console**):
 
 | Command | Shortcut | Runs |
 |-|-|-|
-| Play level | F5 | `workbench.exe play "--map=%mapfile"`: the Windows game in the map's level |
+| Play level | F5 | `workbench.exe play "--map=%mapfile"`: the game in the map's level |
 | Check level | F6 | `workbench.exe check_level "%mapfile"`: the level checks on the map |
 
 Both run `tools/workbench/workbench.exe` in the repository (`%projectpath`), in the repository as
@@ -339,7 +345,8 @@ map. Tiled's command line takes only files, so it opens the map and cannot selec
 button's tooltip names the object to look for. Tiled runs on its own, not as the toolbar's game,
 and stays open when the workbench closes. The buttons are disabled while Tiled is not found: set
 **Tiled** in Settings, or leave it empty for the one installed in `%ProgramFiles%\Tiled` or
-`%LOCALAPPDATA%\Programs\Tiled`.
+`%LOCALAPPDATA%\Programs\Tiled` on Windows, `tiled` on the PATH on Linux and macOS, or
+`/Applications/Tiled.app` on macOS.
 
 ## Run setup and release
 
@@ -349,37 +356,43 @@ build or game runs at a time, and **Stop** ends it at once, together with everyt
 
 | Platform | Build | Start |
 |---|---|---|
-| Windows | Visual Studio's CMake configures and builds `build_windows` in the repository | the **Windows Game** executable |
-| Linux | `docker/Dockerfile.dev` as image `deceptus-engine-dev`, then `docker/build.sh` in it into `build_linux` | `build_linux/deceptus` in the same image; its window shows through WSLg |
+| Windows, on Windows | Visual Studio's CMake configures and builds `build_windows` in the repository | the **Windows Game** executable |
+| Linux, on Windows | `docker/Dockerfile.dev` as image `deceptus-engine-dev`, then `docker/build.sh` in it into `build_linux` | `build_linux/deceptus` in the same image; its window shows through WSLg |
+| Linux, on Linux | the system's CMake configures a Release build in `build_linux_native` and builds it | the **Linux Game** executable |
+| macOS, on macOS | the system's CMake configures a Release build in `build_macos` and builds it | the **macOS Game** executable |
 | WebAssembly | `emscripten/emsdk` builds `build_wasm` | `lab/wasm_browser_test/serve.py` serves it and the browser opens the page |
 | Switch | `devkitpro/devkita64` (the tag `build_switch.bat` pins) builds `build_switch_engine` | Ryujinx runs `deceptus.nro` |
 
-Building and starting call CMake, Docker and uv directly, not the batch files in the repository.
+Each system offers its own game and the containers; the Linux container needs WSLg, so it is
+offered only on Windows, and a Linux host builds the Linux game natively instead (in
+`build_linux_native`, since `build_linux` holds the container's CMake cache). Building and
+starting call CMake, Docker and uv directly, not the scripts in the repository.
 
-- The **Windows Game** (set in Settings) is `deceptus.exe` in the game directory, the one holding
-  `data`, until a Windows build or a deploy succeeds; then it is that one. A game without `data`
+- The **Windows Game** (set in Settings; **Linux Game** or **macOS Game** there) is `deceptus.exe`
+  (`deceptus`) in the game directory, the one holding `data`, until a build of the system's own
+  game or a deploy succeeds; then it is that one. A game without `data`
   next to it runs in the repository.
 - The toolbar's level list is `data/config/levels.json`; **Main menu** starts the game as usual. A
   level can start at a checkpoint. **Reload levels.json** on Run Setup reads the list again.
-- `workbench.exe play --map=<map.tmx> [--checkpoint=<index>]` starts the Windows game in the level
+- `workbench.exe play --map=<map.tmx> [--checkpoint=<index>]` starts the system's own game in the level
   whose level json names that map, without a window: with the same launch configuration as
   **Play**, the game's output printed, and the game's exit code as its own. A map from another
   checkout, such as `deceptus_game`, starts the level whose map has the same file name. The game is
-  the one next to the data directory, else `deceptus.exe` in the deploy folder, else the
-  repository's Windows build; `--executable=<game>` names another. `--dry-run` prints the level and
+  the one next to the data directory, else `deceptus.exe` (`deceptus`) in the deploy folder, else
+  the repository's build of the system's own game; `--executable=<game>` names another. `--dry-run` prints the level and
   the launch configuration without starting anything.
 - **Windowed** and **Window size** override the player's window settings; **Skip the splash
   screen** is on by default, since a start from the workbench is about the level.
 - **Play** and **Start** write these choices as a launch configuration
   (`doc/launch_configuration.md`) to `%TEMP%\workbench_launch_configuration.json` and start the
-  Windows or Linux game with `GAME_LAUNCH_CONFIGURATION` pointing at it (the Linux container gets
+  desktop game with `GAME_LAUNCH_CONFIGURATION` pointing at it (the Linux container gets
   the file mounted). The variable is set for the game process only, and the game never saves
   these choices into the player's settings. The WebAssembly and Switch builds start as usual.
 - The **Release** page (Ship group) has **Deploy**, which copies the repository's `data`, the
-  Windows game with the libraries and symbols next to it, and `workbench.exe` into the deploy
-  folder, the folder the game is run from. Only
-  missing or changed files are copied, so a deploy after a data change is quick; afterwards the
-  Windows game is the deployed one.
+  game with the libraries and symbols next to it, and `workbench.exe` into the deploy
+  folder, the folder the game is run from. Only missing or changed files are copied, so a deploy after a data change is quick; afterwards the
+  game is the deployed one. Only `.dll` libraries and `.pdb` symbols are copied with the game,
+  so on Linux and macOS a deployed development build still finds its libraries in the build tree.
 - The game saves tuning, such as `data/config/camera.json` and `data/config/physics.json`, relative
   to its working directory, so into the deploy folder. A deploy keeps a data file there that is
   newer than the repository's and differs from it: the Output warns `kept the game's newer <file>`
@@ -388,8 +401,8 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
   lists what the last deploy kept, or what **Find** finds in the deploy folder's `data/config`, and
   copies it into the repository's `data` with its time, so the next deploy finds both current.
 - **Package Release** on the same page builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`,
-  data packed into `data.pak`) into `build_release` and collects `deceptus.exe` and `data.pak` in
-  `release\windows`.
+  data packed into `data.pak`) into `build_release` (`build_linux_release`, `build_macos_release`)
+  and collects the game and `data.pak` in `release/<platform>`, e.g. `release/windows`.
 - `workbench.exe release deploy --executable=<game> [--to=<deploy folder>]` deploys without a
   window, for an IDE's build step. Run it from the
   repository. When the deploying workbench is the one in the deploy folder, it leaves itself as it
@@ -398,8 +411,7 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
   with 2 only when a file could not be copied.
 - Everything they run writes to the **Output**, each command's line first.
 
-Closing the workbench leaves a running build or game running. Building and starting are only
-supported on Windows.
+Closing the workbench leaves a running build or game running.
 
 ## Update
 
@@ -432,11 +444,16 @@ The page refuses a git checkout, whose game files are tracked sources rather tha
 installation. `workbench.exe update [--directory=<game directory>]` runs the same update
 without a window.
 
+The page exists only on Windows: it downloads over HTTPS through WinHTTP, and the libraries the
+workbench links bring no HTTPS client for other systems. The AppVeyor zip is a Windows build anyway.
+
 ## Recording
 
 The **Recording** page replaces `lab/record_gameplay` and `lab/media_assets`. It records the game
 once into a lossless master and derives every publishable asset from that master, as often as
-needed with other choices, without playing again.
+needed with other choices, without playing again. The page exists only on Windows: the capture,
+the master's compression and the MP4 encoder are Windows APIs (Windows.Graphics.Capture, the
+compression API and Media Foundation), with nothing comparable linked on Linux or macOS.
 
 **Record** starts the **Windows Game** like the Play page does, with a launch configuration
 (`doc/launch_configuration.md`) that picks the **Level** and **Checkpoint**, a window of
@@ -509,13 +526,25 @@ it records.
 
 ## Building it
 
-The workbench is a CMake project of its own. It fetches SFML (whose audio module builds ogg,
-vorbis and flac from source), Lua, miniz (which unpacks the update page's release zip) and gif-h
-(which writes the recording page's GIFs), and uses the engine's copies of imgui, tinyxml2 and
-nlohmann json from `thirdparty/`. Everything is linked statically; downloads, capture, video
-encoding and compression use Windows' own APIs, so the executable needs no other files. Windows
-CI builds it with every pull request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
-Studio always does.
+The workbench is a CMake project of its own that builds on Windows, Linux and macOS. It fetches
+SFML (whose audio module builds ogg, vorbis and flac from source) and Lua, and uses the engine's
+copies of imgui, tinyxml2 and nlohmann json from `thirdparty/`. On Windows it also fetches miniz
+(which unpacks the update page's release zip) and gif-h (which writes the recording page's GIFs).
+Everything is linked statically, so the executable needs no other files; on Linux the C++
+runtime is linked in too, while the C library, X11, OpenGL and udev that SFML's window needs stay
+the system's. The Windows, Linux and macOS CI build it with every pull request.
+
+Windows has pages Linux and macOS do not: **Recording** and **Update** use Windows APIs (see their
+sections), so their sources are compiled and the pages registered only there. The code that
+differs per system sits behind one interface each: `core/process_windows.cpp` and
+`core/process_posix.cpp` start programs (`childprocess`, `detachedprocess`), and
+`plugins/play/nativebuild_<system>.cpp` say which platforms the system builds and how its own
+game is built. Smaller differences (the settings folder, the running executable's path, the
+browser, the window icon) are `#ifdef`s in their one source file.
+
+On Windows, use a CMake that knows your Visual Studio version; the one that ships with Visual
+Studio always does. `workbench.exe` in this directory ships prebuilt, so copy a new build here
+whenever the sources change:
 
 ```bat
 cmake -S tools/workbench -B build_workbench -A x64
@@ -523,10 +552,25 @@ cmake --build build_workbench --config Release
 copy build_workbench\Release\workbench.exe tools\workbench\
 ```
 
+On Linux, install a compiler with C++23 (GCC 14 or newer) and the development packages SFML's
+window needs, the ones `.github/workflows/linux.yml` installs (on Ubuntu `libx11-dev
+libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl-dev` and friends). On macOS the Xcode
+command line tools suffice. Then:
+
+```sh
+cmake -S tools/workbench -B build_workbench -DCMAKE_BUILD_TYPE=Release
+cmake --build build_workbench --parallel
+build_workbench/workbench --help
+```
+
+The build directory stays out of git. Linux and macOS have no prebuilt executable in the
+repository.
+
 The application icon, a dark W on an amber rounded square, is `resources/workbench.ico`, compiled
-into the executable through `resources/workbench.rc` and set on the window at start. It is drawn
-by `resources/make_icon.py` (needs Pillow), which draws every size of the icon on its own so 16
-and 24 pixels stay sharp; change the drawing there and run it again rather than editing the icon:
+into the Windows executable through `resources/workbench.rc` and set on the window at start; on
+Linux and macOS its largest size, `resources/applicationiconpng.h`, is handed to SFML. Both are
+drawn by `resources/make_icon.py` (needs Pillow), which draws every size of the icon on its own so
+16 and 24 pixels stay sharp; change the drawing there and run it again rather than editing them:
 
 ```bat
 python tools/workbench/resources/make_icon.py --preview icon_preview.png
@@ -569,7 +613,8 @@ page looks and behaves alike:
   button that opens a `filepicker`; data paths such as `data/sprites/player.png` stay relative to
   the game directory
 - `childprocess`: start a program with extra environment variables and read its output line by
-  line on a background thread (Windows only)
+  line on a background thread; `stop()` ends it with everything it started (a job object on
+  Windows, a process group elsewhere)
 - `textinput`: an imgui text field bound to a `std::string`
 - `settingsrows`: rows of named settings (number field plus slider, checkbox, text, choice,
   colour) with group headers, an inline problem per row and a help pane that explains the row

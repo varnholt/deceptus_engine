@@ -36,7 +36,7 @@ void drawPlatformCombo(GameSession& session)
       return;
    }
 
-   for (const auto platform : all_platforms)
+   for (const auto platform : availablePlatforms())
    {
       if (ImGui::Selectable(platformLabel(platform).c_str(), platform == session.selectedPlatform()))
       {

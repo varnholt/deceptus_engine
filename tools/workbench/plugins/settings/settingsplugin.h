@@ -5,7 +5,7 @@
 #include "gamesession.h"
 #include "workbenchplugin.h"
 
-/// \brief the paths the workbench needs once and then keeps: the repository, the windows game, the
+/// \brief the paths the workbench needs once and then keeps: the repository, the native game, the
 ///        deploy folder and the switch emulator
 ///
 /// opened from the gear next to the appearance switch rather than listed among the pages

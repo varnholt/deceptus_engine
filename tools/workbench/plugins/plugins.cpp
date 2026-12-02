@@ -14,12 +14,18 @@
 #include "normal_map/normalmapplugin.h"
 #include "play/playplugin.h"
 #include "rasterize_layer/rasterizelayerplugin.h"
-#include "recording/recordingplugin.h"
 #include "release/releaseplugin.h"
 #include "settings/settingsplugin.h"
 #include "texture_packer/texturepackerplugin.h"
 #include "translations/translationsplugin.h"
+
+// the recording page captures with windows.graphics.capture and encodes with media foundation, and the
+// update page downloads with winhttp; nothing comparable is linked on other systems, so they exist
+// only on windows
+#ifdef _WIN32
+#include "recording/recordingplugin.h"
 #include "update/updateplugin.h"
+#endif
 
 std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServices& services)
 {
@@ -28,7 +34,9 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServi
 
    // run
    plugins.push_back(std::make_unique<PlayPlugin>(services._game_session));
+#ifdef _WIN32
    plugins.push_back(std::make_unique<RecordingPlugin>(services._game_session, services._output));
+#endif
 
    // levels
    plugins.push_back(std::make_unique<LevelChecksPlugin>(services._game_session));
@@ -54,7 +62,9 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServi
 
    // ship
    plugins.push_back(std::make_unique<ReleasePlugin>(services._game_session));
+#ifdef _WIN32
    plugins.push_back(std::make_unique<UpdatePlugin>(services._output));
+#endif
 
    // localization
    plugins.push_back(std::make_unique<TranslationsPlugin>());

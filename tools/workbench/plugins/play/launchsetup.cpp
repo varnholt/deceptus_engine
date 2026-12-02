@@ -4,9 +4,11 @@
 
 #include "json/json.hpp"
 
+#include "executablefile.h"
+#include "nativebuild.h"
+
 namespace
 {
-constexpr auto game_executable_name = "deceptus.exe";
 constexpr auto launch_configuration_file_name = "workbench_launch_configuration.json";
 constexpr auto json_indentation = 3;
 }  // namespace
@@ -78,7 +80,7 @@ std::expected<std::filesystem::path, std::string> writeLaunchConfigurationFile(c
 
 std::optional<std::filesystem::path> findGameExecutable(const std::filesystem::path& data_directory)
 {
-   const auto executable = data_directory.parent_path() / game_executable_name;
+   const auto executable = data_directory.parent_path() / executableFileName(game_target_name);
    if (!std::filesystem::is_regular_file(executable))
    {
       return std::nullopt;

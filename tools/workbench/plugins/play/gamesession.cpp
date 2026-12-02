@@ -292,7 +292,7 @@ std::expected<void, std::string> GameSession::startGame(Platform platform, const
       platform,
       {
          ._repository_directory = _settings._repository_directory,
-         ._windows_executable = std::filesystem::path(_game_executable),
+         ._native_executable = std::filesystem::path(_game_executable),
          ._emulator_executable = _settings._emulator_executable,
          ._launch_configuration_file = *launch_configuration_file,
       }
@@ -356,7 +356,7 @@ void GameSession::copyNewerFilesToRepository()
 
 void GameSession::packageRelease()
 {
-   runCommands(Platform::Windows, Action::PackageRelease, windowsReleaseCommands(_settings._repository_directory));
+   runCommands(nativePlatform(), Action::PackageRelease, releaseBuildCommands(_settings._repository_directory));
 }
 
 bool GameSession::isRunning() const
@@ -411,7 +411,7 @@ void GameSession::runCommands(Platform platform, Action action, std::vector<Plat
          _status = StatusMessage::information(std::format("Running {}...", platformName(platform)));
          break;
       case Action::PackageRelease:
-         _status = StatusMessage::information("Building the shipping Windows game...");
+         _status = StatusMessage::information(std::format("Building the shipping {} game...", platformName(platform)));
          break;
    }
 }
@@ -490,16 +490,16 @@ void GameSession::finishCommands(const CommandSequence::Ending& ending)
 
    if (_running_action == Action::PackageRelease)
    {
-      const auto release_directory = windowsReleaseDirectory(_settings._repository_directory);
+      const auto release_directory = releaseDirectory(_settings._repository_directory);
       _output.add(std::format("> collect the release in {}", release_directory.string()));
-      reportCopy(collectFiles(windowsReleaseFiles(_settings._repository_directory), release_directory), "Package Release");
+      reportCopy(collectFiles(releaseFiles(_settings._repository_directory), release_directory), "Package Release");
       return;
    }
 
-   // a fresh windows build is what the next windows start should run
-   if ((_running_action == Action::Build) && (_running_platform == Platform::Windows))
+   // a fresh native build is what the next native start should run
+   if ((_running_action == Action::Build) && (_running_platform == nativePlatform()))
    {
-      _game_executable = windowsBuildExecutable(_settings._repository_directory).string();
+      _game_executable = nativeBuildExecutable(_settings._repository_directory).string();
    }
 }
 
