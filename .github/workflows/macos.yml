@@ -30,6 +30,12 @@ jobs:
       - name: Build
         run: cmake --build build --parallel
 
+      # the workbench ships prebuilt for windows but runs here too; building it keeps its macos code compiling
+      - name: Build workbench
+        run: |
+          cmake -S tools/workbench -B build_workbench -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build_workbench --parallel
+
       - name: Package
         run: |
           mkdir -p artifacts/data artifacts/lib
