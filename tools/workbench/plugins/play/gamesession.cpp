@@ -116,6 +116,11 @@ void GameSession::selectPlatform(Platform platform)
    _selected_platform = platform;
 }
 
+const std::filesystem::path& GameSession::dataDirectory() const
+{
+   return _data_directory;
+}
+
 LaunchChoices& GameSession::launchChoices()
 {
    return _launch_choices;

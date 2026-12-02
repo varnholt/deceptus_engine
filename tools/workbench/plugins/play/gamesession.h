@@ -71,6 +71,9 @@ public:
    [[nodiscard]] Platform selectedPlatform() const;
    void selectPlatform(Platform platform);
 
+   /// \brief the game's data directory, found from where the workbench was started; it holds levels.json
+   [[nodiscard]] const std::filesystem::path& dataDirectory() const;
+
    [[nodiscard]] LaunchChoices& launchChoices();
    [[nodiscard]] const std::vector<std::string>& levelNames() const;
    void reloadLevelNames();

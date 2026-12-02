@@ -1,5 +1,6 @@
 #pragma once
 
+#include <filesystem>
 #include <string>
 
 #include "gamesession.h"
@@ -22,11 +23,15 @@ public:
    [[nodiscard]] std::string_view description() const override;
    [[nodiscard]] char16_t icon() const override;
    void drawUi() override;
+   [[nodiscard]] int runCommandLine(const CommandLine& command_line) override;
+   void printUsage() const override;
 
 private:
    void drawPlatformSection();
    void drawLevelSection();
    void drawWindowSection();
+   [[nodiscard]] std::filesystem::path commandLineGameExecutable(const CommandLine& command_line);
+   [[nodiscard]] int runGame(const LaunchSetup& launch_setup);
 
    GameSession& _session;
 };

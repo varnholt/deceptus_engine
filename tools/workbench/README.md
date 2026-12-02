@@ -72,6 +72,7 @@ workbench.exe audio_report                      :: loudness and peak of every mu
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe update                            :: updates the game directory to the latest build
+workbench.exe play --map=data/level-catacombs/catacombs.tmx --checkpoint=2   :: plays the level of a map
 workbench.exe release deploy --executable=build_rel\deceptus.exe --to=..\build   :: deploys a build, e.g. from an ide's build step
 workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install
 workbench.exe <command> --help                  :: a plugin's arguments
@@ -286,6 +287,13 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
   next to it runs in the repository.
 - The toolbar's level list is `data/config/levels.json`; **Main menu** starts the game as usual. A
   level can start at a checkpoint. **Reload levels.json** on Run Setup reads the list again.
+- `workbench.exe play --map=<map.tmx> [--checkpoint=<index>]` starts the Windows game in the level
+  whose level json names that map, without a window: with the same launch configuration as
+  **Play**, the game's output printed, and the game's exit code as its own. A map from another
+  checkout, such as `deceptus_game`, starts the level whose map has the same file name. The game is
+  the one next to the data directory, else `deceptus.exe` in the deploy folder, else the
+  repository's Windows build; `--executable=<game>` names another. `--dry-run` prints the level and
+  the launch configuration without starting anything.
 - **Windowed** and **Window size** override the player's window settings; **Skip the splash
   screen** is on by default, since a start from the workbench is about the level.
 - **Play** and **Start** write these choices as a launch configuration
