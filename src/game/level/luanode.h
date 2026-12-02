@@ -96,6 +96,10 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \brief loads sprite texture from script properties and creates the first sprite.
    void setupTexture();
 
+   /// \brief lets a level give the enemy different artwork, such as a recoloured variant, through a "sprite" custom
+   ///        property that replaces the script's sprite before the texture is loaded
+   void applySpriteProperty();
+
    /// \brief loads the optional normal map (script property normal_map), laid out like the sprite sheet.
    void setupNormalMap();
 

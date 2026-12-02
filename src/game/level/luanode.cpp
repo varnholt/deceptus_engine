@@ -98,6 +98,19 @@ void LuaNode::setupTexture()
    setupNormalMap();
 }
 
+void LuaNode::applySpriteProperty()
+{
+   const auto& level_properties = _enemy_description._properties;
+   const auto sprite = std::ranges::find(level_properties, std::string{"sprite"}, &ScriptProperty::_name);
+   if (sprite == level_properties.end())
+   {
+      return;
+   }
+
+   // the script declares its sprite in the table it passes to updateProperties; the level's value wins
+   _properties["sprite"] = sprite->_value;
+}
+
 void LuaNode::setupNormalMap()
 {
    const auto normal_map = _properties.find("normal_map");
@@ -358,6 +371,8 @@ void LuaNode::synchronizeProperties()
    //   int32_t i = std::get<int>(variant);
    //   w = std::get<int>(variant);
    //   w = std::get<0>(variant);
+
+   applySpriteProperty();
 
    // as soon as the texture is known, it can be set up
    setupTexture();
