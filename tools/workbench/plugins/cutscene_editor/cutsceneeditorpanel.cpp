@@ -3,6 +3,7 @@
 #include "icons.h"
 #include "imgui.h"
 #include "pathinput.h"
+#include "textinput.h"
 #include "theme.h"
 #include "widgets.h"
 
@@ -10,7 +11,6 @@
 #include <array>
 #include <format>
 #include <map>
-#include <vector>
 
 namespace
 {
@@ -27,8 +27,6 @@ constexpr auto popup_width = 640.0f;
 constexpr auto timeline_height = 100.0f;
 constexpr auto list_panel_width_ratio = 0.35f;
 constexpr auto list_buttons_padding = 4.0f;
-
-constexpr size_t text_capacity = 256;
 
 /// \brief the small and the ctrl-held step of a number input's +/- buttons
 struct InputSteps
@@ -99,23 +97,6 @@ bool comboOptions(const char* label, std::string& value, const std::array<const 
 bool inputFloat(const char* label, float& value, const InputSteps& steps, const char* format)
 {
    return ImGui::InputFloat(label, &value, steps._step, steps._fast_step, format);
-}
-
-/// \brief wraps ImGui::InputText for std::string values.
-/// \param label widget label shown to the left of the input.
-/// \param value string to read from and write to.
-/// \param buffer_capacity maximum number of characters including the null terminator.
-/// \return true when the value was changed this frame.
-bool inputText(const char* label, std::string& value, size_t buffer_capacity)
-{
-   std::vector<char> text_buffer(buffer_capacity);
-   std::copy_n(value.begin(), std::min(value.size(), buffer_capacity - 1), text_buffer.begin());
-   if (ImGui::InputText(label, text_buffer.data(), buffer_capacity))
-   {
-      value = text_buffer.data();
-      return true;
-   }
-   return false;
 }
 
 std::string triggerLabel(const CutsceneEntry& entry)
@@ -482,7 +463,7 @@ void CutsceneEditorPanel::drawEntryEditor()
    }
    else
    {
-      if (inputText("Event name", entry._on_event, text_capacity))
+      if (inputText("Event name", entry._on_event))
       {
          _document._modified = true;
       }
@@ -531,7 +512,7 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
          changed |= inputFloat("Target Y", entry._y, pixel_steps, "%.1f");
          changed |= inputFloat("Duration (seconds)", entry._duration_s, second_steps, "%.2f");
          changed |= comboOptions("Easing", entry._easing, easing_options);
-         changed |= inputText("Event (optional)", entry._event, text_capacity);
+         changed |= inputText("Event (optional)", entry._event);
          break;
       }
       case ActionType::SetZoom:
@@ -549,14 +530,14 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       }
       case ActionType::PlaySound:
       {
-         changed |= inputText("Sound id", entry._id, text_capacity);
+         changed |= inputText("Sound id", entry._id);
          break;
       }
       case ActionType::CreateSprite:
       {
-         changed |= inputText("Sprite name", entry._name, text_capacity);
+         changed |= inputText("Sprite name", entry._name);
          changed |= inputPath("Animation file", entry._animation_file, {._extensions = {".json"}, ._relative_to = gameDirectory()});
-         changed |= inputText("Animation", entry._animation, text_capacity);
+         changed |= inputText("Animation", entry._animation);
          changed |= inputFloat("X", entry._x, pixel_steps, "%.1f");
          changed |= inputFloat("Y", entry._y, pixel_steps, "%.1f");
          changed |= ImGui::Checkbox("Looped", &entry._looped);
@@ -564,29 +545,29 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       }
       case ActionType::DestroySprite:
       {
-         changed |= inputText("Sprite name", entry._name, text_capacity);
+         changed |= inputText("Sprite name", entry._name);
          break;
       }
       case ActionType::SetSpriteAnimation:
       {
-         changed |= inputText("Sprite name", entry._name, text_capacity);
-         changed |= inputText("Animation", entry._animation, text_capacity);
+         changed |= inputText("Sprite name", entry._name);
+         changed |= inputText("Animation", entry._animation);
          changed |= ImGui::Checkbox("Looped", &entry._looped);
          break;
       }
       case ActionType::SetSpriteVisible:
       {
-         changed |= inputText("Sprite name", entry._name, text_capacity);
+         changed |= inputText("Sprite name", entry._name);
          changed |= ImGui::Checkbox("Visible", &entry._visible);
          break;
       }
       case ActionType::MoveSprite:
       {
-         changed |= inputText("Sprite name", entry._name, text_capacity);
+         changed |= inputText("Sprite name", entry._name);
          changed |= inputFloat("Target X", entry._x, pixel_steps, "%.1f");
          changed |= inputFloat("Target Y", entry._y, pixel_steps, "%.1f");
          changed |= inputFloat("Speed (px/s)", entry._speed, pixel_steps, "%.1f");
-         changed |= inputText("Event (optional)", entry._event, text_capacity);
+         changed |= inputText("Event (optional)", entry._event);
          break;
       }
       case ActionType::FadeIn:
@@ -597,7 +578,7 @@ void CutsceneEditorPanel::drawActionFields(CutsceneEntry& entry)
       }
       case ActionType::ShowDialogue:
       {
-         changed |= inputText("Dialogue id", entry._id, text_capacity);
+         changed |= inputText("Dialogue id", entry._id);
          break;
       }
       case ActionType::SetPlayerVisible:
