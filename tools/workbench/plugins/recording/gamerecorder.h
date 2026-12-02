@@ -58,21 +58,21 @@ public:
    [[nodiscard]] float captureFraction() const;
 
    /// \brief moves the lines the game and the capture wrote since the last call to the caller
-   [[nodiscard]] std::vector<std::string> takeLines();
+   [[nodiscard]] std::vector<LogLine> takeLines();
 
    /// \brief how the recording ended, once, in the first call after it ended
-   [[nodiscard]] std::optional<BackgroundTask::Result> takeResult();
+   [[nodiscard]] std::optional<TaskSummary> takeResult();
 
 private:
    void followGame();
    void startCapture();
-   void finish(BackgroundTask::Result result);
+   void finish(TaskSummary result);
 
    RecordingSettings _settings;
    Phase _phase = Phase::Idle;
    ChildProcess _game;
-   BackgroundTask _capture;
+   BackgroundTask<TaskSummary> _capture;
    std::chrono::steady_clock::time_point _deadline;  //!< of the current phase
-   std::vector<std::string> _lines;
-   std::optional<BackgroundTask::Result> _result;
+   std::vector<LogLine> _lines;
+   std::optional<TaskSummary> _result;
 };

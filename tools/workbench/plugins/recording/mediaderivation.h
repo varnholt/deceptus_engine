@@ -49,4 +49,4 @@ constexpr auto master_file_name = "master.frames";
 
 /// \brief derives the requested assets from the master and reports each one
 /// \return a summary, or why the assets could not all be written
-[[nodiscard]] BackgroundTask::Result deriveMedia(const MediaSettings& settings, ProgressReport& report);
+[[nodiscard]] TaskSummary deriveMedia(const MediaSettings& settings, ProgressReport& report);

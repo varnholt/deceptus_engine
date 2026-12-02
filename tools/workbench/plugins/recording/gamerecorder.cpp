@@ -33,7 +33,7 @@ std::chrono::steady_clock::duration toDuration(double seconds)
 ///
 /// a tick that comes too late, because the system was busy, repeats the newest picture for the
 /// ticks it missed, so the master keeps the game's real timing
-BackgroundTask::Result
+TaskSummary
 captureMaster(NativeWindowHandle window, std::uint32_t frame_count, const std::filesystem::path& master_path, ProgressReport& report)
 {
    auto capture = WindowCapture::create(window);
@@ -101,7 +101,9 @@ captureMaster(NativeWindowHandle window, std::uint32_t frame_count, const std::f
 
    if (repeated_frame_count > 0)
    {
-      report.addLine(std::format("warning: the capture fell behind, {} frames repeat the one before", repeated_frame_count));
+      report.addLine(
+         std::format("warning: the capture fell behind, {} frames repeat the one before", repeated_frame_count), LogLine::Level::Warning
+      );
    }
 
    std::error_code error;
@@ -201,15 +203,15 @@ GameRecorder::Phase GameRecorder::phase() const
 
 float GameRecorder::captureFraction() const
 {
-   return (_phase == Phase::Capturing) ? _capture.fraction() : 0.0f;
+   return (_phase == Phase::Capturing) ? _capture.progress()._fraction : 0.0f;
 }
 
-std::vector<std::string> GameRecorder::takeLines()
+std::vector<LogLine> GameRecorder::takeLines()
 {
    return std::exchange(_lines, {});
 }
 
-std::optional<BackgroundTask::Result> GameRecorder::takeResult()
+std::optional<TaskSummary> GameRecorder::takeResult()
 {
    return std::exchange(_result, std::nullopt);
 }
@@ -223,7 +225,7 @@ void GameRecorder::followGame()
          _phase = Phase::Settling;
          _deadline = std::chrono::steady_clock::now() + toDuration(_settings._settle_seconds);
       }
-      _lines.push_back(std::move(line));
+      _lines.push_back(parseLogLine(line));
    }
 
    // the game ending on its own is only a failure while it is still needed
@@ -263,7 +265,7 @@ void GameRecorder::startCapture()
                   { return captureMaster(window, frame_count, master_path, report); });
 }
 
-void GameRecorder::finish(BackgroundTask::Result result)
+void GameRecorder::finish(TaskSummary result)
 {
    _phase = Phase::Idle;
    _result = std::move(result);

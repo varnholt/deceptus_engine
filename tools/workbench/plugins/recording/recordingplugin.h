@@ -42,7 +42,7 @@ private:
    void startRecording();
    void startMediaDerivation();
    void collectProgress();
-   void reportResult(const BackgroundTask::Result& result);
+   void reportResult(const TaskSummary& result);
    [[nodiscard]] bool isBusy() const;
 
    GameSession& _session;  //!< the game, level, checkpoint and window the recording starts with
@@ -67,6 +67,6 @@ private:
    bool _is_installed = false;     //!< copies the readme assets into doc/screenshots
 
    GameRecorder _recorder;
-   BackgroundTask _derivation;
+   BackgroundTask<TaskSummary> _derivation;
    StatusMessage _status;
 };

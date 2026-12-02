@@ -46,25 +46,6 @@ enum ExitCode
    exit_code_derivation_failed = 2,
 };
 
-/// \brief prints what deriving the media reports, for the command line
-class ConsoleReport : public ProgressReport
-{
-public:
-   void addLine(const std::string& line) override
-   {
-      std::cout << line << std::endl;
-   }
-
-   void setFraction(float /*fraction*/) override
-   {
-   }
-
-   [[nodiscard]] bool isStopRequested() const override
-   {
-      return false;
-   }
-};
-
 /// \brief the window the game is recorded in: Run Setup's size when it sets one, else twice the
 ///        engine's 640x360 view, so every game pixel becomes a clean 2x2 block
 std::pair<int, int> recordingWindowSize(const LaunchSetup& launch_setup)
@@ -124,21 +105,6 @@ void drawHint(const char* text)
    ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
    ImGui::TextWrapped("%s", text);
    ImGui::PopStyleColor();
-}
-
-ImVec4 textColour(LogLine::Level level)
-{
-   switch (level)
-   {
-      case LogLine::Level::Warning:
-         return warningTextColour();
-      case LogLine::Level::Error:
-         return errorTextColour();
-      case LogLine::Level::Information:
-         break;
-   }
-
-   return ImGui::GetStyleColorVec4(ImGuiCol_Text);
 }
 
 std::string_view phaseText(GameRecorder::Phase phase)
@@ -497,7 +463,7 @@ void RecordingPlugin::drawProgress()
    }
 
    ImGui::Spacing();
-   const auto fraction = _derivation.isRunning() ? _derivation.fraction() : _recorder.captureFraction();
+   const auto fraction = _derivation.isRunning() ? _derivation.progress()._fraction : _recorder.captureFraction();
    ImGui::ProgressBar(fraction, {-1.0f, 0.0f});
 }
 
@@ -564,7 +530,7 @@ void RecordingPlugin::collectProgress()
    _recorder.update();
    for (const auto& line : _recorder.takeLines())
    {
-      _output.add(line);
+      _output.add(line._text, line._level);
    }
 
    if (_recorder.phase() != GameRecorder::Phase::Idle)
@@ -579,7 +545,7 @@ void RecordingPlugin::collectProgress()
 
    for (const auto& line : _derivation.takeLines())
    {
-      _output.add(line);
+      _output.add(line._text, line._level);
    }
 
    if (const auto result = _derivation.takeResult(); result.has_value())
@@ -588,7 +554,7 @@ void RecordingPlugin::collectProgress()
    }
 }
 
-void RecordingPlugin::reportResult(const BackgroundTask::Result& result)
+void RecordingPlugin::reportResult(const TaskSummary& result)
 {
    if (result.has_value())
    {
@@ -615,7 +581,7 @@ int RecordingPlugin::runCommandLine(const CommandLine& command_line)
       return exit_code_bad_arguments;
    }
 
-   ConsoleReport report;
+   ConsoleProgressReport report;
    const auto result = deriveMedia(*settings, report);
    if (!result.has_value())
    {

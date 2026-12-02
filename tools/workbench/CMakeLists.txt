@@ -82,6 +82,8 @@ add_executable(
     ${THIRDPARTY_DIRECTORY}/tinyxml2/tinyxml2.cpp
     core/appearance.cpp
     core/appearance.h
+    core/backgroundtask.cpp
+    core/backgroundtask.h
     core/browser.cpp
     core/browser.h
     core/childprocess.cpp
@@ -221,8 +223,6 @@ add_executable(
     plugins/rasterize_layer/rasterizelayerplugin.h
     plugins/rasterize_layer/tilemapfile.cpp
     plugins/rasterize_layer/tilemapfile.h
-    plugins/recording/backgroundtask.cpp
-    plugins/recording/backgroundtask.h
     plugins/recording/gamerecorder.cpp
     plugins/recording/gamerecorder.h
     plugins/recording/gifencoder.cpp
