@@ -3,7 +3,7 @@
     "commands": [
         {
             "arguments": "play \"--map=%mapfile\"",
-            "command": "%projectpath/tools/workbench/workbench.exe",
+            "command": "%projectpath/tools/bench/bench.exe",
             "enabled": true,
             "name": "Play level",
             "saveBeforeExecute": true,
@@ -13,7 +13,7 @@
         },
         {
             "arguments": "check_level \"%mapfile\"",
-            "command": "%projectpath/tools/workbench/workbench.exe",
+            "command": "%projectpath/tools/bench/bench.exe",
             "enabled": true,
             "name": "Check level",
             "saveBeforeExecute": true,

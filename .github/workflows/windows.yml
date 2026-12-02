@@ -32,12 +32,12 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      # the workbench ships prebuilt in tools/workbench; building it here keeps its sources from
+      # the bench ships prebuilt in tools/bench; building it here keeps its sources from
       # drifting away from the executable artists run
-      - name: Build workbench
+      - name: Build bench
         run: |
-          cmake -S tools/workbench -B build_workbench -A x64
-          cmake --build build_workbench --config Release --parallel
+          cmake -S tools/bench -B build_bench -A x64
+          cmake --build build_bench --config Release --parallel
 
       - name: Install
         run: cmake --install build --config Release

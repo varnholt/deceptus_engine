@@ -154,7 +154,7 @@ def stage_wasm() -> None:
 def stage_assets() -> None:
     announce("Copying WASM build + touch shell into app assets")
     if not BUILD_WASM_DIR.is_dir():
-        fail(f"{BUILD_WASM_DIR} not found — run with --wasm, or the workbench's WebAssembly Build, first.")
+        fail(f"{BUILD_WASM_DIR} not found — run with --wasm, or the bench's WebAssembly Build, first.")
     if not MOBILE_SHELL_HTML.is_file():
         fail(f"touch shell not found at {MOBILE_SHELL_HTML}")
 

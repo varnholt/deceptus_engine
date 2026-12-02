@@ -15,7 +15,7 @@ Run one with the project here, from the repository root:
 Everything else stays where it was. `lab/` keeps the drivers and harnesses these suites are built
 on (`lab/desktop_driver/drive_desktop.py`, `lab/switch_smoke/ryujinx_driver.py`), the launchers
 (`lab/wasm_browser_test/run.bat`) and the experiments themselves. Gameplay recordings and the README
-media come from the workbench's Recording page.
+media come from the bench's Recording page.
 The Switch build is driven by `docker/build_switch.sh` and `build_switch.bat`, which are untouched by
 this layout: they build `lab/switch_smoke` (the C++ toolchain canary) and the engine, and the suite
 here only reads what they produced.

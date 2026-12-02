@@ -1,4 +1,0 @@
-// the lowest icon resource is the one the explorer and the taskbar show for the executable
-#include "applicationicon.h"
-
-APPLICATION_ICON_RESOURCE ICON "workbench.ico"
