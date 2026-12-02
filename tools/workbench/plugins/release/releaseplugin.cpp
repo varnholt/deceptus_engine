@@ -1,15 +1,22 @@
 #include "releaseplugin.h"
 
 #include <format>
+#include <iostream>
 
 #include "imgui.h"
 
+#include "commandline.h"
 #include "icons.h"
 #include "widgets.h"
 
 namespace
 {
 constexpr auto page_width = 560.0f;
+
+constexpr auto deploy_action = "deploy";
+
+// some files could not be copied, typically because the game or the workbench is running
+constexpr auto exit_code_incomplete_copy = 2;
 }  // namespace
 
 ReleasePlugin::ReleasePlugin(GameSession& session) : _session(session)
@@ -105,4 +112,55 @@ void ReleasePlugin::drawPackageSection()
       _session.packageRelease();
    }
    ImGui::EndDisabled();
+}
+
+int ReleasePlugin::runCommandLine(const CommandLine& command_line)
+{
+   const auto& actions = command_line.positionalArguments();
+   if ((actions.size() != 1) || (actions.front() != deploy_action))
+   {
+      printUsage();
+      return exit_code_bad_arguments;
+   }
+
+   return deployFromCommandLine(command_line);
+}
+
+int ReleasePlugin::deployFromCommandLine(const CommandLine& command_line)
+{
+   const auto game_executable = command_line.optionValue("executable", "e");
+   const auto deploy_directory = command_line.optionValue("to", "t");
+   const auto& settings = _session.settings();
+
+   // an ide's deploy step names its own build; the folder falls back to the one set on the page
+   const auto target_directory = deploy_directory.has_value() ? std::filesystem::path(*deploy_directory) : settings._deploy_directory;
+   if (!game_executable.has_value() || target_directory.empty())
+   {
+      printUsage();
+      return exit_code_bad_arguments;
+   }
+
+   if (!_session.hasRepository())
+   {
+      std::cerr << "[!] the engine repository is not set; set it in the workbench's settings or run from the repository\n";
+      return exit_code_bad_arguments;
+   }
+
+   const auto report = deployGame(settings._repository_directory, std::filesystem::path(*game_executable), target_directory);
+   for (const auto& message : report._messages)
+   {
+      std::cout << message << "\n";
+   }
+
+   return report._is_complete ? exit_code_success : exit_code_incomplete_copy;
+}
+
+void ReleasePlugin::printUsage() const
+{
+   std::cout << "usage: workbench release deploy --executable=<game executable> [--to=<deploy folder>]\n"
+                "\n"
+                "copies the repository's data, the game with the libraries and symbols next to it, and the\n"
+                "workbench into the deploy folder; only missing or changed files are copied. without --to,\n"
+                "the deploy folder set on the release page is used. exit code 2 when a file could not be\n"
+                "copied, e.g. because the game is running.\n";
 }

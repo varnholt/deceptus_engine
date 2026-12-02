@@ -16,10 +16,13 @@ public:
    [[nodiscard]] std::string_view description() const override;
    [[nodiscard]] char16_t icon() const override;
    void drawUi() override;
+   [[nodiscard]] int runCommandLine(const CommandLine& command_line) override;
+   void printUsage() const override;
 
 private:
    void drawDeploySection();
    void drawPackageSection();
+   [[nodiscard]] int deployFromCommandLine(const CommandLine& command_line);
 
    GameSession& _session;
 };

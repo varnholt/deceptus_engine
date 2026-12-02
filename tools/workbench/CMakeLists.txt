@@ -110,6 +110,8 @@ add_executable(
     core/filepicker.h
     core/previewtexture.cpp
     core/previewtexture.h
+    core/runningexecutable.cpp
+    core/runningexecutable.h
     core/settingsdirectory.cpp
     core/settingsdirectory.h
     core/sidebarlayout.cpp
