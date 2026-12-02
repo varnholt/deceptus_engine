@@ -220,6 +220,7 @@ frame, the insect stays centered on that axis; when neither axis allows movement
 |rest_duration_max_ms|int|4000|Maximum resting duration in milliseconds; must be positive.|
 |damage|int|0|Contact damage; zero makes the insect harmless. Its sensor does not block the player.|
 |z|int|20 in the template|Draw depth; choose a value in front of the wall graphics.|
+|sprite|string|`data/sprites/insect.png`|Sprite sheet, e.g. `data/sprites/insect-blue.png` for a differently coloured insect; same layout of 24 x 24 pixel frames.|
 
 For example, set `speed` to `8`, the walking range to `500`–`1000`, and the resting range to
 `4000`–`6000` for a slower insect that takes short walks and long breaks. Set either range's
