@@ -1,11 +1,11 @@
 #pragma once
 
-#include <deque>
 #include <filesystem>
 #include <optional>
 #include <string>
 
 #include "gameupdate.h"
+#include "outputlog.h"
 #include "updatejob.h"
 #include "widgets.h"
 #include "workbenchplugin.h"
@@ -19,7 +19,7 @@
 class UpdatePlugin : public WorkbenchPlugin
 {
 public:
-   UpdatePlugin();
+   explicit UpdatePlugin(OutputLog& output);
 
    [[nodiscard]] std::string_view commandName() const override;
    [[nodiscard]] std::string_view title() const override;
@@ -31,15 +31,13 @@ public:
    void printUsage() const override;
 
 private:
-   void drawSettings();
    void drawGameDirectorySection();
    void drawLatestBuildSection();
    void drawUpdateSection();
-   void drawLog();
    void collectJobOutput();
-   void addLogLine(UpdateLogLine line);
    void inspectGameDirectory();
 
+   OutputLog& _output;                             //!< where the update writes what it downloads and replaces
    std::string _game_directory_text;               //!< the game directory as typed or picked
    std::optional<std::string> _directory_problem;  //!< why the game directory cannot be updated
    std::string _update_list_summary;               //!< what the game directory's update list says
@@ -47,7 +45,5 @@ private:
    UpdateJob _job;
    bool _is_release_check_started = false;  //!< the latest build is looked up once the page is first shown
 
-   std::deque<UpdateLogLine> _log_lines;
-   bool _is_following = true;  //!< keeps the newest line in view while the log is scrolled to its end, like tail -f
    StatusMessage _status;
 };

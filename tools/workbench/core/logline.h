@@ -3,8 +3,8 @@
 #include <string>
 #include <string_view>
 
-/// \brief one line the game, or a build of it, wrote to its standard output or error
-struct GameLogLine
+/// \brief one line of output: written by the game, by a build of it, or by a workbench task
+struct LogLine
 {
    /// \brief the level of the engine's log marker at the start of the line, or of a compiler diagnostic
    enum class Level
@@ -21,7 +21,7 @@ struct GameLogLine
 /// \brief reads one raw output line of the game
 /// \details the engine writes "[<level letter>] <time> | <source>: <message>", wrapped in ansi colour
 ///          codes for warnings and errors; see src/framework/tools/log.cpp
-[[nodiscard]] GameLogLine parseGameLogLine(std::string_view raw_line);
+[[nodiscard]] LogLine parseLogLine(std::string_view raw_line);
 
 /// \brief whether a line contains the filter text, ignoring case; an empty filter matches every line
-[[nodiscard]] bool matchesFilter(const GameLogLine& line, std::string_view filter);
+[[nodiscard]] bool matchesFilter(const LogLine& line, std::string_view filter);

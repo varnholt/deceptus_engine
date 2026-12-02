@@ -8,14 +8,13 @@
 #include "commandline.h"
 #include "icons.h"
 #include "pathinput.h"
-#include "sidebarlayout.h"
 #include "theme.h"
 #include "updatelist.h"
 
 namespace
 {
 // the log of one update is a few dozen lines; this only guards against an endless stream
-constexpr auto maximum_log_lines = 5000u;
+constexpr auto page_width = 560.0f;
 
 constexpr auto progress_bar_width = -FLT_MIN;  // the full width of the column
 
@@ -65,19 +64,19 @@ std::string summarizeUpdateList(const std::filesystem::path& directory)
    );
 }
 
-ImVec4 textColour(UpdateLogLine::Level level)
+LogLine::Level toLogLevel(UpdateLogLine::Level level)
 {
    switch (level)
    {
       case UpdateLogLine::Level::Warning:
-         return warningTextColour();
+         return LogLine::Level::Warning;
       case UpdateLogLine::Level::Error:
-         return errorTextColour();
+         return LogLine::Level::Error;
       case UpdateLogLine::Level::Information:
          break;
    }
 
-   return ImGui::GetStyleColorVec4(ImGuiCol_Text);
+   return LogLine::Level::Information;
 }
 
 StatusMessage toStatusMessage(const UpdateJob::Outcome& outcome)
@@ -123,7 +122,7 @@ public:
 };
 }  // namespace
 
-UpdatePlugin::UpdatePlugin() : _game_directory_text(gameDirectory().string())
+UpdatePlugin::UpdatePlugin(OutputLog& output) : _output(output), _game_directory_text(gameDirectory().string())
 {
    inspectGameDirectory();
 }
@@ -140,7 +139,7 @@ std::string_view UpdatePlugin::title() const
 
 std::string_view UpdatePlugin::category() const
 {
-   return "game setup";
+   return "ship";
 }
 
 std::string_view UpdatePlugin::description() const
@@ -162,14 +161,11 @@ void UpdatePlugin::drawUi()
    }
 
    collectJobOutput();
-   drawSidebarLayout(default_sidebar_width, 0.0f, [this]() { drawSettings(); }, [this]() { drawLog(); });
-}
-
-void UpdatePlugin::drawSettings()
-{
+   ImGui::BeginChild("update", {page_width, 0.0f});
    drawGameDirectorySection();
    drawLatestBuildSection();
    drawUpdateSection();
+   ImGui::EndChild();
 }
 
 void UpdatePlugin::drawGameDirectorySection()
@@ -226,7 +222,7 @@ void UpdatePlugin::drawUpdateSection()
    ImGui::BeginDisabled(is_running || _directory_problem.has_value());
    if (iconButton(Icon::download, "Update", ButtonRole::Primary))
    {
-      _log_lines.clear();
+      _output.beginSection(std::format("update {}", _game_directory_text));
       _status = StatusMessage::information("Updating...");
       _job.startUpdate(std::filesystem::path(_game_directory_text));
    }
@@ -250,62 +246,24 @@ void UpdatePlugin::drawUpdateSection()
    drawHint("The replaced files and directories are kept in backups\\backup-<date> in the game directory.");
 }
 
-void UpdatePlugin::drawLog()
-{
-   ImGui::Checkbox("Follow", &_is_following);
-   ImGui::SameLine();
-   if (iconButton(Icon::remove, "Clear"))
-   {
-      _log_lines.clear();
-   }
-
-   ImGui::BeginChild("update log", {0.0f, 0.0f}, ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
-   if (_log_lines.empty())
-   {
-      drawEmptyState(Icon::download, "Nothing Updated Yet", "Press Update; what it downloads and replaces shows up here.");
-   }
-
-   ImGui::PushFont(workbenchFonts()._code);
-   for (const auto& line : _log_lines)
-   {
-      ImGui::PushStyleColor(ImGuiCol_Text, textColour(line._level));
-      ImGui::TextUnformatted(line._text.c_str());
-      ImGui::PopStyleColor();
-   }
-   ImGui::PopFont();
-
-   // like tail -f: new lines keep the end in view, unless the log has been scrolled up to read
-   // something; scrolling back down to the end follows again
-   if (_is_following && (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()))
-   {
-      ImGui::SetScrollHereY(1.0f);
-   }
-   ImGui::EndChild();
-}
-
 void UpdatePlugin::collectJobOutput()
 {
-   for (auto& line : _job.takeLogLines())
+   for (const auto& line : _job.takeLogLines())
    {
-      addLogLine(std::move(line));
+      _output.add(line._text, toLogLevel(line._level));
    }
 
    const auto outcome = _job.takeOutcome();
    if (outcome.has_value())
    {
       _status = toStatusMessage(*outcome);
+      if (_status._kind == StatusMessage::Kind::Error)
+      {
+         _output.requestAttention();
+      }
 
       // the update replaced the list, so what it says may have changed
       inspectGameDirectory();
-   }
-}
-
-void UpdatePlugin::addLogLine(UpdateLogLine line)
-{
-   _log_lines.push_back(std::move(line));
-   while (_log_lines.size() > maximum_log_lines)
-   {
-      _log_lines.pop_front();
    }
 }
 

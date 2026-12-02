@@ -1,0 +1,112 @@
+#include "settingsplugin.h"
+
+#include "imgui.h"
+
+#include "icons.h"
+#include "pathinput.h"
+#include "theme.h"
+
+namespace
+{
+constexpr auto page_width = 640.0f;
+
+void drawHint(const char* text)
+{
+   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
+   ImGui::TextWrapped("%s", text);
+   ImGui::PopStyleColor();
+}
+}  // namespace
+
+SettingsPlugin::SettingsPlugin(GameSession& session)
+    : _session(session),
+      _repository_text(session.settings()._repository_directory.string()),
+      _deploy_directory_text(session.settings()._deploy_directory.string()),
+      _emulator_executable_text(session.settings()._emulator_executable.string())
+{
+}
+
+std::string_view SettingsPlugin::commandName() const
+{
+   return "settings";
+}
+
+std::string_view SettingsPlugin::title() const
+{
+   return "Settings";
+}
+
+std::string_view SettingsPlugin::category() const
+{
+   return "workbench";
+}
+
+std::string_view SettingsPlugin::description() const
+{
+   return "The paths the workbench keeps between sessions.";
+}
+
+char16_t SettingsPlugin::icon() const
+{
+   return Icon::settings;
+}
+
+bool SettingsPlugin::isListedInNavigation() const
+{
+   return false;
+}
+
+void SettingsPlugin::drawUi()
+{
+   ImGui::BeginChild("settings", {page_width, 0.0f});
+   drawRepositorySection();
+   drawGameSection();
+   drawSwitchSection();
+   ImGui::EndChild();
+}
+
+void SettingsPlugin::drawRepositorySection()
+{
+   ImGui::SeparatorText("Engine Repository");
+   if (inputPath("Repository", _repository_text, {._purpose = FilePicker::Purpose::Folder}))
+   {
+      _session.settings()._repository_directory = std::filesystem::path(_repository_text);
+      if (_session.hasRepository())
+      {
+         _session.saveSettings();
+      }
+   }
+
+   if (!_session.hasRepository())
+   {
+      ImGui::PushStyleColor(ImGuiCol_Text, errorTextColour());
+      ImGui::TextWrapped("Not the engine repository: it needs a CMakeLists.txt and a data directory.");
+      ImGui::PopStyleColor();
+   }
+   drawHint("The checkout the platforms are built from. Defaults to the one the workbench runs in.");
+}
+
+void SettingsPlugin::drawGameSection()
+{
+   ImGui::SeparatorText("Windows Game");
+   inputPath("Executable", _session.gameExecutable(), {._extensions = {".exe"}});
+   drawHint("What Play starts on Windows. A Windows build or a deploy points it at its result; it is not kept between sessions.");
+
+   if (inputPath("Deploy folder", _deploy_directory_text, {._purpose = FilePicker::Purpose::Folder}))
+   {
+      _session.settings()._deploy_directory = std::filesystem::path(_deploy_directory_text);
+      _session.saveSettings();
+   }
+   drawHint("The folder the game is run from, which Release > Deploy copies into.");
+}
+
+void SettingsPlugin::drawSwitchSection()
+{
+   ImGui::SeparatorText("Switch");
+   if (inputPath("Emulator", _emulator_executable_text, {._extensions = {".exe"}}))
+   {
+      _session.settings()._emulator_executable = std::filesystem::path(_emulator_executable_text);
+      _session.saveSettings();
+   }
+   drawHint("Ryujinx.exe, which runs the Switch build.");
+}

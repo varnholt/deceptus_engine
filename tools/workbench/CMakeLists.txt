@@ -95,7 +95,13 @@ add_executable(
     core/imagefilename.h
     core/levellist.cpp
     core/levellist.h
+    core/logline.cpp
+    core/logline.h
     core/numberparsing.h
+    core/outputlog.cpp
+    core/outputlog.h
+    core/outputpanel.cpp
+    core/outputpanel.h
     core/pathinput.cpp
     core/pathinput.h
     core/filepicker.cpp
@@ -193,8 +199,10 @@ add_executable(
     plugins/play/commandsequence.h
     plugins/play/deployment.cpp
     plugins/play/deployment.h
-    plugins/play/gamelog.cpp
-    plugins/play/gamelog.h
+    plugins/play/gamesession.cpp
+    plugins/play/gamesession.h
+    plugins/play/gametoolbar.cpp
+    plugins/play/gametoolbar.h
     plugins/play/launchsetup.cpp
     plugins/play/launchsetup.h
     plugins/play/platformcommands.cpp
@@ -233,6 +241,10 @@ add_executable(
     plugins/recording/recordingplugin.h
     plugins/recording/windowcapture.cpp
     plugins/recording/windowcapture.h
+    plugins/release/releaseplugin.cpp
+    plugins/release/releaseplugin.h
+    plugins/settings/settingsplugin.cpp
+    plugins/settings/settingsplugin.h
     plugins/texture_packer/texturepacker.cpp
     plugins/texture_packer/texturepacker.h
     plugins/texture_packer/texturepackerpanel.cpp
@@ -288,6 +300,8 @@ target_include_directories(
             plugins/play
             plugins/rasterize_layer
             plugins/recording
+            plugins/release
+            plugins/settings
             plugins/texture_packer
             plugins/translations
             plugins/update)

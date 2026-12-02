@@ -13,14 +13,27 @@
 #include "play/playplugin.h"
 #include "rasterize_layer/rasterizelayerplugin.h"
 #include "recording/recordingplugin.h"
+#include "release/releaseplugin.h"
+#include "settings/settingsplugin.h"
 #include "texture_packer/texturepackerplugin.h"
 #include "translations/translationsplugin.h"
 #include "update/updateplugin.h"
 
-std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
+std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServices& services)
 {
    // the navigation groups adjacent plugins of one category, so keep each category together
    std::vector<std::unique_ptr<WorkbenchPlugin>> plugins;
+
+   // run
+   plugins.push_back(std::make_unique<PlayPlugin>(services._game_session));
+   plugins.push_back(std::make_unique<RecordingPlugin>(services._game_session, services._output));
+
+   // levels
+   plugins.push_back(std::make_unique<LevelChecksPlugin>());
+   plugins.push_back(std::make_unique<LevelPatcherPlugin>());
+   plugins.push_back(std::make_unique<LevelSelectorPlugin>());
+
+   // art
    plugins.push_back(std::make_unique<RasterizeLayerPlugin>());
    plugins.push_back(std::make_unique<AmbientOcclusionPlugin>());
    plugins.push_back(std::make_unique<TexturePackerPlugin>());
@@ -29,13 +42,18 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
    plugins.push_back(std::make_unique<AnimationEditorPlugin>());
    plugins.push_back(std::make_unique<EyePositionsPlugin>());
    plugins.push_back(std::make_unique<CutsceneEditorPlugin>());
+
+   // audio
    plugins.push_back(std::make_unique<MusicConverterPlugin>());
-   plugins.push_back(std::make_unique<LevelSelectorPlugin>());
-   plugins.push_back(std::make_unique<LevelPatcherPlugin>());
-   plugins.push_back(std::make_unique<LevelChecksPlugin>());
-   plugins.push_back(std::make_unique<PlayPlugin>());
-   plugins.push_back(std::make_unique<UpdatePlugin>());
-   plugins.push_back(std::make_unique<RecordingPlugin>());
+
+   // ship
+   plugins.push_back(std::make_unique<ReleasePlugin>(services._game_session));
+   plugins.push_back(std::make_unique<UpdatePlugin>(services._output));
+
+   // localization
    plugins.push_back(std::make_unique<TranslationsPlugin>());
+
+   // not listed: opened from the gear below the navigation
+   plugins.push_back(std::make_unique<SettingsPlugin>(services._game_session));
    return plugins;
 }

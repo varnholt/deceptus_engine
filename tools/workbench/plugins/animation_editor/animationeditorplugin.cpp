@@ -13,7 +13,7 @@ std::string_view AnimationEditorPlugin::title() const
 
 std::string_view AnimationEditorPlugin::category() const
 {
-   return "sprites and scenes";
+   return "art";
 }
 
 std::string_view AnimationEditorPlugin::description() const

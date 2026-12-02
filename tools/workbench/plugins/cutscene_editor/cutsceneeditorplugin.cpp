@@ -13,7 +13,7 @@ std::string_view CutsceneEditorPlugin::title() const
 
 std::string_view CutsceneEditorPlugin::category() const
 {
-   return "sprites and scenes";
+   return "art";
 }
 
 std::string_view CutsceneEditorPlugin::description() const

@@ -21,8 +21,10 @@ std::optional<int> parseBlockSize(const std::string& text)
 {
    const auto block_size = parseNumber<int>(text);
 
-   if (!block_size.has_value() ||
-       (std::ranges::find(TexturePacker::supported_block_sizes, *block_size) == TexturePacker::supported_block_sizes.end()))
+   if (
+      !block_size.has_value() ||
+      (std::ranges::find(TexturePacker::supported_block_sizes, *block_size) == TexturePacker::supported_block_sizes.end())
+   )
    {
       return std::nullopt;
    }
@@ -43,7 +45,7 @@ std::string_view TexturePackerPlugin::title() const
 
 std::string_view TexturePackerPlugin::category() const
 {
-   return "level art";
+   return "art";
 }
 
 std::string_view TexturePackerPlugin::description() const

@@ -39,7 +39,7 @@ std::string_view LevelPatcherPlugin::title() const
 
 std::string_view LevelPatcherPlugin::category() const
 {
-   return "game setup";
+   return "levels";
 }
 
 std::string_view LevelPatcherPlugin::description() const

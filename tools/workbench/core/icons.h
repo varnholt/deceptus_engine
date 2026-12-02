@@ -66,6 +66,7 @@ constexpr char16_t document = 0xE8A5;
 constexpr char16_t light_mode = 0xE706;
 constexpr char16_t dark_mode = 0xE708;
 constexpr char16_t system_mode = 0xE7F4;
+constexpr char16_t settings = 0xE713;
 
 // status
 constexpr char16_t success = 0xE930;
@@ -76,11 +77,11 @@ constexpr char16_t pending = 0xEA3A;
 constexpr char16_t history = 0xE81C;
 
 constexpr std::array all_icons{
-   layers,      shading,    tile_grid, lighting,        circulation, animation,   eye,     camera,  flag,
-   merge,       add,        remove,    move_up,         move_down,   save,        save_as, open,    new_file,
-   refresh,     reset,      apply,     package,         search,      cancel,      play,    pause,   stop,
-   previous,    next,       folder,    parent_folder,   image,       document,    success, warning, error,
-   information, light_mode, dark_mode, system_mode,     translate,   folder_sync, pending, history, build,
-   desktop,     terminal,   globe,     game_controller, checklist,   music,       download,    record,
+   layers,      shading,    tile_grid, lighting,        circulation, animation,   eye,      camera,  flag,
+   merge,       add,        remove,    move_up,         move_down,   save,        save_as,  open,    new_file,
+   refresh,     reset,      apply,     package,         search,      cancel,      play,     pause,   stop,
+   previous,    next,       folder,    parent_folder,   image,       document,    success,  warning, error,
+   information, light_mode, dark_mode, system_mode,     translate,   folder_sync, pending,  history, build,
+   desktop,     terminal,   globe,     game_controller, checklist,   music,       download, record,  settings,
 };
 }  // namespace Icon

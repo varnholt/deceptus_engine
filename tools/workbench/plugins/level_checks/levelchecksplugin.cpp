@@ -167,7 +167,7 @@ std::string_view LevelChecksPlugin::title() const
 
 std::string_view LevelChecksPlugin::category() const
 {
-   return "game setup";
+   return "levels";
 }
 
 std::string_view LevelChecksPlugin::description() const

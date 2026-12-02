@@ -4,6 +4,7 @@
 #include <format>
 #include <iostream>
 #include <ranges>
+#include <utility>
 
 #include "imgui.h"
 
@@ -28,7 +29,6 @@ constexpr auto default_window_height = 720;
 
 // the game refuses windows smaller than its view
 constexpr auto minimum_window_width = 640;
-constexpr auto minimum_window_height = 360;
 
 constexpr auto default_duration_seconds = 8.0;
 constexpr auto default_settle_seconds = 2.0;
@@ -37,8 +37,6 @@ constexpr auto default_frame_rate = 20u;
 constexpr auto minimum_video_quality = 1;
 constexpr auto maximum_video_quality = 100;
 
-constexpr auto maximum_log_lines = 20000u;
-constexpr auto main_menu_label = "Main menu";
 constexpr auto seconds_step = 0.5;
 constexpr auto megabytes_step = 0.5;
 constexpr auto fast_step = 1.0;  // with ctrl held
@@ -66,6 +64,13 @@ public:
       return false;
    }
 };
+
+/// \brief the window the game is recorded in: Run Setup's size when it sets one, else twice the
+///        engine's 640x360 view, so every game pixel becomes a clean 2x2 block
+std::pair<int, int> recordingWindowSize(const LaunchSetup& launch_setup)
+{
+   return {launch_setup._windowed_width.value_or(default_window_width), launch_setup._windowed_height.value_or(default_window_height)};
+}
 
 std::filesystem::path findRepositoryDirectory(const std::filesystem::path& data_directory)
 {
@@ -121,15 +126,15 @@ void drawHint(const char* text)
    ImGui::PopStyleColor();
 }
 
-ImVec4 textColour(GameLogLine::Level level)
+ImVec4 textColour(LogLine::Level level)
 {
    switch (level)
    {
-      case GameLogLine::Level::Warning:
+      case LogLine::Level::Warning:
          return warningTextColour();
-      case GameLogLine::Level::Error:
+      case LogLine::Level::Error:
          return errorTextColour();
-      case GameLogLine::Level::Information:
+      case LogLine::Level::Information:
          break;
    }
 
@@ -310,28 +315,16 @@ bool inputSeconds(const char* label, double& seconds)
 }
 }  // namespace
 
-RecordingPlugin::RecordingPlugin()
-    : _data_directory(findDataDirectory().value_or(std::filesystem::absolute("data"))),
-      _repository_directory(findRepositoryDirectory(_data_directory)),
-      _window_width(default_window_width),
-      _window_height(default_window_height),
+RecordingPlugin::RecordingPlugin(GameSession& session, OutputLog& output)
+    : _session(session),
+      _output(output),
       _duration_seconds(default_duration_seconds),
       _settle_seconds(default_settle_seconds),
-      _output_directory(defaultOutputDirectory(_repository_directory).string()),
+      _output_directory(defaultOutputDirectory(session.settings()._repository_directory).string()),
       _still_seconds_text(default_still_seconds)
 {
-   _level_names = readLevelNames(_data_directory);
    _master_path = (std::filesystem::path(_output_directory) / master_file_name).string();
    _frame_rate_index = static_cast<int>(std::ranges::find(valid_gif_frame_rates, default_frame_rate) - valid_gif_frame_rates.begin());
-
-   if (const auto game_executable = findGameExecutable(_data_directory); game_executable.has_value())
-   {
-      _game_executable = game_executable->string();
-   }
-   else if (!_repository_directory.empty() && std::filesystem::is_regular_file(windowsBuildExecutable(_repository_directory)))
-   {
-      _game_executable = windowsBuildExecutable(_repository_directory).string();
-   }
 }
 
 std::string_view RecordingPlugin::commandName() const
@@ -346,7 +339,7 @@ std::string_view RecordingPlugin::title() const
 
 std::string_view RecordingPlugin::category() const
 {
-   return "game setup";
+   return "run";
 }
 
 std::string_view RecordingPlugin::description() const
@@ -362,63 +355,36 @@ char16_t RecordingPlugin::icon() const
 void RecordingPlugin::drawUi()
 {
    collectProgress();
-   drawSidebarLayout(default_sidebar_width, 0.0f, [this]() { drawSettings(); }, [this]() { drawLog(); });
-}
-
-void RecordingPlugin::drawSettings()
-{
-   drawGameSection();
-   drawRecordingSection();
-   drawMediaSection();
-   drawAssetSection();
+   drawSidebarLayout(
+      default_sidebar_width,
+      0.0f,
+      [this]()
+      {
+         drawGameSection();
+         drawRecordingSection();
+      },
+      [this]()
+      {
+         drawMediaSection();
+         drawAssetSection();
+         drawProgress();
+      }
+   );
 }
 
 void RecordingPlugin::drawGameSection()
 {
    ImGui::SeparatorText("Game");
-   inputPath("Executable", _game_executable, {._extensions = {".exe"}});
 
-   const auto has_level = (_selected_level_index >= 0) && (_selected_level_index < static_cast<int>(_level_names.size()));
-   const auto selected_label = has_level ? levelLabel(_level_names[_selected_level_index]) : std::string{main_menu_label};
-   if (ImGui::BeginCombo("Level", selected_label.c_str()))
-   {
-      if (ImGui::Selectable(main_menu_label, !has_level))
-      {
-         _selected_level_index = -1;
-      }
+   const auto launch_setup = _session.launchSetup();
+   const auto level = launch_setup._level_name.has_value() ? levelLabel(*launch_setup._level_name) : std::string{"the main menu"};
+   const auto checkpoint =
+      launch_setup._checkpoint_index.has_value() ? std::format(" at checkpoint {}", *launch_setup._checkpoint_index) : std::string{};
+   const auto [width, height] = recordingWindowSize(launch_setup);
+   drawHint(std::format("Records {} in {}{}, in a {}x{} window.", _session.gameExecutable(), level, checkpoint, width, height).c_str());
+   drawHint("The level and checkpoint come from the toolbar, the window size from Run Setup, the executable from Settings.");
 
-      for (auto level_index = 0; level_index < static_cast<int>(_level_names.size()); level_index++)
-      {
-         ImGui::PushID(level_index);
-         if (ImGui::Selectable(levelLabel(_level_names[level_index]).c_str(), level_index == _selected_level_index))
-         {
-            _selected_level_index = level_index;
-         }
-         ImGui::PopID();
-      }
-      ImGui::EndCombo();
-   }
-
-   ImGui::BeginDisabled(!has_level);
-   ImGui::Checkbox("Start at checkpoint", &_is_checkpoint_set);
-   ImGui::BeginDisabled(!_is_checkpoint_set);
-   if (ImGui::InputInt("Checkpoint", &_checkpoint_index))
-   {
-      _checkpoint_index = std::max(_checkpoint_index, 0);
-   }
-   ImGui::EndDisabled();
-   ImGui::EndDisabled();
-
-   if (ImGui::InputInt("Width", &_window_width))
-   {
-      _window_width = std::max(_window_width, minimum_window_width);
-   }
-   if (ImGui::InputInt("Height", &_window_height))
-   {
-      _window_height = std::max(_window_height, minimum_window_height);
-   }
-
-   if (!has_level)
+   if (!launch_setup._level_name.has_value())
    {
       drawHint("Without a level the recording starts once a level is loaded from the menu.");
    }
@@ -432,7 +398,7 @@ void RecordingPlugin::drawRecordingSection()
    ImGui::Checkbox("Close the game afterwards", &_is_game_closed_afterwards);
    inputPath("Output", _output_directory, {._purpose = FilePicker::Purpose::Folder});
 
-   ImGui::BeginDisabled(isBusy() || _game_executable.empty());
+   ImGui::BeginDisabled(isBusy() || _session.gameExecutable().empty());
    if (iconButton(Icon::record, "Record", ButtonRole::Primary))
    {
       startRecording();
@@ -511,7 +477,7 @@ void RecordingPlugin::drawAssetSection()
       _media_settings._video_quality = static_cast<std::uint32_t>(video_quality);
    }
 
-   ImGui::BeginDisabled(_repository_directory.empty());
+   ImGui::BeginDisabled(!_session.hasRepository());
    ImGui::Checkbox("Install into doc/screenshots", &_is_installed);
    ImGui::EndDisabled();
 
@@ -523,34 +489,16 @@ void RecordingPlugin::drawAssetSection()
    ImGui::EndDisabled();
 }
 
-void RecordingPlugin::drawLog()
+void RecordingPlugin::drawProgress()
 {
-   if (isBusy())
+   if (!isBusy())
    {
-      const auto fraction = _derivation.isRunning() ? _derivation.fraction() : _recorder.captureFraction();
-      ImGui::ProgressBar(fraction, {-1.0f, 0.0f});
+      return;
    }
 
-   ImGui::BeginChild("recording log", {0.0f, 0.0f}, ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
-   if (_log_lines.empty())
-   {
-      drawEmptyState(Icon::record, "Nothing Recorded Yet", "Record the game, or make the media from a master recorded before.");
-   }
-
-   ImGui::PushFont(workbenchFonts()._code);
-   for (const auto& line : _log_lines)
-   {
-      ImGui::PushStyleColor(ImGuiCol_Text, textColour(line._level));
-      ImGui::TextUnformatted(line._text.c_str());
-      ImGui::PopStyleColor();
-   }
-   ImGui::PopFont();
-
-   if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY())
-   {
-      ImGui::SetScrollHereY(1.0f);
-   }
-   ImGui::EndChild();
+   ImGui::Spacing();
+   const auto fraction = _derivation.isRunning() ? _derivation.fraction() : _recorder.captureFraction();
+   ImGui::ProgressBar(fraction, {-1.0f, 0.0f});
 }
 
 void RecordingPlugin::startRecording()
@@ -558,8 +506,8 @@ void RecordingPlugin::startRecording()
    const std::filesystem::path master_path = std::filesystem::path(_output_directory) / master_file_name;
 
    RecordingSettings settings{
-      ._game_executable = _game_executable,
-      ._repository_directory = _repository_directory,
+      ._game_executable = _session.gameExecutable(),
+      ._repository_directory = _session.settings()._repository_directory,
       ._duration_seconds = _duration_seconds,
       ._settle_seconds = _settle_seconds,
       ._is_game_closed_afterwards = _is_game_closed_afterwards,
@@ -568,20 +516,14 @@ void RecordingPlugin::startRecording()
 
    // the recording shows the game rather than its splash screen, in a window of a known size
    auto& launch_setup = settings._launch_setup;
-   if ((_selected_level_index >= 0) && (_selected_level_index < static_cast<int>(_level_names.size())))
-   {
-      launch_setup._level_name = _level_names[_selected_level_index];
-      if (_is_checkpoint_set)
-      {
-         launch_setup._checkpoint_index = _checkpoint_index;
-      }
-   }
+   launch_setup = _session.launchSetup();
+   const auto [width, height] = recordingWindowSize(launch_setup);
    launch_setup._fullscreen = false;
-   launch_setup._windowed_width = _window_width;
-   launch_setup._windowed_height = _window_height;
+   launch_setup._windowed_width = width;
+   launch_setup._windowed_height = height;
    launch_setup._splash_screen = false;
 
-   _log_lines.clear();
+   _output.beginSection(std::format("record {}", master_path.string()));
    if (const auto started = _recorder.start(settings); !started)
    {
       _status = StatusMessage::error(started.error());
@@ -610,9 +552,9 @@ void RecordingPlugin::startMediaDerivation()
    settings._start_seconds = _is_start_set ? std::optional{_start_seconds} : std::nullopt;
    settings._duration_seconds = _is_duration_set ? std::optional{_animation_duration_seconds} : std::nullopt;
    settings._gif_width = _is_gif_width_set ? std::optional{static_cast<std::uint32_t>(_gif_width)} : std::nullopt;
-   settings._install_directory = _is_installed ? std::optional{installDirectory(_repository_directory)} : std::nullopt;
+   settings._install_directory = _is_installed ? std::optional{installDirectory(_session.settings()._repository_directory)} : std::nullopt;
 
-   _log_lines.clear();
+   _output.beginSection(std::format("make media from {}", _master_path));
    _derivation.start([settings](ProgressReport& report) { return deriveMedia(settings, report); });
    _status = StatusMessage::information("Making the media...");
 }
@@ -622,7 +564,7 @@ void RecordingPlugin::collectProgress()
    _recorder.update();
    for (const auto& line : _recorder.takeLines())
    {
-      addLogLine(line);
+      _output.add(line);
    }
 
    if (_recorder.phase() != GameRecorder::Phase::Idle)
@@ -632,27 +574,30 @@ void RecordingPlugin::collectProgress()
 
    if (const auto result = _recorder.takeResult(); result.has_value())
    {
-      _status = result->has_value() ? StatusMessage::success(result->value()) : StatusMessage::error(result->error());
+      reportResult(*result);
    }
 
    for (const auto& line : _derivation.takeLines())
    {
-      addLogLine(line);
+      _output.add(line);
    }
 
    if (const auto result = _derivation.takeResult(); result.has_value())
    {
-      _status = result->has_value() ? StatusMessage::success(result->value()) : StatusMessage::error(result->error());
+      reportResult(*result);
    }
 }
 
-void RecordingPlugin::addLogLine(std::string_view line)
+void RecordingPlugin::reportResult(const BackgroundTask::Result& result)
 {
-   _log_lines.push_back(parseGameLogLine(line));
-   while (_log_lines.size() > maximum_log_lines)
+   if (result.has_value())
    {
-      _log_lines.pop_front();
+      _status = StatusMessage::success(result.value());
+      return;
    }
+
+   _status = StatusMessage::error(result.error());
+   _output.requestAttention();
 }
 
 bool RecordingPlugin::isBusy() const

@@ -63,7 +63,7 @@ std::string_view LevelSelectorPlugin::title() const
 
 std::string_view LevelSelectorPlugin::category() const
 {
-   return "game setup";
+   return "levels";
 }
 
 std::string_view LevelSelectorPlugin::description() const

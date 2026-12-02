@@ -2,6 +2,11 @@
 
 #include <iostream>
 
+bool WorkbenchPlugin::isListedInNavigation() const
+{
+   return true;
+}
+
 int WorkbenchPlugin::runCommandLine(const CommandLine& /*command_line*/)
 {
    printUsage();
