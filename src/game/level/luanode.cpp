@@ -27,11 +27,11 @@
 #include "game/debug/debugdraw.h"
 #include "game/io/texturepool.h"
 #include "game/level/levelregistry.h"
+#include "game/mechanisms/gamemechanismdeserializerconstants.h"
+#include "game/mechanisms/watersurface.h"
 #include "game/level/luaconstants.h"
 #include "game/level/luainterface.h"
 #include "game/level/luanodecallbacks.h"
-#include "game/mechanisms/gamemechanismdeserializerconstants.h"
-#include "game/mechanisms/watersurface.h"
 #include "game/physics/physicsconfiguration.h"
 #include "game/physics/renderinterpolation.h"
 #include "game/player/player.h"
@@ -1735,7 +1735,12 @@ void LuaNode::updatePartZIndices()
    collect(_weapon_z_indices);
 }
 
-void LuaNode::drawParts(sf::RenderTarget& target, sf::RenderTarget& normal, const sf::RenderStates& states, std::optional<int32_t> z_index)
+void LuaNode::drawParts(
+   sf::RenderTarget& target,
+   sf::RenderTarget& normal,
+   const sf::RenderStates& states,
+   std::optional<int32_t> z_index
+)
 {
    if (!_visible)
    {
