@@ -3,6 +3,10 @@
 #include <string>
 #include <string_view>
 
+#include "imgui.h"
+
+#include "logline.h"
+
 /// \brief the workbench's own widgets, built on imgui, so every plugin looks and behaves alike
 ///
 /// labels follow one convention: buttons, menus and section headings in title case, field labels
@@ -24,6 +28,12 @@ enum class ButtonRole
 /// \brief a large dim icon with a title and a hint, centred in the remaining region
 void drawEmptyState(char16_t icon, std::string_view title, std::string_view hint);
 
+/// \brief a dim, wrapped explanation below a field or a section, so hints look the same on every page
+void drawHint(std::string_view text);
+
+/// \brief the colour an output line of this level is drawn in
+[[nodiscard]] ImVec4 textColour(LogLine::Level level);
+
 /// \brief a one line result shown under a page's controls, such as "Saved level_ao.png"
 struct StatusMessage
 {
@@ -43,5 +53,10 @@ struct StatusMessage
    std::string _text;
 };
 
+/// \brief the colour a status message of this kind is drawn in on its own, such as in the toolbar,
+///        where information reads as ordinary text
+[[nodiscard]] ImVec4 textColour(StatusMessage::Kind kind);
+
 /// \brief draws the message with an icon and colour matching its kind; nothing for an empty one
+/// \details under a page's controls, information is dimmed so success and errors stand out
 void drawStatusMessage(const StatusMessage& message);

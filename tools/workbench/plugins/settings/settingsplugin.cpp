@@ -9,13 +9,6 @@
 namespace
 {
 constexpr auto page_width = 640.0f;
-
-void drawHint(const char* text)
-{
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped("%s", text);
-   ImGui::PopStyleColor();
-}
 }  // namespace
 
 SettingsPlugin::SettingsPlugin(GameSession& session)

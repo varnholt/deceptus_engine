@@ -156,6 +156,44 @@ void drawEmptyState(char16_t icon, std::string_view title, std::string_view hint
    );
 }
 
+void drawHint(std::string_view text)
+{
+   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
+   ImGui::TextWrapped("%.*s", static_cast<int>(text.size()), text.data());
+   ImGui::PopStyleColor();
+}
+
+ImVec4 textColour(LogLine::Level level)
+{
+   switch (level)
+   {
+      case LogLine::Level::Warning:
+         return warningTextColour();
+      case LogLine::Level::Error:
+         return errorTextColour();
+      case LogLine::Level::Information:
+         break;
+   }
+
+   return ImGui::GetStyleColorVec4(ImGuiCol_Text);
+}
+
+ImVec4 textColour(StatusMessage::Kind kind)
+{
+   switch (kind)
+   {
+      case StatusMessage::Kind::Success:
+         return successTextColour();
+      case StatusMessage::Kind::Error:
+         return errorTextColour();
+      case StatusMessage::Kind::Information:
+      case StatusMessage::Kind::None:
+         break;
+   }
+
+   return ImGui::GetStyleColorVec4(ImGuiCol_Text);
+}
+
 StatusMessage StatusMessage::information(std::string text)
 {
    return {Kind::Information, std::move(text)};
@@ -185,12 +223,12 @@ void drawStatusMessage(const StatusMessage& message)
    if (message._kind == StatusMessage::Kind::Success)
    {
       icon = Icon::success;
-      colour = successTextColour();
+      colour = textColour(message._kind);
    }
    else if (message._kind == StatusMessage::Kind::Error)
    {
       icon = Icon::error;
-      colour = errorTextColour();
+      colour = textColour(message._kind);
    }
 
    ImGui::Spacing();

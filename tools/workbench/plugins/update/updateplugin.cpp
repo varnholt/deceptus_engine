@@ -80,13 +80,6 @@ StatusMessage toStatusMessage(const UpdateOutcome& outcome)
    return StatusMessage::error(outcome._text);
 }
 
-void drawHint(const std::string& text)
-{
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped("%s", text.c_str());
-   ImGui::PopStyleColor();
-}
-
 UpdateOutcome checkLatestRelease(ProgressReport& report)
 {
    report.beginStep("Finding the latest build");

@@ -118,22 +118,6 @@ void drawRunButtons(GameSession& session)
    ImGui::EndDisabled();
 }
 
-ImVec4 statusColour(const StatusMessage& status)
-{
-   switch (status._kind)
-   {
-      case StatusMessage::Kind::Success:
-         return successTextColour();
-      case StatusMessage::Kind::Error:
-         return errorTextColour();
-      case StatusMessage::Kind::Information:
-      case StatusMessage::Kind::None:
-         break;
-   }
-
-   return ImGui::GetStyleColorVec4(ImGuiCol_Text);
-}
-
 /// \return whether the status was clicked
 bool drawStatus(const GameSession& session)
 {
@@ -143,7 +127,7 @@ bool drawStatus(const GameSession& session)
       return false;
    }
 
-   ImGui::PushStyleColor(ImGuiCol_Text, statusColour(status));
+   ImGui::PushStyleColor(ImGuiCol_Text, textColour(status._kind));
    const auto is_clicked =
       ImGui::Selectable(status._text.c_str(), false, ImGuiSelectableFlags_None, ImGui::CalcTextSize(status._text.c_str()));
    ImGui::PopStyleColor();

@@ -16,13 +16,6 @@ constexpr auto minimum_window_width = 640;
 constexpr auto minimum_window_height = 360;
 
 constexpr auto page_width = 520.0f;
-
-void drawHint(const char* text)
-{
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped("%s", text);
-   ImGui::PopStyleColor();
-}
 }  // namespace
 
 PlayPlugin::PlayPlugin(GameSession& session) : _session(session)

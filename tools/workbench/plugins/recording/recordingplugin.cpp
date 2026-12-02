@@ -16,7 +16,6 @@
 #include "settingsdirectory.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
-#include "theme.h"
 
 namespace
 {
@@ -83,13 +82,6 @@ std::optional<std::vector<double>> parseSecondsList(std::string_view text)
       seconds.push_back(*value);
    }
    return seconds;
-}
-
-void drawHint(const char* text)
-{
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped("%s", text);
-   ImGui::PopStyleColor();
 }
 
 std::string_view phaseText(GameRecorder::Phase phase)
@@ -333,7 +325,7 @@ void RecordingPlugin::drawGameSection()
    const auto checkpoint =
       launch_setup._checkpoint_index.has_value() ? std::format(" at checkpoint {}", *launch_setup._checkpoint_index) : std::string{};
    const auto [width, height] = recordingWindowSize(launch_setup);
-   drawHint(std::format("Records {} in {}{}, in a {}x{} window.", _session.gameExecutable(), level, checkpoint, width, height).c_str());
+   drawHint(std::format("Records {} in {}{}, in a {}x{} window.", _session.gameExecutable(), level, checkpoint, width, height));
    drawHint("The level and checkpoint come from the toolbar, the window size from Run Setup, the executable from Settings.");
 
    if (!launch_setup._level_name.has_value())

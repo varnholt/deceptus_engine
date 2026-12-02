@@ -7,7 +7,6 @@
 #include "imgui-SFML.h"
 #include "imgui.h"
 #include "sidebarlayout.h"
-#include "theme.h"
 #include "widgets.h"
 
 namespace
@@ -63,9 +62,7 @@ void TexturePackerPanel::drawSettings()
       packTexture();
    }
    ImGui::EndDisabled();
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped("Writes <name>_tiles.png and <name>_tiles.uv next to the texture.");
-   ImGui::PopStyleColor();
+   drawHint("Writes <name>_tiles.png and <name>_tiles.uv next to the texture.");
 
    ImGui::SeparatorText("Preview");
    ImGui::SliderFloat("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);

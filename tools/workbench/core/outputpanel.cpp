@@ -20,21 +20,6 @@ constexpr auto minimum_page_height = 200.0f;
 
 constexpr auto filter_width = 220.0f;
 constexpr auto header_spacing = 12.0f;
-
-ImVec4 textColour(LogLine::Level level)
-{
-   switch (level)
-   {
-      case LogLine::Level::Warning:
-         return warningTextColour();
-      case LogLine::Level::Error:
-         return errorTextColour();
-      case LogLine::Level::Information:
-         break;
-   }
-
-   return ImGui::GetStyleColorVec4(ImGuiCol_Text);
-}
 }  // namespace
 
 float OutputPanel::height() const

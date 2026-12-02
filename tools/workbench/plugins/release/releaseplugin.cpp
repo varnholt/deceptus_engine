@@ -5,19 +5,11 @@
 #include "imgui.h"
 
 #include "icons.h"
-#include "theme.h"
 #include "widgets.h"
 
 namespace
 {
 constexpr auto page_width = 560.0f;
-
-void drawHint(const std::string& text)
-{
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped("%s", text.c_str());
-   ImGui::PopStyleColor();
-}
 }  // namespace
 
 ReleasePlugin::ReleasePlugin(GameSession& session) : _session(session)

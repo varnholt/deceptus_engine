@@ -12,7 +12,6 @@
 #include "numberparsing.h"
 #include "oggvorbisencoder.h"
 #include "pathinput.h"
-#include "theme.h"
 
 namespace
 {
@@ -132,11 +131,7 @@ void MusicConverterPlugin::drawOutput()
    inputPath("File", _output_path, {._extensions = {".ogg"}, ._purpose = FilePicker::Purpose::Save, ._relative_to = _game_directory});
    ImGui::SliderFloat("Quality", &_quality, minimum_vorbis_quality, maximum_vorbis_quality, "%.1f");
 
-   ImGui::PushStyleColor(ImGuiCol_Text, dimTextColour());
-   ImGui::TextWrapped(
-      "5 is what ffmpeg -qscale:a 5 encodes at, about 160 kbit/s for stereo music. Higher sounds better and makes larger files."
-   );
-   ImGui::PopStyleColor();
+   drawHint("5 is what ffmpeg -qscale:a 5 encodes at, about 160 kbit/s for stereo music. Higher sounds better and makes larger files.");
 }
 
 void MusicConverterPlugin::drawConversion()
