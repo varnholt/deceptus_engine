@@ -72,6 +72,11 @@ std::string serializeLaunchSetup(const LaunchSetup& launch_setup)
       game_configuration["windowed_height"] = *launch_setup._windowed_height;
    }
 
+   if (launch_setup._splash_screen.has_value())
+   {
+      game_configuration["splash_screen"] = *launch_setup._splash_screen;
+   }
+
    if (!game_configuration.empty())
    {
       launch_configuration["GameConfiguration"] = game_configuration;

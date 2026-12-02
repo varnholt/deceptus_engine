@@ -53,6 +53,9 @@ public:
    /// \return whether the program has been started and its output is still open
    [[nodiscard]] bool isRunning() const;
 
+   /// \return the process id of the running program, e.g. to find its window
+   [[nodiscard]] std::optional<std::uint32_t> processId() const;
+
    /// \brief moves the complete lines read since the last call to the caller
    [[nodiscard]] std::vector<std::string> takeOutputLines();
 
