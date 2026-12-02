@@ -159,8 +159,12 @@ add_executable(
     plugins/audio_report/audioreportplugin.h
     plugins/configuration/configdocument.cpp
     plugins/configuration/configdocument.h
+    plugins/configuration/configeditor.cpp
+    plugins/configuration/configeditor.h
     plugins/configuration/configschema.h
     plugins/configuration/configschemas.cpp
+    plugins/configuration/configurationplugin.cpp
+    plugins/configuration/configurationplugin.h
     plugins/cutscene_editor/actiontype.cpp
     plugins/cutscene_editor/actiontype.h
     plugins/cutscene_editor/cutscenedocument.cpp
