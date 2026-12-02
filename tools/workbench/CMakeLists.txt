@@ -166,6 +166,10 @@ add_executable(
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
     plugins/level_selector/levelselectorplugin.h
+    plugins/music_converter/decodedaudio.cpp
+    plugins/music_converter/decodedaudio.h
+    plugins/music_converter/loudness.cpp
+    plugins/music_converter/loudness.h
     plugins/music_converter/musicconversion.cpp
     plugins/music_converter/musicconversion.h
     plugins/music_converter/musicconverterplugin.cpp
