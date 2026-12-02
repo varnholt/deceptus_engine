@@ -1,6 +1,7 @@
 #include "gamesession.h"
 
 #include <format>
+#include <utility>
 
 #include "browser.h"
 #include "directorysearch.h"
@@ -90,12 +91,23 @@ void GameSession::update()
          openInBrowser(webAssemblyAddress());
          _is_browser_opened = true;
       }
+
+      if (_observer != nullptr)
+      {
+         _observer->onOutputLine(raw_line);
+      }
    }
 
    const auto ending = _commands.takeEnding();
-   if (ending.has_value())
+   if (!ending.has_value())
    {
-      finishCommands(*ending);
+      return;
+   }
+
+   finishCommands(*ending);
+   if (auto* observer = std::exchange(_observer, nullptr); observer != nullptr)
+   {
+      observer->onGameEnded(*ending);
    }
 }
 
@@ -184,11 +196,41 @@ void GameSession::build(Platform platform)
 
 void GameSession::start(Platform platform)
 {
-   const auto launch_configuration_file = writeLaunchConfigurationFile(launchSetup());
+   if (const auto started = startGame(platform, launchSetup()); !started)
+   {
+      reportFailure(StatusMessage::error(started.error()));
+   }
+}
+
+std::expected<void, std::string> GameSession::startObserved(Platform platform, const LaunchSetup& launch_setup, GameObserver& observer)
+{
+   const auto started = startGame(platform, launch_setup);
+   if (started)
+   {
+      _observer = &observer;
+   }
+   return started;
+}
+
+void GameSession::removeObserver(const GameObserver& observer)
+{
+   if (_observer == &observer)
+   {
+      _observer = nullptr;
+   }
+}
+
+std::expected<void, std::string> GameSession::startGame(Platform platform, const LaunchSetup& launch_setup)
+{
+   if (isBusy())
+   {
+      return std::unexpected(std::string{"a build or the game is already running"});
+   }
+
+   const auto launch_configuration_file = writeLaunchConfigurationFile(launch_setup);
    if (!launch_configuration_file.has_value())
    {
-      reportFailure(StatusMessage::error(launch_configuration_file.error()));
-      return;
+      return std::unexpected(launch_configuration_file.error());
    }
 
    const auto command = startCommand(
@@ -203,12 +245,12 @@ void GameSession::start(Platform platform)
 
    if (!command.has_value())
    {
-      reportFailure(StatusMessage::error(command.error()));
-      return;
+      return std::unexpected(command.error());
    }
 
    _is_browser_opened = false;
    runCommands(platform, Action::Start, {*command});
+   return {};
 }
 
 void GameSession::stop()
@@ -240,6 +282,12 @@ bool GameSession::isRunning() const
 bool GameSession::isBusy() const
 {
    return _commands.isRunning() || _deployment.isRunning();
+}
+
+std::optional<std::uint32_t> GameSession::gameProcessId() const
+{
+   const auto is_game_running = _commands.isRunning() && (_running_action == Action::Start);
+   return is_game_running ? _commands.processId() : std::nullopt;
 }
 
 Platform GameSession::runningPlatform() const

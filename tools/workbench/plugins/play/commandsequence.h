@@ -33,6 +33,9 @@ public:
 
    [[nodiscard]] bool isRunning() const;
 
+   /// \return the process id of the running command, e.g. to find the window of the game it started
+   [[nodiscard]] std::optional<std::uint32_t> processId() const;
+
    /// \brief moves the lines gathered since the last call to the caller
    [[nodiscard]] std::vector<std::string> takeOutputLines();
 

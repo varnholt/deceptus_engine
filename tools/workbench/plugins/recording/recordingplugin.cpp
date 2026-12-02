@@ -9,13 +9,10 @@
 #include "imgui.h"
 
 #include "commandline.h"
-#include "directorysearch.h"
 #include "icons.h"
 #include "levellist.h"
 #include "numberparsing.h"
 #include "pathinput.h"
-#include "platformcommands.h"
-#include "playsettings.h"
 #include "settingsdirectory.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
@@ -51,18 +48,6 @@ enum ExitCode
 std::pair<int, int> recordingWindowSize(const LaunchSetup& launch_setup)
 {
    return {launch_setup._windowed_width.value_or(default_window_width), launch_setup._windowed_height.value_or(default_window_height)};
-}
-
-std::filesystem::path findRepositoryDirectory(const std::filesystem::path& data_directory)
-{
-   const auto stored_directory = loadPlaySettings()._repository_directory;
-   if (isRepositoryDirectory(stored_directory))
-   {
-      return stored_directory;
-   }
-
-   const auto data_parent = data_directory.parent_path();
-   return isRepositoryDirectory(data_parent) ? data_parent : std::filesystem::path{};
 }
 
 /// \brief where masters and assets go: below the repository, in a directory git ignores
@@ -287,7 +272,8 @@ RecordingPlugin::RecordingPlugin(GameSession& session, OutputLog& output)
       _duration_seconds(default_duration_seconds),
       _settle_seconds(default_settle_seconds),
       _output_directory(defaultOutputDirectory(session.settings()._repository_directory).string()),
-      _still_seconds_text(default_still_seconds)
+      _still_seconds_text(default_still_seconds),
+      _recorder(session)
 {
    _master_path = (std::filesystem::path(_output_directory) / master_file_name).string();
    _frame_rate_index = static_cast<int>(std::ranges::find(valid_gif_frame_rates, default_frame_rate) - valid_gif_frame_rates.begin());
@@ -364,7 +350,8 @@ void RecordingPlugin::drawRecordingSection()
    ImGui::Checkbox("Close the game afterwards", &_is_game_closed_afterwards);
    inputPath("Output", _output_directory, {._purpose = FilePicker::Purpose::Folder});
 
-   ImGui::BeginDisabled(isBusy() || _session.gameExecutable().empty());
+   // the recording runs the session's game, so it waits for a running build or game to end
+   ImGui::BeginDisabled(isBusy() || _session.isBusy() || _session.gameExecutable().empty());
    if (iconButton(Icon::record, "Record", ButtonRole::Primary))
    {
       startRecording();
@@ -472,8 +459,6 @@ void RecordingPlugin::startRecording()
    const std::filesystem::path master_path = std::filesystem::path(_output_directory) / master_file_name;
 
    RecordingSettings settings{
-      ._game_executable = _session.gameExecutable(),
-      ._repository_directory = _session.settings()._repository_directory,
       ._duration_seconds = _duration_seconds,
       ._settle_seconds = _settle_seconds,
       ._is_game_closed_afterwards = _is_game_closed_afterwards,
@@ -489,12 +474,14 @@ void RecordingPlugin::startRecording()
    launch_setup._windowed_height = height;
    launch_setup._splash_screen = false;
 
-   _output.beginSection(std::format("record {}", master_path.string()));
    if (const auto started = _recorder.start(settings); !started)
    {
       _status = StatusMessage::error(started.error());
       return;
    }
+
+   // after the start, which clears the output for the game like any start from the toolbar
+   _output.beginSection(std::format("record {}", master_path.string()));
 
    _master_path = master_path.string();
    _status = StatusMessage::information(std::string{phaseText(_recorder.phase())});
@@ -573,8 +560,8 @@ bool RecordingPlugin::isBusy() const
 
 int RecordingPlugin::runCommandLine(const CommandLine& command_line)
 {
-   const auto data_directory = findDataDirectory().value_or(std::filesystem::absolute("data"));
-   const auto settings = readMediaSettings(command_line, findRepositoryDirectory(data_directory));
+   const auto repository_directory = _session.hasRepository() ? _session.settings()._repository_directory : std::filesystem::path{};
+   const auto settings = readMediaSettings(command_line, repository_directory);
    if (!settings.has_value())
    {
       printUsage();

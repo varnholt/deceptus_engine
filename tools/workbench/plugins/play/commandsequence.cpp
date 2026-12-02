@@ -79,6 +79,11 @@ bool CommandSequence::isRunning() const
    return _is_running;
 }
 
+std::optional<std::uint32_t> CommandSequence::processId() const
+{
+   return _process.processId();
+}
+
 std::vector<std::string> CommandSequence::takeOutputLines()
 {
    return std::exchange(_output_lines, {});

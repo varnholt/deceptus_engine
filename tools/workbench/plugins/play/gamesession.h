@@ -1,7 +1,11 @@
 #pragma once
 
+#include <cstdint>
+#include <expected>
 #include <filesystem>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "backgroundtask.h"
@@ -24,6 +28,22 @@ struct LaunchChoices
    int _window_width = 1280;
    int _window_height = 720;
    bool _is_splash_screen_skipped = true;  //!< a start from the workbench is about the level, not the intro
+};
+
+/// \brief told what a game started with GameSession::startObserved() does, so a page can follow the
+///        game the session runs instead of running one of its own
+///
+/// called on the page's thread from GameSession::update()
+class GameObserver
+{
+public:
+   virtual ~GameObserver() = default;
+
+   /// \brief a line the game wrote, as it wrote it
+   virtual void onOutputLine(std::string_view raw_line) = 0;
+
+   /// \brief the game ended, was stopped or could not be started; the observer is not told anything afterwards
+   virtual void onGameEnded(const CommandSequence::Ending& ending) = 0;
 };
 
 /// \brief the game as the whole workbench sees it: the platform and level to run, the build or game
@@ -66,7 +86,20 @@ public:
    [[nodiscard]] std::string& gameExecutable();
 
    void build(Platform platform);
+
+   /// \brief starts the game with the launch setup the choices describe; a failure shows in the status
    void start(Platform platform);
+
+   /// \brief starts the game with a launch setup of the caller's own, such as a recording's fixed
+   ///        window, and tells the observer what the game does until it ends
+   ///
+   /// the game is the session's like any other: it shows as running and stop() ends it
+   /// \return why the game could not be started
+   [[nodiscard]] std::expected<void, std::string> startObserved(Platform platform, const LaunchSetup& launch_setup, GameObserver& observer);
+
+   /// \brief stops telling the observer about the running game, e.g. because it is destroyed
+   void removeObserver(const GameObserver& observer);
+
    void stop();
    void deploy();
    void packageRelease();
@@ -77,11 +110,15 @@ public:
    /// \brief whether anything is running, a deploy included; nothing else can be started meanwhile
    [[nodiscard]] bool isBusy() const;
 
+   /// \return the process id of the running game, nothing while a build or nothing runs
+   [[nodiscard]] std::optional<std::uint32_t> gameProcessId() const;
+
    [[nodiscard]] Platform runningPlatform() const;
    [[nodiscard]] Action runningAction() const;
    [[nodiscard]] const StatusMessage& status() const;
 
 private:
+   [[nodiscard]] std::expected<void, std::string> startGame(Platform platform, const LaunchSetup& launch_setup);
    void runCommands(Platform platform, Action action, std::vector<PlatformCommand> commands);
    void collectDeployment();
    void reportCopy(const CopyReport& report, std::string_view action);
@@ -103,4 +140,5 @@ private:
    Action _running_action = Action::Build;          //!< what the last commands run did
    bool _is_browser_opened = false;                 //!< whether the served web assembly build has been opened yet
    StatusMessage _status;
+   GameObserver* _observer = nullptr;  //!< told about the running game, when a page started it with startObserved()
 };
