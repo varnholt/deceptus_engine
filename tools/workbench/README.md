@@ -16,6 +16,7 @@ window, and most also run without a window so batch files can use them.
 | Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
 | | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
 | | Play | | Builds the game for Windows, Linux, WebAssembly or Switch and starts it, in a chosen level, checkpoint and window, following its log |
+| | Recording | `make_media` | Records the game into a lossless master while it is played and cuts the README and itch.io media from it: stills, screenshot, thumbnail, MP4 and GIFs within a size budget |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
 Plugins that work on game data find the `data` directory from wherever the workbench is started,
@@ -45,6 +46,7 @@ workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
+workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
 
@@ -163,11 +165,84 @@ The page calls CMake, Docker and uv directly, not the batch files in the reposit
 Closing the workbench leaves a running build or game running. Building and starting are only
 supported on Windows.
 
+## Recording
+
+The **Recording** page replaces `lab/record_gameplay` and `lab/media_assets`. It records the game
+once into a lossless master and derives every publishable asset from that master, as often as
+needed with other choices, without playing again.
+
+**Record** starts the **Windows Game** like the Play page does, with a launch configuration
+(`doc/launch_configuration.md`) that picks the **Level** and **Checkpoint**, a window of
+**Width** x **Height** (1280x720 by default, twice the engine's 640x360 view) and no splash
+screen. Once the game logs `level loading finished` and the **Settle time** has passed, the game
+window comes to the front and its client area is captured at 60 fps for **Duration** seconds;
+play the game meanwhile. Without a level the recording starts when a level is loaded from the
+menu. **Close the game afterwards** ends it when the capture is done.
+
+- The capture uses Windows.Graphics.Capture, which reads the window's own surface from the
+  desktop window manager. Another window on top of the game, the workbench included, never ends
+  up in the recording, unlike the old screen-region capture, which had to keep the game topmost
+  and checked that nothing covered it. A minimised window is restored first, since it shows no
+  picture. The mouse pointer is left out.
+- Only the client area is kept, located through `GetClientRect`, `ClientToScreen` and the
+  window's extended frame bounds, so neither title bar nor border reaches the master. The capture
+  thread is per monitor DPI aware: a DPI unaware thread gets window coordinates scaled to 96 DPI
+  while the captured surface is in physical pixels, which at 125% would cut the wrong region.
+- A capture tick that comes late, because the system was busy, repeats the newest picture for
+  the ticks it missed, so the master keeps the game's real timing; the log reports how many
+  frames that were. The window must keep its size during the recording.
+
+The master is `<Output>/master.frames` (`output/recording` in the repository by default, which
+git ignores). It holds the exact RGBA pixels, each frame stored as its exclusive or with the
+frame before and compressed with the Windows compression API (XPRESS) on several threads. Where
+the picture holds still the difference costs almost nothing; where the camera pans a frame
+costs about what it costs compressed on its own.
+
+**Make Media** (or `workbench.exe make_media`) derives from the master:
+
+| Asset | What it is | Used for |
+|-|-|-|
+| `stills/still_<t>s.png` | full resolution frames at the **Stills** timestamps | picking a hero image, itch.io screenshots, bug reports |
+| `screenshot.png` | the **Hero still**, the first still unless set | README hero image |
+| `thumbnail.png` | the hero still at 640 pixels wide | small previews |
+| `gameplay.mp4` | H.264 High profile at full resolution, from the Media Foundation encoder Windows ships, quality based rate control (**Video quality**, 90 by default, in place of x264's CRF 18), movie header in front like ffmpeg's `+faststart` | websites, Discord, the README link |
+| `gameplay.gif` | animation within the **GIF budget**, 8 MB by default | README |
+| `gameplay_itch.gif` | animation within the **itch.io budget**, 3 MB by default | itch.io, which takes images only and caps uploads at 3 MB |
+
+WebM is gone: Windows has no VP9 encoder, and the README cannot embed video anyway (GitHub strips
+`<video>`), so only the MP4 link and the images matter.
+
+The animations use the **Frame rate** (20 fps by default; GIF frame durations are hundredths of a
+second, so only 50, 25, 20, 10 and 5 play steadily), cut from **Start** for **Length** seconds
+when those are set. Downscaling averages the pixels each target pixel covers, like ffmpeg's
+`area` scaler: halving 2x tile art returns the identical pixel per 2x2 block while text and shader
+output are antialiased.
+
+The GIFs are written with [gif-h](https://github.com/charlietangora/gif-h) (public domain,
+fetched at a pinned commit). Every frame gets its own median-cut palette from the pixels that
+changed since the frame before, and unchanged pixels are written transparent, which is what
+`palettegen=stats_mode=diff` and `paletteuse=diff_mode=rectangle` did. There is no dither: it
+changes every pixel of every frame and defeats the compression. When a GIF misses its budget the
+ladder gives up palette size first (256, 128, then 64 colours; gif-h's palettes are powers of
+two), then frame rate, and only then width, down to 640 pixels (**GIF width** starts it lower).
+The itch.io GIF skips rungs the README GIF already found too large. When nothing fits, the
+smallest attempt is kept and the log says so.
+
+**Install into doc/screenshots** copies `screenshot.png`, `gameplay.gif` and `gameplay.mp4`,
+what the README references, into `doc/screenshots/`; everything else stays in the output
+directory.
+
+Without a window: `workbench.exe make_media --help` lists the options, which follow the old
+script (`--input`, `--output-directory`, `--assets`, `--stills`, `--hero-still`, `--fps`,
+`--start`, `--duration`, `--gif-width`, `--gif-megabytes`, `--itch-megabytes`,
+`--video-quality`, `--install`). Recording itself needs the page, since the game is played while
+it records.
+
 ## Building it
 
-The workbench is a CMake project of its own; it fetches SFML and uses the engine's copies of
-imgui, tinyxml2 and nlohmann json from `thirdparty/`. Windows CI builds it with every pull
-request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
+The workbench is a CMake project of its own; it fetches SFML and gif-h and uses the engine's
+copies of imgui, tinyxml2 and nlohmann json from `thirdparty/`. Windows CI builds it with every
+pull request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
 Studio always does.
 
 ```bat
