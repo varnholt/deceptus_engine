@@ -57,7 +57,7 @@ public:
    void resolveConditions(const MechanismCondition::MechanismsByGroup& mechanisms_by_group);
 
 private:
-   /// rief points the controller icons at the artwork of the pad that is currently plugged in.
+   /// \brief points the controller icons at the artwork of the pad that is currently plugged in.
    ///
    /// this is a no-op while the brand does not change, so it is cheap to call every frame.
    void updateControllerIconRects();
