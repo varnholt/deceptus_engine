@@ -1,6 +1,7 @@
 #include "playplugin.h"
 
 #include <algorithm>
+#include <chrono>
 #include <format>
 
 #include "imgui.h"
@@ -127,6 +128,7 @@ PlayPlugin::PlayPlugin()
    }
    _repository_text = _settings._repository_directory.string();
    _emulator_executable_text = _settings._emulator_executable.string();
+   _deploy_directory_text = _settings._deploy_directory.string();
 }
 
 std::string_view PlayPlugin::commandName() const
@@ -173,6 +175,7 @@ void PlayPlugin::drawPlatformSection()
    ImGui::SeparatorText("Platforms");
 
    const auto is_running = _commands.isRunning();
+   const auto is_busy = is_running || _deployment.valid();
    const auto has_repository = isRepositoryDirectory(_settings._repository_directory);
 
    if (ImGui::BeginTable("platforms", 3, ImGuiTableFlags_SizingFixedFit))
@@ -188,7 +191,7 @@ void PlayPlugin::drawPlatformSection()
          ImGui::TextUnformatted(std::format("{}  {}", iconText(platformIcon(platform)), platformName(platform)).c_str());
 
          ImGui::TableNextColumn();
-         ImGui::BeginDisabled(is_running || !has_repository);
+         ImGui::BeginDisabled(is_busy || !has_repository);
          if (iconButton(Icon::build, "Build"))
          {
             buildPlatform(platform);
@@ -196,7 +199,7 @@ void PlayPlugin::drawPlatformSection()
          ImGui::EndDisabled();
 
          ImGui::TableNextColumn();
-         ImGui::BeginDisabled(is_running);
+         ImGui::BeginDisabled(is_busy);
          if (iconButton(Icon::play, "Start", ButtonRole::Primary))
          {
             startPlatform(platform);
@@ -263,6 +266,91 @@ void PlayPlugin::drawGameSection()
    {
       drawHint("No game next to the data directory. Build Windows or choose the game executable.");
    }
+
+   drawDeploySetting();
+
+   const auto is_busy = _commands.isRunning() || _deployment.valid();
+   const auto has_repository = isRepositoryDirectory(_settings._repository_directory);
+
+   ImGui::BeginDisabled(is_busy || !has_repository || _game_executable.empty() || _settings._deploy_directory.empty());
+   if (iconButton(Icon::folder_sync, "Deploy"))
+   {
+      deployGame();
+   }
+   ImGui::EndDisabled();
+
+   ImGui::SameLine();
+   ImGui::BeginDisabled(is_busy || !has_repository);
+   if (iconButton(Icon::package, "Package Release"))
+   {
+      packageRelease();
+   }
+   ImGui::EndDisabled();
+
+   if (has_repository)
+   {
+      drawHint(
+         std::format("Package Release builds the shipping game into {}.", windowsReleaseDirectory(_settings._repository_directory).string())
+            .c_str()
+      );
+   }
+}
+
+void PlayPlugin::drawDeploySetting()
+{
+   if (inputPath("Deploy folder", _deploy_directory_text, {._purpose = FilePicker::Purpose::Folder}))
+   {
+      _settings._deploy_directory = std::filesystem::path(_deploy_directory_text);
+      savePlaySettings(_settings);
+   }
+}
+
+void PlayPlugin::deployGame()
+{
+   _log_lines.clear();
+   addLogLine(std::format("> deploy {} and data to {}", _game_executable, _settings._deploy_directory.string()));
+   _status = StatusMessage::information("Deploying...");
+
+   // copying data is many files, so it runs in the background like a build
+   _deployment = std::async(
+      std::launch::async,
+      [repository_directory = _settings._repository_directory,
+       game_executable = std::filesystem::path(_game_executable),
+       deploy_directory = _settings._deploy_directory]() { return ::deployGame(repository_directory, game_executable, deploy_directory); }
+   );
+}
+
+void PlayPlugin::packageRelease()
+{
+   runCommands(Platform::Windows, Action::PackageRelease, windowsReleaseCommands(_settings._repository_directory));
+}
+
+void PlayPlugin::collectDeployment()
+{
+   if (!_deployment.valid() || (_deployment.wait_for(std::chrono::seconds(0)) != std::future_status::ready))
+   {
+      return;
+   }
+
+   const auto report = _deployment.get();
+   reportCopy(report, "Deploy");
+
+   // the deployed game runs with the deployed data, which is what a deploy is for
+   if (report._is_complete)
+   {
+      _game_executable = (_settings._deploy_directory / std::filesystem::path(_game_executable).filename()).string();
+   }
+}
+
+void PlayPlugin::reportCopy(const CopyReport& report, std::string_view action)
+{
+   for (const auto& message : report._messages)
+   {
+      addLogLine(message);
+   }
+
+   _status = report._is_complete ? StatusMessage::success(std::format("{} finished.", action))
+                                 : StatusMessage::error(std::format("{} did not copy every file; the log shows which.", action));
 }
 
 void PlayPlugin::drawStartSection()
@@ -432,12 +520,23 @@ void PlayPlugin::runCommands(Platform platform, Action action, std::vector<Platf
    _log_lines.clear();
    _commands.start(std::move(commands));
 
-   const auto verb = (action == Action::Build) ? "Building" : "Running";
-   _status = StatusMessage::information(std::format("{} {}...", verb, platformName(platform)));
+   switch (action)
+   {
+      case Action::Build:
+         _status = StatusMessage::information(std::format("Building {}...", platformName(platform)));
+         break;
+      case Action::Start:
+         _status = StatusMessage::information(std::format("Running {}...", platformName(platform)));
+         break;
+      case Action::PackageRelease:
+         _status = StatusMessage::information("Building the shipping Windows game...");
+         break;
+   }
 }
 
 void PlayPlugin::collectOutput()
 {
+   collectDeployment();
    _commands.update();
    for (const auto& raw_line : _commands.takeOutputLines())
    {
@@ -475,6 +574,17 @@ void PlayPlugin::finishCommands(const CommandSequence::Ending& ending)
    }
 
    _status = describeBuildEnding(_running_platform, ending._last_command);
+
+   if (_running_action == Action::PackageRelease)
+   {
+      if (isSuccess(ending._last_command))
+      {
+         const auto release_directory = windowsReleaseDirectory(_settings._repository_directory);
+         addLogLine(std::format("> collect the release in {}", release_directory.string()));
+         reportCopy(collectFiles(windowsReleaseFiles(_settings._repository_directory), release_directory), "Package Release");
+      }
+      return;
+   }
 
    // a fresh windows build is what the next windows start should run
    if ((_running_platform == Platform::Windows) && isSuccess(ending._last_command))

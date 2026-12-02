@@ -143,6 +143,8 @@ add_executable(
     plugins/level_patcher/patchfile.h
     plugins/play/commandsequence.cpp
     plugins/play/commandsequence.h
+    plugins/play/deployment.cpp
+    plugins/play/deployment.h
     plugins/play/gamelog.cpp
     plugins/play/gamelog.h
     plugins/play/launchsetup.cpp
