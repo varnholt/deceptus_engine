@@ -157,6 +157,10 @@ add_executable(
     plugins/audio_report/audioreport.h
     plugins/audio_report/audioreportplugin.cpp
     plugins/audio_report/audioreportplugin.h
+    plugins/configuration/configdocument.cpp
+    plugins/configuration/configdocument.h
+    plugins/configuration/configschema.h
+    plugins/configuration/configschemas.cpp
     plugins/cutscene_editor/actiontype.cpp
     plugins/cutscene_editor/actiontype.h
     plugins/cutscene_editor/cutscenedocument.cpp
@@ -312,6 +316,7 @@ target_include_directories(
             plugins/ambient_occlusion
             plugins/animation_editor
             plugins/audio_report
+            plugins/configuration
             plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field
