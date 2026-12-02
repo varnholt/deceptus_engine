@@ -35,7 +35,7 @@ constexpr auto switch_program = "deceptus.nro";
 constexpr auto container_workspace = "/workspace";
 constexpr auto container_launch_configuration = "/tmp/launch_configuration.json";
 
-/// rief the cmake visual studio ships, newest version first, or the one on the PATH when there is none
+/// brief the cmake visual studio ships, newest version first, or the one on the PATH when there is none
 ///
 /// a cmake on the PATH can be older than the installed visual studio and then finds no generator for it
 std::filesystem::path findCmake()
