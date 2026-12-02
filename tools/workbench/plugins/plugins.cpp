@@ -2,6 +2,7 @@
 
 #include "ambient_occlusion/ambientocclusionplugin.h"
 #include "animation_editor/animationeditorplugin.h"
+#include "audio_report/audioreportplugin.h"
 #include "cutscene_editor/cutsceneeditorplugin.h"
 #include "eye_positions/eyepositionsplugin.h"
 #include "flow_field/flowfieldplugin.h"
@@ -44,7 +45,8 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServi
    plugins.push_back(std::make_unique<CutsceneEditorPlugin>());
 
    // audio
-   plugins.push_back(std::make_unique<MusicConverterPlugin>());
+   plugins.push_back(std::make_unique<MusicConverterPlugin>(services._output));
+   plugins.push_back(std::make_unique<AudioReportPlugin>(services._output));
 
    // ship
    plugins.push_back(std::make_unique<ReleasePlugin>(services._game_session));

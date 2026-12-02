@@ -142,6 +142,10 @@ add_executable(
     plugins/animation_editor/animationfile.h
     plugins/animation_editor/animationplayback.cpp
     plugins/animation_editor/animationplayback.h
+    plugins/audio_report/audioreport.cpp
+    plugins/audio_report/audioreport.h
+    plugins/audio_report/audioreportplugin.cpp
+    plugins/audio_report/audioreportplugin.h
     plugins/cutscene_editor/actiontype.cpp
     plugins/cutscene_editor/actiontype.h
     plugins/cutscene_editor/cutscenedocument.cpp
@@ -166,6 +170,16 @@ add_executable(
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
     plugins/level_selector/levelselectorplugin.h
+    plugins/music_converter/audiobackup.cpp
+    plugins/music_converter/audiobackup.h
+    plugins/music_converter/audiofilemeasurement.cpp
+    plugins/music_converter/audiofilemeasurement.h
+    plugins/music_converter/decodedaudio.cpp
+    plugins/music_converter/decodedaudio.h
+    plugins/music_converter/foldernormalization.cpp
+    plugins/music_converter/foldernormalization.h
+    plugins/music_converter/loudness.cpp
+    plugins/music_converter/loudness.h
     plugins/music_converter/musicconversion.cpp
     plugins/music_converter/musicconversion.h
     plugins/music_converter/musicconverterplugin.cpp
@@ -287,6 +301,7 @@ target_include_directories(
             plugins
             plugins/ambient_occlusion
             plugins/animation_editor
+            plugins/audio_report
             plugins/cutscene_editor
             plugins/eye_positions
             plugins/flow_field
