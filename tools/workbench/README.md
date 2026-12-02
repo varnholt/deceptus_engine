@@ -280,7 +280,9 @@ needed with other choices, without playing again.
 screen. Once the game logs `level loading finished` and the **Settle time** has passed, the game
 window comes to the front and its client area is captured at 60 fps for **Duration** seconds;
 play the game meanwhile. Without a level the recording starts when a level is loaded from the
-menu. **Close the game afterwards** ends it when the capture is done.
+menu. **Close the game afterwards** ends it when the capture is done. The game is the toolbar's
+game like any other: its output goes to the output panel, **Play** waits until it has ended, and
+**Stop** in the toolbar ends it, keeping the frames captured so far in the master.
 
 - The capture uses Windows.Graphics.Capture, which reads the window's own surface from the
   desktop window manager. Another window on top of the game, the workbench included, never ends
@@ -376,7 +378,13 @@ Shared building blocks live in `core/`; use them instead of writing a plugin's o
 page looks and behaves alike:
 
 - `widgets`: buttons with icons (`iconButton`, `ButtonRole::Primary` for the page's main
-  action), icon-only buttons with tooltips, the empty state of a page and status messages
+  action), icon-only buttons with tooltips, the empty state of a page, status messages, the dim
+  hint below a field (`drawHint`) and the text colours of output lines and status messages
+- `backgroundtask`: runs work that takes longer than a frame on a thread of its own; the work
+  reports lines, a step and a fraction to a `ProgressReport` and hands back a result of its own
+  type, and the command line runs the same work with a `ConsoleProgressReport` that prints
+- `outputlog` and `outputpanel`: the output below every page that builds, the game and the
+  tasks write to
 - `icons`: the icon set, all of it baked into the font, so text can carry icons via `iconText()`
 - `theme`: colours, fonts and spacing of the light and dark palette; take colours from the
   imgui style or `successTextColour()` and friends rather than hard coding them, so both
