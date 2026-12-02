@@ -13,6 +13,7 @@ window, and most also run without a window so batch files can use them.
 | Sprites and Scenes | Animation Editor | | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations |
 | | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
 | | Cutscene Editor | | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
+| Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music` |
 | Game Setup | Level Selector | | Writes `data/config/levels.json` and puts levels into save slots |
 | | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
 | | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
@@ -45,6 +46,7 @@ workbench.exe flowfield --script=my_field.lua --size=256 flowfield_mine.png
 workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
 workbench.exe check_level                       :: checks every level in levels.json, exit code 2 on findings
+workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.ogg
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe <command> --help                  :: a plugin's arguments
@@ -100,6 +102,24 @@ translation, and an empty translation shows the English text. The workflow follo
 
 Segoe UI has no Japanese characters, so the workbench adds the ones the locale files use from
 Yu Gothic, Meiryo or MS Gothic, whichever Windows has.
+
+## Music
+
+The game plays its music from Ogg Vorbis files in `data/music`. The **Music Converter** page turns
+an mp3, wav, flac or ogg file into one, without ffmpeg or any other program: decoding and
+encoding are linked into the workbench.
+
+- **Input** is the file to convert. Choosing it sets **Output** to `data/music/<name>.ogg`, or to
+  the input's directory when there is no game directory; change it afterwards if needed.
+- **Quality** uses the scale of `oggenc -q` and `ffmpeg -qscale:a`, from -1 to 10. The default, 5,
+  is what `ffmpeg -i input.mp3 -c:a libvorbis -qscale:a 5 output.ogg` gave, about 160 kbit/s for
+  stereo music.
+- **Convert** runs in the background with a progress bar, and **Cancel** stops it. The file is
+  written under a temporary name first, so a failed or cancelled conversion leaves an existing
+  output as it was. Mono and stereo files are converted; the sample rate stays as it is.
+
+On the command line, `workbench.exe convert_music <input> [<output.ogg>] [--quality=<-1 to 10>]`
+does the same.
 
 ## Level patches
 
@@ -203,8 +223,9 @@ supported on Windows.
 
 ## Building it
 
-The workbench is a CMake project of its own; it fetches SFML and uses the engine's copies of
-imgui, tinyxml2 and nlohmann json from `thirdparty/`. Windows CI builds it with every pull
+The workbench is a CMake project of its own; it fetches SFML, whose audio module builds ogg,
+vorbis and flac from source, and uses the engine's copies of imgui, tinyxml2 and nlohmann json
+from `thirdparty/`. Windows CI builds it with every pull
 request. Use a CMake that knows your Visual Studio version; the one that ships with Visual
 Studio always does.
 

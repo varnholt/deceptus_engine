@@ -8,6 +8,7 @@
 #include "level_checks/levelchecksplugin.h"
 #include "level_patcher/levelpatcherplugin.h"
 #include "level_selector/levelselectorplugin.h"
+#include "music_converter/musicconverterplugin.h"
 #include "normal_map/normalmapplugin.h"
 #include "play/playplugin.h"
 #include "rasterize_layer/rasterizelayerplugin.h"
@@ -26,6 +27,7 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins()
    plugins.push_back(std::make_unique<AnimationEditorPlugin>());
    plugins.push_back(std::make_unique<EyePositionsPlugin>());
    plugins.push_back(std::make_unique<CutsceneEditorPlugin>());
+   plugins.push_back(std::make_unique<MusicConverterPlugin>());
    plugins.push_back(std::make_unique<LevelSelectorPlugin>());
    plugins.push_back(std::make_unique<LevelPatcherPlugin>());
    plugins.push_back(std::make_unique<LevelChecksPlugin>());

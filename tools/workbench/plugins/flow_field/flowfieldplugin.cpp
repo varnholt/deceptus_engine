@@ -139,7 +139,7 @@ void FlowFieldPlugin::drawSettings()
       ImGui::EndCombo();
    }
 
-   inputPath("Script file", _script_path, {._extension = ".lua", ._purpose = FilePicker::Purpose::Save});
+   inputPath("Script file", _script_path, {._extensions = {".lua"}, ._purpose = FilePicker::Purpose::Save});
    ImGui::BeginDisabled(_script_path.empty());
    if (iconButton(Icon::save, "Save Script"))
    {
@@ -156,7 +156,7 @@ void FlowFieldPlugin::drawSettings()
    ImGui::Checkbox("Show arrows", &_show_arrows);
 
    ImGui::SeparatorText("Output");
-   inputPath("File", _output_path, {._extension = ".png", ._purpose = FilePicker::Purpose::Save});
+   inputPath("File", _output_path, {._extensions = {".png"}, ._purpose = FilePicker::Purpose::Save});
    ImGui::BeginDisabled(!_field.has_value());
    if (iconButton(Icon::save, "Save Texture"))
    {

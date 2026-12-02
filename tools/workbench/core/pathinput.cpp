@@ -44,7 +44,7 @@ std::string toStoredPath(const std::filesystem::path& picked_path, const PathInp
 
 void openPicker(const std::string& path, const PathInputOptions& options)
 {
-   auto& picker = open_picker.emplace(options._extension, options._purpose);
+   auto& picker = open_picker.emplace(options._extensions, options._purpose);
 
    const auto current_path = resolve(path, options);
    std::error_code error;

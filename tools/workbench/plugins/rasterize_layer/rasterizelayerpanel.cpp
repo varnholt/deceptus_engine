@@ -42,7 +42,7 @@ void RasterizeLayerPanel::drawSettings()
    ImGui::SliderFloat("Zoom", &_zoom, minimum_zoom, maximum_zoom, "%.2fx", ImGuiSliderFlags_Logarithmic);
 
    ImGui::SeparatorText("Output");
-   inputPath("File", _output_path, {._extension = ".png", ._purpose = FilePicker::Purpose::Save});
+   inputPath("File", _output_path, {._extensions = {".png"}, ._purpose = FilePicker::Purpose::Save});
 
    ImGui::BeginDisabled(!_rasterized_layer.has_value());
    if (iconButton(Icon::save, "Save", ButtonRole::Primary))
