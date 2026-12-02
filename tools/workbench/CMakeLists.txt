@@ -126,6 +126,8 @@ add_executable(
     core/utf8.h
     core/widgets.cpp
     core/widgets.h
+    core/windowicon.cpp
+    core/windowicon.h
     core/workbenchplugin.cpp
     core/workbenchplugin.h
     plugins/ambient_occlusion/ambientocclusion.cpp
@@ -317,7 +319,8 @@ target_include_directories(
             plugins/settings
             plugins/texture_packer
             plugins/translations
-            plugins/update)
+            plugins/update
+            resources)
 target_link_libraries(
     workbench
     PRIVATE SFML::Audio
@@ -345,6 +348,9 @@ if(WIN32)
                 shell32
                 runtimeobject
                 winhttp)
+
+    # the icon resource is what the explorer and the taskbar show; resources/make_icon.py draws it
+    target_sources(workbench PRIVATE resources/workbench.rc)
 endif()
 
 # msbuild compiles the sources of one project one after another unless the compiler is told to

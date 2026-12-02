@@ -433,6 +433,15 @@ cmake --build build_workbench --config Release
 copy build_workbench\Release\workbench.exe tools\workbench\
 ```
 
+The application icon, a dark W on an amber rounded square, is `resources/workbench.ico`, compiled
+into the executable through `resources/workbench.rc` and set on the window at start. It is drawn
+by `resources/make_icon.py` (needs Pillow), which draws every size of the icon on its own so 16
+and 24 pixels stay sharp; change the drawing there and run it again rather than editing the icon:
+
+```bat
+python tools/workbench/resources/make_icon.py --preview icon_preview.png
+```
+
 ## Adding a plugin
 
 1. Create a directory under `plugins/` with a class deriving from `WorkbenchPlugin`
