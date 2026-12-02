@@ -4,8 +4,6 @@ cmake_minimum_required(VERSION 3.24)
 # sources, so everything is linked statically and the whole workbench ships as a single file
 project(workbench LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 include(FetchContent)
@@ -288,6 +286,10 @@ add_executable(
     plugins/translations/translationsplugin.cpp
     plugins/translations/translationsplugin.h
     main.cpp)
+
+# c++23 for the workbench's own sources only: the fetched libraries pick their own standard, and
+# sfml 3.0.2 misses includes that libc++ no longer pulls in transitively in c++23 mode
+set_target_properties(workbench PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 
 target_include_directories(
     workbench
