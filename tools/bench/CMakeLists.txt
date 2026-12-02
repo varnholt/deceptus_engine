@@ -149,6 +149,7 @@ add_executable(
     core/sidebarlayout.h
     core/textinput.cpp
     core/textinput.h
+    core/textjoin.h
     core/theme.cpp
     core/theme.h
     core/tiledlauncher.cpp

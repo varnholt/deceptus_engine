@@ -9,6 +9,7 @@
 
 #include "audiobackup.h"
 #include "musicconversion.h"
+#include "textjoin.h"
 
 namespace
 {
@@ -202,7 +203,7 @@ std::string describeFlags(const ReportFlags& flags)
       descriptions.push_back(std::format("{:.1f} dB below its group", *flags._decibels_below_group));
    }
 
-   return descriptions | std::views::join_with(std::string_view{"; "}) | std::ranges::to<std::string>();
+   return joinTexts(descriptions, "; ");
 }
 
 bool hasFlags(const ReportFlags& flags)

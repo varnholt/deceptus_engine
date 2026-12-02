@@ -6,6 +6,7 @@
 
 #include "commandline.h"
 #include "icons.h"
+#include "textjoin.h"
 #include "toolname.h"
 
 namespace
@@ -34,9 +35,7 @@ void reportDetectionGaps(const EyeDetectionResult& detection)
    }
 
    const auto undetected_cycles =
-      detection._undetected_cycles.empty()
-         ? std::string{"none"}
-         : (detection._undetected_cycles | std::views::join_with(std::string_view{", "}) | std::ranges::to<std::string>());
+      detection._undetected_cycles.empty() ? std::string{"none"} : joinTexts(detection._undetected_cycles, ", ");
    std::cout << "\nno eye found in any frame: " << undetected_cycles << "\n";
 }
 }  // namespace

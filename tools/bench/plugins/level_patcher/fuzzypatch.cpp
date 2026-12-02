@@ -9,6 +9,8 @@
 #include <ranges>
 #include <utility>
 
+#include "textjoin.h"
+
 namespace
 {
 constexpr std::string_view minus_header_prefix = "--- ";
@@ -320,15 +322,7 @@ HunkResult applyHunk(std::vector<std::string>& file_lines, const Hunk& hunk)
 
 std::string joinLines(const std::vector<std::string>& lines, std::string_view line_ending, bool add_trailing_line_ending)
 {
-   std::string text;
-   for (const auto& [line_index, line] : std::views::enumerate(lines))
-   {
-      if (line_index > 0)
-      {
-         text += line_ending;
-      }
-      text += line;
-   }
+   auto text = joinTexts(lines, line_ending);
 
    if (add_trailing_line_ending)
    {
