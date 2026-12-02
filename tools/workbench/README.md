@@ -377,7 +377,7 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
   these choices into the player's settings. The WebAssembly and Switch builds start as usual.
 - The **Release** page (Ship group) has **Deploy**, which copies the repository's `data`, the
   Windows game with the libraries and symbols next to it, and `workbench.exe` into the deploy
-  folder, the folder the game is run from (what `deploy.bat` and `deploy_rel.bat` do). Only
+  folder, the folder the game is run from. Only
   missing or changed files are copied, so a deploy after a data change is quick; afterwards the
   Windows game is the deployed one.
 - The game saves tuning, such as `data/config/camera.json` and `data/config/physics.json`, relative
@@ -389,9 +389,9 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
   copies it into the repository's `data` with its time, so the next deploy finds both current.
 - **Package Release** on the same page builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`,
   data packed into `data.pak`) into `build_release` and collects `deceptus.exe` and `data.pak` in
-  `release\windows`, like `build_windows_release.bat`.
+  `release\windows`.
 - `workbench.exe release deploy --executable=<game> [--to=<deploy folder>]` deploys without a
-  window, for an IDE's build step in place of `deploy.bat` and `deploy_rel.bat`. Run it from the
+  window, for an IDE's build step. Run it from the
   repository. When the deploying workbench is the one in the deploy folder, it leaves itself as it
   is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
   the build folder. It exits with 0 when files of the game's were kept, which is no failure, and

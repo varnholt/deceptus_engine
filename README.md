@@ -192,12 +192,12 @@ emcmake cmake -B build_wasm -DCMAKE_BUILD_TYPE=Release
 cmake --build build_wasm --parallel
 ```
 
-On Windows, `build_wasm.bat` does the same inside the official `emscripten/emsdk` Docker image,
-so no local SDK is needed.
+On Windows, the workbench's **Build** for WebAssembly does the same inside the official
+`emscripten/emsdk` Docker image, so no local SDK is needed.
 
 The link step produces `deceptus.html`, `deceptus.js`, `deceptus.wasm` and `deceptus.data`, the
 last of which is the whole `data/` directory preloaded into the virtual file system. To play it
-locally, `server_wasm.bat` starts a small server on
+locally, the workbench's **Start** for WebAssembly starts a small server on
 [localhost:9080](http://localhost:9080/deceptus.html) that sends the required `COOP`/`COEP`
 headers.
 

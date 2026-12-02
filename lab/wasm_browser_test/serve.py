@@ -6,7 +6,6 @@ the page is cross-origin isolated. Both headers below must be present.
 
 Usage:
     uv run --project lab/wasm_browser_test python lab/wasm_browser_test/serve.py
-    server_wasm.bat          # same thing, serves on http://localhost:9080/deceptus.html
 """
 
 import http.server

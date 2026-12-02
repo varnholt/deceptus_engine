@@ -51,13 +51,13 @@ struct StartContext
 [[nodiscard]] std::filesystem::path windowsBuildExecutable(const std::filesystem::path& repository_directory);
 
 /// \brief the commands that build the shipping windows game, without the development instrumentation
-///        and with the data packed into one archive, like build_windows_release.bat
+///        and with the data packed into one archive
 [[nodiscard]] std::vector<PlatformCommand> windowsReleaseCommands(const std::filesystem::path& repository_directory);
 
 /// \brief what a player gets of the shipping windows build: the executable and the data archive
 [[nodiscard]] std::vector<std::filesystem::path> windowsReleaseFiles(const std::filesystem::path& repository_directory);
 
-/// \brief where the shipping windows build is collected, the folder build_windows_release.bat fills
+/// \brief where the shipping windows build is collected, the folder Package Release fills
 [[nodiscard]] std::filesystem::path windowsReleaseDirectory(const std::filesystem::path& repository_directory);
 
 /// \brief the page the web assembly build is served at once it has been started
