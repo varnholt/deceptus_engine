@@ -129,6 +129,7 @@ The complete documentation lives in [doc/readme.md](doc/readme.md). The most tra
 |Writing your own enemies in Lua|[lua_interface/readme.md](doc/lua_interface/readme.md)|
 |Cutscenes|[cutscene.md](data/scripts/cutscene.md)|
 |Development hotkeys|[development_hotkeys.md](doc/development_hotkeys.md)|
+|Configuration files|[configuration/README.md](doc/configuration/README.md)|
 
 
 # How to Build
