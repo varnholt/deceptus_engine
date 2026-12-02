@@ -17,7 +17,7 @@
 #include "executablefile.h"
 #include "nativeprocess.h"
 
-// the environment of the workbench, which posix declares but no header has to
+// the environment of the tool, which posix declares but no header has to
 extern char** environ;
 
 struct NativeProcess
@@ -74,7 +74,7 @@ bool hasVariableName(std::string_view entry, std::string_view name)
    return entry.starts_with(name) && (entry.size() > name.size()) && (entry[name.size()] == '=');
 }
 
-/// \brief the workbench's own environment with the additional variables set
+/// \brief the tool's own environment with the additional variables set
 std::vector<std::string> buildEnvironment(const std::map<std::string, std::string>& additional_environment)
 {
    std::vector<std::string> entries;
@@ -119,7 +119,7 @@ public:
    SpawnOptions(const SpawnOptions&) = delete;
    SpawnOptions& operator=(const SpawnOptions&) = delete;
 
-   /// \brief sends the program's standard output and error into a pipe instead of the workbench's
+   /// \brief sends the program's standard output and error into a pipe instead of the tool's
    void redirectOutput(int output_write)
    {
       posix_spawn_file_actions_adddup2(&_file_actions, output_write, STDOUT_FILENO);
@@ -274,7 +274,7 @@ std::expected<void, std::string> startDetachedProcess(
    }
 
    // nothing else waits for the program, but its exit status has to be collected, or it would stay
-   // behind as a zombie until the workbench ends
+   // behind as a zombie until the tool ends
    std::thread([process_id = *process_id] { waitpid(process_id, nullptr, 0); }).detach();
    return {};
 }

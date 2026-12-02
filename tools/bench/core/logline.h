@@ -3,7 +3,7 @@
 #include <string>
 #include <string_view>
 
-/// \brief one line of output: written by the game, by a build of it, or by a workbench task
+/// \brief one line of output: written by the game, by a build of it, or by a task of the tool
 struct LogLine
 {
    /// \brief the level of the engine's log marker at the start of the line, or of a compiler diagnostic

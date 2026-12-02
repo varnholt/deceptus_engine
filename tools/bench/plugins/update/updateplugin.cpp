@@ -10,6 +10,7 @@
 #include "icons.h"
 #include "pathinput.h"
 #include "theme.h"
+#include "toolname.h"
 #include "updatelist.h"
 
 namespace
@@ -106,8 +107,9 @@ UpdateOutcome updateToLatestRelease(const std::filesystem::path& game_directory,
       return {UpdateOutcome::Kind::Failure, std::format("The update failed: {}", game_update.error())};
    }
 
-   const auto restart_hint =
-      game_update->_replacement._has_replaced_running_executable ? " Restart the workbench to use its new version." : "";
+   const auto restart_hint = game_update->_replacement._has_replaced_running_executable
+                                ? std::format(" Restart {} to use its new version.", tool_name)
+                                : std::string{};
    return {
       UpdateOutcome::Kind::Success,
       std::format("Updated to build {}.{}", game_update->_release._version, restart_hint),
@@ -299,7 +301,8 @@ int UpdatePlugin::runCommandLine(const CommandLine& command_line)
 
 void UpdatePlugin::printUsage() const
 {
-   std::cout << "usage: workbench update [--directory=<game directory>]\n"
+   std::cout << "usage: " << tool_name
+             << " update [--directory=<game directory>]\n"
                 "\n"
                 "downloads the latest successful build of the main branch and replaces the files and\n"
                 "directories update_list.json names. everything replaced moves to backups/backup-<date>\n"

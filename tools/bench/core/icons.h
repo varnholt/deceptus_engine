@@ -2,7 +2,7 @@
 
 #include <array>
 
-/// \brief the icons the workbench draws, code points of the windows icon font (segoe fluent icons)
+/// \brief the icons the tool draws, code points of the windows icon font (segoe fluent icons)
 ///
 /// every icon here is baked into the font atlas at start-up, so a plugin can use any of them;
 /// a new icon has to be added to `all_icons` as well

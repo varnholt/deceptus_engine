@@ -14,7 +14,7 @@
 
 /// \brief pick an animation file, play its animations and edit their frames, origin and timing
 ///
-/// works on the `data` directory next to where the workbench was started, the game directory,
+/// works on the `data` directory next to where the tool was started, the game directory,
 /// since the texture paths inside the animation files are relative to it
 class AnimationEditorPanel
 {

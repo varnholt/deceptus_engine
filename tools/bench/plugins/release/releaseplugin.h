@@ -1,11 +1,11 @@
 #pragma once
 
 #include "gamesession.h"
-#include "workbenchplugin.h"
+#include "plugin.h"
 
 /// \brief gets the native game out of the repository: into the folder it is run from, or into a
 ///        shipping release
-class ReleasePlugin : public WorkbenchPlugin
+class ReleasePlugin : public Plugin
 {
 public:
    explicit ReleasePlugin(GameSession& session);

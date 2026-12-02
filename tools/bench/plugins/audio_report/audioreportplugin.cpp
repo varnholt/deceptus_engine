@@ -12,6 +12,7 @@
 #include "directorysearch.h"
 #include "icons.h"
 #include "musicconversion.h"
+#include "toolname.h"
 
 namespace
 {
@@ -175,7 +176,7 @@ void AudioReportPlugin::drawUi()
 
    if (_data_directory.empty())
    {
-      drawEmptyState(Icon::volume, "No data directory", "Start the workbench from the game directory or the repository.");
+      drawEmptyState(Icon::volume, "No data directory", std::format("Start {} from the game directory or the repository.", tool_name));
       return;
    }
 
@@ -448,7 +449,7 @@ int AudioReportPlugin::runCommandLine(const CommandLine& command_line)
 void AudioReportPlugin::printUsage() const
 {
    std::cout << std::format(
-      "usage: workbench audio_report [--target=<lufs>]\n"
+      "usage: {} audio_report [--target=<lufs>]\n"
       "\n"
       "measures every ogg file in data/music and data/sounds (integrated loudness after EBU R128 and\n"
       "sample peak) and flags music more than {:.1f} LU off the target, effects peaking at {:.1f} dBFS or\n"
@@ -456,6 +457,7 @@ void AudioReportPlugin::printUsage() const
       "\n"
       "options:\n"
       "  -t, --target=<lufs>   the loudness music should have (default: {})\n",
+      tool_name,
       music_target_tolerance_lu,
       full_scale_peak_dbfs,
       quiet_in_group_threshold_db,

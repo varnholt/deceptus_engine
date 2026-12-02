@@ -8,7 +8,7 @@
 
 /// \brief the output every page writes to: builds, the running game, deploys, updates and recordings
 ///
-/// the workbench shows it in one panel at the bottom of the window, so what a task writes can be
+/// the tool shows it in one panel at the bottom of the window, so what a task writes can be
 /// followed from any page. a task starts a section with a heading line and then adds its lines
 class OutputLog
 {

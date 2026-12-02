@@ -16,6 +16,7 @@
 #include "sidebarlayout.h"
 #include "textinput.h"
 #include "theme.h"
+#include "toolname.h"
 
 namespace
 {
@@ -171,7 +172,7 @@ void FlowFieldPlugin::drawEditorAndPreview()
 {
    const auto editor_height = ImGui::GetContentRegionAvail().y * editor_height_ratio;
 
-   ImGui::PushFont(workbenchFonts()._code);
+   ImGui::PushFont(toolFonts()._code);
    inputTextMultiline("##script", _script, {-1.0f, editor_height}, ImGuiInputTextFlags_AllowTabInput);
    ImGui::PopFont();
 
@@ -310,7 +311,8 @@ int FlowFieldPlugin::runCommandLine(const CommandLine& command_line)
 
 void FlowFieldPlugin::printUsage() const
 {
-   std::cout << "usage: workbench flowfield [options] <output.png>\n"
+   std::cout << "usage: " << tool_name
+             << " flowfield [options] <output.png>\n"
                 "\n"
                 "options:\n"
                 "  -f, --script <file.lua>  lua script defining flow(x, y), see below\n"

@@ -9,6 +9,7 @@
 #include "icons.h"
 #include "normalmapgenerator.h"
 #include "numberparsing.h"
+#include "toolname.h"
 
 namespace
 {
@@ -142,7 +143,8 @@ int NormalMapPlugin::runCommandLine(const CommandLine& command_line)
 
 void NormalMapPlugin::printUsage() const
 {
-   std::cout << "usage: workbench generate_normals [options] <atlas.png> [<atlas.png> ...]\n"
+   std::cout << "usage: " << tool_name
+             << " generate_normals [options] <atlas.png> [<atlas.png> ...]\n"
                 "\n"
                 "writes a tangent space normal map <atlas>_normals.png next to each tile atlas;\n"
                 "every filter stays inside its tile so detail never bleeds into the next one\n"

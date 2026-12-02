@@ -91,7 +91,7 @@ private:
    std::atomic<bool> _is_running{false};
 };
 
-/// \brief runs one piece of work on a thread of its own, so the workbench window stays responsive
+/// \brief runs one piece of work on a thread of its own, so the tool window stays responsive
 ///
 /// the work reports through a ProgressReport whose lines and progress the page takes once per
 /// frame, and hands back a Result the page takes once the work has ended. destroying the task

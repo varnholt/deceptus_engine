@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-/// \brief how the game of the workbench's own system is built with the local cmake; each system's
+/// \brief how the game of the tool's own system is built with the local cmake; each system's
 ///        source file (nativebuild_windows.cpp, nativebuild_linux.cpp, nativebuild_macos.cpp) gives
 ///        its own, together with nativePlatform() and availablePlatforms()
 struct NativeBuildLayout

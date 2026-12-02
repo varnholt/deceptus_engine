@@ -27,10 +27,10 @@
 #include "update/updateplugin.h"
 #endif
 
-std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServices& services)
+std::vector<std::unique_ptr<Plugin>> createPlugins(const PluginServices& services)
 {
    // the navigation groups adjacent plugins of one category, so keep each category together
-   std::vector<std::unique_ptr<WorkbenchPlugin>> plugins;
+   std::vector<std::unique_ptr<Plugin>> plugins;
 
    // run
    plugins.push_back(std::make_unique<PlayPlugin>(services._game_session));

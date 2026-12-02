@@ -6,14 +6,14 @@
 #include "backgroundtask.h"
 #include "musicconversion.h"
 #include "outputlog.h"
+#include "plugin.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 /// \brief converts mp3, wav, flac or ogg files into the ogg vorbis music the game plays, and
 ///        brings music to one loudness
 ///
-/// decoding and encoding are linked into the workbench, so no ffmpeg or other program is needed
-class MusicConverterPlugin : public WorkbenchPlugin
+/// decoding and encoding are linked into the tool, so no ffmpeg or other program is needed
+class MusicConverterPlugin : public Plugin
 {
 public:
    explicit MusicConverterPlugin(OutputLog& output);

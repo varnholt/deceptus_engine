@@ -10,12 +10,13 @@
 #include <span>
 #include <vector>
 
+#include "toolname.h"
+
 namespace
 {
 /// \brief takes one received chunk; returns false to end the transfer
 using ChunkReceiver = std::function<bool(std::span<const char> chunk)>;
 
-constexpr auto user_agent = L"workbench";
 constexpr auto json_accept_header = L"Accept: application/json";
 constexpr DWORD http_status_ok = 200;
 
@@ -136,8 +137,9 @@ std::expected<OpenRequest, std::string> openRequest(const std::string& address, 
    const auto path = std::wstring(components.lpszUrlPath, components.dwUrlPathLength) +
                      std::wstring(components.lpszExtraInfo, components.dwExtraInfoLength);
 
+   const auto user_agent = toWide(tool_name);
    auto session =
-      wrapHandle(WinHttpOpen(user_agent, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0));
+      wrapHandle(WinHttpOpen(user_agent.c_str(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0));
    if (session == nullptr)
    {
       return std::unexpected(describeWinHttpError("WinHttpOpen", GetLastError()));

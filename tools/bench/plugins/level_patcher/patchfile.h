@@ -10,8 +10,8 @@ using PatchLog = std::function<void(const std::string& line)>;
 
 /// \brief the level directory artists' patches are meant for, `data/level-catacombs`
 ///
-/// looked for below the current directory and up to twelve of its parents, so the workbench
-/// finds it when started from the game directory as well as from tools/workbench
+/// looked for below the current directory and up to twelve of its parents, so the tool
+/// finds it when started from the game directory as well as from the tool's sources
 [[nodiscard]] std::optional<std::filesystem::path> findLevelDirectory();
 
 /// \brief the `.diff` and `.patch` files directly inside a directory, sorted by name

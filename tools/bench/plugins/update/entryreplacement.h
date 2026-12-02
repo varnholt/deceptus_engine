@@ -12,7 +12,7 @@ struct EntryReplacement
    std::vector<std::filesystem::path> _replaced_entries;   //!< installed before, now from the build
    std::vector<std::filesystem::path> _added_entries;      //!< new in the game directory
    std::vector<std::filesystem::path> _unchanged_entries;  //!< not in the build, so the installed version stays
-   bool _has_replaced_running_executable = false;          //!< the running workbench is now the previous version
+   bool _has_replaced_running_executable = false;          //!< the running tool is now the previous version
 };
 
 /// \brief swaps the listed entries of the game directory for those of an unpacked build
@@ -20,7 +20,7 @@ struct EntryReplacement
 /// each installed entry moves into a new `backups/backup-<yyyymmdd>` directory, then the build's
 /// entry moves into its place. both are renames on one disk, so the build directory has to be
 /// inside the game directory; renames also work on running programs, which is how the game and the
-/// workbench itself are replaced while they run. when a rename fails, for example because the game
+/// tool itself are replaced while they run. when a rename fails, for example because the game
 /// holds a file open, every rename done so far is undone and the game directory is as before.
 /// \param build_directory the unpacked build, laid out like the game directory
 /// \param game_directory the installation to update

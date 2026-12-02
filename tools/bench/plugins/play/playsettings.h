@@ -2,7 +2,7 @@
 
 #include <filesystem>
 
-/// \brief the paths the play page keeps between workbench sessions
+/// \brief the paths the play page keeps between sessions
 struct PlaySettings
 {
    std::filesystem::path _repository_directory;  //!< the engine repository the platforms are built from

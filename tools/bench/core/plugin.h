@@ -8,20 +8,20 @@ class CommandLine;
 constexpr auto exit_code_success = 0;
 constexpr auto exit_code_bad_arguments = 1;
 
-/// \brief one tool inside the workbench
+/// \brief one of the tools bundled into the program
 ///
-/// a plugin gets a page in the workbench window and, optionally, a command line mode reached
-/// through `workbench <command name> [arguments]` so batch files can run it without a window.
-/// plugins are compiled into the workbench and listed in plugins/plugins.cpp.
-class WorkbenchPlugin
+/// a plugin gets a page in the tool window and, optionally, a command line mode reached
+/// through `<tool name> <command name> [arguments]` so batch files can run it without a window.
+/// plugins are compiled into the tool and listed in plugins/plugins.cpp.
+class Plugin
 {
 public:
-   virtual ~WorkbenchPlugin() = default;
+   virtual ~Plugin() = default;
 
    //! the name used on the command line, e.g. `generate_ao`
    [[nodiscard]] virtual std::string_view commandName() const = 0;
 
-   //! the name in the workbench's navigation and the heading above the plugin
+   //! the name in the tool's navigation and the heading above the plugin
    [[nodiscard]] virtual std::string_view title() const = 0;
 
    //! the navigation group the plugin is listed under; plugins of one category are adjacent

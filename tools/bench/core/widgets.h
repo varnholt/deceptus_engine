@@ -7,7 +7,7 @@
 
 #include "logline.h"
 
-/// \brief the workbench's own widgets, built on imgui, so every plugin looks and behaves alike
+/// \brief the tool's own widgets, built on imgui, so every plugin looks and behaves alike
 ///
 /// labels follow one convention: buttons, menus and section headings in title case, field labels
 /// and messages in sentence case

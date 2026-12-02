@@ -11,7 +11,7 @@
 /// \return nothing when Tiled is in none of these places
 [[nodiscard]] std::optional<std::filesystem::path> findInstalledTiled();
 
-/// \brief opens a map in Tiled as a program of its own, which keeps running when the workbench is closed
+/// \brief opens a map in Tiled as a program of its own, which keeps running when the tool is closed
 ///
 /// Tiled's command line takes only files, so it cannot be told to select an object
 /// \return why Tiled could not be started

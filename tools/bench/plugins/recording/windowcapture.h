@@ -14,7 +14,7 @@ using NativeWindowHandle = HWND__*;
 /// \brief captures the client area of one window with windows.graphics.capture
 ///
 /// the capture api reads the window's own surface from the desktop window manager, so another
-/// window on top of the game, or the workbench itself, never ends up in the recording, and no
+/// window on top of the game, or the tool itself, never ends up in the recording, and no
 /// region of the screen has to be kept clear. the title bar and border are cut away, so a frame
 /// is exactly the pixels the game drew.
 ///

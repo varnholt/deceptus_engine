@@ -4,13 +4,13 @@
 #include <string>
 #include <vector>
 
-#include "workbenchplugin.h"
+#include "plugin.h"
 
 /// \brief applies an artist's unified diff to level files, even after the level moved on
 ///
 /// patches are picked from the level directory, `data/level-catacombs` by default; hunks are
 /// found by their content rather than their line numbers (see fuzzypatch.h)
-class LevelPatcherPlugin : public WorkbenchPlugin
+class LevelPatcherPlugin : public Plugin
 {
 public:
    LevelPatcherPlugin();

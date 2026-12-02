@@ -1,10 +1,10 @@
 #pragma once
 
 #include "normalmappanel.h"
-#include "workbenchplugin.h"
+#include "plugin.h"
 
 /// \brief generates tangent space normal maps for tile atlases
-class NormalMapPlugin : public WorkbenchPlugin
+class NormalMapPlugin : public Plugin
 {
 public:
    [[nodiscard]] std::string_view commandName() const override;

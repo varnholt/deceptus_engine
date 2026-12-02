@@ -32,7 +32,7 @@ struct NativeExit
    bool _is_crash = false;  //!< ended by an unhandled exception or a signal rather than by returning
 };
 
-/// \brief starts the program with its standard output and error going into one pipe the workbench reads
+/// \brief starts the program with its standard output and error going into one pipe the tool reads
 /// \return the started program, otherwise why it could not be started
 [[nodiscard]] std::expected<NativeProcessPointer, std::string> startNativeProcess(const ChildProcess::StartParameters& parameters);
 

@@ -5,13 +5,13 @@
 
 #include "filepicker.h"
 #include "flowfield.h"
+#include "plugin.h"
 #include "previewtexture.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 /// \brief edits the lua scripts that describe flow fields and turns them into the textures that
 /// steer the dust particles
-class FlowFieldPlugin : public WorkbenchPlugin
+class FlowFieldPlugin : public Plugin
 {
 public:
    FlowFieldPlugin();

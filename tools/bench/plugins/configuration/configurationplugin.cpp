@@ -429,12 +429,12 @@ void ConfigurationPlugin::reloadWhenChangedOutside()
 
    if (_document->isModified())
    {
-      _status = StatusMessage::error("The file was changed outside the workbench; reload to see it, which drops your edits.");
+      _status = StatusMessage::error("The file was changed by another program; reload to see it, which drops your edits.");
       return;
    }
 
    loadSelectedFile();
-   _status = StatusMessage::information("Reloaded: the file was changed outside the workbench.");
+   _status = StatusMessage::information("Reloaded: the file was changed by another program.");
 }
 
 void ConfigurationPlugin::findDeployedDifferences()

@@ -1,10 +1,10 @@
 #pragma once
 
 #include "cutsceneeditorpanel.h"
-#include "workbenchplugin.h"
+#include "plugin.h"
 
 /// \brief edits the cutscene json files that data/scripts/cutscene.lua plays, see data/scripts/cutscene.md
-class CutsceneEditorPlugin : public WorkbenchPlugin
+class CutsceneEditorPlugin : public Plugin
 {
 public:
    [[nodiscard]] std::string_view commandName() const override;

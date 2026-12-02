@@ -16,6 +16,7 @@
 #include "settingsdirectory.h"
 #include "sidebarlayout.h"
 #include "textinput.h"
+#include "toolname.h"
 
 namespace
 {
@@ -237,7 +238,7 @@ std::optional<MediaSettings> readMediaSettings(const CommandLine& command_line, 
    {
       if (repository_directory.empty())
       {
-         std::cerr << "[!] --install needs the engine repository; run the workbench inside it" << std::endl;
+         std::cerr << "[!] --install needs the engine repository; run " << tool_name << " inside it" << std::endl;
          return std::nullopt;
       }
       settings._install_directory = installDirectory(repository_directory);
@@ -574,7 +575,8 @@ int RecordingPlugin::runCommandLine(const CommandLine& command_line)
 
 void RecordingPlugin::printUsage() const
 {
-   std::cout << "usage: workbench make_media [options]\n"
+   std::cout << "usage: " << tool_name
+             << " make_media [options]\n"
                 "\n"
                 "derives the publishable media from a master the Recording page recorded; recording\n"
                 "itself needs the page, since the game is played while it records\n"

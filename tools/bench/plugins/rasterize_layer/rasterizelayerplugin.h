@@ -1,10 +1,10 @@
 #pragma once
 
+#include "plugin.h"
 #include "rasterizelayerpanel.h"
-#include "workbenchplugin.h"
 
 /// \brief draws one tile layer of a tmx map into a png, the first step of the ambient occlusion pipeline
-class RasterizeLayerPlugin : public WorkbenchPlugin
+class RasterizeLayerPlugin : public Plugin
 {
 public:
    [[nodiscard]] std::string_view commandName() const override;

@@ -27,7 +27,7 @@ struct LaunchChoices
    bool _is_window_size_set = false;
    int _window_width = 1280;
    int _window_height = 720;
-   bool _is_splash_screen_skipped = true;  //!< a start from the workbench is about the level, not the intro
+   bool _is_splash_screen_skipped = true;  //!< a start from the tool is about the level, not the intro
 };
 
 /// \brief told what a game started with GameSession::startObserved() does, so a page can follow the
@@ -46,7 +46,7 @@ public:
    virtual void onGameEnded(const CommandSequence::Ending& ending) = 0;
 };
 
-/// \brief the game as the whole workbench sees it: the platform and level to run, the build or game
+/// \brief the game as the whole tool sees it: the platform and level to run, the build or game
 ///        that is running, and the paths it needs
 ///
 /// the toolbar, the run setup page, the release page and the recording page all work on this one
@@ -71,7 +71,7 @@ public:
    [[nodiscard]] Platform selectedPlatform() const;
    void selectPlatform(Platform platform);
 
-   /// \brief the game's data directory, found from where the workbench was started; it holds levels.json
+   /// \brief the game's data directory, found from where the tool was started; it holds levels.json
    [[nodiscard]] const std::filesystem::path& dataDirectory() const;
 
    [[nodiscard]] LaunchChoices& launchChoices();

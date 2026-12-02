@@ -78,7 +78,7 @@ struct ConfigRecordList
    std::vector<ConfigField> _fields;
 };
 
-/// \brief everything the workbench knows about one file in data/config
+/// \brief everything the tool knows about one file in data/config
 struct ConfigFileSchema
 {
    std::string _file_name;
@@ -89,7 +89,7 @@ struct ConfigFileSchema
    std::vector<ConfigRecordList> _record_lists;
 };
 
-/// \brief every configuration file the workbench edits, in the order the page lists them
+/// \brief every configuration file the tool edits, in the order the page lists them
 [[nodiscard]] std::span<const ConfigFileSchema> configFileSchemas();
 
 /// \brief the schema of a file in data/config by its file name, such as "camera.json"

@@ -10,8 +10,8 @@
 #include "configeditor.h"
 #include "gamesettingsdirectory.h"
 #include "jsontextpatch.h"
+#include "plugin.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 class GameSession;
 class OutputLog;
@@ -37,7 +37,7 @@ struct ConfigListEntry
 /// range is shown at the row and blocks saving. saving rewrites only the changed values and shows them
 /// first. camera.json and physics.json are also saved by the game's own editors into the folder it runs
 /// from; when that copy differs, the page compares both and can take the game's values over.
-class ConfigurationPlugin : public WorkbenchPlugin
+class ConfigurationPlugin : public Plugin
 {
 public:
    ConfigurationPlugin(GameSession& session, OutputLog& output);

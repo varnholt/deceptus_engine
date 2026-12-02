@@ -546,7 +546,7 @@ TaskSummary deriveMedia(const MediaSettings& settings, ProgressReport& report)
       return std::unexpected(valid.error());
    }
 
-   // a full disk or a file held open by a viewer ends up here rather than ending the workbench
+   // a full disk or a file held open by a viewer ends up here rather than ending the tool
    try
    {
       std::filesystem::create_directories(settings._output_directory);

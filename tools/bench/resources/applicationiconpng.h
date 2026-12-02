@@ -1,6 +1,6 @@
 #pragma once
 
-// written by make_icon.py from the same drawing as workbench.ico; do not edit
+// written by make_icon.py from the same drawing as applicationicon.ico; do not edit
 
 #include <array>
 #include <cstdint>

@@ -9,6 +9,7 @@
 #include "pathinput.h"
 #include "platformcommands.h"
 #include "theme.h"
+#include "toolname.h"
 
 namespace
 {
@@ -36,12 +37,12 @@ std::string_view SettingsPlugin::title() const
 
 std::string_view SettingsPlugin::category() const
 {
-   return "workbench";
+   return tool_name;
 }
 
 std::string_view SettingsPlugin::description() const
 {
-   return "The paths the workbench keeps between sessions.";
+   return "The paths kept between sessions.";
 }
 
 char16_t SettingsPlugin::icon() const
@@ -82,7 +83,7 @@ void SettingsPlugin::drawRepositorySection()
       ImGui::TextWrapped("Not the engine repository: it needs a CMakeLists.txt and a data directory.");
       ImGui::PopStyleColor();
    }
-   drawHint("The checkout the platforms are built from. Defaults to the one the workbench runs in.");
+   drawHint("The checkout the platforms are built from. Defaults to the one this tool runs from.");
 }
 
 void SettingsPlugin::drawGameSection()

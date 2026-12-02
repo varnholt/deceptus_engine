@@ -1,10 +1,10 @@
 #pragma once
 
 #include "ambientocclusionpanel.h"
-#include "workbenchplugin.h"
+#include "plugin.h"
 
 /// \brief turns a rasterized level layer into the shadow texture the ambient occlusion layer uses
-class AmbientOcclusionPlugin : public WorkbenchPlugin
+class AmbientOcclusionPlugin : public Plugin
 {
 public:
    [[nodiscard]] std::string_view commandName() const override;

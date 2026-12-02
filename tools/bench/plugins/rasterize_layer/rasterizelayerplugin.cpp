@@ -8,6 +8,7 @@
 #include "icons.h"
 #include "layerrasterizer.h"
 #include "tilemapfile.h"
+#include "toolname.h"
 
 namespace
 {
@@ -108,7 +109,8 @@ int RasterizeLayerPlugin::runCommandLine(const CommandLine& command_line)
 
 void RasterizeLayerPlugin::printUsage() const
 {
-   std::cout << "usage: workbench rasterize_layer --show-layer <name> <map.tmx> <output.png>\n"
+   std::cout << "usage: " << tool_name
+             << " rasterize_layer --show-layer <name> <map.tmx> <output.png>\n"
                 "\n"
                 "draws one tile layer of a tmx map into a png of exactly map width x map height tiles,\n"
                 "with the map origin at 0, 0; layer pixel offsets are not applied\n"

@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "runningexecutable.h"
+#include "toolname.h"
 
 namespace
 {
@@ -27,7 +28,6 @@ bool isGameCompanion(const std::filesystem::path& file, const std::filesystem::p
    return (extension == symbols_extension) && (file.stem() == game_executable.stem());
 }
 
-constexpr auto workbench_executable = "tools/workbench/workbench.exe";
 constexpr auto data_directory_name = "data";
 constexpr auto configuration_directory_name = "config";
 
@@ -59,7 +59,7 @@ void copyFile(const std::filesystem::path& source, const std::filesystem::path& 
    std::filesystem::copy_file(source, target, std::filesystem::copy_options::overwrite_existing, error);
    if (error)
    {
-      // a running game or workbench keeps its executable locked
+      // a running game or tool keeps its executable locked
       report._messages.push_back(std::format("could not copy {}: {}", source.string(), error.message()));
       report._is_complete = false;
       return;
@@ -206,18 +206,18 @@ CopyReport deployGame(
       }
    }
 
-   const auto workbench = repository_directory / workbench_executable;
-   const auto deployed_workbench = deploy_directory / workbench.filename();
+   const auto prebuilt_tool = repository_directory / prebuilt_executable_path;
+   const auto deployed_tool = deploy_directory / prebuilt_tool.filename();
    std::error_code comparison_error;
-   if (std::filesystem::equivalent(deployed_workbench, runningExecutable(), comparison_error))
+   if (std::filesystem::equivalent(deployed_tool, runningExecutable(), comparison_error))
    {
-      // a deploy started by the deployed workbench itself, e.g. from an ide's build step, cannot
+      // a deploy started by the deployed tool itself, e.g. from an ide's build step, cannot
       // replace the running program; it is not an error, the game is deployed all the same
-      report._messages.push_back(std::format("{} is running the deploy, so it is left as it is", deployed_workbench.string()));
+      report._messages.push_back(std::format("{} is running the deploy, so it is left as it is", deployed_tool.string()));
    }
-   else if (std::filesystem::is_regular_file(workbench))
+   else if (std::filesystem::is_regular_file(prebuilt_tool))
    {
-      copyFile(workbench, deployed_workbench, report);
+      copyFile(prebuilt_tool, deployed_tool, report);
    }
 
    addSummary(report);

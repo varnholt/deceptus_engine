@@ -2,9 +2,13 @@
 
 #include <cstdlib>
 
+#include "toolname.h"
+
 namespace
 {
-constexpr auto settings_folder_name = "workbench";
+// the tool was called "workbench" before; its settings stay in a folder of that name until the
+// first start under the new name copies them over
+constexpr auto previous_settings_folder_name = "workbench";
 
 std::filesystem::path environmentPath(const char* name, const std::filesystem::path& fallback)
 {
@@ -28,5 +32,23 @@ std::filesystem::path applicationSettingsBase()
 
 std::filesystem::path settingsDirectory()
 {
-   return applicationSettingsBase() / settings_folder_name;
+   return applicationSettingsBase() / tool_name;
+}
+
+void adoptPreviousSettings()
+{
+   const auto settings_directory = settingsDirectory();
+   const auto previous_settings_directory = applicationSettingsBase() / previous_settings_folder_name;
+
+   std::error_code error;
+   if (std::filesystem::exists(settings_directory, error) || !std::filesystem::is_directory(previous_settings_directory, error))
+   {
+      return;
+   }
+
+   std::filesystem::copy(previous_settings_directory, settings_directory, std::filesystem::copy_options::recursive, error);
+   if (error)
+   {
+      std::filesystem::remove_all(settings_directory, error);
+   }
 }

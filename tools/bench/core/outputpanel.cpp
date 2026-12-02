@@ -121,10 +121,10 @@ void OutputPanel::drawLines(const OutputLog& log)
    ImGui::BeginChild("output lines", {0.0f, _open_height}, ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
    if (log.lines().empty())
    {
-      drawEmptyState(Icon::document, "No Output Yet", "Builds, the running game and the workbench's tasks write here.");
+      drawEmptyState(Icon::document, "No Output Yet", "Builds, the running game and the tools write here.");
    }
 
-   ImGui::PushFont(workbenchFonts()._code);
+   ImGui::PushFont(toolFonts()._code);
    for (const auto& line : log.lines())
    {
       if (!matchesFilter(line, _filter))

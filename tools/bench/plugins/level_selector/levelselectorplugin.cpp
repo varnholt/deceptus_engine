@@ -6,6 +6,7 @@
 #include "icons.h"
 #include "imgui.h"
 #include "theme.h"
+#include "toolname.h"
 #include "widgets.h"
 
 namespace
@@ -80,7 +81,7 @@ void LevelSelectorPlugin::drawUi()
 {
    if (!std::filesystem::is_directory(_data_directory))
    {
-      ImGui::TextWrapped("No data directory at %s. Start the workbench from the game directory.", _data_directory.string().c_str());
+      ImGui::TextWrapped("No data directory at %s. Start %s from the game directory.", _data_directory.string().c_str(), tool_name);
       return;
    }
 

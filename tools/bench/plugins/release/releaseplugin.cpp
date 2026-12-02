@@ -7,6 +7,7 @@
 
 #include "commandline.h"
 #include "icons.h"
+#include "toolname.h"
 #include "widgets.h"
 
 namespace
@@ -15,7 +16,7 @@ constexpr auto page_width = 560.0f;
 
 constexpr auto deploy_action = "deploy";
 
-// some files could not be copied, typically because the game or the workbench is running
+// some files could not be copied, typically because the game or the tool is running
 constexpr auto exit_code_incomplete_copy = 2;
 }  // namespace
 
@@ -65,7 +66,7 @@ void ReleasePlugin::drawDeploySection()
 
    const auto& deploy_directory = _session.settings()._deploy_directory;
    drawHint(
-      "Copies the repository's data, the game with the libraries and symbols next to it, and the workbench "
+      "Copies the repository's data, the game with the libraries and symbols next to it, and this tool "
       "into the deploy folder. Only missing or changed files are copied."
    );
 
@@ -182,7 +183,7 @@ int ReleasePlugin::deployFromCommandLine(const CommandLine& command_line)
 
    if (!_session.hasRepository())
    {
-      std::cerr << "[!] the engine repository is not set; set it in the workbench's settings or run from the repository\n";
+      std::cerr << "[!] the engine repository is not set; set it on the settings page or run from the repository\n";
       return exit_code_bad_arguments;
    }
 
@@ -200,10 +201,11 @@ int ReleasePlugin::deployFromCommandLine(const CommandLine& command_line)
 
 void ReleasePlugin::printUsage() const
 {
-   std::cout << "usage: workbench release deploy --executable=<game executable> [--to=<deploy folder>] [--overwrite]\n"
+   std::cout << "usage: " << tool_name
+             << " release deploy --executable=<game executable> [--to=<deploy folder>] [--overwrite]\n"
                 "\n"
-                "copies the repository's data, the game with the libraries and symbols next to it, and the\n"
-                "workbench into the deploy folder; only missing or changed files are copied. without --to,\n"
+                "copies the repository's data, the game with the libraries and symbols next to it, and this\n"
+                "tool into the deploy folder; only missing or changed files are copied. without --to,\n"
                 "the deploy folder set on the release page is used. a data file the game saved in the deploy\n"
                 "folder, newer than the repository's and different, is kept with a warning unless --overwrite\n"
                 "is given. exit code 2 when a file could not be copied, e.g. because the game is running;\n"

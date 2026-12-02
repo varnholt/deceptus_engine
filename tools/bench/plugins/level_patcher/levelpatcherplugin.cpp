@@ -8,6 +8,7 @@
 #include "icons.h"
 #include "patchfile.h"
 #include "pathinput.h"
+#include "toolname.h"
 #include "widgets.h"
 
 namespace
@@ -190,7 +191,8 @@ int LevelPatcherPlugin::runCommandLine(const CommandLine& command_line)
 
 void LevelPatcherPlugin::printUsage() const
 {
-   std::cout << "usage: workbench apply_patch <patch file>... [--target=<level directory>]\n"
+   std::cout << "usage: " << tool_name
+             << " apply_patch <patch file>... [--target=<level directory>]\n"
                 "\n"
                 "applies unified diffs (git diff, diff -u) to the files of a level directory. hunks are\n"
                 "found by their content, not their line numbers. a patched file keeps its previous\n"

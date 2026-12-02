@@ -11,6 +11,7 @@
 #include "imgui.h"
 #include "sidebarlayout.h"
 #include "theme.h"
+#include "toolname.h"
 #include "widgets.h"
 
 namespace
@@ -147,7 +148,7 @@ void EyePositionsPanel::drawSelectedCycle()
 {
    if (!_sprite_texture.has_value())
    {
-      ImGui::TextWrapped("No player sprites found. Start the workbench from the game directory.");
+      ImGui::TextWrapped("No player sprites found. Start %s from the game directory.", tool_name);
       return;
    }
 

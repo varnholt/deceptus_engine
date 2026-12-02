@@ -7,7 +7,7 @@
 
 /// \brief finds the first of the candidate paths below the working directory or one of its parents
 ///
-/// the workbench is started from the game directory, the repository root or somewhere inside
+/// the tool is started from the game directory, the repository root or somewhere inside
 /// either, so every plugin that works on game data looks for it this way instead of assuming
 /// the working directory
 ///

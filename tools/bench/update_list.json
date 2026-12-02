@@ -2,7 +2,7 @@
   "entries": [
     "deceptus.exe",
     "SDL3.dll",
-    "workbench.exe",
+    "bench.exe",
     "update_list.json",
 
     "data/level-catacombs/tilesets",

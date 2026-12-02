@@ -15,6 +15,7 @@
 #include "nativebuild.h"
 #include "numberparsing.h"
 #include "theme.h"
+#include "toolname.h"
 #include "widgets.h"
 
 namespace
@@ -239,7 +240,7 @@ std::filesystem::path PlayPlugin::commandLineGameExecutable(const CommandLine& c
       return pathFromUtf8(*executable);
    }
 
-   // the game next to the data directory the workbench found, as in the window
+   // the game next to the data directory the tool found, as in the window
    if (!_session.gameExecutable().empty())
    {
       return _session.gameExecutable();
@@ -283,7 +284,8 @@ int PlayPlugin::runGame(const LaunchSetup& launch_setup)
 
 void PlayPlugin::printUsage() const
 {
-   std::cout << "usage: workbench play --map=<map.tmx> [--checkpoint=<index>] [--executable=<game>] [--dry-run]\n"
+   std::cout << "usage: " << tool_name
+             << " play --map=<map.tmx> [--checkpoint=<index>] [--executable=<game>] [--dry-run]\n"
                 "\n"
                 "starts the native game in the level of data/config/levels.json that plays the map, like the\n"
                 "toolbar's play, prints what the game writes and exits with the game's exit code. a map in\n"

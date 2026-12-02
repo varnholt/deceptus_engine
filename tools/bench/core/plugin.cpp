@@ -1,19 +1,21 @@
-#include "workbenchplugin.h"
+#include "plugin.h"
 
 #include <iostream>
 
-bool WorkbenchPlugin::isListedInNavigation() const
+#include "toolname.h"
+
+bool Plugin::isListedInNavigation() const
 {
    return true;
 }
 
-int WorkbenchPlugin::runCommandLine(const CommandLine& /*command_line*/)
+int Plugin::runCommandLine(const CommandLine& /*command_line*/)
 {
    printUsage();
    return exit_code_bad_arguments;
 }
 
-void WorkbenchPlugin::printUsage() const
+void Plugin::printUsage() const
 {
-   std::cout << commandName() << " has no command line mode; run the workbench without arguments to use it\n";
+   std::cout << commandName() << " has no command line mode; run " << tool_name << " without arguments to use it\n";
 }

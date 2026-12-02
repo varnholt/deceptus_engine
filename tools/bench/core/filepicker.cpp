@@ -92,7 +92,7 @@ std::optional<std::filesystem::path> FilePicker::pathToSave(const std::filesyste
       return std::nullopt;
    }
 
-   // a bare file name lands in the listed directory, not in the workbench's working directory
+   // a bare file name lands in the listed directory, not in the tool's working directory
    auto path_to_save = typed_path.is_absolute() ? typed_path : (_directory / typed_path);
    if (!path_to_save.has_extension() && !_extensions.empty())
    {

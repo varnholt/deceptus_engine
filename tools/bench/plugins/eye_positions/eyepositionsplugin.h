@@ -1,11 +1,11 @@
 #pragma once
 
 #include "eyepositionspanel.h"
-#include "workbenchplugin.h"
+#include "plugin.h"
 
 /// \brief regenerates data/sprites/eye_positions.json, the point of every player frame the head torch
 ///        helmet and beam are placed from, and reviews it frame by frame
-class EyePositionsPlugin : public WorkbenchPlugin
+class EyePositionsPlugin : public Plugin
 {
 public:
    [[nodiscard]] std::string_view commandName() const override;

@@ -8,9 +8,9 @@
 #include <vector>
 
 #include "localefile.h"
+#include "plugin.h"
 #include "sourceextraction.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 /// \brief translates the game's locale files, modelled on qt linguist, and brings them up to date
 /// with the source strings like qt's lupdate
@@ -18,7 +18,7 @@
 /// the page lists the source strings of one locale with their state, edits the translation of the
 /// selected one and checks it like linguist does. the command line updates the locale files from
 /// the sources without a window.
-class TranslationsPlugin : public WorkbenchPlugin
+class TranslationsPlugin : public Plugin
 {
 public:
    [[nodiscard]] std::string_view commandName() const override;

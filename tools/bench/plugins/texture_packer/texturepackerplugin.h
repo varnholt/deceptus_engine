@@ -1,10 +1,10 @@
 #pragma once
 
+#include "plugin.h"
 #include "texturepackerpanel.h"
-#include "workbenchplugin.h"
 
 /// \brief strips empty blocks from a texture and folds identical ones into an atlas plus uv file
-class TexturePackerPlugin : public WorkbenchPlugin
+class TexturePackerPlugin : public Plugin
 {
 public:
    [[nodiscard]] std::string_view commandName() const override;

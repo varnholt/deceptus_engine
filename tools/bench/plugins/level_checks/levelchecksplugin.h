@@ -6,15 +6,15 @@
 
 #include "gamesession.h"
 #include "levelchecks.h"
+#include "plugin.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 /// \brief runs the checks that catch a level sync from the artists' repository breaking the
 /// engine side: duplicate object names, script references the map lacks, missing files
 ///
 /// the checks live in levelchecks.h; this page only picks the level and shows the findings, and
 /// the command line runs the same checks for every level, failing when one finds something
-class LevelChecksPlugin : public WorkbenchPlugin
+class LevelChecksPlugin : public Plugin
 {
 public:
    explicit LevelChecksPlugin(GameSession& session);

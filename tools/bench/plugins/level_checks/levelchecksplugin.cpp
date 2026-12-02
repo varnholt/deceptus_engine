@@ -16,6 +16,7 @@
 #include "levellist.h"
 #include "pathinput.h"
 #include "theme.h"
+#include "toolname.h"
 #include "xmlfile.h"
 
 namespace
@@ -344,7 +345,7 @@ int LevelChecksPlugin::runCommandLine(const CommandLine& command_line)
    const auto data_directory = findDataDirectory();
    if (!data_directory.has_value())
    {
-      std::cerr << "[!] data directory not found; run the workbench from the game or repository directory" << std::endl;
+      std::cerr << "[!] data directory not found; run " << tool_name << " from the game or repository directory" << std::endl;
       return exit_code_bad_arguments;
    }
 
@@ -377,7 +378,8 @@ int LevelChecksPlugin::runCommandLine(const CommandLine& command_line)
 
 void LevelChecksPlugin::printUsage() const
 {
-   std::cout << "usage: workbench check_level [<level.json | map.tmx>...] [--script=<level.lua>] [--checks=<names>]\n"
+   std::cout << "usage: " << tool_name
+             << " check_level [<level.json | map.tmx>...] [--script=<level.lua>] [--checks=<names>]\n"
                 "\n"
                 "checks levels for what a sync from the artists' repository can break and exits with 2\n"
                 "when a check finds something. without arguments, every level in data/config/levels.json\n"

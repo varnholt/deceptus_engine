@@ -2,7 +2,7 @@
 
 #include <filesystem>
 
-/// \brief the directory every audio backup is kept below, `audio_backups` in the workbench's settings directory
+/// \brief the directory every audio backup is kept below, `audio_backups` in the tool's settings directory
 [[nodiscard]] std::filesystem::path audioBackupsDirectory();
 
 /// \brief a new directory for the files one level change replaces: `<audioBackupsDirectory()>/<yyyymmdd-hhmmss>`

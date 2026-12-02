@@ -5,15 +5,15 @@
 
 #include "outputlog.h"
 #include "play/gamesession.h"
-#include "workbenchplugin.h"
+#include "plugin.h"
 
-/// \brief what the workbench shares between its pages: the game they build and start, and the
+/// \brief what the tool shares between its pages: the game they build and start, and the
 ///        output they write to
-struct WorkbenchServices
+struct PluginServices
 {
    GameSession& _game_session;
    OutputLog& _output;
 };
 
-/// \brief every plugin the workbench offers, in navigation order
-[[nodiscard]] std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServices& services);
+/// \brief every plugin the tool offers, in navigation order
+[[nodiscard]] std::vector<std::unique_ptr<Plugin>> createPlugins(const PluginServices& services);

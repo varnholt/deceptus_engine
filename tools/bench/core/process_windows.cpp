@@ -46,7 +46,7 @@ bool hasVariableName(const std::wstring& entry, const std::wstring& name)
            CSTR_EQUAL);
 }
 
-/// \brief the workbench's own environment with the additional variables set, as CreateProcess takes it
+/// \brief the tool's own environment with the additional variables set, as CreateProcess takes it
 std::vector<wchar_t> buildEnvironmentBlock(const std::map<std::string, std::string>& additional_environment)
 {
    std::vector<std::wstring> entries;
@@ -163,11 +163,11 @@ std::expected<NativeProcessPointer, std::string> startNativeProcess(const ChildP
       return std::unexpected(describeWindowsError("CreatePipe", GetLastError()));
    }
 
-   // only the write end goes to the program; the read end stays with the workbench
+   // only the write end goes to the program; the read end stays with the tool
    SetHandleInformation(output_read, HANDLE_FLAG_INHERIT, 0);
 
    // the handle list keeps the program from inheriting any other inheritable handle of the
-   // workbench, such as the pipe of a game started earlier
+   // tool, such as the pipe of a game started earlier
    SIZE_T attribute_list_size = 0;
    InitializeProcThreadAttributeList(nullptr, 1, 0, &attribute_list_size);
    std::vector<std::byte> attribute_list_storage(attribute_list_size);

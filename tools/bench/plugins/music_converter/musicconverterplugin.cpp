@@ -15,6 +15,7 @@
 #include "numberparsing.h"
 #include "oggvorbisencoder.h"
 #include "pathinput.h"
+#include "toolname.h"
 
 namespace
 {
@@ -416,8 +417,8 @@ int MusicConverterPlugin::runCommandLine(const CommandLine& command_line)
 void MusicConverterPlugin::printUsage() const
 {
    std::cout << std::format(
-      "usage: workbench convert_music <input> [<output.ogg>] [--quality=<-1 to 10>] [--normalize[=<lufs>]]\n"
-      "       workbench convert_music --normalize-folder [<folder>] [--target=<lufs>] [--quality=<-1 to 10>]\n"
+      "usage: {} convert_music <input> [<output.ogg>] [--quality=<-1 to 10>] [--normalize[=<lufs>]]\n"
+      "       {} convert_music --normalize-folder [<folder>] [--target=<lufs>] [--quality=<-1 to 10>]\n"
       "\n"
       "converts an mp3, wav, flac or ogg file into ogg vorbis, the format the game plays music in.\n"
       "an existing output file is replaced.\n"
@@ -436,6 +437,8 @@ void MusicConverterPlugin::printUsage() const
       "                             the target, in place (default folder: {}); replaced files are\n"
       "                             kept in {}\n"
       "  -t, --target=<lufs>        the target of --normalize-folder (default: {})\n",
+      tool_name,
+      tool_name,
       default_music_quality,
       default_loudness_target_lufs,
       peak_ceiling_dbfs,

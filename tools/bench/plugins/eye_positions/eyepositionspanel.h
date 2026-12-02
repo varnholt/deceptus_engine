@@ -13,7 +13,7 @@
 /// \brief detects the player's eyes and shows every cycle frame by frame with the head torch helmet
 ///        placed on it, so a changed sprite sheet can be checked before eye_positions.json is written
 ///
-/// works on `data/sprites` below the directory the workbench was started from, the game directory
+/// works on `data/sprites` below the directory the tool was started from, the game directory
 class EyePositionsPanel
 {
 public:

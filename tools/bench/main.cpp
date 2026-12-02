@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <format>
 #include <iostream>
 #include <string>
 
@@ -15,32 +16,34 @@
 #include "icons.h"
 #include "outputpanel.h"
 #include "plugins.h"
+#include "settingsdirectory.h"
 #include "theme.h"
+#include "toolname.h"
 #include "toolwindow.h"
 #include "widgets.h"
 
 namespace
 {
-// the name people see; the executable, the command and the code stay "workbench", so renaming
-// the product means changing only this line
-constexpr auto application_name = "Deceptus Workbench";
-
-// a plugin's own arguments start after `workbench <command name>`
+// a plugin's own arguments start after `<tool name> <command name>`
 constexpr auto first_plugin_argument_index = 2;
 constexpr auto exit_code_unknown_plugin = 1;
 constexpr auto exit_code_window_failed = 1;
 
-using Plugins = std::vector<std::unique_ptr<WorkbenchPlugin>>;
+using Plugins = std::vector<std::unique_ptr<Plugin>>;
 
 void printUsage(const Plugins& plugins)
 {
-   std::cout << application_name << "\n"
-             << "\n"
-                "usage: workbench                        opens the workbench window\n"
-                "       workbench <tool> [arguments]     runs a tool without a window\n"
-                "       workbench <tool> --help          shows a tool's arguments\n"
-                "\n"
-                "tools:\n";
+   std::cout << std::format(
+      "{0}\n"
+      "\n"
+      "usage: {1}                        opens the window\n"
+      "       {1} <tool> [arguments]     runs a tool without a window\n"
+      "       {1} <tool> --help          shows a tool's arguments\n"
+      "\n"
+      "tools:\n",
+      tool_title,
+      tool_name
+   );
 
    for (const auto& plugin : plugins)
    {
@@ -48,12 +51,12 @@ void printUsage(const Plugins& plugins)
    }
 }
 
-/// \brief the workbench window: the game toolbar on top, plugins grouped by category on the left,
+/// \brief the tool window: the game toolbar on top, plugins grouped by category on the left,
 ///        the selected one on the right with the output below it
-class WorkbenchWindow
+class MainWindow
 {
 public:
-   WorkbenchWindow(const Plugins& plugins, GameSession& game_session, OutputLog& output)
+   MainWindow(const Plugins& plugins, GameSession& game_session, OutputLog& output)
        : _plugins(plugins), _game_session(game_session), _output(output)
    {
       _settings_index = findPlugin(settings_command);
@@ -65,7 +68,7 @@ public:
       _window_handle = window.getNativeHandle();
       _appearance = loadAppearance();
       applyAppearance();
-      loadWorkbenchFonts();
+      loadToolFonts();
    }
 
    void draw()
@@ -79,7 +82,7 @@ public:
       const auto* viewport = ImGui::GetMainViewport();
       ImGui::SetNextWindowPos(viewport->WorkPos);
       ImGui::SetNextWindowSize(viewport->WorkSize);
-      ImGui::Begin("workbench", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus);
+      ImGui::Begin(tool_name, nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus);
 
       drawToolbar();
       drawNavigation();
@@ -196,7 +199,7 @@ private:
    void applyAppearance()
    {
       _is_dark = (_appearance == Appearance::System) ? isSystemInDarkMode() : (_appearance == Appearance::Dark);
-      applyWorkbenchStyle(_is_dark);
+      applyToolStyle(_is_dark);
       setTitleBarDark(_window_handle, _is_dark);
    }
 
@@ -217,19 +220,19 @@ private:
    }
 
    /// draws icon and title over the selectable just submitted, so the icon gets a column of its own
-   void drawNavigationLabel(const WorkbenchPlugin& plugin, bool is_selected) const
+   void drawNavigationLabel(const Plugin& plugin, bool is_selected) const
    {
       auto* draw_list = ImGui::GetWindowDrawList();
       const auto item_min = ImGui::GetItemRectMin();
       const auto item_height = ImGui::GetItemRectSize().y;
       const auto text_colour = ImGui::GetColorU32(ImGuiCol_Text);
 
-      if (workbenchFonts()._icon != nullptr)
+      if (toolFonts()._icon != nullptr)
       {
-         const auto icon_size = workbenchFonts()._icon->FontSize;
+         const auto icon_size = toolFonts()._icon->FontSize;
          const auto icon_colour = is_selected ? text_colour : ImGui::GetColorU32(ImGuiCol_Text, unselected_icon_alpha);
          const ImVec2 icon_position{item_min.x + navigation_icon_indent, item_min.y + ((item_height - icon_size) / 2.0f)};
-         draw_list->AddText(workbenchFonts()._icon, icon_size, icon_position, icon_colour, iconText(plugin.icon()).c_str());
+         draw_list->AddText(toolFonts()._icon, icon_size, icon_position, icon_colour, iconText(plugin.icon()).c_str());
       }
 
       const auto title_size = ImGui::GetFontSize();
@@ -257,15 +260,15 @@ private:
 
       ImGui::BeginGroup();
 
-      if (workbenchFonts()._heading_icon != nullptr)
+      if (toolFonts()._heading_icon != nullptr)
       {
-         ImGui::PushFont(workbenchFonts()._heading_icon);
+         ImGui::PushFont(toolFonts()._heading_icon);
          ImGui::TextUnformatted(iconText(plugin->icon()).c_str());
          ImGui::PopFont();
          ImGui::SameLine(0.0f, heading_icon_spacing);
       }
 
-      ImGui::PushFont(workbenchFonts()._heading);
+      ImGui::PushFont(toolFonts()._heading);
       ImGui::TextUnformatted(std::string{plugin->title()}.c_str());
       ImGui::PopFont();
 
@@ -317,17 +320,17 @@ private:
 
 int main(int argument_count, char* arguments[])
 {
+   adoptPreviousSettings();
+
    OutputLog output;
    GameSession game_session(output);
    const auto plugins = createPlugins({._game_session = game_session, ._output = output});
 
    if (argument_count < first_plugin_argument_index)
    {
-      WorkbenchWindow window(plugins, game_session, output);
+      MainWindow window(plugins, game_session, output);
       return runToolWindow(
-                application_name,
-                [&window](sf::Window& native_window) { window.prepareContext(native_window); },
-                [&window]() { window.draw(); }
+                tool_title, [&window](sf::Window& native_window) { window.prepareContext(native_window); }, [&window]() { window.draw(); }
              )
                 ? 0
                 : exit_code_window_failed;

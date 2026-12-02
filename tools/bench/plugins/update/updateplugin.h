@@ -7,8 +7,8 @@
 #include "backgroundtask.h"
 #include "buildserver.h"
 #include "outputlog.h"
+#include "plugin.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 /// \brief how a release check or an update ended
 struct UpdateOutcome
@@ -27,11 +27,11 @@ struct UpdateOutcome
 
 /// \brief updates a game directory to the latest build of the build server
 ///
-/// the workbench ships in the game's release zip, so by default the page updates the
-/// installation it sits in. only what `update_list.json` names is replaced, the workbench
+/// the tool ships in the game's release zip, so by default the page updates the
+/// installation it sits in. only what `update_list.json` names is replaced, the tool
 /// itself included; artists' level files are left alone, and everything replaced is kept in
 /// `backups/`. the network, unpacking and installing take minutes, so they run as a background task
-class UpdatePlugin : public WorkbenchPlugin
+class UpdatePlugin : public Plugin
 {
 public:
    explicit UpdatePlugin(OutputLog& output);

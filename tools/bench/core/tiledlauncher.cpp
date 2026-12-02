@@ -75,7 +75,7 @@ std::expected<void, std::string> openInTiled(const std::filesystem::path& tiled_
    const auto absolute_map_file = std::filesystem::absolute(map_file);
    const auto utf8_map_file = absolute_map_file.u8string();
 
-   // tiled belongs to the user, not to the workbench, and keeps running when the workbench is closed
+   // tiled belongs to the user, not to the tool, and keeps running when the tool is closed
    return startDetachedProcess(
       tiled_executable, {std::string(utf8_map_file.begin(), utf8_map_file.end())}, absolute_map_file.parent_path()
    );

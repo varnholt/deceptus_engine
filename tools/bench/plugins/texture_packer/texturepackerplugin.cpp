@@ -8,6 +8,7 @@
 #include "commandline.h"
 #include "icons.h"
 #include "numberparsing.h"
+#include "toolname.h"
 
 namespace
 {
@@ -99,7 +100,8 @@ int TexturePackerPlugin::runCommandLine(const CommandLine& command_line)
 
 void TexturePackerPlugin::printUsage() const
 {
-   std::cout << "usage: workbench packtexture --input=<texture.png> [--size=<block size>]\n"
+   std::cout << "usage: " << tool_name
+             << " packtexture --input=<texture.png> [--size=<block size>]\n"
                 "\n"
                 "writes <texture>_tiles.png and <texture>_tiles.uv into the current directory\n"
                 "\n"

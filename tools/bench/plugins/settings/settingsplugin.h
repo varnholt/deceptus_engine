@@ -3,13 +3,13 @@
 #include <string>
 
 #include "gamesession.h"
-#include "workbenchplugin.h"
+#include "plugin.h"
 
-/// \brief the paths the workbench needs once and then keeps: the repository, the native game, the
+/// \brief the paths the tool needs once and then keeps: the repository, the native game, the
 ///        deploy folder and the switch emulator
 ///
 /// opened from the gear next to the appearance switch rather than listed among the pages
-class SettingsPlugin : public WorkbenchPlugin
+class SettingsPlugin : public Plugin
 {
 public:
    explicit SettingsPlugin(GameSession& session);

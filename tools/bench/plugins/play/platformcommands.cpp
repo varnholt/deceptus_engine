@@ -8,6 +8,7 @@
 #include "icons.h"
 #include "launchsetup.h"
 #include "nativebuild.h"
+#include "toolname.h"
 
 namespace
 {
@@ -112,7 +113,7 @@ std::string lowercasePlatformName(Platform platform)
 
 std::string containerName(Platform platform, std::string_view purpose)
 {
-   return std::format("workbench-{}-{}", lowercasePlatformName(platform), purpose);
+   return std::format("{}-{}-{}", tool_name, lowercasePlatformName(platform), purpose);
 }
 
 std::vector<std::string> wslgDisplayOptions()

@@ -6,6 +6,7 @@
 
 #include "commandline.h"
 #include "icons.h"
+#include "toolname.h"
 
 namespace
 {
@@ -113,7 +114,8 @@ int EyePositionsPlugin::runCommandLine(const CommandLine& command_line)
 
 void EyePositionsPlugin::printUsage() const
 {
-   std::cout << "usage: workbench eye_positions [options]\n"
+   std::cout << "usage: " << tool_name
+             << " eye_positions [options]\n"
                 "\n"
                 "finds the player's eye in every frame of player.png, the point the head torch is placed from;\n"
                 "without --write or --out it only reports how many frames had to be interpolated\n"

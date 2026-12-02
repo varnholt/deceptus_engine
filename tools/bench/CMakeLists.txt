@@ -1,8 +1,13 @@
 cmake_minimum_required(VERSION 3.24)
 
-# the workbench is a project of its own: artists run the prebuilt executable next to these
-# sources, so everything is linked statically and the whole workbench ships as a single file
-project(workbench LANGUAGES CXX)
+# the tool's name, set here and nowhere else: the executable, its command line, its settings
+# folder and every text that names the tool derive from it through core/toolname.h.in. the files
+# that cannot read it are listed in README.md
+set(TOOL_NAME bench)
+
+# the tool is a project of its own: artists run the prebuilt executable next to these sources, so
+# everything is linked statically and the whole tool ships as a single file
+project(${TOOL_NAME} LANGUAGES CXX)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
@@ -52,7 +57,7 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/lua ${CMAKE_BINARY
 # only they use
 if(WIN32)
     # the update page unpacks the release zip with miniz. its release archive is the single file
-    # version, built here like any other source, so it gets the static runtime and the workbench's
+    # version, built here like any other source, so it gets the static runtime and the tool's
     # settings; miniz's own cmake predates the policy that applies CMAKE_MSVC_RUNTIME_LIBRARY
     FetchContent_Declare(
         MINIZ
@@ -78,8 +83,21 @@ find_package(OpenGL REQUIRED)
 set(THIRDPARTY_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty)
 set(IMGUI_DIRECTORY ${THIRDPARTY_DIRECTORY}/imgui)
 
+# the window title is the name with a capital initial
+string(SUBSTRING ${TOOL_NAME} 0 1 TOOL_NAME_INITIAL)
+string(TOUPPER ${TOOL_NAME_INITIAL} TOOL_NAME_INITIAL)
+string(SUBSTRING ${TOOL_NAME} 1 -1 TOOL_NAME_REST)
+set(TOOL_TITLE "Deceptus ${TOOL_NAME_INITIAL}${TOOL_NAME_REST}")
+
+# the prebuilt windows executable in the repository, which a deploy copies next to the game
+file(RELATIVE_PATH TOOL_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../.. ${CMAKE_CURRENT_SOURCE_DIR})
+set(PREBUILT_EXECUTABLE_PATH "${TOOL_SOURCE_DIRECTORY}/${TOOL_NAME}.exe")
+
+set(GENERATED_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generated)
+configure_file(core/toolname.h.in ${GENERATED_DIRECTORY}/toolname.h @ONLY)
+
 add_executable(
-    workbench
+    ${TOOL_NAME}
     ${IMGUI_DIRECTORY}/imgui.cpp
     ${IMGUI_DIRECTORY}/imgui_draw.cpp
     ${IMGUI_DIRECTORY}/imgui_tables.cpp
@@ -121,6 +139,8 @@ add_executable(
     core/outputpanel.h
     core/pathinput.cpp
     core/pathinput.h
+    core/plugin.cpp
+    core/plugin.h
     core/filepicker.cpp
     core/filepicker.h
     core/previewtexture.cpp
@@ -139,6 +159,8 @@ add_executable(
     core/theme.h
     core/tiledlauncher.cpp
     core/tiledlauncher.h
+    core/toolname.h.in
+    ${GENERATED_DIRECTORY}/toolname.h
     core/toolwindow.cpp
     core/toolwindow.h
     core/utf8.cpp
@@ -147,8 +169,6 @@ add_executable(
     core/widgets.h
     core/windowicon.cpp
     core/windowicon.h
-    core/workbenchplugin.cpp
-    core/workbenchplugin.h
     plugins/ambient_occlusion/ambientocclusion.cpp
     plugins/ambient_occlusion/ambientocclusion.h
     plugins/ambient_occlusion/ambientocclusionpanel.cpp
@@ -287,13 +307,14 @@ add_executable(
     plugins/translations/translationsplugin.h
     main.cpp)
 
-# c++23 for the workbench's own sources only: the fetched libraries pick their own standard, and
+# c++23 for the tool's own sources only: the fetched libraries pick their own standard, and
 # sfml 3.0.2 misses includes that libc++ no longer pulls in transitively in c++23 mode
-set_target_properties(workbench PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+set_target_properties(${TOOL_NAME} PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 
 target_include_directories(
-    workbench
-    PRIVATE ${IMGUI_DIRECTORY}
+    ${TOOL_NAME}
+    PRIVATE ${GENERATED_DIRECTORY}
+            ${IMGUI_DIRECTORY}
             ${THIRDPARTY_DIRECTORY}
             ${THIRDPARTY_DIRECTORY}/lua
             ${THIRDPARTY_DIRECTORY}/tinyxml2
@@ -319,7 +340,7 @@ target_include_directories(
             plugins/translations
             resources)
 target_link_libraries(
-    workbench
+    ${TOOL_NAME}
     PRIVATE SFML::Audio
             SFML::Graphics
             SFML::Window
@@ -330,7 +351,7 @@ target_link_libraries(
 
 if(WIN32)
     target_sources(
-        workbench
+        ${TOOL_NAME}
         PRIVATE core/process_windows.cpp
                 plugins/play/nativebuild_windows.cpp
                 plugins/recording/gamerecorder.cpp
@@ -366,15 +387,15 @@ if(WIN32)
                 plugins/update/zipextraction.cpp
                 plugins/update/zipextraction.h
                 # the icon resource is what the explorer and the taskbar show; resources/make_icon.py draws it
-                resources/workbench.rc)
-    target_include_directories(workbench PRIVATE ${gif_h_SOURCE_DIR} plugins/recording plugins/update)
+                resources/applicationicon.rc)
+    target_include_directories(${TOOL_NAME} PRIVATE ${gif_h_SOURCE_DIR} plugins/recording plugins/update)
 
     # the appearance follows the windows colour setting and themes the native title bar; the
     # recording page captures with windows.graphics.capture and direct3d 11, keeps its master with
     # the compression api and encodes mp4 with media foundation, and the update page downloads with
     # winhttp, all of which ship with windows
     target_link_libraries(
-        workbench
+        ${TOOL_NAME}
         PRIVATE miniz
                 advapi32
                 cabinet
@@ -388,24 +409,24 @@ if(WIN32)
                 winhttp)
 else()
     # the window icon is drawn from resources/applicationiconpng.h, which make_icon.py writes
-    target_sources(workbench PRIVATE core/process_posix.cpp resources/applicationiconpng.h)
+    target_sources(${TOOL_NAME} PRIVATE core/process_posix.cpp resources/applicationiconpng.h)
 
     find_package(Threads REQUIRED)
-    target_link_libraries(workbench PRIVATE Threads::Threads)
+    target_link_libraries(${TOOL_NAME} PRIVATE Threads::Threads)
 
     if(APPLE)
-        target_sources(workbench PRIVATE plugins/play/nativebuild_macos.cpp)
+        target_sources(${TOOL_NAME} PRIVATE plugins/play/nativebuild_macos.cpp)
     else()
-        target_sources(workbench PRIVATE plugins/play/nativebuild_linux.cpp)
+        target_sources(${TOOL_NAME} PRIVATE plugins/play/nativebuild_linux.cpp)
 
         # the c++ runtime goes into the executable like everything else, so it runs on distributions
         # with an older one; the c library and the system's x11 and opengl stay shared
-        target_link_options(workbench PRIVATE -static-libstdc++ -static-libgcc)
+        target_link_options(${TOOL_NAME} PRIVATE -static-libstdc++ -static-libgcc)
     endif()
 endif()
 
 # msbuild compiles the sources of one project one after another unless the compiler is told to
 # spread them over the cores; --parallel only runs separate projects side by side
 if(MSVC)
-    target_compile_options(workbench PRIVATE /MP)
+    target_compile_options(${TOOL_NAME} PRIVATE /MP)
 endif()

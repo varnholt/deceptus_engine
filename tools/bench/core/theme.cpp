@@ -112,7 +112,7 @@ ImFont* addFontIfPresent(const std::filesystem::path& path, float size, const Im
 std::vector<ImWchar> icon_glyph_ranges;
 std::vector<ImWchar> text_glyph_ranges;
 std::vector<ImWchar> requested_glyph_ranges;
-WorkbenchFonts loaded_fonts;
+ToolFonts loaded_fonts;
 
 std::set<ImWchar> requested_code_points;
 bool has_unbuilt_glyph_requests = false;
@@ -204,7 +204,7 @@ ImFont* addIconFont(const std::filesystem::path& font_directory, float size, con
 }
 }  // namespace
 
-void applyWorkbenchStyle(bool dark)
+void applyToolStyle(bool dark)
 {
    current_palette = dark ? &dark_palette : &light_palette;
    const auto& palette = *current_palette;
@@ -268,7 +268,7 @@ void applyWorkbenchStyle(bool dark)
    colours[ImGuiCol_PlotHistogram] = palette._accent;
 }
 
-void loadWorkbenchFonts()
+void loadToolFonts()
 {
    const auto font_directory = windowsFontDirectory();
 
@@ -276,7 +276,7 @@ void loadWorkbenchFonts()
    text_glyph_ranges = createTextGlyphRanges();
    requested_glyph_ranges = createGlyphRanges(requested_code_points);
 
-   WorkbenchFonts fonts;
+   ToolFonts fonts;
    fonts._body = addFontIfPresent(font_directory / "segoeui.ttf", body_font_size, text_glyph_ranges.data());
    if (fonts._body == nullptr)
    {
@@ -332,11 +332,11 @@ bool rebuildFontsWithRequestedGlyphs()
 
    has_unbuilt_glyph_requests = false;
    ImGui::GetIO().Fonts->Clear();
-   loadWorkbenchFonts();
+   loadToolFonts();
    return true;
 }
 
-const WorkbenchFonts& workbenchFonts()
+const ToolFonts& toolFonts()
 {
    return loaded_fonts;
 }

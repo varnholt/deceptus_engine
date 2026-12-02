@@ -14,6 +14,7 @@
 #include "sourceextraction.h"
 #include "textinput.h"
 #include "theme.h"
+#include "toolname.h"
 #include "translationchecks.h"
 
 namespace
@@ -113,7 +114,7 @@ void TranslationsPlugin::drawUi()
 
    if (!_data_directory.has_value())
    {
-      drawEmptyState(Icon::translate, "No Data Directory", "Start the workbench from the game directory or the repository.");
+      drawEmptyState(Icon::translate, "No Data Directory", std::format("Start {} from the game directory or the repository.", tool_name));
       return;
    }
 
@@ -745,7 +746,8 @@ int TranslationsPlugin::runCommandLine(const CommandLine& command_line)
 
 void TranslationsPlugin::printUsage() const
 {
-   std::cout << "usage: workbench extract_translations [--locale <name>] [--prune] [--root <repository>] [--output <directory>]\n"
+   std::cout << "usage: " << tool_name
+             << " extract_translations [--locale <name>] [--prune] [--root <repository>] [--output <directory>]\n"
                 "\n"
                 "collects every translatable string of the c++ and lua sources, the string tables, the\n"
                 "tmx maps and the item, treasure and achievement files into data/locale/<locale>.json.\n"

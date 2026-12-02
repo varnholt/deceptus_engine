@@ -8,13 +8,13 @@
 #include "audioreport.h"
 #include "backgroundtask.h"
 #include "outputlog.h"
+#include "plugin.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 /// \brief lists the loudness and peak of the game's music and sound effects and flags what stands out
 ///
 /// it changes nothing by itself; a file's level changes only when its gain is set here
-class AudioReportPlugin : public WorkbenchPlugin
+class AudioReportPlugin : public Plugin
 {
 public:
    explicit AudioReportPlugin(OutputLog& output);
@@ -41,7 +41,7 @@ private:
    [[nodiscard]] const ReportEntry* selectedEntry() const;
 
    OutputLog& _output;
-   std::filesystem::path _data_directory;  //!< empty when the workbench runs outside a game directory
+   std::filesystem::path _data_directory;  //!< empty when the tool runs outside a game directory
    double _music_target_lufs;
    std::vector<ReportEntry> _entries;
    std::filesystem::path _selected_path;  //!< kept by path, since sorting moves the entries

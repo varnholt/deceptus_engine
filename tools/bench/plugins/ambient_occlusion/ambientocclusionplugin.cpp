@@ -9,6 +9,7 @@
 #include "commandline.h"
 #include "icons.h"
 #include "numberparsing.h"
+#include "toolname.h"
 
 namespace
 {
@@ -117,7 +118,8 @@ int AmbientOcclusionPlugin::runCommandLine(const CommandLine& command_line)
 
 void AmbientOcclusionPlugin::printUsage() const
 {
-   std::cout << "usage: workbench generate_ao [options] <layer.png>\n"
+   std::cout << "usage: " << tool_name
+             << " generate_ao [options] <layer.png>\n"
                 "\n"
                 "writes <layer>_ao.png into the current directory\n"
                 "\n"

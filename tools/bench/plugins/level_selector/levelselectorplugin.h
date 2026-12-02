@@ -5,13 +5,13 @@
 #include <vector>
 
 #include "levelselection.h"
+#include "plugin.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 /// \brief writes levels.json and puts levels into the save slots, to start the game in any level
 ///
-/// works on the `data` directory next to where the workbench was started, the game directory
-class LevelSelectorPlugin : public WorkbenchPlugin
+/// works on the `data` directory next to where the tool was started, the game directory
+class LevelSelectorPlugin : public Plugin
 {
 public:
    LevelSelectorPlugin();

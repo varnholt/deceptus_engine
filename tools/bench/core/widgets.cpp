@@ -42,7 +42,7 @@ constexpr auto primary_button_colour_count = 4;
 
 bool iconButton(char16_t icon, std::string_view label, ButtonRole role)
 {
-   const auto& fonts = workbenchFonts();
+   const auto& fonts = toolFonts();
    const auto icon_text = iconText(icon);
    const std::string label_text{label};
 
@@ -85,7 +85,7 @@ bool iconOnlyButton(std::string_view id, char16_t icon, std::string_view tooltip
       ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_Header));
    }
 
-   const auto& fonts = workbenchFonts();
+   const auto& fonts = toolFonts();
    const auto icon_text = iconText(icon);
    const auto side = ImGui::GetFrameHeight();
 
@@ -117,7 +117,7 @@ bool iconOnlyButton(std::string_view id, char16_t icon, std::string_view tooltip
 
 void drawEmptyState(char16_t icon, std::string_view title, std::string_view hint)
 {
-   const auto& fonts = workbenchFonts();
+   const auto& fonts = toolFonts();
    const auto available = ImGui::GetContentRegionAvail();
    const auto origin = ImGui::GetCursorScreenPos();
    const auto centre_x = origin.x + (available.x / 2.0f);
@@ -216,7 +216,7 @@ void drawStatusMessage(const StatusMessage& message)
       return;
    }
 
-   const auto& fonts = workbenchFonts();
+   const auto& fonts = toolFonts();
    auto icon = Icon::information;
    auto colour = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
 

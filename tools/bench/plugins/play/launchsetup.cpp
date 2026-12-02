@@ -6,10 +6,10 @@
 
 #include "executablefile.h"
 #include "nativebuild.h"
+#include "toolname.h"
 
 namespace
 {
-constexpr auto launch_configuration_file_name = "workbench_launch_configuration.json";
 constexpr auto json_indentation = 3;
 }  // namespace
 
@@ -67,7 +67,7 @@ std::expected<std::filesystem::path, std::string> writeLaunchConfigurationFile(c
       return std::unexpected("No temporary directory: " + error.message());
    }
 
-   const auto path = temporary_directory / launch_configuration_file_name;
+   const auto path = temporary_directory / std::format("{}_launch_configuration.json", tool_name);
    std::ofstream file(path, std::ios::binary | std::ios::trunc);
    file << serializeLaunchSetup(launch_setup);
    if (!file)

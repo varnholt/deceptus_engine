@@ -9,8 +9,8 @@
 #include "gamesession.h"
 #include "mediaderivation.h"
 #include "outputlog.h"
+#include "plugin.h"
 #include "widgets.h"
-#include "workbenchplugin.h"
 
 /// \brief records the game into a lossless master and derives the publishable media from it
 ///
@@ -19,7 +19,7 @@
 /// loaded and captures the window's client area at 60 frames per second while the game is played.
 /// the stills, the readme screenshot, the thumbnail, the mp4 and the gifs are then cut from that
 /// master, which can be done again with other choices without playing again
-class RecordingPlugin : public WorkbenchPlugin
+class RecordingPlugin : public Plugin
 {
 public:
    RecordingPlugin(GameSession& session, OutputLog& output);

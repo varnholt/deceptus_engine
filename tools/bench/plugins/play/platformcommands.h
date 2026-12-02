@@ -10,7 +10,7 @@
 
 #include "childprocess.h"
 
-/// \brief a platform the game is built for and started on from the workbench
+/// \brief a platform the game is built for and started on from the tool
 enum class Platform
 {
    Windows,      //!< built with the local cmake and visual studio on windows, started directly
@@ -20,10 +20,10 @@ enum class Platform
    Switch,       //!< built in the devkitpro container, started in the ryujinx emulator
 };
 
-/// \brief the platform of the system the workbench runs on, whose game is built with the local cmake
+/// \brief the platform of the system the tool runs on, whose game is built with the local cmake
 [[nodiscard]] Platform nativePlatform();
 
-/// \brief the platforms the workbench builds and starts on this system, the native one first
+/// \brief the platforms the tool builds and starts on this system, the native one first
 [[nodiscard]] std::span<const Platform> availablePlatforms();
 
 /// \brief one program run while building or starting the game

@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
-/// \brief a program started by the workbench, whose standard output and error are read line by line
+/// \brief a program started by the tool, whose standard output and error are read line by line
 ///
-/// the program gets the workbench's environment plus the variables it is started with, which
+/// the program gets the tool's environment plus the variables it is started with, which
 /// reach only this process. its output is read on a background thread and handed over to the
 /// caller's thread through takeOutputLines(), so a page can poll it once per frame. stop() ends
 /// the program together with every program it started.

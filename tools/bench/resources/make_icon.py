@@ -1,11 +1,11 @@
-"""Draws the workbench's application icon, a dark W on an amber rounded square, into workbench.ico.
+"""Draws the tool's application icon, a dark W on an amber rounded square, into applicationicon.ico.
 
 Every size of the icon is drawn on its own instead of scaling one large picture down: at 16 and
 24 pixels a scaled W blurs into a smudge. The small sizes use thicker strokes, a smaller corner
 radius and stroke edges snapped to whole pixels, so their vertical edges and flat ends stay sharp.
 Each size is drawn at a multiple of its size and box-filtered down, which keeps the diagonals smooth.
 
-    python make_icon.py                 writes workbench.ico and applicationiconpng.h next to this script
+    python make_icon.py                 writes applicationicon.ico and applicationiconpng.h next to this script
     python make_icon.py --preview p.png also writes a sheet of every size, enlarged, to check by eye
 
 Needs Pillow.
@@ -153,7 +153,7 @@ def write_png_header(image, path):
     text = (
         "#pragma once\n"
         "\n"
-        "// written by make_icon.py from the same drawing as workbench.ico; do not edit\n"
+        "// written by make_icon.py from the same drawing as applicationicon.ico; do not edit\n"
         "\n"
         "#include <array>\n"
         "#include <cstdint>\n"
@@ -167,7 +167,7 @@ def write_png_header(image, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--output", type=Path, default=Path(__file__).with_name("workbench.ico"))
+    parser.add_argument("--output", type=Path, default=Path(__file__).with_name("applicationicon.ico"))
     parser.add_argument("--header", type=Path, default=Path(__file__).with_name("applicationiconpng.h"))
     parser.add_argument("--preview", type=Path, help="also writes a preview sheet of every size")
     arguments = parser.parse_args()
