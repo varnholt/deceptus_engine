@@ -68,7 +68,7 @@ workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.og
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe update                            :: updates the game directory to the latest build
-workbench.exe release deploy --executable=build_rel\deceptus.exe --to=..uild   :: deploys a build, e.g. from an ide's build step
+workbench.exe release deploy --executable=build_rel\deceptus.exe --to=..\build   :: deploys a build, e.g. from an ide's build step
 workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
