@@ -4,9 +4,7 @@
 #include <format>
 #include <ranges>
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
+#include "runningexecutable.h"
 
 namespace
 {
@@ -79,27 +77,6 @@ private:
 
    std::vector<Rename> _renames;
 };
-
-std::filesystem::path runningExecutable()
-{
-#ifdef _WIN32
-   std::wstring file_name(MAX_PATH, L'\0');
-   while (true)
-   {
-      const auto length = GetModuleFileNameW(nullptr, file_name.data(), static_cast<DWORD>(file_name.size()));
-      if (length < file_name.size())
-      {
-         file_name.resize(length);
-         return file_name;
-      }
-
-      file_name.resize(file_name.size() * 2);
-   }
-#else
-   std::error_code error;
-   return std::filesystem::read_symlink("/proc/self/exe", error);
-#endif
-}
 
 bool isSameFile(const std::filesystem::path& left, const std::filesystem::path& right)
 {

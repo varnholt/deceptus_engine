@@ -1,15 +1,28 @@
 #include "deployment.h"
 
-#include <algorithm>
-#include <array>
 #include <format>
-#include <string_view>
+
+#include "runningexecutable.h"
 
 namespace
 {
-// what a built game needs next to it besides the executable: the sdl library of a development
-// build and the symbols that make a crash readable
-constexpr std::array companion_extensions{std::string_view{".dll"}, std::string_view{".pdb"}};
+// a development build needs the sdl library next to it, and its symbols make a crash readable;
+// a build folder also holds other programs' symbols, which the game does not need
+constexpr auto library_extension = ".dll";
+constexpr auto symbols_extension = ".pdb";
+
+/// \brief whether a file next to the game executable belongs to the game: any library, but only the
+///        game's own symbols
+bool isGameCompanion(const std::filesystem::path& file, const std::filesystem::path& game_executable)
+{
+   const auto extension = file.extension();
+   if (extension == library_extension)
+   {
+      return true;
+   }
+
+   return (extension == symbols_extension) && (file.stem() == game_executable.stem());
+}
 
 constexpr auto workbench_executable = "tools/workbench/workbench.exe";
 constexpr auto data_directory_name = "data";
@@ -100,18 +113,24 @@ CopyReport deployGame(
    std::error_code error;
    for (const auto& entry : std::filesystem::directory_iterator(game_executable.parent_path(), error))
    {
-      const auto extension = entry.path().extension().string();
-      const auto is_companion = std::ranges::find(companion_extensions, extension) != companion_extensions.end();
-      if (entry.is_regular_file() && is_companion)
+      if (entry.is_regular_file() && isGameCompanion(entry.path(), game_executable))
       {
          copyFile(entry.path(), deploy_directory / entry.path().filename(), report);
       }
    }
 
    const auto workbench = repository_directory / workbench_executable;
-   if (std::filesystem::is_regular_file(workbench))
+   const auto deployed_workbench = deploy_directory / workbench.filename();
+   std::error_code comparison_error;
+   if (std::filesystem::equivalent(deployed_workbench, runningExecutable(), comparison_error))
    {
-      copyFile(workbench, deploy_directory / workbench.filename(), report);
+      // a deploy started by the deployed workbench itself, e.g. from an ide's build step, cannot
+      // replace the running program; it is not an error, the game is deployed all the same
+      report._messages.push_back(std::format("{} is running the deploy, so it is left as it is", deployed_workbench.string()));
+   }
+   else if (std::filesystem::is_regular_file(workbench))
+   {
+      copyFile(workbench, deployed_workbench, report);
    }
 
    addSummary(report);

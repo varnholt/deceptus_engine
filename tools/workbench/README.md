@@ -68,6 +68,7 @@ workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.og
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe update                            :: updates the game directory to the latest build
+workbench.exe release deploy --executable=build_rel\deceptus.exe --to=..uild   :: deploys a build, e.g. from an ide's build step
 workbench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install
 workbench.exe <command> --help                  :: a plugin's arguments
 ```
@@ -232,6 +233,11 @@ Building and starting call CMake, Docker and uv directly, not the batch files in
 - **Package Release** on the same page builds the shipping game (`DECEPTUS_DEVELOPMENT_MODE=OFF`,
   data packed into `data.pak`) into `build_release` and collects `deceptus.exe` and `data.pak` in
   `release\windows`, like `build_windows_release.bat`.
+- `workbench.exe release deploy --executable=<game> [--to=<deploy folder>]` deploys without a
+  window, for an IDE's build step in place of `deploy.bat` and `deploy_rel.bat`. Run it from the
+  repository. When the deploying workbench is the one in the deploy folder, it leaves itself as it
+  is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
+  the build folder.
 - Everything they run writes to the **Output**, each command's line first.
 
 Closing the workbench leaves a running build or game running. Building and starting are only
