@@ -267,6 +267,36 @@ workbench.exe check_level --checks=script_references,file_references
 The command prints the same findings and exits with 2 when any check found something, so CI can
 run it.
 
+## Tiled
+
+The repository's `deceptus.tiled-project` has two commands that run the workbench on the open map
+(Tiled's **File > Commands**, or the command button in the toolbar; Tiled saves the map first and
+shows the output in its **Debug Console**):
+
+| Command | Shortcut | Runs |
+|-|-|-|
+| Play level | F5 | `workbench.exe play "--map=%mapfile"`: the Windows game in the map's level |
+| Check level | F6 | `workbench.exe check_level "%mapfile"`: the level checks on the map |
+
+Both run `tools/workbench/workbench.exe` in the repository (`%projectpath`), in the repository as
+working directory, so the workbench finds `data` and `levels.json` there. Tiled assigns no
+function keys of its own besides F2 (rename), so F5 and F6 clash with nothing; F5 matches Play in
+the workbench.
+
+The artists' repository, `deceptus_game`, has no Tiled project of its own. To get the same
+commands there, add them in Tiled's **Edit Commands** dialog (they are then kept in Tiled's own
+settings rather than a project) with the engine checkout as executable and working directory,
+e.g. for an engine in `D:\deceptus\deceptus_engine`:
+
+- Executable `D:\deceptus\deceptus_engine\tools\workbench\workbench.exe`
+- Arguments `play "--map=%mapfile"` or `check_level "%mapfile"`
+- Working directory `D:\deceptus\deceptus_engine`
+- Shortcut F5 or F6, **Save map before executing** and **Show output in Console view** on
+
+A map from `deceptus_game` starts the engine's level whose map has the same file name, so the game
+plays the engine's copy of it: sync the level first to play the latest change. The level checks
+run on the artist's map itself.
+
 ## Run setup and release
 
 The toolbar builds and starts the selected platform; the **Run Setup** page has a **Build** and a
