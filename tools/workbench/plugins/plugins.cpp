@@ -44,7 +44,7 @@ std::vector<std::unique_ptr<WorkbenchPlugin>> createPlugins(const WorkbenchServi
    plugins.push_back(std::make_unique<CutsceneEditorPlugin>());
 
    // audio
-   plugins.push_back(std::make_unique<MusicConverterPlugin>());
+   plugins.push_back(std::make_unique<MusicConverterPlugin>(services._output));
 
    // ship
    plugins.push_back(std::make_unique<ReleasePlugin>(services._game_session));

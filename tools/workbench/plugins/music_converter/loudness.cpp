@@ -228,7 +228,9 @@ LoudnessGain limitGainToPeakCeiling(double wanted_decibels, const LoudnessMeasur
       return {._decibels = wanted_decibels};
    }
 
-   const auto largest_decibels = peak_ceiling_dbfs - *measurement._sample_peak_dbfs;
+   // a file that already peaks above the ceiling is not made quieter for it: only a gain that
+   // raises the level is limited, and at most down to no gain
+   const auto largest_decibels = std::max(0.0, peak_ceiling_dbfs - *measurement._sample_peak_dbfs);
    if (wanted_decibels <= largest_decibels)
    {
       return {._decibels = wanted_decibels};

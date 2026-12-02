@@ -166,8 +166,14 @@ add_executable(
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
     plugins/level_selector/levelselectorplugin.h
+    plugins/music_converter/audiobackup.cpp
+    plugins/music_converter/audiobackup.h
+    plugins/music_converter/audiofilemeasurement.cpp
+    plugins/music_converter/audiofilemeasurement.h
     plugins/music_converter/decodedaudio.cpp
     plugins/music_converter/decodedaudio.h
+    plugins/music_converter/foldernormalization.cpp
+    plugins/music_converter/foldernormalization.h
     plugins/music_converter/loudness.cpp
     plugins/music_converter/loudness.h
     plugins/music_converter/musicconversion.cpp

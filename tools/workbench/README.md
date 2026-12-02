@@ -18,7 +18,7 @@ window, and most also run without a window so batch files can use them.
 |  | Animation Editor |  | Plays the sprite animations of an animation json file (e.g. `data/sprites/animations.json`) and edits their frame size, offset, origin, texture and frame durations |
 |  | Eye Positions | `eye_positions` | Finds the player's eye in every frame of `data/sprites/player.png` and writes `data/sprites/eye_positions.json`, which the head torch is placed from; the page shows every cycle frame by frame with the helmet on it |
 |  | Cutscene Editor |  | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
-| Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music` |
+| Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music`, optionally normalized to a loudness; normalizes a whole folder of music in place |
 | Ship | Release |  | Deploys the Windows game with its data into the folder it is run from, and packages the shipping game into `release\windows` |
 |  | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
@@ -65,6 +65,8 @@ workbench.exe eye_positions --write             :: run from the game directory
 workbench.exe apply_patch my_changes.diff        :: patches data/level-catacombs
 workbench.exe check_level                       :: checks every level in levels.json, exit code 2 on findings
 workbench.exe convert_music my_song.mp3          :: writes data/music/my_song.ogg
+workbench.exe convert_music my_song.mp3 --normalize   :: the same at -16 LUFS
+workbench.exe convert_music --normalize-folder   :: brings data/music to -16 LUFS, backups in %LOCALAPPDATA%\workbench
 workbench.exe extract_translations              :: adds new source strings to every locale file
 workbench.exe extract_translations --locale de  :: creates or updates data/locale/de.json only
 workbench.exe update                            :: updates the game directory to the latest build
@@ -138,9 +140,43 @@ encoding are linked into the workbench.
 - **Convert** runs in the background with a progress bar, and **Cancel** stops it. The file is
   written under a temporary name first, so a failed or cancelled conversion leaves an existing
   output as it was. Mono and stereo files are converted; the sample rate stays as it is.
+- **Normalize loudness** brings the music to the **Target**, -16 LUFS by default, while it is
+  converted. The output reports the input's loudness and sample peak and the gain applied.
 
-On the command line, `workbench.exe convert_music <input> [<output.ogg>] [--quality=<-1 to 10>]`
-does the same.
+### Loudness
+
+Loudness is the integrated loudness of ITU-R BS.1770-4, the measure of EBU R128, computed by the
+workbench itself: the K-weighting filters with coefficients derived for the file's sample rate,
+mean square over 400 ms blocks every 100 ms, an absolute gate at -70 LUFS and a relative gate
+10 LU below the blocks above it. Left and right have the weight 1; mono and stereo files are
+measured. It matches ffmpeg's `ebur128` filter to 0.1 LU on the same samples. ffmpeg's ogg decoder
+drops a few dozen samples at the end that SFML's keeps, so on a file of barely more than a block
+the two can differ by an extra block (`boom.ogg`: -10.6 here, -10.1 in ffmpeg).
+
+A gain never lifts the sample peak above -1 dBFS: when the target asks for more, the gain is cut
+there and the output says so (`reduced to keep the peak at -1 dBFS`), and the music stays below
+the target. A file that already peaks above -1 dBFS is not raised at all, but is not lowered for
+the ceiling either.
+
+**Normalize Folder** works on a folder of ogg files, `data/music` by default, with the target and
+quality above. Each file more than 0.5 LU off the target is encoded again in place, through a
+temporary file like a conversion, and the output lists every file's loudness before and after.
+Files within 0.5 LU, files the peak ceiling already holds back, and files too short or silent to
+measure stay as they are, so a second run changes nothing; every re-encoding of a lossy file costs
+a little quality. The replaced files are copied to
+`%LOCALAPPDATA%\workbench\audio_backups\<yyyymmdd-hhmmss>\<folder name>\` first: kept outside
+`data`, they are never deployed, packed or committed by accident.
+
+```bat
+workbench.exe convert_music <input> [<output.ogg>] [--quality=<-1 to 10>] [--normalize[=<lufs>]]
+workbench.exe convert_music my_song.mp3 --normalize            :: data/music/my_song.ogg at -16 LUFS
+workbench.exe convert_music my_song.mp3 --normalize=-14
+workbench.exe convert_music --normalize-folder                 :: data/music at -16 LUFS
+workbench.exe convert_music --normalize-folder my_music --target=-18
+```
+
+A target is written with `=`. `--normalize` without one takes the next argument as its value, so
+put it after the files.
 
 ## Level patches
 

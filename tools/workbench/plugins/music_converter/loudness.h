@@ -38,7 +38,10 @@ struct LoudnessGain
    bool _is_limited_by_peak = false;  //!< the wanted gain would have pushed the sample peak above peak_ceiling_dbfs
 };
 
-/// \brief the wanted gain, reduced where it would push the sample peak above peak_ceiling_dbfs
+/// \brief the wanted gain, reduced where it would lift the sample peak above peak_ceiling_dbfs
+///
+/// a sound that already peaks above the ceiling gets no positive gain at all, but is not made
+/// quieter for the ceiling either: lowering the level is never limited
 [[nodiscard]] LoudnessGain limitGainToPeakCeiling(double wanted_decibels, const LoudnessMeasurement& measurement);
 
 /// \brief the gain that brings a measured sound to the target loudness, within the peak ceiling
