@@ -113,8 +113,18 @@ public:
    void removeObserver(const GameObserver& observer);
 
    void stop();
-   void deploy();
+   void deploy(NewerFilePolicy newer_file_policy);
    void packageRelease();
+
+   /// \brief data files the game saved in the deploy folder that are newer than the repository's: what the last
+   ///        deploy kept, or what findNewerDeployedFiles() found
+   [[nodiscard]] const std::vector<NewerDeployedFile>& newerDeployedFiles() const;
+
+   /// \brief looks for files in the deploy folder's data/config that the game saved after the last deploy
+   void findNewerDeployedFiles();
+
+   /// \brief copies the newer deployed files into the repository's data, so they can be committed
+   void copyNewerFilesToRepository();
 
    /// \brief whether a build or the game is running; stop() ends it
    [[nodiscard]] bool isRunning() const;
@@ -150,7 +160,8 @@ private:
    PlaySettings _settings;
    std::optional<std::filesystem::path> _installed_tiled_executable;  //!< looked up once, the toolbar asks every frame
    std::string _game_executable;
-   BackgroundTask<CopyReport> _deployment;  //!< copying data is many files, so it runs in the background like a build
+   std::vector<NewerDeployedFile> _newer_deployed_files;  //!< the game's newer data files a deploy kept
+   BackgroundTask<CopyReport> _deployment;                //!< copying data is many files, so it runs in the background like a build
 
    CommandSequence _commands;
    Platform _running_platform = Platform::Windows;  //!< the platform of the last commands run

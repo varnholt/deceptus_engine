@@ -313,15 +313,45 @@ void GameSession::stop()
    _commands.stop();
 }
 
-void GameSession::deploy()
+void GameSession::deploy(NewerFilePolicy newer_file_policy)
 {
    _output.beginSection(std::format("deploy {} and data to {}", _game_executable, _settings._deploy_directory.string()));
    _status = StatusMessage::information("Deploying...");
 
    _deployment.start([repository_directory = _settings._repository_directory,
                       game_executable = std::filesystem::path(_game_executable),
-                      deploy_directory = _settings._deploy_directory](ProgressReport& /*report*/)
-                     { return deployGame(repository_directory, game_executable, deploy_directory); });
+                      deploy_directory = _settings._deploy_directory,
+                      newer_file_policy](ProgressReport& /*report*/)
+                     { return deployGame(repository_directory, game_executable, deploy_directory, newer_file_policy); });
+}
+
+const std::vector<NewerDeployedFile>& GameSession::newerDeployedFiles() const
+{
+   return _newer_deployed_files;
+}
+
+void GameSession::findNewerDeployedFiles()
+{
+   _newer_deployed_files = findNewerDeployedConfiguration(_settings._repository_directory, _settings._deploy_directory);
+   _status = StatusMessage::information(
+      std::format("{} newer files of the game's in {}.", _newer_deployed_files.size(), _settings._deploy_directory.string())
+   );
+}
+
+void GameSession::copyNewerFilesToRepository()
+{
+   _output.beginSection(std::format("copy the game's newer files back to {}", _settings._repository_directory.string()));
+   for (const auto& file : _newer_deployed_files)
+   {
+      _output.add(std::format("{} -> {}", file._deployed_file.string(), file._repository_file.string()));
+   }
+
+   const auto report = copyBackToRepository(_newer_deployed_files);
+   reportCopy(report, "Copy back");
+   if (report._is_complete)
+   {
+      _newer_deployed_files.clear();
+   }
 }
 
 void GameSession::packageRelease()
@@ -394,6 +424,7 @@ void GameSession::collectDeployment()
       return;
    }
 
+   _newer_deployed_files = report->_kept_files;
    reportCopy(*report, "Deploy");
 
    // the deployed game runs with the deployed data, which is what a deploy is for
@@ -410,13 +441,24 @@ void GameSession::reportCopy(const CopyReport& report, std::string_view action)
       _output.add(message);
    }
 
-   if (report._is_complete)
+   if (!report._is_complete)
    {
-      _status = StatusMessage::success(std::format("{} finished.", action));
+      reportFailure(StatusMessage::error(std::format("{} did not copy every file; the output shows which.", action)));
       return;
    }
 
-   reportFailure(StatusMessage::error(std::format("{} did not copy every file; the output shows which.", action)));
+   // kept files are not a failure, the game's tuning is safe, but they still wait to be copied back, so
+   // the output with their warnings opens
+   if (!report._kept_files.empty())
+   {
+      _output.requestAttention();
+      _status = StatusMessage::information(
+         std::format("{} finished and kept {} newer files of the game's; Release can copy them back.", action, report._kept_files.size())
+      );
+      return;
+   }
+
+   _status = StatusMessage::success(std::format("{} finished.", action));
 }
 
 void GameSession::finishCommands(const CommandSequence::Ending& ending)
