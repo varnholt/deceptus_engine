@@ -179,6 +179,20 @@ cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --parallel
 ```
 
+On Windows, the bench's **Build** for Linux builds it inside Docker (`docker/Dockerfile.dev`) and
+its **Start** shows the game through WSLg. For a shell in that container, after one such build:
+
+```bash
+docker run -it --rm -v "${PWD}:/workspace" -w /workspace deceptus-engine-dev bash
+```
+
+To profile the game, or to look for leaks, run it under valgrind from the folder it runs in:
+
+```bash
+valgrind --tool=callgrind ./deceptus
+valgrind --tool=memcheck --leak-check=yes --show-reachable=yes --track-fds=yes --log-file=memcheck.log ./deceptus
+```
+
 ## macOS
 ```bash
 brew install llvm glm ninja
@@ -220,8 +234,10 @@ web build's rendering stack — VRSFML over SDL 3 — because vanilla SFML 3 ren
 fixed-function pipeline and the Switch's mesa/nouveau driver is core profile only. The SDL
 video, joystick and audio backends for the platform are carried as patches under `patches/`.
 
-```bat
-build_switch.bat
+The bench's **Build** for Switch builds it, or from the repository root (bash or PowerShell):
+
+```bash
+docker run --rm -v "${PWD}:/workspace" -w /workspace devkitpro/devkita64:20260219 bash docker/build_switch.sh . build_switch_engine
 ```
 
 Everything runs in the official `devkitpro/devkita64` Docker image, so no local devkitPro

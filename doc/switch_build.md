@@ -38,10 +38,11 @@ under `patches/`, and the build applies them to its own fetched copies.
 
 ## Build
 
-From the repository root:
+Use the bench's **Build** for Switch, or run this from the repository root (bash or
+PowerShell):
 
-```bat
-build_switch.bat
+```bash
+docker run --rm -v "${PWD}:/workspace" -w /workspace devkitpro/devkita64:20260219 bash docker/build_switch.sh . build_switch_engine
 ```
 
 That runs `docker/build_switch.sh` inside the container, which configures with devkitPro's
@@ -60,9 +61,10 @@ folder to ship alongside it. `main()` mounts romfs and changes into it before an
 a config or a texture. Saves cannot go there — romfs is read-only — and land in
 `sdmc:/switch/deceptus` instead.
 
-`build_switch.bat` builds the game into `build_switch_engine` when called without arguments. It
-also takes a source directory and a build directory, which is how it builds the small diagnostic
-projects described below.
+`docker/build_switch.sh` takes a source directory and a build directory: `.` and
+`build_switch_engine` build the game, and other folders build the small diagnostic projects
+described below. The image tag is pinned rather than `latest`, because the image carries the
+compiler, libnx and the portlibs; `.github/workflows/switch.yml` and the bench name the same tag.
 
 
 ## Continuous integration
@@ -70,7 +72,7 @@ projects described below.
 `.github/workflows/switch.yml` builds this on every push and pull request against `master`,
 and can be run by hand from the Actions tab on any branch. The job runs **inside**
 `devkitpro/devkita64` rather than shelling out to docker from the runner, which is the same
-arrangement as `build_switch.bat` with one less layer. It builds the smoke test first as a
+arrangement as the command above with one less layer. It builds the smoke test first as a
 toolchain canary, then the engine, then runs the validation suite below, and uploads
 `deceptus.nro` as an artifact.
 
@@ -253,8 +255,8 @@ A tiny project builds in seconds and runs in seconds, against a ~117 MB engine b
 question can be phrased as "does this work on this driver at all", it is much faster than
 instrumenting the engine.
 
-```bat
-build_switch.bat lab/switch_smoke build_switch
+```bash
+docker run --rm -v "${PWD}:/workspace" -w /workspace devkitpro/devkita64:20260219 bash docker/build_switch.sh lab/switch_smoke build_switch
 ```
 
 **`lab/switch_smoke`** does the EGL bring-up, creates a core-profile GL context, clears the
@@ -291,9 +293,9 @@ of it — and deleting them costs nothing, because this script brings them back.
 The engine builds against its **own** fetched copies under `build_switch_engine/_deps/`, so
 editing a working copy alone changes nothing. Both halves of the round trip are scripted:
 
-```bat
+```powershell
 powershell -File lab/switch_smoke/sync_switch_patches.ps1
-build_switch.bat
+docker run --rm -v "${PWD}:/workspace" -w /workspace devkitpro/devkita64:20260219 bash docker/build_switch.sh . build_switch_engine
 ```
 
 `sync_switch_patches.ps1` regenerates the patches from the working copies *and* mirrors the

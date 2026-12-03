@@ -19,7 +19,7 @@ constexpr auto shipping_option = "-DDECEPTUS_DEVELOPMENT_MODE=OFF";
 constexpr auto data_archive = "data.pak";
 constexpr auto release_directory_name = "release";
 
-// the image docker_interactive.bat builds from docker/Dockerfile.dev, with the game's linux libraries
+// the image the linux build makes from docker/Dockerfile.dev, with the game's linux libraries
 constexpr auto linux_image = "deceptus-engine-dev";
 constexpr auto linux_build_directory = "build_linux";
 
@@ -30,7 +30,7 @@ constexpr auto web_assembly_page = "deceptus.html";
 // the port lab/wasm_browser_test/serve.py listens on
 constexpr auto web_assembly_address = "http://localhost:9080/deceptus.html";
 
-// pinned like build_switch.bat and .github/workflows/switch.yml, which name the same tag
+// pinned like .github/workflows/switch.yml and doc/switch_build.md, which name the same tag
 constexpr auto switch_image = "devkitpro/devkita64:20260219";
 constexpr auto switch_build_directory = "build_switch_engine";
 constexpr auto switch_program = "deceptus.nro";

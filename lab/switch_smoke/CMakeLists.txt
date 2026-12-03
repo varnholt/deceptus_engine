@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 
 # Smoke test for the Nintendo Switch homebrew target.
 #
-# Build via the repo root:
-#   build_switch.bat lab/switch_smoke build_switch
+# Build from the repository root (see doc/switch_build.md):
+#   docker run --rm -v "${PWD}:/workspace" -w /workspace devkitpro/devkita64:20260219 bash docker/build_switch.sh lab/switch_smoke build_switch
 #
 # Produces switch_smoke.nro. Run it with `nxlink -s switch_smoke.nro` to see the
 # reported GL driver capabilities on the host.
