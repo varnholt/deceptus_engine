@@ -202,9 +202,16 @@ void requireFile(const std::filesystem::path& file, CopyReport& report)
    }
 }
 
-void addSummary(CopyReport& report)
+std::string describeFolder(const std::filesystem::path& directory)
 {
-   auto summary = std::format("{} files copied, {} already current", report._copied_count, report._unchanged_count);
+   // the summary is often the only line someone reads, so it names the folder in full
+   return std::filesystem::absolute(directory).lexically_normal().string();
+}
+
+void addSummary(CopyReport& report, const std::string& destination)
+{
+   auto summary =
+      std::format("{} files copied to {}, {} already current", report._copied_count, destination, report._unchanged_count);
    if (!report._kept_files.empty())
    {
       summary += std::format(", {} newer in the deploy folder kept", report._kept_files.size());
@@ -255,7 +262,7 @@ CopyReport deployGame(
       );
    }
 
-   addSummary(report);
+   addSummary(report, describeFolder(deploy_directory));
    return report;
 }
 
@@ -294,7 +301,7 @@ CopyReport copyBackToRepository(std::span<const NewerDeployedFile> files)
       copyFile(file._deployed_file, file._repository_file, report);
    }
 
-   addSummary(report);
+   addSummary(report, "the repository");
    return report;
 }
 
@@ -316,6 +323,6 @@ CopyReport collectFiles(std::span<const std::filesystem::path> files, const std:
       copyFile(file, target_directory / file.filename(), report);
    }
 
-   addSummary(report);
+   addSummary(report, describeFolder(target_directory));
    return report;
 }
