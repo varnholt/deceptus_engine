@@ -31,6 +31,7 @@ When generating code for this project, always follow these conventions:
 - Follow existing project formatting (`_clang-format` and `.cmake-format.yaml` are provided)
 - Always use curly braces for `if`, `else`, `for`, `while`, and `do` bodies, including single-statement early returns
 - Run `clang-format -i` on changed C++ files and `cmake-format -i` on changed CMake files before committing
+  (`uv run --project tools/cmake_format cmake-format -i <file>`)
 - Document public classes/functions and non-obvious contracts with concise Doxygen comments. Include parameters, ownership and side effects when useful; avoid boilerplate on trivial private helpers.
 - Use `[[nodiscard]]` for functions that shouldn't ignore return values
 - Prefer `const std::string&` over `std::string` for input parameters

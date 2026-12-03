@@ -51,6 +51,8 @@ jobs:
           mkdir -p artifacts/data artifacts/lib
           cp build/deceptus artifacts/
           cp -r data artifacts/
+          # the steam deck install adds the game to steam with this artwork
+          cp -r steam artifacts/
           find build/_deps -name "*.so*" ! -type l -exec cp {} artifacts/lib/ \;
           cat > artifacts/run.sh << 'EOF'
           #!/bin/sh

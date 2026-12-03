@@ -6,6 +6,7 @@
 #include "browser.h"
 #include "directorysearch.h"
 #include "levellist.h"
+#include "steamdeck.h"
 #include "tiledlauncher.h"
 
 namespace
@@ -45,6 +46,41 @@ StatusMessage describeBuildEnding(Platform platform, const ChildProcess::Ending&
    }
 
    return StatusMessage::success(std::format("The {} build is ready.", name));
+}
+
+StatusMessage describeSteamDeckEnding(const ChildProcess::Ending& ending)
+{
+   if (ending._was_stopped)
+   {
+      return StatusMessage::information("The Steam Deck install was stopped.");
+   }
+
+   if (ending._exit_code != 0)
+   {
+      const auto reason = describeSteamDeckExitCode(ending._exit_code);
+      return StatusMessage::error(
+         reason.has_value() ? std::format("The Steam Deck install failed: {}.", *reason)
+                            : std::format("The Steam Deck install failed with exit code {}; the output shows why.", ending._exit_code)
+      );
+   }
+
+   return StatusMessage::success("The game is installed on the Steam Deck and in its Steam library.");
+}
+
+StatusMessage describeEnding(GameSession::Action action, Platform platform, const ChildProcess::Ending& ending)
+{
+   switch (action)
+   {
+      case GameSession::Action::Start:
+         return describeGameEnding(platform, ending);
+      case GameSession::Action::InstallOnSteamDeck:
+         return describeSteamDeckEnding(ending);
+      case GameSession::Action::Build:
+      case GameSession::Action::PackageRelease:
+         break;
+   }
+
+   return describeBuildEnding(platform, ending);
 }
 
 std::filesystem::path defaultRepositoryDirectory(const std::filesystem::path& data_directory)
@@ -359,6 +395,16 @@ void GameSession::packageRelease()
    runCommands(nativePlatform(), Action::PackageRelease, releaseBuildCommands(_settings._repository_directory));
 }
 
+void GameSession::installOnSteamDeck(bool is_running_game_closed)
+{
+   const SteamDeckLogin login{
+      ._host = _settings._steam_deck_host,
+      ._user = _settings._steam_deck_user,
+      ._password = _settings._steam_deck_password,
+   };
+   runCommands(Platform::Linux, Action::InstallOnSteamDeck, {steamDeckInstallCommand(login, is_running_game_closed)});
+}
+
 bool GameSession::isRunning() const
 {
    return _commands.isRunning();
@@ -412,6 +458,9 @@ void GameSession::runCommands(Platform platform, Action action, std::vector<Plat
          break;
       case Action::PackageRelease:
          _status = StatusMessage::information(std::format("Building the shipping {} game...", platformName(platform)));
+         break;
+      case Action::InstallOnSteamDeck:
+         _status = StatusMessage::information(std::format("Installing on the Steam Deck at {}...", _settings._steam_deck_host));
          break;
    }
 }
@@ -472,8 +521,7 @@ void GameSession::finishCommands(const CommandSequence::Ending& ending)
    }
 
    const auto is_success = ending._last_command.isSuccess();
-   const auto status = (_running_action == Action::Start) ? describeGameEnding(_running_platform, ending._last_command)
-                                                          : describeBuildEnding(_running_platform, ending._last_command);
+   const auto status = describeEnding(_running_action, _running_platform, ending._last_command);
    if (is_success || ending._last_command._was_stopped)
    {
       _status = status;

@@ -23,8 +23,11 @@ private:
    void drawDeploySection();
    void drawCopyBackSection();
    void drawPackageSection();
+   void drawSteamDeckSection();
    [[nodiscard]] int deployFromCommandLine(const CommandLine& command_line);
+   [[nodiscard]] int installOnSteamDeckFromCommandLine(const CommandLine& command_line);
 
    GameSession& _session;
-   bool _is_overwriting_newer = false;  //!< deploys replace the game's newer data files too, e.g. to drop its tuning
+   bool _is_overwriting_newer = false;    //!< deploys replace the game's newer data files too, e.g. to drop its tuning
+   bool _is_running_game_closed = false;  //!< the steam deck install closes a game running on the deck
 };

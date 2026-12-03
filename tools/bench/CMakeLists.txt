@@ -90,6 +90,18 @@ set(TOOL_TITLE "Deceptus ${TOOL_NAME_INITIAL}${TOOL_NAME_REST}")
 set(GENERATED_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generated)
 configure_file(core/toolname.h.in ${GENERATED_DIRECTORY}/toolname.h @ONLY)
 
+# the scripts the steam deck install runs on the deck go into the tool as text; line endings a
+# windows checkout adds would break them there
+file(READ plugins/play/steamdeckinstall.sh STEAM_DECK_INSTALL_SCRIPT)
+file(READ plugins/play/steamshortcut.py STEAM_SHORTCUT_PROGRAM)
+string(REPLACE "\r" "" STEAM_DECK_INSTALL_SCRIPT "${STEAM_DECK_INSTALL_SCRIPT}")
+string(REPLACE "\r" "" STEAM_SHORTCUT_PROGRAM "${STEAM_SHORTCUT_PROGRAM}")
+configure_file(plugins/play/steamdeckscripts.h.in ${GENERATED_DIRECTORY}/steamdeckscripts.h @ONLY)
+set_property(
+    DIRECTORY
+    APPEND
+    PROPERTY CMAKE_CONFIGURE_DEPENDS plugins/play/steamdeckinstall.sh plugins/play/steamshortcut.py)
+
 add_executable(
     ${TOOL_NAME}
     ${IMGUI_DIRECTORY}/imgui.cpp
@@ -156,6 +168,7 @@ add_executable(
     core/tiledlauncher.h
     core/toolname.h.in
     ${GENERATED_DIRECTORY}/toolname.h
+    ${GENERATED_DIRECTORY}/steamdeckscripts.h
     core/toolwindow.cpp
     core/toolwindow.h
     core/utf8.cpp
@@ -272,6 +285,11 @@ add_executable(
     plugins/play/playplugin.h
     plugins/play/playsettings.cpp
     plugins/play/playsettings.h
+    plugins/play/steamdeck.cpp
+    plugins/play/steamdeck.h
+    plugins/play/steamdeckinstall.sh
+    plugins/play/steamdeckscripts.h.in
+    plugins/play/steamshortcut.py
     plugins/plugins.cpp
     plugins/plugins.h
     plugins/rasterize_layer/layerrasterizer.cpp
