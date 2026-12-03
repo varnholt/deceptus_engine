@@ -60,7 +60,8 @@ public:
    {
       Build,
       Start,
-      PackageRelease,  //!< builds the shipping native game and collects it in the release folder
+      PackageRelease,      //!< builds the shipping native game and collects it in the release folder
+      InstallOnSteamDeck,  //!< installs the latest linux build on the steam deck and adds it to steam
    };
 
    explicit GameSession(OutputLog& output);
@@ -115,6 +116,10 @@ public:
    void stop();
    void deploy(NewerFilePolicy newer_file_policy);
    void packageRelease();
+
+   /// \brief installs the latest linux build on the steam deck the settings name
+   /// \param is_running_game_closed whether a game running on the deck is closed; otherwise the install stops
+   void installOnSteamDeck(bool is_running_game_closed);
 
    /// \brief data files the game saved in the deploy folder that are newer than the repository's: what the last
    ///        deploy kept, or what findNewerDeployedFiles() found

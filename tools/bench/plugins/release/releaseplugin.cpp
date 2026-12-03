@@ -1,12 +1,16 @@
 #include "releaseplugin.h"
 
+#include <chrono>
 #include <format>
 #include <iostream>
+#include <thread>
 
 #include "imgui.h"
 
 #include "commandline.h"
 #include "icons.h"
+#include "steamdeck.h"
+#include "textinput.h"
 #include "toolname.h"
 #include "widgets.h"
 
@@ -15,6 +19,10 @@ namespace
 constexpr auto page_width = 560.0f;
 
 constexpr auto deploy_action = "deploy";
+constexpr auto steam_deck_action = "steamdeck";
+
+// the command line waits for the steam deck install in steps this long
+constexpr auto command_poll_interval = std::chrono::milliseconds(100);
 
 // some files could not be copied, typically because the game or the tool is running
 constexpr auto exit_code_incomplete_copy = 2;
@@ -41,7 +49,7 @@ std::string_view ReleasePlugin::category() const
 
 std::string_view ReleasePlugin::description() const
 {
-   return "Deploys the game to the folder it is run from, or packages the shipping game.";
+   return "Deploys the game to the folder it is run from, packages the shipping game, or installs it on a Steam Deck.";
 }
 
 char16_t ReleasePlugin::icon() const
@@ -55,6 +63,7 @@ void ReleasePlugin::drawUi()
    drawDeploySection();
    drawCopyBackSection();
    drawPackageSection();
+   drawSteamDeckSection();
    ImGui::Spacing();
    drawStatusMessage(_session.status());
    ImGui::EndChild();
@@ -155,16 +164,58 @@ void ReleasePlugin::drawPackageSection()
    ImGui::EndDisabled();
 }
 
+void ReleasePlugin::drawSteamDeckSection()
+{
+   ImGui::SeparatorText("Steam Deck");
+   drawHint(
+      "Installs the latest Linux build of the release on a Steam Deck, in ~/Games/Deceptus, and adds it to Steam's "
+      "library with its artwork. The Deck downloads the build itself. It needs ssh: in Desktop Mode's Konsole, set a "
+      "password with passwd, then run sudo systemctl enable --now sshd."
+   );
+
+   auto& settings = _session.settings();
+   auto is_edited = inputText("Address", settings._steam_deck_host);
+   is_edited |= inputText("User", settings._steam_deck_user);
+   is_edited |= inputText("Password", settings._steam_deck_password, ImGuiInputTextFlags_Password);
+   if (is_edited)
+   {
+      _session.saveSettings();
+   }
+   drawHint("Leave the password empty to log in with your ssh key. A password is kept in the tool's settings file.");
+
+   ImGui::Checkbox("Close the game if it runs on the Deck", &_is_running_game_closed);
+   drawHint("Steam closes and starts again once, when the game is first added to its library.");
+
+   const auto can_install = !_session.isBusy() && !settings._steam_deck_host.empty() && !settings._steam_deck_user.empty();
+   ImGui::BeginDisabled(!can_install);
+   if (iconButton(Icon::game_controller, "Install on Steam Deck"))
+   {
+      _session.installOnSteamDeck(_is_running_game_closed);
+   }
+   ImGui::EndDisabled();
+}
+
 int ReleasePlugin::runCommandLine(const CommandLine& command_line)
 {
    const auto& actions = command_line.positionalArguments();
-   if ((actions.size() != 1) || (actions.front() != deploy_action))
+   if (actions.size() != 1)
    {
       printUsage();
       return exit_code_bad_arguments;
    }
 
-   return deployFromCommandLine(command_line);
+   if (actions.front() == deploy_action)
+   {
+      return deployFromCommandLine(command_line);
+   }
+
+   if (actions.front() == steam_deck_action)
+   {
+      return installOnSteamDeckFromCommandLine(command_line);
+   }
+
+   printUsage();
+   return exit_code_bad_arguments;
 }
 
 int ReleasePlugin::deployFromCommandLine(const CommandLine& command_line)
@@ -199,6 +250,54 @@ int ReleasePlugin::deployFromCommandLine(const CommandLine& command_line)
    return report._is_complete ? exit_code_success : exit_code_incomplete_copy;
 }
 
+int ReleasePlugin::installOnSteamDeckFromCommandLine(const CommandLine& command_line)
+{
+   const auto& settings = _session.settings();
+   if (settings._steam_deck_host.empty() || settings._steam_deck_user.empty())
+   {
+      std::cerr << "[!] the steam deck's address and user are not set; set them on the release page\n";
+      return exit_code_bad_arguments;
+   }
+
+   const SteamDeckLogin login{
+      ._host = settings._steam_deck_host,
+      ._user = settings._steam_deck_user,
+      ._password = settings._steam_deck_password,
+   };
+
+   ChildProcess process;
+   const auto command = steamDeckInstallCommand(login, command_line.hasOption("close-game", "c"));
+   if (const auto started = process.start(command._start); !started.has_value())
+   {
+      std::cerr << "[!] ssh could not be started: " << started.error() << "\n";
+      return exit_code_bad_arguments;
+   }
+
+   while (true)
+   {
+      for (const auto& line : process.takeOutputLines())
+      {
+         std::cout << line << "\n";
+      }
+
+      if (const auto ending = process.takeEnding(); ending.has_value())
+      {
+         for (const auto& line : process.takeOutputLines())
+         {
+            std::cout << line << "\n";
+         }
+
+         if (const auto reason = describeSteamDeckExitCode(ending->_exit_code); reason.has_value())
+         {
+            std::cerr << "[!] " << *reason << "\n";
+         }
+         return static_cast<int>(ending->_exit_code);
+      }
+
+      std::this_thread::sleep_for(command_poll_interval);
+   }
+}
+
 void ReleasePlugin::printUsage() const
 {
    std::cout << "usage: " << tool_name
@@ -209,5 +308,12 @@ void ReleasePlugin::printUsage() const
                 "the deploy folder set on the release page is used. a data file the game saved in the deploy\n"
                 "folder, newer than the repository's and different, is kept with a warning unless --overwrite\n"
                 "is given. exit code 2 when a file could not be copied, e.g. because the game is running;\n"
-                "kept files do not change the exit code.\n";
+                "kept files do not change the exit code.\n"
+                "\n"
+             << "usage: " << tool_name
+             << " release steamdeck [--close-game]\n"
+                "\n"
+                "installs the latest linux build of the release on the steam deck set on the release page and\n"
+                "adds it to steam's library. --close-game closes the game if it runs on the deck; otherwise the\n"
+                "install stops then. the exit code is ssh's: 255 when it cannot reach the deck or log in.\n";
 }

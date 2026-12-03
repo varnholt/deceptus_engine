@@ -17,6 +17,7 @@
 #include "outputpanel.h"
 #include "plugins.h"
 #include "settingsdirectory.h"
+#include "steamdeck.h"
 #include "theme.h"
 #include "toolname.h"
 #include "toolwindow.h"
@@ -320,6 +321,13 @@ private:
 
 int main(int argument_count, char* arguments[])
 {
+   // ssh runs the tool to answer its password prompt when the tool logs in to a steam deck with a password
+   if (const auto password = requestedSshPassword(); password.has_value())
+   {
+      std::cout << *password << "\n";
+      return 0;
+   }
+
    adoptPreviousSettings();
 
    OutputLog output;

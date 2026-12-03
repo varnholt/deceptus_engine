@@ -21,7 +21,7 @@ window, and most also run without a window so batch files can use them.
 |  | Cutscene Editor |  | Edits the cutscene json files described in `data/scripts/cutscene.md`, with a timeline of the time-based entries |
 | Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music`, optionally normalized to a loudness; normalizes a whole folder of music in place |
 |  | Audio Report | `audio_report` | Lists the duration, loudness and sample peak of everything in `data/music` and `data/sounds` and flags music off the loudness target, effects peaking at full scale and effects far quieter than their variants; sets the gain of a selected file |
-| Ship | Release |  | Deploys the game with its data into the folder it is run from, and packages the shipping game into `release/<platform>` |
+| Ship | Release | `release` | Deploys the game with its data into the folder it is run from, packages the shipping game into `release/<platform>`, and installs the latest Linux build on a Steam Deck |
 |  | Update | `update` | Updates the game directory to the latest Windows build on GitHub, replacing only what `update_list.json` names and keeping a backup of it; Windows only |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
@@ -416,6 +416,34 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
 - Everything they run writes to the **Output**, each command's line first.
 
 Closing the bench leaves a running build or game running.
+
+### Steam Deck
+
+**Install on Steam Deck** on the Release page puts the latest Linux build of the release (see the
+root README's *Get a Build*) on a Steam Deck and adds it to Steam's library, with a cover, a wide
+cover, a banner, a logo and an icon from `steam/` in the repository, which the Linux package carries:
+
+1. The bench logs in over ssh with the system's own `ssh` (Windows 10 and 11, Linux and macOS ship
+   it), with the address, user and password set on the page. A password is handed to `ssh` by the
+   bench itself, which `ssh` runs as its askpass program; with an empty password `ssh` uses your
+   key. The password is kept in the bench's settings file (`play.json`).
+2. The Deck downloads `deceptus-linux.zip` from the release itself and unpacks it next to
+   `~/Games/Deceptus`. The installed game is replaced only when the new one needs no newer C or C++
+   library than SteamOS has and finds every library it links; otherwise it stays.
+3. A non-Steam game named Deceptus that starts `~/Games/Deceptus/run.sh` is added to every Steam
+   account on the Deck, or updated, keeping what the player set. Steam rewrites its list of non-Steam
+   games when it exits, so it is closed for that and started again: game mode starts it by itself,
+   the desktop gets it started. That happens only when the entry is new or changed; later installs
+   only refresh the artwork.
+
+The scripts that run on the Deck are `plugins/play/steamdeckinstall.sh` and
+`plugins/play/steamshortcut.py`; the build puts them into the bench. A game running on the Deck stops
+the install, unless **Close the game if it runs on the Deck** (`--close-game`) is on.
+`bench.exe release steamdeck [--close-game]` does the same without a window; its exit code is
+the install's, or 255 when `ssh` cannot reach the Deck or log in.
+
+The Deck needs ssh once: in Desktop Mode's Konsole, `passwd` sets the password and
+`sudo systemctl enable --now sshd` starts ssh, also after restarts.
 
 ## Update
 

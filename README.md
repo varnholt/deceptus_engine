@@ -50,6 +50,9 @@ with the commit's message and a link to the build. The game's title menu shows t
 The platforms build independently, so their files on the release can come from different commits
 for a while.
 
+For a Steam Deck, the bench's **Release** page installs the Linux build over ssh and adds it to
+Steam's library with its artwork (see [tools/bench/README.md](tools/bench/README.md#steam-deck)).
+
 
 # Inside the Engine
 

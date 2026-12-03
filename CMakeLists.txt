@@ -1,8 +1,7 @@
 # ------------------------------------------------------------------------------------
 # formatting:
 #
-# * uv sync
-# * uv run cmake-format -i CMakeLists.txt
+# * uv run --project tools/cmake_format cmake-format -i CMakeLists.txt
 # ------------------------------------------------------------------------------------
 
 cmake_minimum_required(VERSION 3.16)
@@ -708,7 +707,7 @@ set(GAME_FILES
     src/menus/menuscreenvideo.cpp
     src/menus/menuscreenvideo.h
     src/main.cpp
-    deceptus_resource.rc
+    src/windows/deceptus_resource.rc
     src/opengl/gl_current.h
     src/opengl/glew.h
     src/opengl/glslprogram.cpp
@@ -846,11 +845,11 @@ set(THIRD_PARTY_FILES
     thirdparty/tinyxml2/tinyxml2.h)
 
 if(EMSCRIPTEN)
-    list(REMOVE_ITEM GAME_FILES deceptus_resource.rc)
+    list(REMOVE_ITEM GAME_FILES src/windows/deceptus_resource.rc)
 endif()
 
 if(NINTENDO_SWITCH)
-    list(REMOVE_ITEM GAME_FILES deceptus_resource.rc)
+    list(REMOVE_ITEM GAME_FILES src/windows/deceptus_resource.rc)
 
     # The debug UI is already compiled out on VRSFML targets, so nothing references ImGui here;
     # dropping its sources keeps them out of the .nro entirely.
