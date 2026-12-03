@@ -8,7 +8,8 @@ set -e
 # in seconds. Pass "." to build the game itself.
 #
 # Paths are resolved against the current directory rather than a hardcoded /workspace, so
-# the same script serves both callers. build_switch.bat mounts the repository at /workspace
+# the same script serves every caller. The bench and the docker command in doc/switch_build.md
+# mount the repository at /workspace
 # and runs with that as the working directory; GitHub Actions runs the container on its own
 # workspace path, which is somewhere under /__w.
 

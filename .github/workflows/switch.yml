@@ -16,13 +16,14 @@ jobs:
 
     # The toolchain only exists in this image -- devkitA64, libnx and the switch portlibs are
     # not installable any other way, and deliberately are not installed natively on developer
-    # machines either. Running the job inside the container is the same arrangement as
-    # build_switch.bat, minus the docker-in-docker.
+    # machines either. Running the job inside the container is the same arrangement as the
+    # bench's Switch build, minus the docker-in-docker.
     #
     # Pinned to a dated tag rather than latest, for the same reason every dependency in
     # CMakeLists names a release: this image carries the compiler, libnx and the portlibs, so
     # `latest` moving would change what a clean build produces with nothing here changing.
-    # build_switch.bat names the same tag, so local builds and CI agree.
+    # The bench (tools/bench/plugins/play/platformcommands.cpp) and doc/switch_build.md name the
+    # same tag, so local builds and CI agree.
     container: devkitpro/devkita64:20260219
 
     steps:

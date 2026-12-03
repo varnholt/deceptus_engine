@@ -363,7 +363,7 @@ build or game runs at a time, and **Stop** ends it at once, together with everyt
 | Linux, on Linux | the system's CMake configures a Release build in `build_linux_native` and builds it | the **Linux Game** executable |
 | macOS, on macOS | the system's CMake configures a Release build in `build_macos` and builds it | the **macOS Game** executable |
 | WebAssembly | `emscripten/emsdk` builds `build_wasm` | `lab/wasm_browser_test/serve.py` serves it and the browser opens the page |
-| Switch | `devkitpro/devkita64` (the tag `build_switch.bat` pins) builds `build_switch_engine` | Ryujinx runs `deceptus.nro` |
+| Switch | `devkitpro/devkita64` (the tag `.github/workflows/switch.yml` pins) builds `build_switch_engine` | Ryujinx runs `deceptus.nro` |
 
 Each system offers its own game and the containers; the Linux container needs WSLg, so it is
 offered only on Windows, and a Linux host builds the Linux game natively instead (in
