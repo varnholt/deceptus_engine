@@ -120,6 +120,26 @@ builds ship without it, because it is overhead in a build meant to run fast and 
 every report is a write to the sd card. `-DDECEPTUS_DEVELOPMENT_MODE=ON` puts it back for a
 profiling run.
 
+## Deceptus Bench
+
+The bench is the engine's toolbox: one program, built with every desktop build and placed next to
+the game, with a page for each job around a level and a release. Most pages also run as a command
+line, so an IDE's build step or a script can use them.
+
+|Job|Pages|
+|-|-|
+|Build and run the game on every platform: the desktop, the Linux container, WebAssembly and the Switch emulator, in a chosen level and checkpoint|Run Setup and the toolbar|
+|Check a level after a sync from the artists: duplicate names, missing scripts and files; apply their patches|Level Checks, Level Patcher, Level Selector|
+|Make art from the maps: rasterized layers, ambient occlusion, normal maps, packed textures, flow fields|Art group|
+|Edit animations, cutscenes, eye positions and every configuration file with checks|Animation Editor, Cutscene Editor, Eye Positions, Configuration|
+|Convert and level the music, report loudness and peaks|Music Converter, Audio Report|
+|Translate the game and collect new strings|Translations|
+|Deploy to the folder the game runs from, package a release, install on a Steam Deck, update to the latest build|Release, Update|
+|Record gameplay and cut the README and itch.io media from it|Recording|
+
+[tools/bench/README.md](tools/bench/README.md) describes every page and command, and how to build
+the bench on its own.
+
 
 # Documentation
 
@@ -135,6 +155,7 @@ The complete documentation lives in [doc/readme.md](doc/readme.md). The most tra
 |Cutscenes|[cutscene.md](data/scripts/cutscene.md)|
 |Development hotkeys|[development_hotkeys.md](doc/development_hotkeys.md)|
 |Configuration files|[configuration/README.md](doc/configuration/README.md)|
+|The bench, the engine's tools|[tools/bench/README.md](tools/bench/README.md)|
 
 
 # How to Build

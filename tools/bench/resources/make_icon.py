@@ -1,9 +1,9 @@
-"""Draws the tool's application icon, a dark W on an amber rounded square, into applicationicon.ico.
+"""Draws the tool's application icon, the game's skull with an amber cog, into applicationicon.ico.
 
-Every size of the icon is drawn on its own instead of scaling one large picture down: at 16 and
-24 pixels a scaled W blurs into a smudge. The small sizes use thicker strokes, a smaller corner
-radius and stroke edges snapped to whole pixels, so their vertical edges and flat ends stay sharp.
-Each size is drawn at a multiple of its size and box-filtered down, which keeps the diagonals smooth.
+The skull is the game's own icon, data/game/deceptus.ico, whose largest image is pixel art on an
+18 pixel grid. It is read back onto that grid, the cog is set on its lower right as a badge, and
+every size of the icon is scaled from that one picture with hard pixel edges, so it stays pixel art
+like the game's icon. Sizes that are no multiple of 18 get a few rows one pixel thicker.
 
     python make_icon.py                 writes applicationicon.ico and applicationiconpng.h next to this script
     python make_icon.py --preview p.png also writes a sheet of every size, enlarged, to check by eye
@@ -15,110 +15,86 @@ import argparse
 import io
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-AMBER = (232, 163, 58, 255)
-DARK = (30, 34, 40, 255)
+GAME_ICON = Path(__file__).resolve().parents[3] / "data" / "game" / "deceptus.ico"
+
+# the game icon's largest image is drawn on this grid
+ART_GRID = 18
 
 ICON_SIZES = (16, 20, 24, 32, 40, 48, 64, 256)
-
-# drawn this many times larger, then averaged down: smooth diagonals without blurring snapped edges
-SUPERSAMPLING = 16
 
 # bytes per line of the png header, which the formatter is told to leave as written
 HEADER_BYTES_PER_LINE = 16
 
-# up to this size the stroke edges are snapped to whole pixels; above it the drawing is fine enough
-LARGEST_SNAPPED_SIZE = 48
+# the skull's own outline colour, so the cog sits in the same drawing
+OUTLINE = (36, 31, 43, 255)
+AMBER = (232, 163, 58, 255)
+AMBER_LIGHT = (250, 205, 120, 255)
+AMBER_DARK = (176, 108, 34, 255)
+
+# the cog, a cell per character: six teeth around a ring with a hole
+COG = (
+    "...###...",
+    ".#.###.#.",
+    "..#####..",
+    "###...###",
+    "###...###",
+    "###...###",
+    "..#####..",
+    ".#.###.#.",
+    "...###...",
+)
+
+# the cog's outline needs one free cell beyond the pattern at the right and bottom edges
+COG_MARGIN = 1
 
 
-def stroke_width(size):
-    """The horizontal thickness of the W's strokes in pixels: relatively thicker the smaller the icon."""
-    if size <= 16:
-        return 2.0
-    if size <= 24:
-        return 3.0
-    if size <= LARGEST_SNAPPED_SIZE:
-        return round(size * 0.115)
-    return size * 0.105
+def read_skull():
+    """The game icon's largest image, read back onto its pixel grid by sampling the middle of every cell."""
+    icon = Image.open(GAME_ICON)
+    icon.size = max(icon.info["sizes"])
+    large = icon.convert("RGBA")
+    cell = large.width / ART_GRID
+
+    skull = Image.new("RGBA", (ART_GRID, ART_GRID))
+    for y in range(ART_GRID):
+        for x in range(ART_GRID):
+            skull.putpixel((x, y), large.getpixel((int((x + 0.5) * cell), int((y + 0.5) * cell))))
+    return skull
 
 
-def corner_radius(size):
-    """A large radius eats the corners of a small icon, so it shrinks relative to the size."""
-    if size <= 24:
-        return size * 0.17
-    return size * 0.22
+def cog_cells():
+    return {(x, y) for y, row in enumerate(COG) for x, character in enumerate(row) if character == "#"}
 
 
-def side_margin(size):
-    """The space beside the W: a small icon needs a wider W, or its strokes run together."""
-    if size <= 16:
-        return size * 0.09
-    if size <= 24:
-        return size * 0.12
-    return size * 0.16
+def cog_colour(cells, x, y):
+    """Lit from the upper left like the skull: light where the cog has no cell above or left of it, dark below or right."""
+    if ((x - 1, y) not in cells) or ((x, y - 1) not in cells):
+        return AMBER_LIGHT
+    if ((x + 1, y) not in cells) or ((x, y + 1) not in cells):
+        return AMBER_DARK
+    return AMBER
 
 
-def middle_drop(size):
-    """How far the W's middle peak sits below its outer tops, as a part of the W's height; a high
-    peak keeps the two inner valleys apart at small sizes."""
-    if size <= 24:
-        return 0.2
-    return 0.32
+def draw_art():
+    """The icon on its pixel grid: the skull with the outlined cog in its lower right corner."""
+    art = read_skull()
+    cells = cog_cells()
+    size = len(COG)
+    left = ART_GRID - size - COG_MARGIN
+    top = ART_GRID - size - COG_MARGIN
 
+    for y in range(-1, size + 1):
+        for x in range(-1, size + 1):
+            is_beside_cog = any((x + step_x, y + step_y) in cells for step_x, step_y in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if ((x, y) not in cells) and is_beside_cog:
+                art.putpixel((left + x, top + y), OUTLINE)
 
-def snap(value, width, size):
-    """Moves a stroke centre so both edges of a stroke of this width fall on whole pixels."""
-    if size > LARGEST_SNAPPED_SIZE:
-        return value
-    offset = (width / 2.0) % 1.0
-    return round(value - offset) + offset
+    for x, y in cells:
+        art.putpixel((left + x, top + y), cog_colour(cells, x, y))
 
-
-def w_strokes(size):
-    """The four strokes of the W as (top x, top y, bottom x, bottom y) centre lines, in pixels."""
-    width = stroke_width(size)
-    top = round(size * 0.27)
-    bottom = round(size * 0.73)
-    middle_top = top + round((bottom - top) * middle_drop(size))
-
-    left = side_margin(size) + width / 2.0
-    right = size - left
-    xs = [snap(left + (right - left) * index / 4.0, width, size) for index in range(5)]
-    # mirror the right half so the snapping keeps the W symmetric
-    xs[3] = size - xs[1]
-    xs[4] = size - xs[0]
-    xs[2] = size / 2.0
-
-    return [
-        (xs[0], top, xs[1], bottom),
-        (xs[2], middle_top, xs[1], bottom),
-        (xs[2], middle_top, xs[3], bottom),
-        (xs[4], top, xs[3], bottom),
-    ], width
-
-
-def draw_icon(size):
-    scale = SUPERSAMPLING
-    image = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-
-    draw.rounded_rectangle([0, 0, size * scale - 1, size * scale - 1], radius=corner_radius(size) * scale, fill=AMBER)
-
-    # each stroke is a parallelogram with horizontal ends, so the tops and the bottoms of the v
-    # shapes are flat and line up with the pixel rows
-    strokes, width = w_strokes(size)
-    for top_x, top_y, bottom_x, bottom_y in strokes:
-        half = width / 2.0
-        polygon = [
-            ((top_x - half) * scale, top_y * scale),
-            ((top_x + half) * scale, top_y * scale),
-            ((bottom_x + half) * scale, bottom_y * scale),
-            ((bottom_x - half) * scale, bottom_y * scale),
-        ]
-        draw.polygon(polygon, fill=DARK)
-
-    return image.reduce(scale)
+    return art
 
 
 def write_preview(images, path):
@@ -172,7 +148,8 @@ def main():
     parser.add_argument("--preview", type=Path, help="also writes a preview sheet of every size")
     arguments = parser.parse_args()
 
-    images = [draw_icon(size) for size in ICON_SIZES]
+    art = draw_art()
+    images = [art.resize((size, size), Image.NEAREST) for size in ICON_SIZES]
     largest = images[-1]
     largest.save(arguments.output, format="ICO", sizes=[(size, size) for size in ICON_SIZES], append_images=images[:-1])
     write_png_header(largest, arguments.header)

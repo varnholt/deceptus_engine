@@ -100,6 +100,7 @@
 
 ## Development
 
+- [Deceptus Bench, the Engine's Tools](../tools/bench/README.md)<br>
 - [Development Hotkeys](development_hotkeys.md)<br>
 - [Configuration Files](configuration/README.md)<br>
 - [Launch Configuration](launch_configuration.md)<br>
