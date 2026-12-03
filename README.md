@@ -126,6 +126,12 @@ The bench is the engine's toolbox: one program, built with every desktop build a
 the game, with a page for each job around a level and a release. Most pages also run as a command
 line, so an IDE's build step or a script can use them.
 
+![](doc/screenshots/bench_run_setup.png)
+
+|![](doc/screenshots/bench_animation_editor.png)|![](doc/screenshots/bench_translations.png)|![](doc/screenshots/bench_release.png)|
+|-|-|-|
+|Sprite animations play while their frames, origin and timing are edited|Every language side by side with its sources, checked string by string|Deploy, package, or install on a Steam Deck with its Steam artwork|
+
 |Job|Pages|
 |-|-|
 |Build and run the game on every platform: the desktop, the Linux container, WebAssembly and the Switch emulator, in a chosen level and checkpoint|Run Setup and the toolbar|
