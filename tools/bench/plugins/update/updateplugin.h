@@ -25,7 +25,7 @@ struct UpdateOutcome
    std::optional<BuildRelease> _release;  //!< the newest build the task found or installed
 };
 
-/// \brief updates a game directory to the latest build of the build server
+/// \brief updates a game directory to the latest build on github
 ///
 /// the tool ships in the game's release zip, so by default the page updates the
 /// installation it sits in. only what `update_list.json` names is replaced, the tool

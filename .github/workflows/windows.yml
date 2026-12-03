@@ -7,7 +7,7 @@ on:
     branches: [master]
 
 env:
-  APPVEYOR_BUILD_NUMBER: ${{ github.run_number }}
+  BUILD_NUMBER: ${{ github.run_number }}
 
 jobs:
   build:
@@ -43,6 +43,8 @@ jobs:
             Copy-Item -Force install/bin/* artifacts/
           }
           Copy-Item -Recurse -Force data artifacts/data
+          # the bench's update page replaces what this list names
+          Copy-Item -Force tools/bench/update_list.json artifacts/
           if (Test-Path build/Release/deceptus.pdb) {
             Copy-Item -Force build/Release/deceptus.pdb artifacts/
           }
@@ -59,3 +61,13 @@ jobs:
         with:
           name: deceptus-windows
           path: artifacts/
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: write
+    with:
+      package: deceptus-windows
+      platform: Windows

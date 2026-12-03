@@ -22,7 +22,7 @@ window, and most also run without a window so batch files can use them.
 | Audio | Music Converter | `convert_music` | Converts an mp3, wav, flac or ogg file into the Ogg Vorbis music the game plays, by default into `data/music`, optionally normalized to a loudness; normalizes a whole folder of music in place |
 |  | Audio Report | `audio_report` | Lists the duration, loudness and sample peak of everything in `data/music` and `data/sounds` and flags music off the loudness target, effects peaking at full scale and effects far quieter than their variants; sets the gain of a selected file |
 | Ship | Release |  | Deploys the game with its data into the folder it is run from, and packages the shipping game into `release/<platform>` |
-|  | Update | `update` | Updates the game directory to the latest AppVeyor build, replacing only what `update_list.json` names and keeping a backup of it; Windows only |
+|  | Update | `update` | Updates the game directory to the latest Windows build on GitHub, replacing only what `update_list.json` names and keeping a backup of it; Windows only |
 | Localization | Translations | `extract_translations` | Translates the strings of `data/locale/<locale>.json` in the manner of Qt Linguist, with per-string checks, and collects new strings from the C++, Lua, TMX and item files like Qt's lupdate |
 
 Plugins that work on game data find the `data` directory from wherever the bench is started,
@@ -419,15 +419,15 @@ Closing the bench leaves a running build or game running.
 
 ## Update
 
-The release zip that AppVeyor builds from every push to `master` holds the game, its data, the
-bench and `update_list.json`. The **Update** page brings such a game directory up to the
-latest build:
+Every push to `master` puts its Windows build on the GitHub release tagged `latest` as
+`deceptus-windows.zip`, holding the game, its data, the bench and `update_list.json`; the other
+platforms put theirs next to it (`.github/workflows/publish.yml`). The **Update** page brings
+such a game directory up to the latest build:
 
-1. It asks AppVeyor for the newest successful build of a pushed `master` commit. The newest
-   build is often still queued or was cancelled by a later push, and pull request builds are
-   listed under `master` too, so the page searches the build history rather than taking the
-   newest entry. The page shows that build's version, time and commit message as soon as it is
-   first opened; **Check Again** asks once more.
+1. It asks GitHub for that release's Windows file. The file's label names the build number,
+   commit and time, e.g. `Windows, build 812, da7e198d, 2026-12-03 05:38 UTC`, and the page shows
+   it with the time the file was published as soon as it is first opened; **Check Again** asks
+   once more. The release only ever holds a build that succeeded.
 2. **Update** downloads the build's zip into `.update` inside the game directory and unpacks it
    there.
 3. Every entry of `update_list.json` (files or whole directories, relative to the game
@@ -449,7 +449,7 @@ installation. `bench.exe update [--directory=<game directory>]` runs the same up
 without a window.
 
 The page exists only on Windows: it downloads over HTTPS through WinHTTP, and the libraries the
-bench links bring no HTTPS client for other systems. The AppVeyor zip is a Windows build anyway.
+bench links bring no HTTPS client for other systems. The zip it installs is a Windows build anyway.
 
 ## Recording
 
@@ -546,14 +546,14 @@ with Visual Studio or `build/bench` beside `build/deceptus` with Ninja. It has t
 its own because the game links SFML as shared libraries and the bench links it statically, and one
 CMake tree builds SFML only one way. Every build of the engine hands the bench to its own build
 system, which rebuilds only what changed, so a build without changes stays quick. `cmake --install`
-of the engine installs it next to the game, which is how the AppVeyor zip gets it, and the CI of
+of the engine installs it next to the game, which is how the Windows build on the release gets it, and the CI of
 every desktop platform builds it with every pull request. Configure the engine with
 `-DBUILD_DEVELOPER_TOOLS=OFF` to leave it out; the WebAssembly and Switch builds never build it.
 
 The name is set once, as `TOOL_NAME` in `toolname.cmake`, which both this directory's
 `CMakeLists.txt` and the engine's include: the executable, its command line, its settings folder
 and every text the code shows derive from it. What cannot read it spells it out and has to change
-with it: this directory's name, `update_list.json`, `deploy_appveyor.bat`, `deceptus.tiled-project`,
+with it: this directory's name, `update_list.json`, `.github/workflows`, `deceptus.tiled-project`,
 `data/level-catacombs/generate_ao.bat` and the documentation in `doc/`, `lab/` and the READMEs.
 
 Windows has pages Linux and macOS do not: **Recording** and **Update** use Windows APIs (see their

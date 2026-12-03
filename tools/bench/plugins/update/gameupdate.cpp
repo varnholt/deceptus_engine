@@ -81,27 +81,18 @@ void logReplacement(const EntryReplacement& replacement, ProgressReport& report)
 }
 
 std::expected<std::filesystem::path, std::string>
-downloadArtifact(const BuildRelease& release, const std::filesystem::path& work_directory, ProgressReport& report)
+downloadPackage(const BuildRelease& release, const std::filesystem::path& work_directory, ProgressReport& report)
 {
-   const auto stop_token = report.stopToken();
-   const auto artifact = findZipArtifact(release._job_id, stop_token);
-   if (!artifact.has_value())
-   {
-      return std::unexpected(artifact.error());
-   }
-
    report.beginStep("Downloading");
-   report.addLine(
-      std::format("Downloading {} ({:.1f} MB)", artifact->_file_name, static_cast<double>(artifact->_size) / bytes_per_megabyte)
-   );
+   report.addLine(std::format("Downloading {} ({:.1f} MB)", release._file_name, static_cast<double>(release._size) / bytes_per_megabyte));
 
-   const auto zip_file = work_directory / artifact->_file_name;
+   const auto zip_file = work_directory / release._file_name;
    const auto downloaded = downloadFile(
-      artifactAddress(release._job_id, artifact->_file_name),
+      release._download_address,
       zip_file,
-      [&report, &artifact](std::uint64_t received_bytes, std::uint64_t total_bytes)
-      { report.setFraction(fraction(received_bytes, (total_bytes > 0) ? total_bytes : artifact->_size)); },
-      stop_token
+      [&report, &release](std::uint64_t received_bytes, std::uint64_t total_bytes)
+      { report.setFraction(fraction(received_bytes, (total_bytes > 0) ? total_bytes : release._size)); },
+      report.stopToken()
    );
 
    if (!downloaded.has_value())
@@ -122,12 +113,10 @@ std::expected<GameUpdate, std::string> updateGameDirectory(const std::filesystem
    {
       return std::unexpected(release.error());
    }
-   report.addLine(
-      std::format("Latest build {} from {}: {}", release->_version, formatBuildTime(release->_finished_time), release->_commit_message)
-   );
+   report.addLine(std::format("Latest build: {}", release->_description));
 
    const WorkDirectory work_directory(game_directory);
-   const auto zip_file = downloadArtifact(*release, work_directory.path(), report);
+   const auto zip_file = downloadPackage(*release, work_directory.path(), report);
    if (!zip_file.has_value())
    {
       return std::unexpected(zip_file.error());

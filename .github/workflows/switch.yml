@@ -7,6 +7,9 @@ on:
     branches: [master]
   workflow_dispatch:
 
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -74,3 +77,13 @@ jobs:
         with:
           name: deceptus-switch
           path: artifacts/
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: write
+    with:
+      package: deceptus-switch
+      platform: Nintendo Switch

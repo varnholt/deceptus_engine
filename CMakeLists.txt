@@ -20,8 +20,8 @@ project(
     VERSION 1.0
     LANGUAGES C CXX)
 
-if(DEFINED ENV{APPVEYOR_BUILD_NUMBER})
-    add_definitions(-DBUILD_NUMBER=$ENV{APPVEYOR_BUILD_NUMBER})
+if(DEFINED ENV{BUILD_NUMBER})
+    add_definitions(-DBUILD_NUMBER=$ENV{BUILD_NUMBER})
 else()
     add_definitions(-DBUILD_NUMBER=0)
 endif()
