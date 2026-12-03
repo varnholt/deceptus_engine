@@ -81,6 +81,7 @@ bench.exe extract_translations --locale de  :: creates or updates data/locale/de
 bench.exe update                            :: updates the game directory to the latest build (Windows only)
 bench.exe play --map=data/level-catacombs/catacombs.tmx --checkpoint=2   :: plays the level of a map
 bench.exe release deploy --executable=build_rel\deceptus.exe --to=..\build   :: deploys a build, e.g. from an ide's build step
+bench.exe release steamdeck --close-game    :: installs the latest linux build on the steam deck set on the release page
 bench.exe make_media --start 4 --duration 4 --stills 4,5,6,7 --hero-still 6 --install   :: Windows only
 bench.exe <command> --help                  :: a plugin's arguments
 ```
@@ -88,6 +89,10 @@ bench.exe <command> --help                  :: a plugin's arguments
 `bench.exe` in this directory is the prebuilt Windows executable. It is linked statically
 and needs no other files. On Linux and macOS, build it as described under [Building it](#building-it)
 and run `bench` with the same commands.
+
+On Windows the bench is a console program, so its commands print into the terminal they run in.
+Started without a command from the explorer or a shortcut, it closes the console Windows opened for
+it and shows only its window.
 
 ## Eye positions
 
@@ -617,11 +622,12 @@ build_bench/bench --help
 The build directory stays out of git. Linux and macOS have no prebuilt executable in the
 repository.
 
-The application icon, a dark W on an amber rounded square, is `resources/applicationicon.ico`, compiled
+The application icon, the game's skull with an amber cog, is `resources/applicationicon.ico`, compiled
 into the Windows executable through `resources/applicationicon.rc` and set on the window at start; on
 Linux and macOS its largest size, `resources/applicationiconpng.h`, is handed to SFML. Both are
-drawn by `resources/make_icon.py` (needs Pillow), which draws every size of the icon on its own so
-16 and 24 pixels stay sharp; change the drawing there and run it again rather than editing them:
+drawn by `resources/make_icon.py` (needs Pillow) from the game's icon, `data/game/deceptus.ico`, and
+the cog pattern in the script, scaled to every size with hard pixel edges; change the drawing there
+and run it again rather than editing them:
 
 ```bat
 python tools/bench/resources/make_icon.py --preview icon_preview.png

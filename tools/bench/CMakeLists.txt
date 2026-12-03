@@ -120,6 +120,8 @@ add_executable(
     core/childprocess.h
     core/commandline.cpp
     core/commandline.h
+    core/consolewindow.cpp
+    core/consolewindow.h
     core/detachedprocess.h
     core/directorysearch.cpp
     core/directorysearch.h

@@ -12,6 +12,7 @@
 
 #include "appearance.h"
 #include "commandline.h"
+#include "consolewindow.h"
 #include "gametoolbar.h"
 #include "icons.h"
 #include "outputpanel.h"
@@ -336,6 +337,7 @@ int main(int argument_count, char* arguments[])
 
    if (argument_count < first_plugin_argument_index)
    {
+      closeOwnConsole();
       MainWindow window(plugins, game_session, output);
       return runToolWindow(
                 tool_title, [&window](sf::Window& native_window) { window.prepareContext(native_window); }, [&window]() { window.draw(); }
