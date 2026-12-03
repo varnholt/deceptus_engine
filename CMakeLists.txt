@@ -104,6 +104,8 @@ set(GAME_FILES
     src/framework/tools/checksum.cpp
     src/framework/tools/elapsedtimer.cpp
     src/framework/tools/elapsedtimer.h
+    src/framework/tools/fatalerror.cpp
+    src/framework/tools/fatalerror.h
     src/framework/tools/crashhandler.cpp
     src/framework/tools/crashhandler.h
     src/framework/tools/filewatcher.cpp

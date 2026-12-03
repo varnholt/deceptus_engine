@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <filesystem>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -26,6 +27,7 @@
 #endif
 
 #include "framework/tools/crashhandler.h"
+#include "framework/tools/fatalerror.h"
 #include "framework/tools/gamepaths.h"
 #include "framework/tools/localization.h"
 #include "framework/tools/logthread.h"
@@ -58,6 +60,16 @@ void debugAuthors()
    }
    std::cout << std::endl;
 }
+
+#if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
+// Every asset path is relative to the working directory. Started from anywhere else, the game
+// used to crash on the first missing file; one check up front gives the player a reason instead.
+bool isDataFolderReachable()
+{
+   std::error_code error;
+   return std::filesystem::is_directory("data", error);
+}
+#endif
 
 #ifdef _WIN32
 // On a laptop with both an integrated and a discrete GPU, Windows hands an OpenGL process the
@@ -221,6 +233,17 @@ int main(int /*argc*/, char** /*argv*/)
                            "If asset loading fails, relaunch in title takeover mode: hold R while starting a game "
                            "from the home menu, then run this from the homebrew menu that opens.";
       }
+   }
+#endif
+
+#if !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
+   if (!isDataFolderReachable())
+   {
+      showFatalError(
+         "The game data was not found.\n\nThe game looks for a 'data' folder in its working directory:\n" +
+         std::filesystem::current_path().string() + "\n\nStart the game from the folder that contains 'data'."
+      );
+      return 1;
    }
 #endif
 
