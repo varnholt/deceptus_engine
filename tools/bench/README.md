@@ -407,9 +407,10 @@ starting call CMake, Docker and uv directly, not the scripts in the repository.
   and collects the game and `data.pak` in `release/<platform>`, e.g. `release/windows`.
 - `bench.exe release deploy --executable=<game> [--to=<deploy folder>]` deploys without a
   window, for an IDE's build step. Run it from the
-  repository. When the deploying bench is the one in the deploy folder, it leaves itself as it
-  is; a game built with `BUILD_DEVELOPER_TOOLS=OFF` has no bench next to it, and the deploy
-  folder's bench stays as it is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
+  repository. A bench that is open in the deploy folder, or is running the deploy itself, is
+  renamed to `bench.exe.previous` and replaced; the next start uses the new one, and the next
+  deploy removes the renamed copy once it is closed. A game built with `BUILD_DEVELOPER_TOOLS=OFF`
+  has no bench next to it, and the deploy folder's bench stays as it is. Only the game's own `.pdb` is copied next to the libraries, not other programs' symbols in
   the build folder. It exits with 0 when files of the game's were kept, which is no failure, and
   with 2 only when a file could not be copied.
 - Everything they run writes to the **Output**, each command's line first.
