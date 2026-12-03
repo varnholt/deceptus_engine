@@ -24,16 +24,17 @@ The clip is also available as an [MP4](doc/screenshots/gameplay.mp4) at full res
 
 # Get a Build
 
-Every push to `master` is built for all five platforms. These links always give you the newest
-successful build and need no GitHub account:
+Every push to `master` is built for all five platforms, and each platform puts its build on the
+[latest release](https://github.com/varnholt/deceptus_engine/releases/latest). These links always
+give you the newest successful build and need no GitHub account:
 
 |Platform|Download|
 |-|-|
-|Windows|[deceptus-windows.zip](https://nightly.link/varnholt/deceptus_engine/workflows/windows/master/deceptus-windows.zip)|
-|Linux|[deceptus-linux.zip](https://nightly.link/varnholt/deceptus_engine/workflows/linux/master/deceptus-linux.zip)|
-|macOS|[deceptus-macos.zip](https://nightly.link/varnholt/deceptus_engine/workflows/macos/master/deceptus-macos.zip)|
-|Web|[deceptus-wasm.zip](https://nightly.link/varnholt/deceptus_engine/workflows/wasm/master/deceptus-wasm.zip)|
-|Nintendo Switch|[deceptus-switch.zip](https://nightly.link/varnholt/deceptus_engine/workflows/switch/master/deceptus-switch.zip)|
+|Windows|[deceptus-windows.zip](https://github.com/varnholt/deceptus_engine/releases/latest/download/deceptus-windows.zip)|
+|Linux|[deceptus-linux.zip](https://github.com/varnholt/deceptus_engine/releases/latest/download/deceptus-linux.zip)|
+|macOS|[deceptus-macos.zip](https://github.com/varnholt/deceptus_engine/releases/latest/download/deceptus-macos.zip)|
+|Web|[deceptus-wasm.zip](https://github.com/varnholt/deceptus_engine/releases/latest/download/deceptus-wasm.zip)|
+|Nintendo Switch|[deceptus-switch.zip](https://github.com/varnholt/deceptus_engine/releases/latest/download/deceptus-switch.zip)|
 
 The desktop archives contain the executable next to the `data/` directory. On Linux and macOS the
 shared libraries come along in `lib/` with a `run.sh` that points the loader at them, so start
@@ -43,10 +44,11 @@ archive is a single self-contained `deceptus.nro` with the assets embedded as ro
 console running custom firmware, and it has to be started in title takeover mode, as described
 under [Nintendo Switch (homebrew)](#nintendo-switch-homebrew).
 
-The links resolve through [nightly.link](https://nightly.link), which hands out the artifact of
-the latest successful workflow run. That indirection exists because GitHub only serves Actions
-artifacts to signed-in users. If you are signed in you can equally take them straight from the
-[workflow runs](https://github.com/varnholt/deceptus_engine/actions).
+The release page labels every file with its build number, commit and time, e.g.
+`Windows, build 812, da7e198d, 2026-12-03 05:38 UTC`, and `build.txt` in the archive says the same
+with the commit's message and a link to the build. The game's title menu shows the build number.
+The platforms build independently, so their files on the release can come from different commits
+for a while.
 
 
 # Inside the Engine

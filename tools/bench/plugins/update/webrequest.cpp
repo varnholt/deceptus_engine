@@ -98,7 +98,7 @@ std::uint64_t contentLength(HINTERNET request)
    return (has_length != FALSE) ? length : 0;
 }
 
-/// \brief the reason a json error answer gives, such as appveyor's `{"message": "Artifacts download limit exceeded."}`
+/// \brief the reason a json error answer gives, such as github's `{"message": "API rate limit exceeded for ..."}`
 /// \return the message, empty when the answer carries none
 std::string readServerMessage(HINTERNET request)
 {

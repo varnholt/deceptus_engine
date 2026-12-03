@@ -1,0 +1,100 @@
+name: Publish
+
+# Each platform's workflow calls this after a push to master. It puts the platform's package on
+# the release tagged `latest`, so the newest build of every platform has a link that never changes
+# and needs no GitHub account, and it labels the file with the build it came from: GitHub's own
+# artifacts need an account to download and say nothing about their commit.
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: The platform job's artifact, and the zip's name on the release
+        required: true
+        type: string
+      platform:
+        description: The platform as people read it, e.g. Windows
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+
+    # Two pushes in a row publish one after the other. Neither is cancelled: when the newer build
+    # fails, the older one stays on the release.
+    concurrency:
+      group: publish-${{ inputs.package }}
+      cancel-in-progress: false
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: latest
+      PACKAGE: ${{ inputs.package }}
+      PLATFORM: ${{ inputs.platform }}
+      BUILD_NUMBER: ${{ github.run_number }}
+      COMMIT: ${{ github.sha }}
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+      RUN_ADDRESS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: ${{ inputs.package }}
+          path: package
+
+      # The game shows the same build number in its title menu.
+      - name: Describe the build
+        run: |
+          built_time=$(date -u '+%Y-%m-%d %H:%M UTC')
+          {
+            echo "${PLATFORM} build ${BUILD_NUMBER}"
+            echo "built   ${built_time}"
+            echo "commit  ${COMMIT}"
+            echo "        ${COMMIT_MESSAGE%%$'\n'*}"
+            echo "run     ${RUN_ADDRESS}"
+          } > package/build.txt
+          cat package/build.txt
+          echo "LABEL=${PLATFORM}, build ${BUILD_NUMBER}, ${COMMIT:0:8}, ${built_time}" >> "$GITHUB_ENV"
+
+      # Workflow artifacts do not keep file permissions, so the programs are made executable again.
+      - name: Zip
+        run: |
+          for program in package/run.sh package/deceptus; do
+            if [ -f "$program" ]; then
+              chmod +x "$program"
+            fi
+          done
+          (cd package && zip -qr "../${PACKAGE}.zip" .)
+
+      - name: Publish
+        run: |
+          # a re-run of an older build must not replace a newer one
+          published_label=$(gh release view "$RELEASE_TAG" --json assets \
+            --jq ".assets[] | select(.name == \"${PACKAGE}.zip\") | .label" 2>/dev/null || true)
+          published_build=$(echo "$published_label" | sed -n 's/.* build \([0-9][0-9]*\),.*/\1/p')
+          if [ -n "$published_build" ] && [ "$published_build" -gt "$BUILD_NUMBER" ]; then
+            echo "build ${published_build} is already published, which is newer than ${BUILD_NUMBER}"
+            exit 0
+          fi
+
+          if ! gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            cat > notes.md << EOF
+          The newest build of \`master\` for every platform. Each platform replaces its file here once a push to \`master\` has built; the file's label names its build number, commit and time, and \`build.txt\` inside the zip says the same.
+
+          The links stay the same, e.g. ${GITHUB_SERVER_URL}/${GH_REPO}/releases/latest/download/${PACKAGE}.zip
+          EOF
+            # another platform may have created it in the meantime
+            gh release create "$RELEASE_TAG" --target "$COMMIT" --title "Latest build" --notes-file notes.md \
+              || gh release view "$RELEASE_TAG" > /dev/null
+          fi
+
+          gh release upload "$RELEASE_TAG" "${PACKAGE}.zip#${LABEL}" --clobber
+
+          # the tag follows the newest published commit, so GitHub does not count the release as
+          # many commits behind master
+          gh api --method PATCH "repos/${GH_REPO}/git/refs/tags/${RELEASE_TAG}" -f sha="$COMMIT" -F force=true > /dev/null

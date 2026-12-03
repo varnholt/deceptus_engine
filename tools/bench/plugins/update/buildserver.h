@@ -5,34 +5,21 @@
 #include <stop_token>
 #include <string>
 
-/// \brief a finished build of the main branch on the build server (appveyor)
+/// \brief the newest build of the main branch, as the release tagged `latest` on github holds it
 struct BuildRelease
 {
-   std::string _version;         //!< e.g. "1.0.3832"
-   std::string _finished_time;   //!< iso 8601 in utc, as the server reports it
-   std::string _commit_message;  //!< the first line of the commit message
-   std::string _job_id;          //!< the build job that holds the artifacts
+   std::string _description;       //!< the file's label, e.g. "Windows, build 812, da7e198d, 2026-12-03 05:38 UTC"
+   std::string _published_time;    //!< iso 8601 in utc, as the server reports it
+   std::string _file_name;         //!< the zip the build packs the game into
+   std::string _download_address;  //!< where the zip is downloaded from
+   std::uint64_t _size = 0;        //!< in bytes
 };
 
-/// \brief the zip the build packs the game into
-struct BuildArtifact
-{
-   std::string _file_name;
-   std::uint64_t _size = 0;  //!< in bytes
-};
-
-/// \brief the newest build of the main branch that succeeded
+/// \brief the windows build on the release that every push to the main branch updates
 ///
-/// the newest build is often still queued or was cancelled by a later push, and builds of pull
-/// requests into the main branch are listed under it as well; neither is a release, so the
-/// history is searched for the newest successful build of a pushed commit
+/// each platform's ci replaces its own file on that release once a push has built, and labels it
+/// with the build number, commit and time, so the label says which build gets installed
 [[nodiscard]] std::expected<BuildRelease, std::string> findLatestRelease(std::stop_token stop_token);
 
-/// \brief the zip among the job's artifacts
-[[nodiscard]] std::expected<BuildArtifact, std::string> findZipArtifact(const std::string& job_id, std::stop_token stop_token);
-
-/// \brief where an artifact of a job is downloaded from
-[[nodiscard]] std::string artifactAddress(const std::string& job_id, const std::string& file_name);
-
-/// \brief "2026-12-01T03:23:22.38+00:00" as "2026-12-01 03:23 UTC"
+/// \brief "2026-12-01T03:23:22Z" as "2026-12-01 03:23 UTC"
 [[nodiscard]] std::string formatBuildTime(const std::string& iso_time);

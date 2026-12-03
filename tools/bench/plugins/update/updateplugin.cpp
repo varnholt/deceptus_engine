@@ -90,7 +90,7 @@ UpdateOutcome checkLatestRelease(ProgressReport& report)
       return {UpdateOutcome::Kind::Failure, std::format("The latest build could not be found: {}", release.error())};
    }
 
-   return {UpdateOutcome::Kind::Success, std::format("The latest build is {}.", release->_version), *release};
+   return {UpdateOutcome::Kind::Success, std::format("The latest build is {}.", release->_description), *release};
 }
 
 UpdateOutcome updateToLatestRelease(const std::filesystem::path& game_directory, ProgressReport& report)
@@ -112,7 +112,7 @@ UpdateOutcome updateToLatestRelease(const std::filesystem::path& game_directory,
                                 : std::string{};
    return {
       UpdateOutcome::Kind::Success,
-      std::format("Updated to build {}.{}", game_update->_release._version, restart_hint),
+      std::format("Updated to {}.{}", game_update->_release._description, restart_hint),
       game_update->_release,
    };
 }
@@ -192,13 +192,12 @@ void UpdatePlugin::drawLatestBuildSection()
 
    if (_latest_release.has_value())
    {
-      ImGui::Text("Version %s", _latest_release->_version.c_str());
-      ImGui::Text("Built %s", formatBuildTime(_latest_release->_finished_time).c_str());
-      drawHint(_latest_release->_commit_message);
+      ImGui::TextUnformatted(_latest_release->_description.c_str());
+      ImGui::Text("Published %s", formatBuildTime(_latest_release->_published_time).c_str());
    }
    else
    {
-      drawHint(_task.isRunning() ? "Asking the build server..." : "Not known yet.");
+      drawHint(_task.isRunning() ? "Asking GitHub..." : "Not known yet.");
    }
 
    ImGui::BeginDisabled(_task.isRunning());
@@ -295,7 +294,7 @@ int UpdatePlugin::runCommandLine(const CommandLine& command_line)
       return exit_code_update_failed;
    }
 
-   std::cout << "updated " << game_directory.string() << " to build " << game_update->_release._version << "\n";
+   std::cout << "updated " << game_directory.string() << " to " << game_update->_release._description << "\n";
    return exit_code_success;
 }
 
