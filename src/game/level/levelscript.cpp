@@ -138,10 +138,8 @@ LevelScript::LevelScript()
 
    // add 'item added' callback
    auto& inventory = SaveState::getPlayerInfo()._inventory;
-   _inventory_added_callback = [this](const std::string& item) { luaPlayerReceivedItem(item); };
-   _inventory_used_callback = [this](const std::string& item) { return luaPlayerUsedItem(item); };
-   inventory._added_callbacks.push_back(_inventory_added_callback);
-   inventory._used_callbacks.push_back(_inventory_used_callback);
+   _inventory_added_callback_handle = inventory.addAddedCallback([this](const std::string& item) { luaPlayerReceivedItem(item); });
+   _inventory_used_callback_handle = inventory.addUsedCallback([this](const std::string& item) { return luaPlayerUsedItem(item); });
 
    GameMechanismObserver::clear();
 
@@ -161,8 +159,8 @@ LevelScript::~LevelScript()
 
    // remove 'item added' callback
    auto& inventory = SaveState::getPlayerInfo()._inventory;
-   inventory.removeAddedCallback(_inventory_added_callback);
-   inventory.removeUsedCallback(_inventory_used_callback);
+   inventory.removeAddedCallback(_inventory_added_callback_handle);
+   inventory.removeUsedCallback(_inventory_used_callback_handle);
 
    stopScript();
 }

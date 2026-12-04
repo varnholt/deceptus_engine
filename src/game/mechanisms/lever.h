@@ -11,6 +11,7 @@
 #include "game/level/gamenode.h"
 #include "game/mechanisms/gamemechanism.h"
 #include "game/mechanisms/interactioninterface.h"
+#include "game/player/inventory.h"
 
 struct TmxLayer;
 struct TmxObject;
@@ -152,5 +153,5 @@ private:
    std::vector<Callback> _callbacks;
    std::vector<std::string> _target_ids;
    std::optional<std::chrono::high_resolution_clock::time_point> _last_toggle_time;
-   std::function<bool(const std::string&)> _handle_callback;
+   Inventory::CallbackHandle _handle_callback_handle;  //!< removes the inventory 'item used' callback that accepts the handle
 };

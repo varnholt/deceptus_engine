@@ -125,7 +125,7 @@ void Lever::setup(const GameDeserializeData& data)
          // accept handle from inventory
          if (!_handle_available)
          {
-            _handle_callback = [this](const std::string& item)
+            const auto handle_callback = [this](const std::string& item)
             {
                if (_player_at_lever && !_handle_available && item == "handle")
                {
@@ -137,7 +137,7 @@ void Lever::setup(const GameDeserializeData& data)
                return false;
             };
 
-            SaveState::getPlayerInfo()._inventory._used_callbacks.push_back(_handle_callback);
+            _handle_callback_handle = SaveState::getPlayerInfo()._inventory.addUsedCallback(handle_callback);
          }
       }
    }
@@ -214,7 +214,7 @@ Lever::Lever(GameNode* parent) : GameNode(parent)
 
 Lever::~Lever()
 {
-   SaveState::getPlayerInfo()._inventory.removeUsedCallback(_handle_callback);
+   SaveState::getPlayerInfo()._inventory.removeUsedCallback(_handle_callback_handle);
 }
 
 std::string_view Lever::objectName() const

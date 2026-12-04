@@ -15,6 +15,7 @@
 #include "game/mechanisms/dialogue.h"
 #include "game/mechanisms/gamemechanism.h"
 #include "game/mechanisms/gamemechanismobserver.h"
+#include "game/player/inventory.h"
 
 struct FadeTransitionEffect;
 struct LuaNode;
@@ -470,10 +471,8 @@ private:
 
    SearchMechanismCallback _search_mechanism_callback{nullptr};
 
-   using ItemAddedCallback = std::function<void(const std::string&)>;
-   using ItemUsedCallback = std::function<bool(const std::string&)>;
-   ItemAddedCallback _inventory_added_callback;
-   ItemUsedCallback _inventory_used_callback;
+   Inventory::CallbackHandle _inventory_added_callback_handle;  //!< removes the 'item added' callback on destruction
+   Inventory::CallbackHandle _inventory_used_callback_handle;   //!< removes the 'item used' callback on destruction
 
    std::unique_ptr<
       GameMechanismObserver::Reference<GameMechanismObserver::EnabledCallback>,

@@ -11,9 +11,9 @@ struct ItemSystem;
 struct InventoryConfig
 {
    // stored callbacks for removal before re-registering
-   Inventory::AddedCallback _added_callback;
-   Inventory::RemovedCallback _removed_callback;
-   Inventory::UpdatedCallback _updated_callback;
+   Inventory::CallbackHandle _added_callback_handle;    //!< handle of the registered 'item added' callback
+   Inventory::CallbackHandle _removed_callback_handle;  //!< handle of the registered 'item removed' callback
+   Inventory::CallbackHandle _updated_callback_handle;  //!< handle of the registered 'inventory updated' callback
 
    // link inventory to itemsystem by registering callbacks
    // call this after any inventory instance is created or replaced
