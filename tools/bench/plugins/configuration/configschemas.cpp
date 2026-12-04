@@ -270,21 +270,6 @@ std::vector<std::string> menuScreenNames()
    };
 }
 
-std::vector<std::string> transitionEffectNames()
-{
-   return {"cut", "crossfade", "fade_through_color", "slide", "wipe"};
-}
-
-std::vector<std::string> transitionEasingNames()
-{
-   return {"linear", "ease_in", "ease_out", "ease_in_out"};
-}
-
-std::vector<std::string> transitionDirectionNames()
-{
-   return {"left", "right", "up", "down"};
-}
-
 // game.json and game_release.json
 
 /// \brief game_release.json is a copy of game.json's layout that nothing reads, so both share one list
@@ -1374,60 +1359,6 @@ ConfigFileSchema menusSchema()
    };
 }
 
-// menu_transitions.json
-
-ConfigFileSchema menuTransitionsSchema()
-{
-   const std::string group = "Default";
-   const std::string rule = "Rule";
-   const Slider duration{0.0, 2.0, 0.05};
-
-   return ConfigFileSchema{
-      ._file_name = "menu_transitions.json",
-      ._title = "Menu transitions",
-      ._summary = "How one menu screen gives way to the next.",
-      ._doc_page = "doc/configuration/menu_transitions.md",
-      ._fields =
-         {
-            choiceField("/default/effect", group, "cut", transitionEffectNames(), "Effect of every switch no rule matches."),
-            floatField(
-               "/default/duration_s",
-               group,
-               0.0,
-               "s",
-               duration,
-               "Length of the transition; 0 behaves like cut. Not range-checked.",
-               atLeast(0.0)
-            ),
-            choiceField("/default/easing", group, "linear", transitionEasingNames(), "Easing of the transition."),
-            choiceField(
-               "/default/direction", group, "left", transitionDirectionNames(), "For slide and wipe: the direction of the movement."
-            ),
-            hexColourField("/default/color", group, "#000000", "For fade_through_color: the colour passed through, #rrggbb or #rrggbbaa."),
-         },
-      ._record_lists = {
-         ConfigRecordList{
-            ._key = "/transitions",
-            ._title = "Transitions",
-            ._record_title_key = "/from",
-            ._help = "Rules for pairs of screens. The most specific match wins; equally specific rules are tried in file order. "
-                     "Values a rule leaves out come from default.",
-            ._fields = {
-               choiceField("/from", rule, "*", menuScreenNames(), "Screen that goes, or * for any screen."),
-               choiceField("/to", rule, "*", menuScreenNames(), "Screen that comes, or * for any screen."),
-               choiceField("/effect", rule, nullptr, transitionEffectNames(), "Effect; taken from default when missing."),
-               floatField(
-                  "/duration_s", rule, nullptr, "s", duration, "Length of the transition; taken from default when missing.", atLeast(0.0)
-               ),
-               choiceField("/easing", rule, nullptr, transitionEasingNames(), "Easing; taken from default when missing."),
-               choiceField("/direction", rule, nullptr, transitionDirectionNames(), "For slide and wipe; taken from default when missing."),
-               hexColourField("/color", rule, nullptr, "For fade_through_color, #rrggbb or #rrggbbaa; taken from default when missing."),
-            },
-         },
-      },
-   };
-}
-
 // splash.json
 
 ConfigFileSchema splashSchema()
@@ -1658,7 +1589,6 @@ std::vector<ConfigFileSchema> buildConfigFileSchemas()
    schemas.push_back(playerHeadtorchSchema());
    schemas.push_back(footstepsSchema());
    schemas.push_back(menusSchema());
-   schemas.push_back(menuTransitionsSchema());
    schemas.push_back(splashSchema());
    schemas.push_back(achievementsSchema());
    schemas.push_back(treasuresSchema());
