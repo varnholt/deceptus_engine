@@ -10,7 +10,7 @@ window, and most also run without a window so batch files can use them.
 | Levels | Level Checks | `check_level` | Finds what a level sync from the artists' repository broke: object names used twice, names the level script resolves that the map lacks, and files the map refers to that do not exist |
 |  | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
 |  | Level Selector |  | Writes `data/config/levels.json` and puts levels into save slots |
-| Configuration | Configuration |  | Edits every file in `data/config` except `levels.json`, and the player's `game.json`, `controls.json` and `savestate.json` in the game's settings folder, checked against `doc/configuration` |
+| Configuration | Configuration |  | Edits every file in `data/config` except `levels.json` and `menu_transitions.json`, and the player's `game.json`, `controls.json` and `savestate.json` in the game's settings folder, checked against `doc/configuration` |
 |  | Menu Transitions |  | Edits `data/config/menu_transitions.json`, how one menu screen gives way to the next (see `doc/menu_transitions.md`): the default transition and the rules for pairs of screens, with a plot of the easing curve; a running development build picks up a save at once |
 | Art | Rasterize Layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
 |  | Ambient Occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
@@ -285,7 +285,8 @@ run it.
 ## Configuration
 
 The Configuration page lists the files of `data/config` on the left and edits the selected one on
-the right. `levels.json` is the Level Selector's.
+the right. `levels.json` is the Level Selector's and `menu_transitions.json` the Menu Transitions
+page's, as a note under the list says.
 
 - **Schemas.** What each key is, its type, default, range, unit and a short help text is written
   down once in `plugins/configuration/configschemas.cpp`, from `doc/configuration`. Change both
@@ -293,7 +294,7 @@ the right. `levels.json` is the Level Selector's.
 - **Rows.** A number is a field plus a slider, a flag a checkbox, a fixed list a combo box. The
   pane at the bottom explains the row under the pointer, or the one being dragged. Rows are grouped
   the way the docs and the game's own F3/F7 editors group them. Lists of records (achievements,
-  treasures, menu transitions, footstep surfaces, splash layers and save slots) get a list with Add, Remove,
+  treasures, footstep surfaces, splash layers and save slots) get a list with Add, Remove,
   Up and Down, and the rows of the selected record. A tailored view of one file would be a class of
   its own that the page picks by file name before the generic `ConfigEditor`.
 - **Missing and unknown keys.** A documented key missing from the file shows its default, dimmed,
