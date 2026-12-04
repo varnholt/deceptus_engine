@@ -7,6 +7,9 @@ pair of screens in this file and plays the transition between the two complete s
 In development builds the file is read again as soon as it is saved, so a change shows the next time
 you switch screens, without restarting the game.
 
+The bench's Menu Transitions page (`tools/bench`) edits the file with a choice of the values below
+and a plot of the easing curve, and saves it in the same layout.
+
 ## The File
 
 ```json

@@ -11,6 +11,7 @@ window, and most also run without a window so batch files can use them.
 |  | Level Patcher | `apply_patch` | Applies an artist's unified diff to the files in `data/level-catacombs`, finding each hunk by its content so the patch still fits after the level changed elsewhere |
 |  | Level Selector |  | Writes `data/config/levels.json` and puts levels into save slots |
 | Configuration | Configuration |  | Edits every file in `data/config` except `levels.json`, and the player's `game.json`, `controls.json` and `savestate.json` in the game's settings folder, checked against `doc/configuration` |
+|  | Menu Transitions |  | Edits `data/config/menu_transitions.json`, how one menu screen gives way to the next (see `doc/menu_transitions.md`): the default transition and the rules for pairs of screens, with a plot of the easing curve; a running development build picks up a save at once |
 | Art | Rasterize Layer | `rasterize_layer` | Draws one tile layer of a tmx map into a png of exactly the map's size with the map origin at 0, 0; the input of the ambient occlusion tool |
 |  | Ambient Occlusion | `generate_ao` | Turns a rasterized level layer into the shadow texture of the ambient occlusion layer, with a live preview while the amount and softness are tuned |
 |  | Texture Packer | `packtexture` | Strips empty blocks from a texture, folds identical blocks together and writes an atlas plus uv file |
