@@ -10,6 +10,7 @@
 #include "level_checks/levelchecksplugin.h"
 #include "level_patcher/levelpatcherplugin.h"
 #include "level_selector/levelselectorplugin.h"
+#include "menu_transitions/menutransitionsplugin.h"
 #include "music_converter/musicconverterplugin.h"
 #include "normal_map/normalmapplugin.h"
 #include "play/playplugin.h"
@@ -45,6 +46,7 @@ std::vector<std::unique_ptr<Plugin>> createPlugins(const PluginServices& service
 
    // configuration
    plugins.push_back(std::make_unique<ConfigurationPlugin>(services._game_session, services._output));
+   plugins.push_back(std::make_unique<MenuTransitionsPlugin>());
 
    // art
    plugins.push_back(std::make_unique<RasterizeLayerPlugin>());

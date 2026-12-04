@@ -81,6 +81,10 @@ find_package(OpenGL REQUIRED)
 set(THIRDPARTY_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty)
 set(IMGUI_DIRECTORY ${THIRDPARTY_DIRECTORY}/imgui)
 
+# the game's own sources, for the few self-contained files a page shares with the game so both
+# compute the same thing, such as the easing curves the menu transitions page plots
+set(GAME_SOURCE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../src)
+
 # the window title is the name with a capital initial
 string(SUBSTRING ${TOOL_NAME} 0 1 TOOL_NAME_INITIAL)
 string(TOUPPER ${TOOL_NAME_INITIAL} TOOL_NAME_INITIAL)
@@ -179,6 +183,8 @@ add_executable(
     core/widgets.h
     core/windowicon.cpp
     core/windowicon.h
+    ${GAME_SOURCE_DIRECTORY}/framework/math/easing.cpp
+    ${GAME_SOURCE_DIRECTORY}/framework/math/easing.h
     plugins/ambient_occlusion/ambientocclusion.cpp
     plugins/ambient_occlusion/ambientocclusion.h
     plugins/ambient_occlusion/ambientocclusionpanel.cpp
@@ -229,6 +235,12 @@ add_executable(
     plugins/level_selector/levelselection.h
     plugins/level_selector/levelselectorplugin.cpp
     plugins/level_selector/levelselectorplugin.h
+    plugins/menu_transitions/menutransitionsdocument.cpp
+    plugins/menu_transitions/menutransitionsdocument.h
+    plugins/menu_transitions/menutransitionspanel.cpp
+    plugins/menu_transitions/menutransitionspanel.h
+    plugins/menu_transitions/menutransitionsplugin.cpp
+    plugins/menu_transitions/menutransitionsplugin.h
     plugins/music_converter/audiobackup.cpp
     plugins/music_converter/audiobackup.h
     plugins/music_converter/audiofilemeasurement.cpp
@@ -333,6 +345,7 @@ target_include_directories(
             ${THIRDPARTY_DIRECTORY}
             ${THIRDPARTY_DIRECTORY}/lua
             ${THIRDPARTY_DIRECTORY}/tinyxml2
+            ${GAME_SOURCE_DIRECTORY}
             core
             plugins
             plugins/ambient_occlusion
@@ -345,6 +358,7 @@ target_include_directories(
             plugins/level_checks
             plugins/level_patcher
             plugins/level_selector
+            plugins/menu_transitions
             plugins/music_converter
             plugins/normal_map
             plugins/play
