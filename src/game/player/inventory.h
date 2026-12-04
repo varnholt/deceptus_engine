@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstdint>
 #include <functional>
+#include <mutex>
 
 #include "game/player/inventoryitemdescriptionreader.h"
 
@@ -11,6 +13,15 @@ struct Inventory
 {
    /// \brief creates an inventory and loads item descriptions from data files.
    Inventory();
+
+   /// \brief copies items, slots and registered callbacks; handles registered on other stay valid on the copy.
+   /// \param other inventory to copy from.
+   Inventory(const Inventory& other);
+
+   /// \brief copies items, slots and registered callbacks; handles registered on other stay valid on the copy.
+   /// \param other inventory to copy from.
+   /// \return this inventory.
+   Inventory& operator=(const Inventory& other);
 
    ///
    /// \brief Returns the inventory item descriptions, reading them on first use.
@@ -67,26 +78,49 @@ struct Inventory
    using UpdatedCallback = std::function<void()>;
    using UsedCallback = std::function<bool(const std::string&)>;
 
-   /// \brief unregisters a previously registered added callback by target identity.
-   /// \param callback_to_remove callback instance to remove from _added_callbacks.
-   void removeAddedCallback(const AddedCallback& callback_to_remove);
+   /// \brief identifies one registered callback; returned on registration and needed for removal.
+   struct CallbackHandle
+   {
+      uint64_t _id = 0;  //!< unique across all inventories, 0 is never handed out
 
-   /// \brief unregisters a previously registered removed callback by target identity.
-   /// \param callback_to_remove callback instance to remove from _removed_callbacks.
-   void removeRemovedCallback(const RemovedCallback& callback_to_remove);
+      bool operator==(const CallbackHandle& other) const = default;
+   };
 
-   /// \brief unregisters a previously registered updated callback by target identity.
-   /// \param callback_to_remove callback instance to remove from _updated_callbacks.
-   void removeUpdatedCallback(const UpdatedCallback& callback_to_remove);
+   /// \brief registers a callback invoked after an item was added.
+   /// \param callback callback receiving the added item key.
+   /// \return handle to pass to removeAddedCallback.
+   CallbackHandle addAddedCallback(const AddedCallback& callback);
 
-   /// \brief unregisters a previously registered used callback by target identity.
-   /// \param callback_to_remove callback instance to remove from _used_callbacks.
-   void removeUsedCallback(const UsedCallback& callback_to_remove);
+   /// \brief registers a callback invoked after an item was removed.
+   /// \param callback callback receiving the removed item key.
+   /// \return handle to pass to removeRemovedCallback.
+   CallbackHandle addRemovedCallback(const RemovedCallback& callback);
 
-   std::vector<AddedCallback> _added_callbacks;
-   std::vector<RemovedCallback> _removed_callbacks;
-   std::vector<UpdatedCallback> _updated_callbacks;
-   std::vector<UsedCallback> _used_callbacks;
+   /// \brief registers a callback invoked after items or slots changed.
+   /// \param callback callback without arguments.
+   /// \return handle to pass to removeUpdatedCallback.
+   CallbackHandle addUpdatedCallback(const UpdatedCallback& callback);
+
+   /// \brief registers a callback invoked when the item of a slot is used.
+   /// \param callback callback receiving the used item key, returns true when it used the item.
+   /// \return handle to pass to removeUsedCallback.
+   CallbackHandle addUsedCallback(const UsedCallback& callback);
+
+   /// \brief unregisters a previously registered added callback; unknown handles are ignored.
+   /// \param handle handle returned by addAddedCallback.
+   void removeAddedCallback(CallbackHandle handle);
+
+   /// \brief unregisters a previously registered removed callback; unknown handles are ignored.
+   /// \param handle handle returned by addRemovedCallback.
+   void removeRemovedCallback(CallbackHandle handle);
+
+   /// \brief unregisters a previously registered updated callback; unknown handles are ignored.
+   /// \param handle handle returned by addUpdatedCallback.
+   void removeUpdatedCallback(CallbackHandle handle);
+
+   /// \brief unregisters a previously registered used callback; unknown handles are ignored.
+   /// \param handle handle returned by addUsedCallback.
+   void removeUsedCallback(CallbackHandle handle);
 
    // serialized data
    std::vector<std::string> _items;
@@ -96,6 +130,38 @@ struct Inventory
 
    // additional inventory data
    mutable std::vector<InventoryItemDescriptionReader::InventoryItemDescription> _descriptions;  //!< see getDescriptions()
+
+private:
+   template <typename Callback>
+   struct RegisteredCallback
+   {
+      CallbackHandle _handle;  //!< identity used for removal
+      Callback _callback;      //!< function to invoke
+   };
+
+   template <typename Callback>
+   using RegisteredCallbacks = std::vector<RegisteredCallback<Callback>>;
+
+   template <typename Callback>
+   CallbackHandle registerCallback(RegisteredCallbacks<Callback>& callbacks, const Callback& callback);
+
+   template <typename Callback>
+   void unregisterCallback(RegisteredCallbacks<Callback>& callbacks, CallbackHandle handle);
+
+   template <typename Callback>
+   std::vector<Callback> copyCallbacks(const RegisteredCallbacks<Callback>& callbacks) const;
+
+   void notifyAdded(const std::string& item) const;
+   void notifyRemoved(const std::string& item) const;
+   void notifyUpdated() const;
+
+   // level scripts register from the level loader thread while the main thread notifies, so every
+   // access to the lists below goes through the mutex; callbacks run on a copy, outside the lock
+   mutable std::mutex _callbacks_mutex;                      //!< guards the four callback lists
+   RegisteredCallbacks<AddedCallback> _added_callbacks;      //!< invoked by add()
+   RegisteredCallbacks<RemovedCallback> _removed_callbacks;  //!< invoked by remove(), clear() and resetKeys()
+   RegisteredCallbacks<UpdatedCallback> _updated_callbacks;  //!< invoked after items or slots changed
+   RegisteredCallbacks<UsedCallback> _used_callbacks;        //!< invoked by use()
 };
 
 /// \brief serializes inventory items and slot assignments to json.

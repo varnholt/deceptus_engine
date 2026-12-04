@@ -2,34 +2,91 @@
 
 #include "framework/tools/log.h"
 
+#include <atomic>
 #include <ranges>
 
 using json = nlohmann::json;
 
 namespace
 {
-// helper to remove a callback from a vector
-template <typename Callback>
-void removeCallbackFromVector(std::vector<Callback>& callbacks, const Callback& callback_to_remove)
-{
-   callbacks.erase(
-      std::remove_if(
-         callbacks.begin(),
-         callbacks.end(),
-         [&callback_to_remove](const auto& callback)
-         {
-            const auto match = callback.target_type() == callback_to_remove.target_type() &&
-                               callback.template target<Callback>() == callback_to_remove.template target<Callback>();
-
-            return match;
-         }
-      ),
-      callbacks.end()
-   );
-}
+// shared by all inventories so a handle never matches a callback another inventory registered
+std::atomic<uint64_t> next_callback_handle_id{1};
 }  // namespace
 
 Inventory::Inventory() = default;
+
+Inventory::Inventory(const Inventory& other)
+    : _items(other._items), _slots(other._slots), _descriptions(other._descriptions)
+{
+   std::lock_guard<std::mutex> lock(other._callbacks_mutex);
+   _added_callbacks = other._added_callbacks;
+   _removed_callbacks = other._removed_callbacks;
+   _updated_callbacks = other._updated_callbacks;
+   _used_callbacks = other._used_callbacks;
+}
+
+Inventory& Inventory::operator=(const Inventory& other)
+{
+   if (this == &other)
+   {
+      return *this;
+   }
+
+   _items = other._items;
+   _slots = other._slots;
+   _descriptions = other._descriptions;
+
+   std::scoped_lock lock(_callbacks_mutex, other._callbacks_mutex);
+   _added_callbacks = other._added_callbacks;
+   _removed_callbacks = other._removed_callbacks;
+   _updated_callbacks = other._updated_callbacks;
+   _used_callbacks = other._used_callbacks;
+
+   return *this;
+}
+
+template <typename Callback>
+Inventory::CallbackHandle Inventory::registerCallback(RegisteredCallbacks<Callback>& callbacks, const Callback& callback)
+{
+   const CallbackHandle handle{next_callback_handle_id++};
+   std::lock_guard<std::mutex> lock(_callbacks_mutex);
+   callbacks.push_back({handle, callback});
+   return handle;
+}
+
+template <typename Callback>
+void Inventory::unregisterCallback(RegisteredCallbacks<Callback>& callbacks, CallbackHandle handle)
+{
+   std::lock_guard<std::mutex> lock(_callbacks_mutex);
+   std::erase_if(callbacks, [handle](const auto& registered_callback) { return registered_callback._handle == handle; });
+}
+
+template <typename Callback>
+std::vector<Callback> Inventory::copyCallbacks(const RegisteredCallbacks<Callback>& callbacks) const
+{
+   std::lock_guard<std::mutex> lock(_callbacks_mutex);
+   std::vector<Callback> callbacks_copy;
+   callbacks_copy.reserve(callbacks.size());
+   std::ranges::transform(
+      callbacks, std::back_inserter(callbacks_copy), [](const auto& registered_callback) { return registered_callback._callback; }
+   );
+   return callbacks_copy;
+}
+
+void Inventory::notifyAdded(const std::string& item) const
+{
+   std::ranges::for_each(copyCallbacks(_added_callbacks), [&item](const auto& callback) { callback(item); });
+}
+
+void Inventory::notifyRemoved(const std::string& item) const
+{
+   std::ranges::for_each(copyCallbacks(_removed_callbacks), [&item](const auto& callback) { callback(item); });
+}
+
+void Inventory::notifyUpdated() const
+{
+   std::ranges::for_each(copyCallbacks(_updated_callbacks), [](const auto& callback) { callback(); });
+}
 
 const std::vector<InventoryItemDescriptionReader::InventoryItemDescription>& Inventory::getDescriptions() const
 {
@@ -48,10 +105,11 @@ void Inventory::add(const std::string& item)
    // fill empty slots with new items
    autoPopulate(item);
 
-   Log::Info() << _updated_callbacks.size();
+   const auto updated_callbacks = copyCallbacks(_updated_callbacks);
+   Log::Info() << updated_callbacks.size();
 
-   std::ranges::for_each(_updated_callbacks, [](const auto& callback) { callback(); });
-   std::ranges::for_each(_added_callbacks, [&item](const auto& callback) { callback(item); });
+   std::ranges::for_each(updated_callbacks, [](const auto& callback) { callback(); });
+   notifyAdded(item);
 }
 
 void Inventory::remove(const std::string& item)
@@ -77,11 +135,11 @@ void Inventory::remove(const std::string& item)
 
    if (removed_count > 0 || slot_cleared)
    {
-      std::ranges::for_each(_removed_callbacks, [&item](const auto& cb) { cb(item); });
+      notifyRemoved(item);
    }
 
    // notify callbacks
-   std::ranges::for_each(_updated_callbacks, [](const auto& cb) { cb(); });
+   notifyUpdated();
 }
 
 void Inventory::clear()
@@ -90,12 +148,10 @@ void Inventory::clear()
    _items.clear();
    std::ranges::for_each(_slots, [](auto& slot) { slot.clear(); });
 
-   std::ranges::for_each(
-      removed_items, [this](const auto& item) { std::ranges::for_each(_removed_callbacks, [&item](const auto& cb) { cb(item); }); }
-   );
+   std::ranges::for_each(removed_items, [this](const auto& item) { notifyRemoved(item); });
 
    // notify callbacks
-   std::ranges::for_each(_updated_callbacks, [](const auto& cb) { cb(); });
+   notifyUpdated();
 }
 
 const std::vector<std::string>& Inventory::getItems() const
@@ -127,11 +183,9 @@ void Inventory::resetKeys()
       }
    );
 
-   std::ranges::for_each(
-      removed_keys, [this](const auto& item) { std::ranges::for_each(_removed_callbacks, [&item](const auto& cb) { cb(item); }); }
-   );
+   std::ranges::for_each(removed_keys, [this](const auto& item) { notifyRemoved(item); });
 
-   std::ranges::for_each(_updated_callbacks, [](const auto& cb) { cb(); });
+   notifyUpdated();
 }
 
 std::vector<std::string> Inventory::readItemNames() const
@@ -162,7 +216,7 @@ void Inventory::selectItem(int32_t slot, const std::string& item)
       }
    }
 
-   std::ranges::for_each(_updated_callbacks, [](const auto& cb) { cb(); });
+   notifyUpdated();
 }
 
 void Inventory::autoPopulate(const std::string& item)
@@ -184,7 +238,7 @@ void Inventory::use(int32_t slot)
    }
 
    std::ranges::for_each(
-      _used_callbacks,
+      copyCallbacks(_used_callbacks),
       [&item_name, this](const auto& cb)
       {
          // call use callback on the item
@@ -209,24 +263,44 @@ void Inventory::use(int32_t slot)
    );
 }
 
-void Inventory::removeAddedCallback(const AddedCallback& callback_to_remove)
+Inventory::CallbackHandle Inventory::addAddedCallback(const AddedCallback& callback)
 {
-   removeCallbackFromVector(_added_callbacks, callback_to_remove);
+   return registerCallback(_added_callbacks, callback);
 }
 
-void Inventory::removeRemovedCallback(const RemovedCallback& callback_to_remove)
+Inventory::CallbackHandle Inventory::addRemovedCallback(const RemovedCallback& callback)
 {
-   removeCallbackFromVector(_removed_callbacks, callback_to_remove);
+   return registerCallback(_removed_callbacks, callback);
 }
 
-void Inventory::removeUpdatedCallback(const UpdatedCallback& callback_to_remove)
+Inventory::CallbackHandle Inventory::addUpdatedCallback(const UpdatedCallback& callback)
 {
-   removeCallbackFromVector(_updated_callbacks, callback_to_remove);
+   return registerCallback(_updated_callbacks, callback);
 }
 
-void Inventory::removeUsedCallback(const UsedCallback& callback_to_remove)
+Inventory::CallbackHandle Inventory::addUsedCallback(const UsedCallback& callback)
 {
-   removeCallbackFromVector(_used_callbacks, callback_to_remove);
+   return registerCallback(_used_callbacks, callback);
+}
+
+void Inventory::removeAddedCallback(CallbackHandle handle)
+{
+   unregisterCallback(_added_callbacks, handle);
+}
+
+void Inventory::removeRemovedCallback(CallbackHandle handle)
+{
+   unregisterCallback(_removed_callbacks, handle);
+}
+
+void Inventory::removeUpdatedCallback(CallbackHandle handle)
+{
+   unregisterCallback(_updated_callbacks, handle);
+}
+
+void Inventory::removeUsedCallback(CallbackHandle handle)
+{
+   unregisterCallback(_used_callbacks, handle);
 }
 
 bool Inventory::has(const std::string& item_key) const
