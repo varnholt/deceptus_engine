@@ -39,8 +39,8 @@ void loadDefinitions(const std::string& filename)
       {
          Definition definition;
          definition._identifier = json_entry.at("id").get<std::string>();
-         definition._name = tr(json_entry.at("name").get<std::string>());
-         definition._description = tr(json_entry.at("description").get<std::string>());
+         definition._name = json_entry.at("name").get<std::string>();
+         definition._description = json_entry.at("description").get<std::string>();
          definitions[definition._identifier] = definition;
       }
    }
@@ -57,7 +57,12 @@ std::optional<Definition> findDefinition(const std::string& identifier)
    {
       return std::nullopt;
    }
-   return found->second;
+
+   // translated on every lookup, so a language picked in the options applies at once
+   auto definition = found->second;
+   definition._name = tr(definition._name);
+   definition._description = tr(definition._description);
+   return definition;
 }
 
 const std::unordered_map<std::string, Definition>& getDefinitions()
