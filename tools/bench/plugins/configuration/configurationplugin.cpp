@@ -38,11 +38,6 @@ bool isPlayerSettingsFile(const ConfigFileSchema& schema)
    return std::ranges::find(player_settings_files, schema._file_name) != player_settings_files.end();
 }
 
-bool hasOwnPage(const ConfigFileSchema& schema)
-{
-   return std::ranges::find(files_with_own_page, schema._file_name, &FileWithOwnPage::_file_name) != files_with_own_page.end();
-}
-
 bool isGameTuningFile(const ConfigFileSchema& schema)
 {
    return std::ranges::find(game_tuning_files, schema._file_name) != game_tuning_files.end();
@@ -90,11 +85,6 @@ ConfigurationPlugin::ConfigurationPlugin(GameSession& session, OutputLog& output
 
    for (const auto& schema : configFileSchemas())
    {
-      if (hasOwnPage(schema))
-      {
-         continue;
-      }
-
       _entries.push_back({._schema = &schema, ._location = ConfigLocation::Repository});
    }
 }
