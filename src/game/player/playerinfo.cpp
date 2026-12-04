@@ -7,8 +7,6 @@ using json = nlohmann::json;
 PlayerInfo::PlayerInfo()
 {
    _inventory_config.linkInventoryToItemSystem(_inventory, _items);
-   AchievementDefinitions::loadDefinitions("data/config/achievements.json");
-   TreasureDefinitions::loadDefinitions("data/config/treasures.json");
 }
 
 void to_json(nlohmann::json& j, const PlayerInfo& data)
