@@ -33,7 +33,7 @@ of screens and only needs the values it changes; everything else comes from `def
 
 |Name|Screen|
 |-|-|
-|`none`|no menu, e.g. while playing; a rule from `none` describes how a menu appears|
+|`none`|no menu, e.g. while playing; a rule from `none` describes how a menu appears, a rule to `none` how it closes|
 |`main`|title menu|
 |`file_select`|save slots|
 |`name_select`|entering a name for a new save|
@@ -48,7 +48,8 @@ of screens and only needs the values it changes; everything else comes from `def
 
 When several rules match a switch, the most specific one wins: a rule naming both screens, then a rule
 naming only the screen that goes (`"to": "*"`), then a rule naming only the screen that comes
-(`"from": "*"`), then `default`. Closing the menu altogether is not animated.
+(`"from": "*"`), then `default`. Closing the menu is a switch to `none` like any other, so without a
+rule of its own it plays `default`.
 
 ### Values
 
@@ -71,4 +72,5 @@ naming only the screen that goes (`"to": "*"`), then a rule naming only the scre
 |`wipe`|An edge travels in `direction` and uncovers the new screen behind it.|
 
 Key presses are ignored while a transition plays, so the player cannot act on a screen that is only
-half visible.
+half visible. A closing menu is the exception: the game takes input again at once while the menu's
+picture leaves.
