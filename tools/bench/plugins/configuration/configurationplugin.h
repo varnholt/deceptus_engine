@@ -30,8 +30,8 @@ struct ConfigListEntry
    ConfigLocation _location = ConfigLocation::Repository;
 };
 
-/// \brief edits every file in data/config except levels.json, and the player's copies of the files the
-///        game keeps in its settings folder
+/// \brief edits every file in data/config except levels.json and menu_transitions.json, which have pages
+///        of their own, and the player's copies of the files the game keeps in its settings folder
 ///
 /// the rows come from schemas written down from doc/configuration, so a value outside its documented
 /// range is shown at the row and blocks saving. saving rewrites only the changed values and shows them

@@ -5,6 +5,7 @@
 #include <format>
 #include <fstream>
 #include <string>
+#include <string_view>
 #include <system_error>
 
 #include "deployment.h"
@@ -20,9 +21,26 @@ constexpr std::array player_settings_files{"game.json", "controls.json", "savest
 constexpr std::array game_tuning_files{"camera.json", "physics.json"};
 constexpr auto difference_table_height_in_lines = 10.0f;
 
+/// \brief a file in data/config that another page edits, so this page leaves it out
+struct FileWithOwnPage
+{
+   std::string_view _file_name;   //!< name in data/config
+   std::string_view _page_title;  //!< title of the page that edits it
+};
+
+// levels.json has no schema and is the Level Selector's, so it never shows up here either
+constexpr std::array files_with_own_page{
+   FileWithOwnPage{._file_name = "menu_transitions.json", ._page_title = "Menu Transitions"},
+};
+
 bool isPlayerSettingsFile(const ConfigFileSchema& schema)
 {
    return std::ranges::find(player_settings_files, schema._file_name) != player_settings_files.end();
+}
+
+bool hasOwnPage(const ConfigFileSchema& schema)
+{
+   return std::ranges::find(files_with_own_page, schema._file_name, &FileWithOwnPage::_file_name) != files_with_own_page.end();
 }
 
 bool isGameTuningFile(const ConfigFileSchema& schema)
@@ -72,6 +90,11 @@ ConfigurationPlugin::ConfigurationPlugin(GameSession& session, OutputLog& output
 
    for (const auto& schema : configFileSchemas())
    {
+      if (hasOwnPage(schema))
+      {
+         continue;
+      }
+
       _entries.push_back({._schema = &schema, ._location = ConfigLocation::Repository});
    }
 }
@@ -133,6 +156,11 @@ void ConfigurationPlugin::drawFileList()
       }
 
       drawEntry(index);
+   }
+
+   for (const auto& file : files_with_own_page)
+   {
+      drawHint(std::format("{} is edited on the {} page.", file._file_name, file._page_title));
    }
 }
 
