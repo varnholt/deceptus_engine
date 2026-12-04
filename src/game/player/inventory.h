@@ -14,11 +14,17 @@ struct Inventory
    /// \brief creates an inventory and loads item descriptions from data files.
    Inventory();
 
-   /// \brief copies items, slots and registered callbacks; handles registered on other stay valid on the copy.
+   /// \brief copies items and slots but no callbacks; a callback stays with the inventory it was registered on.
    /// \param other inventory to copy from.
    Inventory(const Inventory& other);
 
-   /// \brief copies items, slots and registered callbacks; handles registered on other stay valid on the copy.
+   /// \brief replaces items and slots and keeps the callbacks registered on this inventory.
+   ///
+   /// Callbacks belong to the objects that registered them (level script, levers, item system link),
+   /// which remove them by handle when they go away. Copying them along would let them outlive their
+   /// owner: a save state backup restored after a level change would bring back the callbacks of a
+   /// destroyed level script.
+   ///
    /// \param other inventory to copy from.
    /// \return this inventory.
    Inventory& operator=(const Inventory& other);

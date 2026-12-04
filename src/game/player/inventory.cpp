@@ -18,11 +18,6 @@ Inventory::Inventory() = default;
 Inventory::Inventory(const Inventory& other)
     : _items(other._items), _slots(other._slots), _descriptions(other._descriptions)
 {
-   std::lock_guard<std::mutex> lock(other._callbacks_mutex);
-   _added_callbacks = other._added_callbacks;
-   _removed_callbacks = other._removed_callbacks;
-   _updated_callbacks = other._updated_callbacks;
-   _used_callbacks = other._used_callbacks;
 }
 
 Inventory& Inventory::operator=(const Inventory& other)
@@ -35,12 +30,6 @@ Inventory& Inventory::operator=(const Inventory& other)
    _items = other._items;
    _slots = other._slots;
    _descriptions = other._descriptions;
-
-   std::scoped_lock lock(_callbacks_mutex, other._callbacks_mutex);
-   _added_callbacks = other._added_callbacks;
-   _removed_callbacks = other._removed_callbacks;
-   _updated_callbacks = other._updated_callbacks;
-   _used_callbacks = other._used_callbacks;
 
    return *this;
 }

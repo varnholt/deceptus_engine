@@ -6,6 +6,15 @@
 
 #include <algorithm>
 
+InventoryConfig::InventoryConfig(const InventoryConfig& /*other*/)
+{
+}
+
+InventoryConfig& InventoryConfig::operator=(const InventoryConfig& /*other*/)
+{
+   return *this;
+}
+
 void InventoryConfig::linkInventoryToItemSystem(Inventory& inventory, ItemSystem& item_system)
 {
    // remove existing callbacks if they have targets (i.e., already registered)
