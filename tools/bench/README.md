@@ -135,10 +135,11 @@ translation, and an empty translation shows the English text. The workflow follo
 3. Each translation is checked like Linguist does: placeholders (`{}`, `%s`, `%d`, `%1`), leading
    and trailing white space, the ending punctuation (a Japanese full stop matches a Latin one)
    and the number of line breaks.
-4. **Save** (Ctrl+S) writes the file in the format the extraction writes: keys in their order,
-   two space indent, characters such as Japanese unescaped and the file's line endings kept, so
+4. **Save** (Ctrl+S) writes the file in the format the extraction writes: keys sorted, two
+   space indent, characters such as Japanese unescaped and the file's line endings kept, so
    saving an unchanged file changes nothing. Sections such as `@font` and `@line_break` are
-   kept as they are.
+   kept as they are. A development build of the game adds strings it finds without an entry at
+   the end of the file; the next save sorts them in.
 
 Segoe UI has no Japanese characters, so the bench adds the ones the locale files use from
 Yu Gothic, Meiryo or MS Gothic, whichever Windows has. Linux and macOS have none of these fonts,

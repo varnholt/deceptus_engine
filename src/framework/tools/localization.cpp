@@ -6,8 +6,46 @@
 #include "json/json.hpp"
 
 #include <SFML/Graphics.hpp>
+#include <algorithm>
+#include <format>
 #include <fstream>
 #include <sstream>
+#include <vector>
+
+namespace
+{
+
+constexpr auto windows_line_ending = "\r\n";
+constexpr auto unix_line_ending = "\n";
+
+// the bench sorts the locale files when it saves them. re-serializing the json here sorted them a
+// second time, in a slightly different way, and turned every test run into a diff of the file, so
+// the new keys go in as text before the closing brace and everything else stays as it was.
+std::string appendEmptyTranslations(const std::string& file_text, const std::vector<std::string>& keys)
+{
+   const auto* line_ending = file_text.contains(windows_line_ending) ? windows_line_ending : unix_line_ending;
+
+   std::string entries;
+   for (const auto& key : keys)
+   {
+      entries += std::format("{}{}  {}: \"\"", entries.empty() ? "" : ",", line_ending, nlohmann::json(key).dump());
+   }
+
+   const auto closing_brace = file_text.rfind('}');
+   if ((closing_brace == std::string::npos) || (closing_brace == 0))
+   {
+      return std::format("{{{}{}}}{}", entries, line_ending, line_ending);
+   }
+
+   // the new entries go right after the last one, ahead of the whitespace before the brace
+   const auto last_content = file_text.find_last_not_of(" \t\r\n", closing_brace - 1);
+   const auto is_empty_object = (last_content == std::string::npos) || (file_text[last_content] == '{');
+   const auto insert_position = (last_content == std::string::npos) ? closing_brace : (last_content + 1);
+
+   return file_text.substr(0, insert_position) + (is_empty_object ? "" : ",") + entries + line_ending + file_text.substr(closing_brace);
+}
+
+}  // namespace
 
 Localization& Localization::getInstance()
 {
@@ -115,50 +153,56 @@ void Localization::flushMissingKeys() const
    }
 
    // load the current file so we preserve existing translations
-   nlohmann::json json_data;
+   std::string file_text;
    {
-      std::ifstream file_stream(_locale_path);
+      std::ifstream file_stream(_locale_path, std::ios::binary);
       if (file_stream.is_open())
       {
-         try
-         {
-            json_data = nlohmann::json::parse(std::string{std::istreambuf_iterator<char>(file_stream), std::istreambuf_iterator<char>()});
-         }
-         catch (const std::exception&)
-         {
-            json_data = nlohmann::json::object();
-         }
-      }
-      else
-      {
-         json_data = nlohmann::json::object();
+         file_text = std::string{std::istreambuf_iterator<char>(file_stream), std::istreambuf_iterator<char>()};
       }
    }
 
-   auto new_count = 0;
+   nlohmann::json json_data = nlohmann::json::object();
+   if (!file_text.empty())
+   {
+      try
+      {
+         json_data = nlohmann::json::parse(file_text);
+      }
+      catch (const std::exception&)
+      {
+         // writing into a file that does not parse, say one being edited, could break it further
+         Log::Warning() << "localization: " << _locale_path << " does not parse, missing keys not written";
+         return;
+      }
+   }
+
+   std::vector<std::string> new_keys;
    for (const auto& key : _missing_keys)
    {
       if (json_data.count(key) == 0)
       {
-         json_data[key] = "";
-         new_count++;
+         new_keys.push_back(key);
       }
    }
 
-   if (new_count == 0)
+   if (new_keys.empty())
    {
       return;
    }
 
-   std::ofstream out_stream(_locale_path);
+   // the set has no order of its own; sorted, the same keys always produce the same file
+   std::ranges::sort(new_keys);
+
+   std::ofstream out_stream(_locale_path, std::ios::binary);
    if (!out_stream.is_open())
    {
       Log::Warning() << "localization: could not write missing keys to " << _locale_path;
       return;
    }
 
-   out_stream << json_data.dump(2) << "\n";
-   Log::Info() << "localization: wrote " << new_count << " missing key(s) to " << _locale_path;
+   out_stream << appendEmptyTranslations(file_text, new_keys);
+   Log::Info() << "localization: wrote " << new_keys.size() << " missing key(s) to " << _locale_path;
    _missing_keys.clear();
 }
 

@@ -25,7 +25,7 @@ struct LocaleFile
 [[nodiscard]] LocaleFile createLocaleFile();
 
 /// \brief the file's text in the format of the former python extractor: two space indent,
-/// non-ascii characters unescaped, a final line break
+/// non-ascii characters unescaped, a final line break, keys sorted by their bytes
 [[nodiscard]] std::string formatLocaleFile(const LocaleFile& locale_file);
 
 /// \brief writes formatLocaleFile() to path

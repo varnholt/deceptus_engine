@@ -122,6 +122,25 @@ void appendValue(std::string& output, const OrderedJson& value, int depth, const
    // numbers, booleans and null are spelled the same way by both json libraries
    output += value.dump();
 }
+
+// the game appends strings it finds missing at the end of the file; saving here puts them in place,
+// so the files stay in one order no matter who added a string
+OrderedJson sortedByKey(const OrderedJson& object)
+{
+   std::vector<std::string> keys;
+   for (const auto& [key, value] : object.items())
+   {
+      keys.push_back(key);
+   }
+   std::ranges::sort(keys);
+
+   auto sorted = OrderedJson::object();
+   for (const auto& key : keys)
+   {
+      sorted[key] = object.at(key);
+   }
+   return sorted;
+}
 }  // namespace
 
 std::expected<LocaleFile, std::string> readLocaleFile(const std::filesystem::path& path)
@@ -161,7 +180,7 @@ LocaleFile createLocaleFile()
 std::string formatLocaleFile(const LocaleFile& locale_file)
 {
    std::string output;
-   appendValue(output, locale_file._content, 0, locale_file._line_ending);
+   appendValue(output, sortedByKey(locale_file._content), 0, locale_file._line_ending);
    output += locale_file._line_ending;
    return output;
 }
