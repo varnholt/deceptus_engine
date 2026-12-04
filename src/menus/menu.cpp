@@ -233,6 +233,9 @@ void Menu::show(Menu::MenuType menu)
 
 void Menu::hide()
 {
+   const auto from_type = _current_type;
+   const auto from_screen = _current_menu;
+
    if (_current_menu)
    {
       _current_menu->hideEvent();
@@ -240,10 +243,11 @@ void Menu::hide()
 
    DisplayMode::getInstance().enqueueUnset(Display::MainMenu);
 
-   // the menu is gone at once, a transition still running would keep drawing it
-   _screen_swap.stop();
+   // the menu is gone at once for input and for isVisible(); only its picture leaves through the
+   // transition to none, which also replaces a transition still running between two screens
    _current_menu = nullptr;
    _current_type = MenuType::None;
+   startTransition(from_type, from_screen, MenuType::None);
 }
 
 void Menu::keyboardKeyPressed(sf::Keyboard::Key key)
