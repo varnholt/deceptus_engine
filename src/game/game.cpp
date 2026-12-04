@@ -30,6 +30,7 @@
 #include "game/player/achievements.h"
 #include "game/player/inventoryconfig.h"
 #include "game/player/player.h"
+#include "game/player/playercontrolstate.h"
 #include "game/player/playerregistry.h"
 #include "game/player/treasures.h"
 #include "game/shaders/postprocessing.h"
@@ -649,6 +650,8 @@ void Game::initialize()
    initializeController();
 
    PostProcessing::getInstance().initialize();
+
+   PlayerControlState::setLevelReadyQuery([this]() { return _level_loading_finished.load(); });
 
    // not in the save slots' constructors: those run before main(), ahead of the check that the data
    // folder is there
