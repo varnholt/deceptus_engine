@@ -15,8 +15,8 @@ bool checkState();
 bool checkStateCpanOkay();
 
 /// \brief determines whether inventory slots can be used right now.
-/// \return true when the game is running, neither modal dialogs nor the ingame menu are open and the controls are not
-///         locked by a script.
+/// \return true when the game is running, a level is loaded, neither modal dialogs nor the ingame menu are open and
+///         the controls are not locked by a script.
 bool checkStateUseInventory();
 
 // function type for querying playback status
@@ -33,6 +33,13 @@ using ControlsLockedQuery = std::function<bool()>;
 /// \brief installs the callback used to detect whether a script has locked the player controls.
 /// \param query_func callback that returns true while the controls are locked.
 void setControlsLockedQuery(const ControlsLockedQuery& query_func);
+
+// function type for querying whether a level is loaded and its script is running
+using LevelReadyQuery = std::function<bool()>;
+
+/// \brief installs the callback used to detect whether a level has finished loading.
+/// \param query_func callback that returns true once the current level has finished loading.
+void setLevelReadyQuery(const LevelReadyQuery& query_func);
 
 };  // namespace PlayerControlState
 

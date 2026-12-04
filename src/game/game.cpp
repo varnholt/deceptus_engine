@@ -29,6 +29,7 @@
 #include "game/level/leveltransitionhandler.h"
 #include "game/player/inventoryconfig.h"
 #include "game/player/player.h"
+#include "game/player/playercontrolstate.h"
 #include "game/player/playerregistry.h"
 #include "game/shaders/postprocessing.h"
 #include "game/state/displaymode.h"
@@ -647,6 +648,8 @@ void Game::initialize()
    initializeController();
 
    PostProcessing::getInstance().initialize();
+
+   PlayerControlState::setLevelReadyQuery([this]() { return _level_loading_finished.load(); });
 
    _player = std::make_shared<Player>();
    PlayerRegistry::add(_player);

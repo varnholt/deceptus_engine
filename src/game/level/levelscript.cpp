@@ -406,6 +406,13 @@ void LevelScript::luaPlayerReceivedExtra(const std::string& extra_name)
 ///
 void LevelScript::luaPlayerReceivedItem(const std::string& item)
 {
+   // the script hooks into the inventory when it is constructed, but only gets its lua state once the
+   // level loader reaches setup(). keys are still read while a level loads, so an item can be used in between
+   if (_lua_state == nullptr)
+   {
+      return;
+   }
+
    lua_getglobal(_lua_state, FUNCTION_PLAYER_RECEIVED_ITEM);
    if (lua_isfunction(_lua_state, -1))
    {
@@ -427,6 +434,12 @@ void LevelScript::luaPlayerReceivedItem(const std::string& item)
 ///
 bool LevelScript::luaPlayerUsedItem(const std::string& item)
 {
+   // see luaPlayerReceivedItem
+   if (_lua_state == nullptr)
+   {
+      return false;
+   }
+
    lua_getglobal(_lua_state, FUNCTION_PLAYER_USED_ITEM);
    if (!lua_isfunction(_lua_state, -1))
    {
