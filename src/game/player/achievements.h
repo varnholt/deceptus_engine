@@ -15,8 +15,8 @@ namespace AchievementDefinitions
 struct Definition
 {
    std::string _identifier;   //!< unique identifier key
-   std::string _name;         //!< translated display name
-   std::string _description;  //!< translated description
+   std::string _name;         //!< display name, translated by findDefinition
+   std::string _description;  //!< description, translated by findDefinition
 };
 
 /// \brief loads achievement definitions from a JSON file.
@@ -27,11 +27,11 @@ void loadDefinitions(const std::string& filename);
 
 /// \brief returns the definition for a given identifier when found.
 /// \param identifier achievement identifier to look up.
-/// \return matching definition, or std::nullopt when not found.
+/// \return matching definition in the current language, or std::nullopt when not found.
 std::optional<Definition> findDefinition(const std::string& identifier);
 
 /// \brief returns the full map of all loaded achievement definitions.
-/// \return constant reference to the definition map keyed by identifier.
+/// \return constant reference to the definition map keyed by identifier, texts untranslated.
 const std::unordered_map<std::string, Definition>& getDefinitions();
 
 }  // namespace AchievementDefinitions

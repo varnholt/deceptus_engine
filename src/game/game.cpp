@@ -27,9 +27,11 @@
 #include "game/level/levelregistry.h"
 #include "game/level/levels.h"
 #include "game/level/leveltransitionhandler.h"
+#include "game/player/achievements.h"
 #include "game/player/inventoryconfig.h"
 #include "game/player/player.h"
 #include "game/player/playerregistry.h"
+#include "game/player/treasures.h"
 #include "game/shaders/postprocessing.h"
 #include "game/state/displaymode.h"
 #include "game/state/gamestate.h"
@@ -647,6 +649,11 @@ void Game::initialize()
    initializeController();
 
    PostProcessing::getInstance().initialize();
+
+   // not in the save slots' constructors: those run before main(), ahead of the check that the data
+   // folder is there
+   AchievementDefinitions::loadDefinitions("data/config/achievements.json");
+   TreasureDefinitions::loadDefinitions("data/config/treasures.json");
 
    _player = std::make_shared<Player>();
    PlayerRegistry::add(_player);
