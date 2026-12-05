@@ -274,7 +274,7 @@ These functions are called by the engine if defined in the level script. All are
 | `initialize()` | — | Called once when the level starts, before the first `update` |
 | `update(dt)` | `dt: number` | Called every frame; `dt` is elapsed seconds |
 | `mechanismEvent(object_id, group, event_name, value)` | strings + value | Fired when a mechanism emits an event (e.g. dialogue dismissed, sensor triggered) |
-| `mechanismEnabled(object_id, group, enabled)` | string, string, bool | Fired when a mechanism's enabled state changes |
+| `mechanismEnabled(object_id, group, enabled)` | string, string, bool | Fired when a mechanism marked `observed` in Tiled is switched on or off; `group` is its layer name, such as `doors` |
 | `onEvent(event_name)` | `event_name: string` | Fired by the engine for raw events (e.g. sprite arrival) |
 | `playerReceivedItem(item)` | `item: string` | Fired when the player gains an inventory item |
 | `playerUsedItem(item)` | `item: string` → `bool` | Fired when the player uses an item; return `true` to consume it |

@@ -83,6 +83,10 @@ public:
    /// \param enabled true to enable the mechanism, false to disable it.
    virtual void setEnabled(bool enabled);
 
+   /// \brief sets the mechanism group a level script uses to find this mechanism, such as "doors".
+   /// \param group_name key of the group in the level's mechanism registry, the tmx layer name.
+   void setGroupName(const std::string& group_name);
+
 #if defined(DEVELOPMENT_MODE) && !defined(DECEPTUS_VRSFML)
    /// \brief returns bounds used by development-editor picking and highlights.
    /// \return current visual bounds when specialized, otherwise gameplay bounds; null when unavailable.
@@ -285,6 +289,7 @@ protected:
    bool _observed{false};
    bool _post_lighting{false};  //!< when true, drawn after the lighting pass so normal-map lighting does not composite on top
    bool _is_overlay{false};     //!< when true, drawn after all other layers including post-lighting layers
+   std::string _group_name;     //!< reported with enabled changes so a level script can tell observed mechanisms apart
 
    MechanismRenderStage _render_stage{MechanismRenderStage::Level};  //!< render stage this mechanism contributes to
 

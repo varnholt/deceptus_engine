@@ -309,6 +309,13 @@ void Level::loadTmx()
 
    GameMechanismDeserializer::deserialize(tmx_parser, this, data, _mechanism_registry.getMap());
 
+   // a mechanism does not know which group it was loaded into, yet a level script told that an observed
+   // mechanism was switched on or off needs the group to tell it apart from the others
+   for (const auto& [group_name, mechanisms] : _mechanism_registry.getMap())
+   {
+      std::ranges::for_each(*mechanisms, [&group_name](const auto& mechanism) { mechanism->setGroupName(group_name); });
+   }
+
    // preload mechanism data in parallel
    for (auto& [vec_key, vec_values] : _mechanism_registry.getMap())
    {
