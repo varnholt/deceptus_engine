@@ -174,6 +174,16 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param duration_s the bubbles are released over this time.
    void spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s);
 
+   /// \brief stirs the water for a while: bubbles near the center circle round it instead of rising.
+   /// \param x center x in pixels.
+   /// \param y center y in pixels.
+   /// \param radius_px how far out the whirl reaches.
+   /// \param turns_per_s turns per second near the center; positive is clockwise on screen.
+   /// \param duration_s how long it lasts, its release included.
+   /// \param release_s over this last part its hold eases off.
+   /// \param release_lift_px_per_s while it lets go, the water wells up at up to this speed and carries the bubbles up.
+   void addBubbleWhirl(float x, float y, float radius_px, float turns_per_s, float duration_s, float release_s, float release_lift_px_per_s);
+
    /// \brief a body crossing the water line: the player's splash animation and a wave on the water surface there.
    /// \param x crossing x in pixels.
    /// \param y crossing y in pixels, on the water line.

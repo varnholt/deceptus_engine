@@ -233,6 +233,12 @@ int32_t boom(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t spawnBubbles(lua_State* state);
 
+/// \brief stirs the water for a while: bubbles near the center circle round it instead of rising.
+/// \param state active lua state with center x, center y, radius in pixels, turns per second, duration in seconds and
+/// the release at its end in seconds and the upward lift while it releases in pixels per second.
+/// \return number of lua return values pushed to the stack.
+int32_t addBubbleWhirl(lua_State* state);
+
 /// \brief a body crossing the water line: the player's splash animation and a wave on the water surface there.
 /// \param state active lua state with crossing x, crossing y and the vertical speed in pixels per second.
 /// \return number of lua return values pushed to the stack.

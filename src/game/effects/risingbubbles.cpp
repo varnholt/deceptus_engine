@@ -107,7 +107,7 @@ void RisingBubbles::update(const sf::Time& dt)
          continue;
       }
 
-      bubble._position_px += dt.asSeconds() * bubble._velocity_px;
+      bubble._position_px = _whirls.move(bubble._position_px, bubble._velocity_px, dt.asSeconds());
 #ifdef DECEPTUS_VRSFML
       bubble._sprite->position = bubble._position_px;
 #else
@@ -121,6 +121,12 @@ void RisingBubbles::update(const sf::Time& dt)
    }
 
    std::erase_if(_bubbles, [](const auto& bubble) { return bubble._popped; });
+   _whirls.update(dt.asSeconds());
+}
+
+WaterWhirls& RisingBubbles::getWhirls()
+{
+   return _whirls;
 }
 
 void RisingBubbles::draw(sf::RenderTarget& target, sf::RenderStates states) const

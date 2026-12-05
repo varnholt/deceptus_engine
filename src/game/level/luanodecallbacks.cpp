@@ -1252,6 +1252,44 @@ int32_t spawnBubbles(lua_State* state)
 }
 
 /**
+ * @brief addBubbleWhirl stir the water for a while, bubbles near the center circle round it instead of rising
+ * @param state lua state
+ *    param 1: center x
+ *    param 2: center y
+ *    param 3: radius in px
+ *    param 4: turns per second near the center, positive is clockwise on screen
+ *    param 5: duration in s, its release included
+ *    param 6: release in s: over this last part its hold eases off
+ *    param 7: release lift in px/s: while it lets go the water wells up at up to this speed
+ * @return error code
+ */
+int32_t addBubbleWhirl(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 7)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto x = static_cast<float>(lua_tonumber(state, 1));
+   const auto y = static_cast<float>(lua_tonumber(state, 2));
+   const auto radius_px = static_cast<float>(lua_tonumber(state, 3));
+   const auto turns_per_s = static_cast<float>(lua_tonumber(state, 4));
+   const auto duration_s = static_cast<float>(lua_tonumber(state, 5));
+   const auto release_s = static_cast<float>(lua_tonumber(state, 6));
+   const auto release_lift_px_per_s = static_cast<float>(lua_tonumber(state, 7));
+   node->addBubbleWhirl(x, y, radius_px, turns_per_s, duration_s, release_s, release_lift_px_per_s);
+
+   return 0;
+}
+
+/**
  * @brief play a detonation animation
  * @param state lua state
  *    param 1: detonation center x

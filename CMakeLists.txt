@@ -270,6 +270,8 @@ set(GAME_FILES
     src/game/effects/texturecollapse.h
     src/game/effects/waterbubbles.cpp
     src/game/effects/waterbubbles.h
+    src/game/effects/waterwhirls.cpp
+    src/game/effects/waterwhirls.h
     src/game/event/eventdistributor.cpp
     src/game/event/eventdistributor.h
     src/game/game.cpp
