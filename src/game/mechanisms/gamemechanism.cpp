@@ -1,4 +1,5 @@
 #include "gamemechanism.h"
+#include "game/level/gamenode.h"
 #include "game/mechanisms/gamemechanismobserver.h"
 
 #if defined(DEVELOPMENT_MODE) && !defined(DECEPTUS_VRSFML)
@@ -234,8 +235,14 @@ void GameMechanism::setEnabled(bool enabled)
 
    if (_observed && changed)
    {
-      GameMechanismObserver::onEnabled("todo", "todo", enabled);
+      const auto* node = dynamic_cast<const GameNode*>(this);
+      GameMechanismObserver::onEnabled((node != nullptr) ? node->getObjectId() : std::string{}, _group_name, enabled);
    }
+}
+
+void GameMechanism::setGroupName(const std::string& group_name)
+{
+   _group_name = group_name;
 }
 
 void GameMechanism::toggle()
