@@ -1,12 +1,11 @@
 #include "rainoverlay.h"
 
-#include "framework/math/sfmlmath.h"
 #include "game/audio/audio.h"
 #include "game/config/gameconfiguration.h"
 #include "game/debug/debugdraw.h"
 #include "game/io/texturepool.h"
 #include "game/level/levelregistry.h"
-#include "game/physics/worldquery.h"
+#include "game/physics/landingsurfaces.h"
 #include "game/player/playerregistry.h"
 
 #include <algorithm>
@@ -20,31 +19,6 @@ namespace
 static const auto max_age_s = 1.0f;            // time for raindrop to move through all screens
 static const auto randomize_factor_y = 0.02f;  // randomized to 0..2
 static const auto fixed_direction_y = 1000.0f;
-
-sf::Vector2f vecB2S(const b2Vec2& vector)
-{
-   return {vector.x * PPM, vector.y * PPM};
-}
-
-b2Vec2 vecS2B(const sf::Vector2f& vector)
-{
-   return {vector.x * MPP, vector.y * MPP};
-}
-
-std::vector<b2Body*> retrieveBodiesOnScreen(const std::shared_ptr<b2World>& world, const sf::FloatRect& screen)
-{
-   b2AABB aabb;
-
-   const auto l = screen.position.x;
-   const auto r = screen.position.x + screen.size.x;
-   const auto t = screen.position.y;
-   const auto b = screen.position.y + screen.size.y;
-
-   aabb.upperBound = vecS2B({std::max(l, r), std::max(b, t)});
-   aabb.lowerBound = vecS2B({std::min(l, r), std::min(b, t)});
-
-   return WorldQuery::queryBodies(world, aabb);
-}
 
 // source: foreground
 // dest:   background
@@ -176,21 +150,7 @@ void RainOverlay::update(const sf::Time& dt)
 
    // go through all edges and find the closest intersection; this way we know when the rain drop will hit the floor
    auto update_colliding_edge = [this](RainDrop& p)
-   {
-      p._intersections.clear();
-
-      for (const auto& edge : _edges)
-      {
-         auto intersection = SfmlMath::intersect(p._origin_px, p._pos_px + sf::Vector2f{0.0f, 1000.0f}, edge._p1_px, edge._p2_px);
-
-         if (intersection.has_value())
-         {
-            p._intersections.push_back(intersection.value().y);
-         }
-      }
-
-      std::sort(p._intersections.begin(), p._intersections.end());
-   };
+   { p._landing_y_px = LandingSurfaces::findLandingY(_edges, p._origin_px, p._pos_px + sf::Vector2f{0.0f, 1000.0f}); };
 
    // set up the rain area like below:
    //
@@ -263,9 +223,9 @@ void RainOverlay::update(const sf::Time& dt)
             if (_settings._fall_through_rate == 0 || (fallthrough_index % _settings._fall_through_rate) == 0)
             {
                // intersect rain drop with edges
-               if (!p._intersections.empty())
+               if (p._landing_y_px.has_value())
                {
-                  const auto closest_point = p._intersections.front() + p._hit_offset_y_px;
+                  const auto closest_point = p._landing_y_px.value() + p._hit_offset_y_px;
 
                   if (p._pos_px.y + 96 > closest_point)
                   {
@@ -355,114 +315,9 @@ void RainOverlay::RainDrop::randomizeHitOffsetY(const RainSettings& settings)
    _hit_offset_y_px = static_cast<float>((std::rand() % randomize_range_px) + settings._randomize_offset_px.value_or(0));
 }
 
-void RainOverlay::addChainEdges(const b2Body* body, const b2ChainShape* chain)
-{
-   const auto offset = body->GetPosition();
-
-   for (auto i = 0; i < chain->m_count - 1; i++)
-   {
-      auto v1_m = offset + chain->m_vertices[i];
-      auto v2_m = offset + chain->m_vertices[i + 1];
-
-      auto allow = (v2_m - v1_m).x < 0.0f;
-      if (_winding == Winding::Clockwise)
-      {
-         allow = !allow;
-      }
-
-      // filter out lines where the normal is facing down
-      if (allow)
-      {
-         // re-enable to debug colliding surfaces
-         // b2Color red(1,0,0);
-         // DebugDraw::drawLine(target, v1_m, v2_m, red);
-         Edge edge{vecB2S(v1_m), vecB2S(v2_m)};
-         _edges.push_back(edge);
-      }
-   }
-}
-
-void RainOverlay::addPolygonEdges(const b2Fixture* fixture, const b2PolygonShape* polygon)
-{
-   const auto* body = fixture->GetBody();
-
-   // the top of a static box, e.g. a blocking rect; boxes that move are left out so it does not rain on crates
-   if (body->GetType() != b2_staticBody)
-   {
-      return;
-   }
-
-   // a box the player walks through, e.g. a box collider that only stops moveable objects, is not ground either
-   if ((fixture->GetFilterData().maskBits & CategoryFriendly) == 0)
-   {
-      return;
-   }
-
-   const auto& transform = body->GetTransform();
-
-   for (auto vertex_index = 0; vertex_index < polygon->m_count; vertex_index++)
-   {
-      // y points down, so an edge whose normal points to negative y faces the sky
-      if (b2Mul(transform.q, polygon->m_normals[vertex_index]).y >= 0.0f)
-      {
-         continue;
-      }
-
-      const auto v1_m = b2Mul(transform, polygon->m_vertices[vertex_index]);
-      const auto v2_m = b2Mul(transform, polygon->m_vertices[(vertex_index + 1) % polygon->m_count]);
-      _edges.push_back(Edge{vecB2S(v1_m), vecB2S(v2_m)});
-   }
-}
-
 void RainOverlay::determineRainSurfaces()
 {
-   _edges.clear();
-
-   auto level = LevelRegistry::getCurrent();
-
-   std::vector<b2Body*> bodies = retrieveBodiesOnScreen(level->getWorld(), _screen);
-
-   for (auto body : bodies)
-   {
-      if (body->GetType() == b2_dynamicBody || body->GetType() == b2_kinematicBody || body->GetType() == b2_staticBody)
-      {
-         auto f = body->GetFixtureList();
-         while (f)
-         {
-            auto next = f->GetNext();
-            auto shape = f->GetShape();
-
-            // sensors only detect overlaps, there is nothing for the rain to land on
-            if (f->IsSensor())
-            {
-               f = next;
-               continue;
-            }
-
-            switch (shape->GetType())
-            {
-               case b2Shape::e_chain:
-               {
-                  addChainEdges(body, dynamic_cast<b2ChainShape*>(shape));
-                  break;
-               }
-
-               case b2Shape::e_polygon:
-               {
-                  addPolygonEdges(f, dynamic_cast<b2PolygonShape*>(shape));
-                  break;
-               }
-
-               default:
-               {
-                  break;
-               }
-            }
-
-            f = next;
-         }
-      }
-   }
+   _edges = LandingSurfaces::collect(LevelRegistry::getCurrent()->getWorld(), _screen);
 }
 
 void RainOverlay::setSettings(const RainSettings& settings)

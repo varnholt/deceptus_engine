@@ -2066,6 +2066,79 @@
             "id": 64,
             "members": [
                 {
+                    "name": "drop_count",
+                    "type": "int",
+                    "value": 1
+                },
+                {
+                    "name": "enabled",
+                    "type": "bool",
+                    "value": true
+                },
+                {
+                    "name": "fall_speed_px_per_s",
+                    "type": "float",
+                    "value": 400.0
+                },
+                {
+                    "name": "form_time_s",
+                    "type": "float",
+                    "value": 3.0
+                },
+                {
+                    "name": "interval_max_s",
+                    "type": "float",
+                    "value": 3.0
+                },
+                {
+                    "name": "interval_min_s",
+                    "type": "float",
+                    "value": 1.0
+                },
+                {
+                    "name": "randomize_offset_px",
+                    "type": "int",
+                    "value": 0
+                },
+                {
+                    "name": "randomize_range_px",
+                    "type": "int",
+                    "value": 0
+                },
+                {
+                    "name": "sound",
+                    "type": "string",
+                    "value": ""
+                },
+                {
+                    "name": "sound_volume",
+                    "type": "float",
+                    "value": 1.0
+                },
+                {
+                    "name": "texture",
+                    "type": "string",
+                    "value": ""
+                },
+                {
+                    "name": "z",
+                    "type": "int",
+                    "value": 16
+                }
+            ],
+            "name": "WaterDrip",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 65,
+            "members": [
+                {
                     "name": "clamp_segment_count",
                     "type": "int",
                     "value": 0
@@ -2106,7 +2179,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 65,
+            "id": 66,
             "members": [
                 {
                     "name": "count",
@@ -2159,7 +2232,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 66,
+            "id": 67,
             "members": [
                 {
                     "name": "effect_start_delay_s",
@@ -2202,7 +2275,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 67,
+            "id": 68,
             "members": [
                 {
                     "name": "direction_x",
@@ -2315,7 +2388,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 68,
+            "id": 69,
             "members": [
                 {
                     "name": "values",

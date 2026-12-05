@@ -55,6 +55,7 @@ GameMechanismRegistry::GameMechanismRegistry()
       &_mechanism_text_layers,
       &_mechanism_treasure_chests,
       &_mechanism_water_damage,
+      &_mechanism_water_drips,
       &_mechanism_water_surface,
       &_mechanism_weather,
       &_mechanism_wind,
@@ -107,6 +108,7 @@ GameMechanismRegistry::GameMechanismRegistry()
    _mechanisms_map[std::string{layer_name_text_layer}] = &_mechanism_text_layers;
    _mechanisms_map[std::string{layer_name_treasure_chests}] = &_mechanism_treasure_chests;
    _mechanisms_map[std::string{layer_name_water_damage}] = &_mechanism_water_damage;
+   _mechanisms_map[std::string{layer_name_water_drips}] = &_mechanism_water_drips;
    _mechanisms_map[std::string{layer_name_water_surface}] = &_mechanism_water_surface;
    _mechanisms_map[std::string{layer_name_weather}] = &_mechanism_weather;
    _mechanisms_map[std::string{layer_name_wind}] = &_mechanism_wind;

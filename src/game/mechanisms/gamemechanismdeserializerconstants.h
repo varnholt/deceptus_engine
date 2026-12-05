@@ -164,6 +164,9 @@ constexpr std::string_view layer_name_trap_spikes{"trap_spikes"};
 /// \brief tmx layer name for water damage mechanisms.
 constexpr std::string_view layer_name_water_damage{"water_damage"};
 
+/// \brief tmx layer name for water drip mechanisms.
+constexpr std::string_view layer_name_water_drips{"water_drips"};
+
 /// \brief tmx layer name for water surface mechanisms.
 constexpr std::string_view layer_name_water_surface{"water_surface"};
 
