@@ -283,6 +283,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "makeStatic", LuaNodeCallbacks::makeStatic);
    lua_register(_lua_state, "playDetonationAnimation", LuaNodeCallbacks::playDetonationAnimation);
    lua_register(_lua_state, "spawnBubbles", LuaNodeCallbacks::spawnBubbles);
+   lua_register(_lua_state, "addBubbleWhirl", LuaNodeCallbacks::addBubbleWhirl);
    lua_register(_lua_state, "splashWater", LuaNodeCallbacks::splashWater);
    lua_register(_lua_state, "playSample", LuaNodeCallbacks::playSample);
    lua_register(_lua_state, "queryAABB", LuaNodeCallbacks::queryAABB);
@@ -932,6 +933,13 @@ void LuaNode::boom(float x, float y, float intensity)
 void LuaNode::spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s)
 {
    LevelRegistry::getCurrent()->getRisingBubbles().burst({x, y}, count, spread_px, duration_s);
+}
+
+void LuaNode::addBubbleWhirl(float x, float y, float radius_px, float turns_per_s, float duration_s, float release_s, float release_lift_px_per_s)
+{
+   LevelRegistry::getCurrent()->getRisingBubbles().getWhirls().add(
+      {x, y}, radius_px, turns_per_s, duration_s, release_s, release_lift_px_per_s
+   );
 }
 
 void LuaNode::splashWater(float x, float y, float velocity_y_px_per_s)

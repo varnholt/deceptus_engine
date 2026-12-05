@@ -19,7 +19,8 @@
 -- its third hit on), it throws a guided burst every time it comes out of the water, which chases the player slower
 -- than they walk.
 -- Badly hurt, it shoots straight up instead, somersaults and fires rings of orbs in all directions: the first time
--- for sure, then now and then.
+-- for sure, then now and then. Its warning is its own: the water whirls under the spot and a ring of bubbles builds up
+-- there, turning the way the fish will turn; as it shoots up, the water wells up behind it and sweeps the bubbles up.
 -- It lies dormant until the player first enters the water or the level wakes it (property wake = "true", e.g. when
 -- the player steps onto a stone); then bubbles rise in the pool nearest them and it ambushes them from below, before
 -- the fight above goes on.
@@ -227,6 +228,19 @@ local SOMERSAULT = {
    spin_from = 0.4,  -- the spin takes this share of the jump to SOMERSAULT.spin_to
    spin_to = 0.6,
    turn_deg = 540,
+}
+-- its own warning: no cloud, but the water whirls under the spot where it shoots up and the bubbles there circle
+-- like the turn to come, the way it will turn; the player learns to step clear and watch for the rings' gaps
+local SOMERSAULT_TELL = {
+   radius_px = 30,
+   turns_per_s = 1.6,
+   interval_first_s = 0.2,            -- the ring builds up: a bubble now and then at first, then faster and faster
+   interval_last_s = 0.03,
+   ring_min_share = 0.4,              -- every bubble appears its own distance out, where the whirl holds it fast:
+   ring_max_share = 0.75,             -- a rough ring that visibly turns
+   ring_spread_px = 3,
+   release_s = 0.5,                   -- as the fish shoots up through the ring, the whirl lets go and the water wells
+   release_lift_px_s = 260,           -- up behind it, sweeping the bubbles up with it before they rise on as usual
 }
 local RING = {
    orbs = 16,
@@ -580,6 +594,16 @@ local function tellTime()
    return lerp(PACE.tell_unhurt_s, PACE.tell_last_hit_s, injuryShare())
 end
 
+-- the whirl's center: deep enough that the bubbles circling at its top stay under the surface
+local function somersaultWhirlY()
+   return surfaceY() + BUBBLES.depth_px + SOMERSAULT_TELL.radius_px
+end
+
+-- the whirl holds the bubbles for the whole tell and lets go as the fish shoots up
+local function somersaultWhirlTime()
+   return tellTime() + SOMERSAULT_TELL.release_s
+end
+
 -- every high_every-th attack is a chance to strike, announced by many bubbles: between the pools a high jump, at a
 -- ledge a breach whose lure opens; the others are a leap over the player, or a breach that only spits
 local function enterTell()
@@ -599,8 +623,15 @@ local function enterTell()
       mSomersaults = mSomersaults + 1
    end
    local from_x = (mAttack == "high_jump") and mHighJumpX or takeOffPoints()
-   spawnBubbles(from_x, surfaceY() + BUBBLES.depth_px, mIsChance and BUBBLES.high_tell or BUBBLES.tell,
-      mIsChance and BUBBLES.high_spread_px or BUBBLES.tell_spread_px, tellTime())
+   if (mAttack == "somersault") then
+      -- the fish turns counter-clockwise facing right, mirrored facing left; it faces the player
+      local turns = isPlayerRightOf(mHighJumpX) and -SOMERSAULT_TELL.turns_per_s or SOMERSAULT_TELL.turns_per_s
+      addBubbleWhirl(mHighJumpX, somersaultWhirlY(), SOMERSAULT_TELL.radius_px, turns,
+         somersaultWhirlTime(), SOMERSAULT_TELL.release_s, SOMERSAULT_TELL.release_lift_px_s)
+   else
+      spawnBubbles(from_x, surfaceY() + BUBBLES.depth_px, mIsChance and BUBBLES.high_tell or BUBBLES.tell,
+         mIsChance and BUBBLES.high_spread_px or BUBBLES.tell_spread_px, tellTime())
+   end
    playSample("underwater_bubbles.ogg", mIsChance and 1.0 or 0.6)
    mNextBubbles = 0
 end
@@ -674,7 +705,25 @@ local function updateAmbush()
    return done
 end
 
+-- bubbles keep coming into the whirl, which carries them round, until it starts to let go
+local function updateSomersaultTell(dt)
+   mNextBubbles = mNextBubbles - dt
+   local building_s = somersaultWhirlTime() - SOMERSAULT_TELL.release_s
+   if ((mNextBubbles <= 0) and (mStateTime < building_s)) then
+      mNextBubbles = lerp(SOMERSAULT_TELL.interval_first_s, SOMERSAULT_TELL.interval_last_s, mStateTime / building_s)
+      local angle = math.random() * 2.0 * math.pi
+      local ring_px = SOMERSAULT_TELL.radius_px
+         * lerp(SOMERSAULT_TELL.ring_min_share, SOMERSAULT_TELL.ring_max_share, math.random())
+      spawnBubbles(mHighJumpX + math.cos(angle) * ring_px, somersaultWhirlY() + math.sin(angle) * ring_px, 1,
+         SOMERSAULT_TELL.ring_spread_px, 0.0)
+   end
+   return mStateTime >= tellTime()
+end
+
 local function updateTell(dt)
+   if (mAttack == "somersault") then
+      return updateSomersaultTell(dt)
+   end
    mNextBubbles = mNextBubbles - dt
    if (mNextBubbles <= 0) then
       mNextBubbles = BUBBLES.interval_s

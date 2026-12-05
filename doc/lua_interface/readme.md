@@ -785,6 +785,27 @@ spawnBubbles(position:getX(), position:getY(), 40, 64, 1.5)
 ```
 
 
+## `addBubbleWhirl`
+
+Stirs the water for a while: bubbles near the center stop rising and circle round it, bubbles towards its edge are swept along less. Over the last part of its duration the whirl lets go smoothly, and the water there can well up and carry the bubbles upwards, as when something shoots up through it. Afterwards the bubbles rise on as before. The whirl moves bubbles only; feed it with `spawnBubbles`.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|float|Center x (in px)|
+|2|float|Center y (in px)|
+|3|float|Radius: how far out the whirl reaches (in px)|
+|4|float|Turns per second near the center; positive is clockwise on screen, negative counter-clockwise|
+|5|float|Duration, the release included (in s)|
+|6|float|Release: over this last part of the duration the whirl lets go (in s)|
+|7|float|Lift while it lets go: the water wells up at up to this speed (in px/s, 0 for none)|
+
+```lua
+-- a whirl under the spot a fish will shoot up from; it lets go as the fish comes through
+addBubbleWhirl(x, y, 30, 1.6, 1.9, 0.5, 260)
+spawnBubbles(x + 15, y, 1, 2, 0.0)
+```
+
+
 
 ## `spawnExtra`
 

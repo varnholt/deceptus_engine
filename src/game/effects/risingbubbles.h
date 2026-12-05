@@ -2,6 +2,8 @@
 
 #include "SFML/Graphics.hpp"
 
+#include "game/effects/waterwhirls.h"
+
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -52,6 +54,10 @@ public:
    /// \param states render states, e.g. carrying the level view.
    void draw(sf::RenderTarget& target, sf::RenderStates states = {}) const;
 
+   /// \brief the whirls that carry the bubbles round.
+   /// \return the whirls, to start new ones.
+   WaterWhirls& getWhirls();
+
 private:
    struct Bubble
    {
@@ -65,4 +71,5 @@ private:
 
    std::vector<Bubble> _bubbles;
    std::shared_ptr<sf::Texture> _texture;
+   WaterWhirls _whirls;  //!< stir the water the bubbles rise through
 };
