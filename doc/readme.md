@@ -84,6 +84,7 @@
     - [Atmosphere Layers](level_design/visual_effects.md#atmosphere-layers)<br>
     - [Shader Quads](level_design/visual_effects.md#shader-quads)<br>
     - [Weather](level_design/visual_effects.md#weather)<br>
+    - [Water Drips](level_design/visual_effects.md#water-drips)<br>
     - [Water Surfaces](level_design/visual_effects.md#water-surfaces)<br>
     - [Smoke / Fog](level_design/visual_effects.md#smoke-fog)<br>
     - [Dust](level_design/visual_effects.md#dust)<br>
