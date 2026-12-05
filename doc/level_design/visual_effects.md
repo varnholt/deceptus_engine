@@ -361,6 +361,8 @@ The rain sample starts when the player enters the rain rectangle (after `effect_
 ![](images/weather_rain.png)
 
 
+For drops that form on a ceiling, fall and splash where you place them, such as water seeping through the stone of a crypt, use [Water Drips](#water-drips) instead.
+
 ### Thunderstorm
 Usually you want to have your thunderstorm effect in the very back of your layer stack or somewhere in between your parallax layers.
 Thunderstorm layers are basically big quads that change their color to white for a short time based on a randomized function.
