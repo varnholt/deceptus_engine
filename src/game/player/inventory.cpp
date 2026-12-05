@@ -94,10 +94,7 @@ void Inventory::add(const std::string& item)
    // fill empty slots with new items
    autoPopulate(item);
 
-   const auto updated_callbacks = copyCallbacks(_updated_callbacks);
-   Log::Info() << updated_callbacks.size();
-
-   std::ranges::for_each(updated_callbacks, [](const auto& callback) { callback(); });
+   notifyUpdated();
    notifyAdded(item);
 }
 
