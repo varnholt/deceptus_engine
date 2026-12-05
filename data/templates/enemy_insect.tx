@@ -3,6 +3,7 @@
  <object name="insect" width="96" height="96">
   <properties>
    <property name="script" value="insect.lua"/>
+   <property name="sprite" value="data/sprites/insect.png"/>
    <property name="damage" type="int" value="0"/>
    <property name="speed" type="float" value="12"/>
    <property name="walk_duration_min_ms" type="int" value="1000"/>
