@@ -501,6 +501,8 @@ set(GAME_FILES
     src/game/mechanisms/treasurechest.h
     src/game/mechanisms/waterdamage.cpp
     src/game/mechanisms/waterdamage.h
+    src/game/mechanisms/waterdrip.cpp
+    src/game/mechanisms/waterdrip.h
     src/game/mechanisms/watersurface.cpp
     src/game/mechanisms/watersurface.h
     src/game/mechanisms/weather.cpp
@@ -513,6 +515,8 @@ set(GAME_FILES
     src/game/physics/chainshapeanalyzer.h
     src/game/physics/gamecontactlistener.cpp
     src/game/physics/gamecontactlistener.h
+    src/game/physics/landingsurfaces.cpp
+    src/game/physics/landingsurfaces.h
     src/game/physics/onewaywall.cpp
     src/game/physics/onewaywall.h
     src/game/physics/physics.cpp

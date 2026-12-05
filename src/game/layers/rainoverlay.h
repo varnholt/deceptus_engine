@@ -2,6 +2,7 @@
 
 #include "constants.h"
 #include "game/audio/soundrotation.h"
+#include "game/physics/landingsurfaces.h"
 #include "weatheroverlay.h"
 
 #include <cstdint>
@@ -11,11 +12,6 @@
 #include <vector>
 
 #include <SFML/Graphics.hpp>
-
-class b2Body;
-class b2ChainShape;
-class b2Fixture;
-class b2PolygonShape;
 
 /// \brief weather overlay that simulates rain streaks and optional surface splashes.
 class RainOverlay : public WeatherOverlay
@@ -52,7 +48,7 @@ public:
       float _age_s = 0.0f;
       float _hit_offset_y_px = 0.0f;  //!< randomized shift so drops do not all splash on the very same line
       std::unique_ptr<sf::Sprite> _sprite;
-      std::vector<float> _intersections;
+      std::optional<float> _landing_y_px;  //!< y of the surface the drop lands on, if one is in its way
    };
 
    /// \brief splash animation state created when a drop collides with a surface.
@@ -61,13 +57,6 @@ public:
       sf::Vector2f _pos_px;
       float _age_s = 0.0f;
       std::unique_ptr<sf::Sprite> _sprite;
-   };
-
-   /// \brief one collidable world edge segment used for rain/surface intersection tests.
-   struct Edge
-   {
-      sf::Vector2f _p1_px;
-      sf::Vector2f _p2_px;
    };
 
    /// \brief creates rain drop sprites and loads the rain texture atlas.
@@ -103,16 +92,6 @@ private:
    /// \brief rebuilds collidable rain surface segments from nearby box2d chain shapes.
    void determineRainSurfaces();
 
-   /// \brief adds the upward facing segments of a chain shape to the rain surfaces.
-   /// \param body body the chain belongs to.
-   /// \param chain chain shape to read the segments from.
-   void addChainEdges(const b2Body* body, const b2ChainShape* chain);
-
-   /// \brief adds the upward facing edges of a static box the player can stand on to the rain surfaces.
-   /// \param fixture fixture of the box; boxes of moving bodies and boxes the player passes through are skipped.
-   /// \param polygon polygon shape to read the edges from.
-   void addPolygonEdges(const b2Fixture* fixture, const b2PolygonShape* polygon);
-
    /// \brief stops the looped rain sample if it is currently playing.
    void stopPlaying();
 
@@ -124,10 +103,9 @@ private:
 
    std::vector<RainDrop> _drops;
    std::shared_ptr<sf::Texture> _texture;
-   std::vector<Edge> _edges;
+   std::vector<LandingSurface> _edges;
 
    std::vector<DropHit> _hits;
-   Winding _winding = Winding::Clockwise;
 
    RainSettings _settings;
 

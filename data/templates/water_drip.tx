@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+ <object type="WaterDrip" width="24" height="192">
+  <properties>
+   <property name="drop_count" type="int" value="1"/>
+   <property name="enabled" type="bool" value="true"/>
+   <property name="fall_speed_px_per_s" type="float" value="400"/>
+   <property name="form_time_s" type="float" value="3"/>
+   <property name="interval_max_s" type="float" value="3"/>
+   <property name="interval_min_s" type="float" value="1"/>
+   <property name="randomize_offset_px" type="int" value="0"/>
+   <property name="randomize_range_px" type="int" value="0"/>
+   <property name="sound" value=""/>
+   <property name="sound_volume" type="float" value="1"/>
+   <property name="texture" value=""/>
+   <property name="z" type="int" value="16"/>
+  </properties>
+ </object>
+</template>

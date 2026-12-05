@@ -386,6 +386,30 @@ A level script can fire a single strike on demand with `strikeThunderMechanism`,
 ![](images/weather_thunderstorm_1.png) &nbsp;&nbsp; ![](images/weather_thunderstorm_2.png)
 
 
+## Water Drips
+
+Water drips are single drops that form on a ceiling, fall and splash on whatever is below them, like water seeping through the stone of a crypt. They fall and land like rain drops, but they stay where you put them and can be seen from anywhere in the room, not only while the player stands inside their rectangle.
+
+Create an object group called `water_drips`, or use the `WaterDrip` template, and draw a rectangle for every drip. The rectangle spans the drip column: its top edge is where drops form, so put it right under the ceiling, and its bottom edge is where a drop vanishes when it finds nothing to land on. Drops form at a random spot along the top edge, so a narrow rectangle drips from one point and a wide one from many. They land on the level's collision tiles and on static boxes the player can stand on, such as blocking rects.
+
+Every drop goes through the same cycle: it waits, grows on the ceiling, falls, splashes, and starts over at a new spot.
+
+|Custom Property|Type|Description|
+|-|-|-|
+|z|int|The z depth of your drips. The default is `16`, which is behind the player.|
+|enabled|bool|Whether the drips are initially enabled (default is `true`).|
+|drop_count|int|Number of drops cycling through the rectangle independently of each other. The default is `1`.|
+|interval_min_s|float|Shortest wait, in seconds, between a splash and the next drop forming. The default is `1.0`.|
+|interval_max_s|float|Longest wait, in seconds, between a splash and the next drop forming. The default is `3.0`.|
+|form_time_s|float|How long, in seconds, a drop grows on the ceiling before it falls. The default is `3.0`.|
+|fall_speed_px_per_s|float|How fast a drop falls, in pixels per second. The default is `400`.|
+|randomize_range_px|int|Shifts where a drop splashes down by a random amount between `0` and `randomize_range_px`, the same as for rain. Use it when the art in front of the collision is uneven, e.g. a pile of skulls. The default is `0`.|
+|randomize_offset_px|int|Constant shift in pixels added on top of the randomized splash position, the same as for rain. The default is `0`.|
+|texture|string|A texture with the drop and splash frames. The default is `data/sprites/water_drip.png`. The texture is made of 24 x 24 px cells: the top row holds four frames of the drop growing on the ceiling followed by the falling drop, the bottom row holds five splash frames. The growing frames hang from the top centre of their cell, the falling drop and the splash frames stand on the bottom centre of theirs.|
+|sound|string|A sample from `data/sounds` played every time a drop splashes. It is loudest within two tiles of the drip and fades out at twelve tiles. When the property is omitted, the drips stay silent.|
+|sound_volume|float|Volume multiplier for the splash sample. The default is `1.0`.|
+
+
 
 ## Smoke / Fog
 
