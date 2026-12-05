@@ -28,6 +28,7 @@
 #include "game/io/texturepool.h"
 #include "game/level/levelregistry.h"
 #include "game/mechanisms/gamemechanismdeserializerconstants.h"
+#include "game/mechanisms/gamemechanismobserver.h"
 #include "game/mechanisms/watersurface.h"
 #include "game/level/luaconstants.h"
 #include "game/level/luainterface.h"
@@ -288,6 +289,7 @@ void LuaNode::setupLua()
    lua_register(_lua_state, "playSample", LuaNodeCallbacks::playSample);
    lua_register(_lua_state, "queryAABB", LuaNodeCallbacks::queryAABB);
    lua_register(_lua_state, "queryRayCast", LuaNodeCallbacks::queryRayCast);
+   lua_register(_lua_state, "raiseEvent", LuaNodeCallbacks::raiseEvent);
    lua_register(_lua_state, "registerHitAnimation", LuaNodeCallbacks::registerHitAnimation);
    lua_register(_lua_state, "registerHitSamples", LuaNodeCallbacks::registerHitSamples);
    lua_register(_lua_state, "removePlayerSkill", LuaNodeCallbacks::removePlayerSkill);
@@ -940,6 +942,11 @@ void LuaNode::addBubbleWhirl(float x, float y, float radius_px, float turns_per_
    LevelRegistry::getCurrent()->getRisingBubbles().getWhirls().add(
       {x, y}, radius_px, turns_per_s, duration_s, release_s, release_lift_px_per_s
    );
+}
+
+void LuaNode::raiseEvent(const std::string& event_name, const std::string& value)
+{
+   GameMechanismObserver::onEvent(_name, "enemies", event_name, value);
 }
 
 void LuaNode::splashWater(float x, float y, float velocity_y_px_per_s)

@@ -32,11 +32,15 @@
 -- so that is the only place where the starting track can still be selected without the default
 -- track being audible first. registerSensorRects() on the other hand has to wait for the first
 -- update tick, because the engine's mechanism lookup is not wired up yet while initialize runs.
+--
+-- a boss fight can play its own track over the zone music: startEncounterTrack when it begins,
+-- endEncounterTrack when it is over.
 
 local MusicZones = {}
 
 -- numeric constants passed to the engine's playMusic binding
 local _transition_crossfade = 1
+local _transition_fade_out_then_new = 3
 local _post_action_loop = 1
 
 local _crossfade_duration_ms = 1000
@@ -44,6 +48,7 @@ local _crossfade_duration_ms = 1000
 local _default_track = nil
 local _zones = {}         -- list of {sensor_rect, track, from_checkpoint}
 local _current_track = nil
+local _encounter_track = nil  -- a boss fight's track while it plays over the zone track
 
 -- the track the level is supposed to start with: the track of the furthest zone the player has
 -- already checkpointed into, or the default track when no zone applies yet.
@@ -94,13 +99,36 @@ function MusicZones.playerCollidesWithSensorRect(rect_id)
       if (zone.sensor_rect == rect_id) then
          if (zone.track ~= _current_track) then
             _current_track = zone.track
-            playMusic(zone.track, _transition_crossfade, _crossfade_duration_ms, _post_action_loop)
+            if (_encounter_track) then
+               -- the fight's music keeps playing; the zone track follows once the fight is over
+               setLevelMusic(_current_track)
+            else
+               playMusic(zone.track, _transition_crossfade, _crossfade_duration_ms, _post_action_loop)
+            end
          end
          return true
       end
    end
 
    return false
+end
+
+-- called by the level script when a fight with its own music begins: crossfades to that track.
+-- the zone track stays the level's track, so a reload after the player died starts with it again.
+function MusicZones.startEncounterTrack(track, crossfade_duration_ms)
+   _encounter_track = track
+   playMusic(track, _transition_crossfade, crossfade_duration_ms, _post_action_loop)
+   setLevelMusic(_current_track)
+end
+
+-- called by the level script when the fight is over: its track fades out, then the zone track plays again.
+function MusicZones.endEncounterTrack(fade_out_duration_ms)
+   if (not _encounter_track) then
+      return
+   end
+
+   _encounter_track = nil
+   playMusic(_current_track, _transition_fade_out_then_new, fade_out_duration_ms, _post_action_loop)
 end
 
 return MusicZones
