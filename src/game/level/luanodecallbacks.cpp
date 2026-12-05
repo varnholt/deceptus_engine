@@ -1290,6 +1290,39 @@ int32_t addBubbleWhirl(lua_State* state)
 }
 
 /**
+ * @brief raiseEvent tell the level script that something happened to this node, e.g. a boss fight started
+ * @param state lua state
+ *    param 1: event name
+ *    param 2: value
+ * @return error code
+ */
+int32_t raiseEvent(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 2)
+   {
+      return 0;
+   }
+
+   auto node = OBJINSTANCE;
+   if (!node)
+   {
+      return 0;
+   }
+
+   const auto* event_name = lua_tostring(state, 1);
+   const auto* value = lua_tostring(state, 2);
+   if ((event_name == nullptr) || (value == nullptr))
+   {
+      return 0;
+   }
+
+   node->raiseEvent(event_name, value);
+
+   return 0;
+}
+
+/**
  * @brief play a detonation animation
  * @param state lua state
  *    param 1: detonation center x

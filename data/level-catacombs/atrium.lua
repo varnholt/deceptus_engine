@@ -4,6 +4,8 @@
 -- dying puts the player back at the checkpoint in front of the left door, with the level as it was at the start.
 -- the fish wakes when the player first steps onto one of the three stones (or swims).
 -- once the player has the wetsuit, the fish was beaten: it stays gone, and the doors no longer shut.
+-- the fight has its own music: it fades in as the fish wakes and fades out when the fish dies, then the room's
+-- music plays again.
 -- require this from the catacombs level script:
 --
 --    local atrium = require "data/level-catacombs/atrium"
@@ -27,6 +29,7 @@
 -- init() registers the sensor rect and talks to the fish, which needs the engine's mechanism lookup, so it belongs in
 -- the level script's first update tick rather than in initialize().
 
+local music_zones = require "data/scripts/music_zones"
 local water_barriers = require "data/level-catacombs/water_barriers"
 
 local Atrium = {}
@@ -37,6 +40,9 @@ local STONES_SENSOR = "atrium_stones"        -- over the three stones: stepping 
 local LEVER = "atrium_lever"
 local FISH = "angler"
 local DOORS_UNLOCKED_PROGRESS = "catacombs_atrium_doors_unlocked"
+local FIGHT_TRACK = "data/music/boss_track_muffler_big_fish.ogg"
+local FIGHT_TRACK_CROSSFADE_MS = 1500
+local FIGHT_TRACK_FADE_OUT_MS = 4000
 
 local _shut = false
 local _fish_woken = false
@@ -84,6 +90,15 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function Atrium.mechanismEvent(object_id, event_name, value)
+   if ((object_id == FISH) and (event_name == "fight")) then
+      if (value == "started") then
+         music_zones.startEncounterTrack(FIGHT_TRACK, FIGHT_TRACK_CROSSFADE_MS)
+      elseif (value == "over") then
+         music_zones.endEncounterTrack(FIGHT_TRACK_FADE_OUT_MS)
+      end
+      return
+   end
+
    if ((object_id ~= LEVER) or (event_name ~= "state")) then
       return
    end

@@ -174,6 +174,12 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param duration_s the bubbles are released over this time.
    void spawnBubbles(float x, float y, int32_t count, float spread_px, float duration_s);
 
+   /// \brief tells the level script that something happened to this node; it arrives in the level script's
+   ///        mechanismEvent with the node's name and the group "enemies".
+   /// \param event_name what happened, for example "fight".
+   /// \param value the detail, for example "started".
+   void raiseEvent(const std::string& event_name, const std::string& value);
+
    /// \brief stirs the water for a while: bubbles near the center circle round it instead of rising.
    /// \param x center x in pixels.
    /// \param y center y in pixels.
