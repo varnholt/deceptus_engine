@@ -285,7 +285,8 @@ void Game::initializeWindow()
    _window->setVerticalSyncEnabled(game_config._vsync_enabled);
 #endif
    _window->setKeyRepeatEnabled(false);
-   _window->setMouseCursorVisible(!game_config._fullscreen);
+   // a new window shows the cursor; the next update decides whether it stays
+   _mouse_cursor_visible.reset();
 
    if (game_config._splash_screen_enabled)
    {
@@ -904,6 +905,7 @@ void Game::draw()
    Menu::getInstance()->draw(*_window_render_texture.get(), {sf::BlendAlpha});
 #endif
    MessageBox::draw(*_window_render_texture.get());
+   Menu::getInstance()->drawPointer(*_window_render_texture.get());
 
 #ifdef DEVELOPMENT_MODE
    _draw_section_timer.mark("menu and overlays");
@@ -1207,6 +1209,7 @@ void Game::update()
    _delta_clock.restart();
 
    Timer::update(Timer::Scope::UpdateAlways);
+   updateMouseCursorVisibility();
    MusicPlayer::getInstance().update(dt);
    MessageBox::update(dt);
    PostProcessing::getInstance().update(dt);
@@ -1477,7 +1480,8 @@ void Game::toggleFullScreen()
    _window->setVerticalSyncEnabled(config._vsync_enabled);
 #endif
    _window->setKeyRepeatEnabled(false);
-   _window->setMouseCursorVisible(!config._fullscreen);
+   // a new window shows the cursor; the next update decides whether it stays
+   _mouse_cursor_visible.reset();
 
    // the new window needs a render texture and level targets sized for it, which is what this does. it
    // also picks the texture filtering that goes with the current scaling options, which a hand rolled
@@ -1642,6 +1646,76 @@ void Game::takeScreenshot()
    _screenshot = true;
 }
 
+sf::Vector2f Game::windowToMenuPosition(int32_t window_x, int32_t window_y) const
+{
+   // undo the final placement of the image in the window, then the whole number scale it was drawn at
+   const auto& config = GameConfiguration::getInstance();
+   const auto placement = config.computeWindowImagePlacement();
+   const auto view_scale = static_cast<float>(placement.texture_width) / static_cast<float>(config._view_width);
+
+   return {
+      (static_cast<float>(window_x) - placement.offset_x) / placement.scale_x / view_scale,
+      (static_cast<float>(window_y) - placement.offset_y) / placement.scale_y / view_scale
+   };
+}
+
+bool Game::forwardMouseEventToMenu(const sf::Event& event)
+{
+   auto& menu = *Menu::getInstance();
+   if (!menu.isVisible())
+   {
+      return false;
+   }
+
+   // with a question on top, the pointer moves but the screen behind it takes no clicks
+   const auto screen_takes_clicks = !MessageBox::isActive();
+
+   if (const auto* moved_event = event.getIf<sf::Event::MouseMoved>())
+   {
+      menu.mouseMoved(windowToMenuPosition(moved_event->position.x, moved_event->position.y));
+      return true;
+   }
+
+   if (const auto* pressed_event = event.getIf<sf::Event::MouseButtonPressed>())
+   {
+      if (screen_takes_clicks)
+      {
+         menu.mouseButtonPressed(pressed_event->button, windowToMenuPosition(pressed_event->position.x, pressed_event->position.y));
+      }
+      return true;
+   }
+
+   if (const auto* released_event = event.getIf<sf::Event::MouseButtonReleased>())
+   {
+      menu.mouseButtonReleased(released_event->button);
+      return true;
+   }
+
+   if (const auto* scrolled_event = event.getIf<sf::Event::MouseWheelScrolled>())
+   {
+      if (screen_takes_clicks)
+      {
+         menu.mouseWheelScrolled(scrolled_event->delta, windowToMenuPosition(scrolled_event->position.x, scrolled_event->position.y));
+      }
+      return true;
+   }
+
+   return false;
+}
+
+void Game::updateMouseCursorVisibility()
+{
+   // the menus draw their own pointer; in play the cursor only shows in a window
+   const auto visible = !Menu::getInstance()->isVisible() && !GameConfiguration::getInstance()._fullscreen;
+   if (_mouse_cursor_visible == visible)
+   {
+      return;
+   }
+
+   _window->setMouseCursorVisible(visible);
+   _mouse_cursor_visible = visible;
+}
+
 void Game::processEvent(const sf::Event& event)
 {
    _global_event_serializer->add(event);
@@ -1655,6 +1729,11 @@ void Game::processEvent(const sf::Event& event)
    };
 
    invokePlayerControls([&event, this]() { _player->getControls()->handleEvent(event); });
+
+   if (forwardMouseEventToMenu(event))
+   {
+      return;
+   }
 
    if (event.is<sf::Event::Closed>())
    {

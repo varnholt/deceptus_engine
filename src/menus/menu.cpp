@@ -70,6 +70,22 @@ ScreenSwapTransition::DrawScreen drawFunction(const std::shared_ptr<MenuScreen>&
    return [screen](sf::RenderTarget& target, sf::RenderStates states) { screen->draw(target, states); };
 }
 
+/// \brief sets up a view in menu pixels, whatever the size of the image the menu is drawn into.
+void applyMenuView([[maybe_unused]] sf::RenderTarget& target, [[maybe_unused]] sf::RenderStates& states)
+{
+   const auto& game_config = GameConfiguration::getInstance();
+   const sf::FloatRect menu_rect{
+      {0.0f, 0.0f}, {static_cast<float>(game_config._view_width), static_cast<float>(game_config._view_height)}
+   };
+
+#ifdef DECEPTUS_VRSFML
+   // pass the ortho view through render states for the VRSFML per-draw-call view API
+   states.view = sf::View::fromRect(menu_rect);
+#else
+   target.setView(sf::View(menu_rect));
+#endif
+}
+
 }  // namespace
 
 std::shared_ptr<Menu> Menu::__instance;
@@ -127,15 +143,7 @@ void Menu::draw(sf::RenderTarget& window, sf::RenderStates states)
    const auto w = game_config._view_width;
    const auto h = game_config._view_height;
 
-#ifdef DECEPTUS_VRSFML
-   // pass the ortho view through render states for the VRSFML per-draw-call view API
-   states.view = sf::View::fromRect(sf::FloatRect{{0.0f, 0.0f}, {static_cast<float>(w), static_cast<float>(h)}});
-#else
-   // set up an ortho view with screen dimensions
-   sf::View view(sf::FloatRect({0.0f, 0.0f}, {static_cast<float>(w), static_cast<float>(h)}));
-
-   window.setView(view);
-#endif
+   applyMenuView(window, states);
 
    if (_screen_swap.isRunning())
    {
@@ -250,15 +258,79 @@ void Menu::hide()
    startTransition(from_type, from_screen, MenuType::None);
 }
 
+bool Menu::isTakingInput() const
+{
+   // input half way through a transition would act on a screen the player can hardly see yet
+   return (_current_menu != nullptr) && !_screen_swap.isRunning();
+}
+
 void Menu::keyboardKeyPressed(sf::Keyboard::Key key)
 {
-   // a key pressed half way through a transition would act on a screen the player can hardly see yet
-   if ((_current_menu == nullptr) || _screen_swap.isRunning())
+   // keys and the gamepad take over from the mouse
+   _pointer.hide();
+
+   if (!isTakingInput())
    {
       return;
    }
 
    _current_menu->keyboardKeyPressed(key);
+}
+
+void Menu::mouseMoved(const sf::Vector2f& position)
+{
+   _pointer.moveTo(position);
+
+   if (!isTakingInput())
+   {
+      return;
+   }
+
+   _current_menu->mouseMoved(position);
+}
+
+void Menu::mouseButtonPressed(sf::Mouse::Button button, const sf::Vector2f& position)
+{
+   _pointer.moveTo(position);
+
+   if (!isTakingInput())
+   {
+      return;
+   }
+
+   _current_menu->mouseButtonPressed(button, position);
+}
+
+void Menu::mouseButtonReleased(sf::Mouse::Button button)
+{
+   if (_current_menu == nullptr)
+   {
+      return;
+   }
+
+   _current_menu->mouseButtonReleased(button);
+}
+
+void Menu::mouseWheelScrolled(float delta, const sf::Vector2f& position)
+{
+   if (!isTakingInput())
+   {
+      return;
+   }
+
+   _current_menu->mouseWheelScrolled(delta, position);
+}
+
+void Menu::drawPointer(sf::RenderTarget& window)
+{
+   if (!isVisible())
+   {
+      return;
+   }
+
+   sf::RenderStates states;
+   applyMenuView(window, states);
+   _pointer.draw(window, states);
 }
 
 void Menu::keyboardKeyReleased(sf::Keyboard::Key key)
@@ -273,7 +345,9 @@ void Menu::keyboardKeyReleased(sf::Keyboard::Key key)
 
 void Menu::controllerButtonX()
 {
-   if ((_current_menu == nullptr) || _screen_swap.isRunning())
+   _pointer.hide();
+
+   if (!isTakingInput())
    {
       return;
    }
@@ -283,7 +357,9 @@ void Menu::controllerButtonX()
 
 void Menu::controllerButtonY()
 {
-   if ((_current_menu == nullptr) || _screen_swap.isRunning())
+   _pointer.hide();
+
+   if (!isTakingInput())
    {
       return;
    }
@@ -346,6 +422,8 @@ const std::shared_ptr<MenuScreen>& Menu::getMenuScreen(Menu::MenuType type) cons
 
 void Menu::initialize()
 {
+   _pointer.initialize();
+
    auto& gci = GameControllerIntegration::getInstance();
 
    gci.addDeviceAddedCallback(

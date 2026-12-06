@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -63,6 +64,24 @@ public:
    /// \brief handles controller Y input.
    virtual void controllerButtonY();
 
+   /// \brief highlights what lies under the pointer, or moves the slider the left button holds.
+   /// \param position pointer position in menu pixels.
+   void mouseMoved(const sf::Vector2f& position);
+
+   /// \brief clicks what lies under the pointer; the right button goes back, like escape.
+   /// \param button mouse button that was pressed.
+   /// \param position pointer position in menu pixels.
+   void mouseButtonPressed(sf::Mouse::Button button, const sf::Vector2f& position);
+
+   /// \brief lets go of a slider held with the left button.
+   /// \param button mouse button that was released.
+   void mouseButtonReleased(sf::Mouse::Button button);
+
+   /// \brief turns the mouse wheel over what lies under the pointer, e.g. to nudge a slider.
+   /// \param delta wheel movement; positive is away from the player.
+   /// \param position pointer position in menu pixels.
+   void mouseWheelScrolled(float delta, const sf::Vector2f& position);
+
    /// \brief reports whether a game controller is currently connected.
    /// \return true when the controller integration reports an active controller.
    bool isControllerUsed() const;
@@ -92,6 +111,20 @@ protected:
    /// \param color color to draw it in.
    void setCaption(const std::string& layer_name, const std::string& source_text, const sf::Color& color);
 
+   /// \brief a part of the screen the mouse can point at, and what it does there.
+   struct PointerArea
+   {
+      sf::FloatRect _rect;                   //!< where the area is, in menu pixels
+      std::function<void()> _highlight;      //!< the pointer is over it; may be empty
+      std::function<void()> _choose;         //!< the left button was clicked on it; may be empty
+      std::function<void(float)> _drag;      //!< the left button holds it, with the pointer's x in menu pixels; may be empty
+      std::function<void(int32_t)> _scroll;  //!< the wheel turned over it by this many steps, positive is up; may be empty
+   };
+
+   /// \brief lists the parts of the screen the mouse can point at; a screen without mouse support lists none.
+   /// \return the areas; where two overlap, the one listed first takes the pointer, e.g. a slider before its row.
+   virtual std::vector<PointerArea> pointerAreas();
+
    /// \brief positions text so it is centered horizontally and vertically inside reference_rect.
    static void placeTextCentered(sf::Text& text, const sf::FloatRect& reference_rect);
 
@@ -117,6 +150,8 @@ protected:
    float _row_stride = 0.0f;            //!< vertical pixel distance between consecutive rows
 
    const sf::Font& _font;
+
+   std::function<void(float)> _held_drag;  //!< the slider the left button holds, until it is let go
 
    std::string _filename;
    std::vector<std::shared_ptr<Layer>> _layer_stack;

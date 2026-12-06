@@ -11,7 +11,7 @@
 #include <cmath>
 #include <iostream>
 
-const sf::Color MenuScreen::color_label_normal{200, 185, 220};
+const sf::Color MenuScreen::color_label_normal{165, 150, 190};
 const sf::Color MenuScreen::color_label_selected{255, 255, 255};
 const sf::Color MenuScreen::color_help_text{130, 120, 150};
 
@@ -298,4 +298,89 @@ void MenuScreen::controllerButtonY()
 bool MenuScreen::isControllerUsed() const
 {
    return GameControllerIntegration::getInstance().isControllerConnected();
+}
+
+std::vector<MenuScreen::PointerArea> MenuScreen::pointerAreas()
+{
+   return {};
+}
+
+void MenuScreen::mouseMoved(const sf::Vector2f& position)
+{
+   if (_held_drag)
+   {
+      _held_drag(position.x);
+      return;
+   }
+
+   for (const auto& area : pointerAreas())
+   {
+      if (area._rect.contains(position) && area._highlight)
+      {
+         area._highlight();
+         return;
+      }
+   }
+}
+
+void MenuScreen::mouseButtonPressed(sf::Mouse::Button button, const sf::Vector2f& position)
+{
+   if (button == sf::Mouse::Button::Right)
+   {
+      keyboardKeyPressed(sf::Keyboard::Key::Escape);
+      return;
+   }
+
+   if (button != sf::Mouse::Button::Left)
+   {
+      return;
+   }
+
+   for (const auto& area : pointerAreas())
+   {
+      if (!area._rect.contains(position))
+      {
+         continue;
+      }
+
+      if (area._highlight)
+      {
+         area._highlight();
+      }
+
+      if (area._drag)
+      {
+         _held_drag = area._drag;
+         _held_drag(position.x);
+      }
+
+      if (area._choose)
+      {
+         area._choose();
+      }
+
+      return;
+   }
+}
+
+void MenuScreen::mouseButtonReleased(sf::Mouse::Button button)
+{
+   if (button == sf::Mouse::Button::Left)
+   {
+      _held_drag = nullptr;
+   }
+}
+
+void MenuScreen::mouseWheelScrolled(float delta, const sf::Vector2f& position)
+{
+   const auto steps = (delta > 0.0f) ? 1 : -1;
+
+   for (const auto& area : pointerAreas())
+   {
+      if (area._rect.contains(position) && area._scroll)
+      {
+         area._scroll(steps);
+         return;
+      }
+   }
 }

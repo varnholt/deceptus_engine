@@ -690,6 +690,8 @@ set(GAME_FILES
     src/menus/menu.h
     src/menus/menuaudio.cpp
     src/menus/menuaudio.h
+    src/menus/menupointer.cpp
+    src/menus/menupointer.h
     src/menus/menuscreen.cpp
     src/menus/menuscreen.h
     src/menus/menuscreenachievements.cpp

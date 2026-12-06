@@ -378,6 +378,35 @@ void MenuScreenMain::select()
    MenuAudio::play(MenuAudio::SoundEffect::ItemSelect);
 }
 
+void MenuScreenMain::highlight(Selection selection)
+{
+   if (_selection == selection)
+   {
+      return;
+   }
+
+   _selection = selection;
+   updateLayers();
+
+   MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+std::vector<MenuScreen::PointerArea> MenuScreenMain::pointerAreas()
+{
+   std::vector<PointerArea> areas;
+
+   for (const auto selection : {Selection::Start, Selection::Options, Selection::Quit})
+   {
+      areas.push_back(
+         {._rect = rowRect(_row_label_base_rect, static_cast<int32_t>(selection)),
+          ._highlight = [this, selection]() { highlight(selection); },
+          ._choose = [this]() { select(); }}
+      );
+   }
+
+   return areas;
+}
+
 void MenuScreenMain::setExitCallback(MenuScreenMain::ExitCallback callback)
 {
    _exit_callback = callback;

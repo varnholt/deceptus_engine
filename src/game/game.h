@@ -86,6 +86,20 @@ private:
    /// \param event event to process.
    void processEvent(const sf::Event& event);
 
+   /// \brief hands a mouse event to the menus while they are shown.
+   /// \param event event to process.
+   /// \return true when the event was a mouse event the menus took.
+   bool forwardMouseEventToMenu(const sf::Event& event);
+
+   /// \brief turns a position in the window into a position in menu pixels.
+   /// \param window_x x in window pixels.
+   /// \param window_y y in window pixels.
+   /// \return the position in menu pixels.
+   sf::Vector2f windowToMenuPosition(int32_t window_x, int32_t window_y) const;
+
+   /// \brief hides the system's mouse cursor while the menus draw their own pointer, and in fullscreen.
+   void updateMouseCursorVisibility();
+
    /// \brief creates or recreates window and render textures from configuration.
    void initializeWindow();
 
@@ -199,6 +213,7 @@ private:
    void playLevelMusic();
 
    std::shared_ptr<sf::RenderWindow> _window;
+   std::optional<bool> _mouse_cursor_visible;  //!< what the window was last told; empty for a new window
    std::shared_ptr<sf::RenderTexture> _window_render_texture;
 
    //! \brief owns the render target and blits needed to apply a post processing effect to the frame
