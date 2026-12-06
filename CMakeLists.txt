@@ -1022,6 +1022,16 @@ else()
     option(MENU_MOUSE_SUPPORT "let the mouse point at and click menu entries and message box buttons" ON)
 endif()
 
+# MENU_TOUCH_SUPPORT lets a tap on a touchscreen act as a left click on menu entries and message box
+# buttons. It is on for the Switch, whose handheld screen reports touches. Elsewhere it stays off by
+# default: the Steam Deck and desktop systems already turn taps into mouse clicks, and with both on a
+# tap would count twice.
+if(NINTENDO_SWITCH)
+    option(MENU_TOUCH_SUPPORT "let a tap point at and click menu entries and message box buttons" ON)
+else()
+    option(MENU_TOUCH_SUPPORT "let a tap point at and click menu entries and message box buttons" OFF)
+endif()
+
 # fetch dependencies
 if(NINTENDO_SWITCH)
     # Switch homebrew target: VRSFML again, because vanilla SFML 3 renders through the
@@ -1408,6 +1418,9 @@ endif()
 
 if(MENU_MOUSE_SUPPORT)
     target_compile_definitions(deceptus PRIVATE MENU_MOUSE_SUPPORT)
+endif()
+if(MENU_TOUCH_SUPPORT)
+    target_compile_definitions(deceptus PRIVATE MENU_TOUCH_SUPPORT)
 endif()
 
 # Selects the VRSFML API rather than vanilla SFML's. Both the Emscripten and the Switch target build

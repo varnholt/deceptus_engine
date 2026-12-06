@@ -1039,12 +1039,170 @@ index 000000000..e0e37c942
 +#endif // SDL_VIDEO_DRIVER_SWITCH && SDL_VIDEO_OPENGL_EGL
 +
 +#endif // SDL_switchopengl_h_
+diff --git a/src/video/switch/SDL_switchtouch.c b/src/video/switch/SDL_switchtouch.c
+new file mode 100644
+index 000000000..1dc8df06d
+--- /dev/null
++++ b/src/video/switch/SDL_switchtouch.c
+@@ -0,0 +1,116 @@
++/*
++  Simple DirectMedia Layer
++  Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>
++
++  This software is provided 'as-is', without any express or implied
++  warranty.  In no event will the authors be held liable for any damages
++  arising from the use of this software.
++
++  Permission is granted to anyone to use this software for any purpose,
++  including commercial applications, and to alter it and redistribute it
++  freely, subject to the following restrictions:
++
++  1. The origin of this software must not be misrepresented; you must not
++     claim that you wrote the original software. If you use this software
++     in a product, an acknowledgment in the product documentation would be
++     appreciated but is not required.
++  2. Altered source versions must be plainly marked as such, and must not be
++     misrepresented as being the original software.
++  3. This notice may not be removed or altered from any source distribution.
++*/
++#include "SDL_internal.h"
++
++#ifdef SDL_VIDEO_DRIVER_SWITCH
++
++#include <switch.h>
++
++#include "../../events/SDL_touch_c.h"
++#include "SDL_switchtouch.h"
++
++#define SWITCH_TOUCH_ID 1
++
++// libnx names no constant for how many fingers the panel reports at once, only the array they arrive in
++#define SWITCH_TOUCH_MAX_FINGERS (sizeof(((HidTouchScreenState *)0)->touches) / sizeof(HidTouchState))
++
++/* The touch panel reports in handheld screen pixels whatever the console scans out at. Docked,
++ * the panel sits in the dock and reports nothing, so no conversion for 1080p is needed. */
++#define SWITCH_TOUCH_PANEL_WIDTH  1280.0f
++#define SWITCH_TOUCH_PANEL_HEIGHT 720.0f
++
++typedef struct SWITCH_Finger
++{
++    u32 id;
++    float x;
++    float y;
++} SWITCH_Finger;
++
++/* libnx only reports the fingers on the panel right now, so the ones from the last poll are kept
++ * to tell a new finger (down), one that stayed (motion) and one that went (up) apart. */
++static SWITCH_Finger switch_fingers_down[SWITCH_TOUCH_MAX_FINGERS];
++static int switch_finger_count;
++
++void SWITCH_InitTouch(void)
++{
++    hidInitializeTouchScreen();
++    SDL_AddTouch(SWITCH_TOUCH_ID, SDL_TOUCH_DEVICE_DIRECT, "Touchscreen");
++}
++
++void SWITCH_QuitTouch(void)
++{
++    SDL_DelTouch(SWITCH_TOUCH_ID);
++    switch_finger_count = 0;
++}
++
++static const SWITCH_Finger *SWITCH_FindFinger(const SWITCH_Finger *fingers, int count, u32 id)
++{
++    int i;
++
++    for (i = 0; i < count; ++i) {
++        if (fingers[i].id == id) {
++            return &fingers[i];
++        }
++    }
++
++    return NULL;
++}
++
++void SWITCH_PollTouch(void)
++{
++    HidTouchScreenState state;
++    SWITCH_Finger fingers_now[SWITCH_TOUCH_MAX_FINGERS];
++    int count_now = 0;
++    SDL_Window *window = SDL_GetMouseFocus();
++    int i;
++
++    SDL_zero(state);
++    if (hidGetTouchScreenStates(&state, 1) > 0) {
++        count_now = SDL_min((int)state.count, (int)SWITCH_TOUCH_MAX_FINGERS);
++    }
++
++    for (i = 0; i < count_now; ++i) {
++        const SWITCH_Finger *before;
++
++        fingers_now[i].id = state.touches[i].finger_id;
++        fingers_now[i].x = (float)state.touches[i].x / SWITCH_TOUCH_PANEL_WIDTH;
++        fingers_now[i].y = (float)state.touches[i].y / SWITCH_TOUCH_PANEL_HEIGHT;
++
++        before = SWITCH_FindFinger(switch_fingers_down, switch_finger_count, fingers_now[i].id);
++        if (!before) {
++            SDL_SendTouch(0, SWITCH_TOUCH_ID, fingers_now[i].id, window, SDL_EVENT_FINGER_DOWN, fingers_now[i].x, fingers_now[i].y, 1.0f);
++        } else if ((before->x != fingers_now[i].x) || (before->y != fingers_now[i].y)) {
++            SDL_SendTouchMotion(0, SWITCH_TOUCH_ID, fingers_now[i].id, window, fingers_now[i].x, fingers_now[i].y, 1.0f);
++        }
++    }
++
++    for (i = 0; i < switch_finger_count; ++i) {
++        const SWITCH_Finger *finger = &switch_fingers_down[i];
++        if (!SWITCH_FindFinger(fingers_now, count_now, finger->id)) {
++            SDL_SendTouch(0, SWITCH_TOUCH_ID, finger->id, window, SDL_EVENT_FINGER_UP, finger->x, finger->y, 0.0f);
++        }
++    }
++
++    SDL_memcpy(switch_fingers_down, fingers_now, sizeof(SWITCH_Finger) * count_now);
++    switch_finger_count = count_now;
++}
++
++#endif // SDL_VIDEO_DRIVER_SWITCH
+diff --git a/src/video/switch/SDL_switchtouch.h b/src/video/switch/SDL_switchtouch.h
+new file mode 100644
+index 000000000..e57fc7d3b
+--- /dev/null
++++ b/src/video/switch/SDL_switchtouch.h
+@@ -0,0 +1,30 @@
++/*
++  Simple DirectMedia Layer
++  Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>
++
++  This software is provided 'as-is', without any express or implied
++  warranty.  In no event will the authors be held liable for any damages
++  arising from the use of this software.
++
++  Permission is granted to anyone to use this software for any purpose,
++  including commercial applications, and to alter it and redistribute it
++  freely, subject to the following restrictions:
++
++  1. The origin of this software must not be misrepresented; you must not
++     claim that you wrote the original software. If you use this software
++     in a product, an acknowledgment in the product documentation would be
++     appreciated but is not required.
++  2. Altered source versions must be plainly marked as such, and must not be
++     misrepresented as being the original software.
++  3. This notice may not be removed or altered from any source distribution.
++*/
++#include "SDL_internal.h"
++
++#ifndef SDL_switchtouch_h_
++#define SDL_switchtouch_h_
++
++void SWITCH_InitTouch(void);
++void SWITCH_QuitTouch(void);
++void SWITCH_PollTouch(void);
++
++#endif // SDL_switchtouch_h_
 diff --git a/src/video/switch/SDL_switchvideo.c b/src/video/switch/SDL_switchvideo.c
 new file mode 100644
-index 000000000..f45261655
+index 000000000..6d40c8610
 --- /dev/null
 +++ b/src/video/switch/SDL_switchvideo.c
-@@ -0,0 +1,311 @@
+@@ -0,0 +1,317 @@
 +/*
 +  Simple DirectMedia Layer
 +  Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>
@@ -1075,6 +1233,7 @@ index 000000000..f45261655
 +
 +#include "SDL_switchvideo.h"
 +#include "SDL_switchopengl.h"
++#include "SDL_switchtouch.h"
 +
 +static void SWITCH_Destroy(SDL_VideoDevice *device)
 +{
@@ -1188,11 +1347,14 @@ index 000000000..f45261655
 +        return false;
 +    }
 +
++    SWITCH_InitTouch();
++
 +    return true;
 +}
 +
 +void SWITCH_VideoQuit(SDL_VideoDevice *_this)
 +{
++    SWITCH_QuitTouch();
 +}
 +
 +bool SWITCH_GetDisplayModes(SDL_VideoDevice *_this, SDL_VideoDisplay *display)
@@ -1353,6 +1515,8 @@ index 000000000..f45261655
 +    if (!appletMainLoop()) {
 +        SDL_SendQuit();
 +    }
++
++    SWITCH_PollTouch();
 +}
 +
 +#endif // SDL_VIDEO_DRIVER_SWITCH

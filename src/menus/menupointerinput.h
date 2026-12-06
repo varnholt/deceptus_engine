@@ -4,16 +4,17 @@
 
 #include <SFML/Graphics.hpp>
 
-/// \brief lets the mouse drive the menus and their question boxes.
+/// \brief lets the mouse, and taps on a touchscreen, drive the menus and their question boxes.
 ///
 /// the game hands it every window event, calls it once a frame and lets it draw last. it turns window
 /// positions into menu pixels, sends mouse events to the open question box or else to the menu, and
-/// keeps the menu's own pointer and the system cursor in step with what is on screen. built without
-/// MENU_MOUSE_SUPPORT it does nothing, and the game needs no switch of its own.
+/// keeps the menu's own pointer and the system cursor in step with what is on screen. a tap counts as a
+/// left click. built without MENU_MOUSE_SUPPORT and MENU_TOUCH_SUPPORT it does nothing, and the game
+/// needs no switch of its own.
 class MenuPointerInput
 {
 public:
-   /// \brief hands a mouse event to the open question box, else to the menu while one shows.
+   /// \brief hands a mouse event or a touch to the open question box, else to the menu while one shows.
    /// \param event window event.
    /// \return true when the event was taken and nothing else should act on it.
    bool processEvent(const sf::Event& event);
@@ -34,6 +35,11 @@ private:
    /// \param event window event.
    /// \return true when the event was taken and nothing else should act on it.
    bool forwardMouseEvent(const sf::Event& event);
+
+   /// \brief does the work of processEvent for touches where the touchscreen is supported.
+   /// \param event window event.
+   /// \return true when the event was a touch and nothing else should act on it.
+   bool forwardTouchEvent(const sf::Event& event);
 
    /// \brief tells whether the menu's pointer stands in for the mouse: while a menu or a question box shows.
    /// \return true when the pointer is drawn and the system cursor hidden.

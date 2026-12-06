@@ -6,13 +6,23 @@
 
 namespace
 {
-// the build setting MENU_MOUSE_SUPPORT turns all of this off where there is no mouse; the game still
-// calls in, and the menus then behave as they did before mouse support existed
+// the build settings MENU_MOUSE_SUPPORT and MENU_TOUCH_SUPPORT turn this off where there is no mouse or
+// touchscreen; the game still calls in, and the menus then behave as they did before either existed
 #ifdef MENU_MOUSE_SUPPORT
 constexpr auto is_mouse_supported = true;
 #else
 constexpr auto is_mouse_supported = false;
 #endif
+
+#ifdef MENU_TOUCH_SUPPORT
+constexpr auto is_touch_supported = true;
+#else
+constexpr auto is_touch_supported = false;
+#endif
+
+// only the first finger on the screen clicks; a second one resting on the screen would otherwise
+// click wherever it lies
+constexpr auto clicking_finger = 0u;
 
 /// \brief turns a position in the window into a position in menu pixels, which question boxes share.
 /// \param window_position position in window pixels.
@@ -38,7 +48,7 @@ bool MenuPointerInput::isPointerInUse() const
 
 bool MenuPointerInput::processEvent(const sf::Event& event)
 {
-   return is_mouse_supported && forwardMouseEvent(event);
+   return (is_mouse_supported && forwardMouseEvent(event)) || (is_touch_supported && forwardTouchEvent(event));
 }
 
 bool MenuPointerInput::forwardMouseEvent(const sf::Event& event)
@@ -96,6 +106,57 @@ bool MenuPointerInput::forwardMouseEvent(const sf::Event& event)
    }
 
    return false;
+}
+
+bool MenuPointerInput::forwardTouchEvent(const sf::Event& event)
+{
+   if (!isPointerInUse())
+   {
+      return false;
+   }
+
+   // the menu behind a question takes no taps, as it takes no clicks
+   auto& menu = *Menu::getInstance();
+   const auto menu_takes_taps = !MessageBox::isActive();
+
+   if (const auto* began_event = event.getIf<sf::Event::TouchBegan>())
+   {
+      if (began_event->finger == clicking_finger)
+      {
+         const auto position = windowToMenuPosition(began_event->position);
+         if (menu_takes_taps)
+         {
+            menu.mouseButtonPressed(sf::Mouse::Button::Left, position);
+         }
+         else
+         {
+            MessageBox::mouseButtonPressed(sf::Mouse::Button::Left, position);
+         }
+      }
+   }
+   else if (const auto* moved_event = event.getIf<sf::Event::TouchMoved>())
+   {
+      // a finger held on a slider drags it, as a held mouse button does
+      if (moved_event->finger == clicking_finger)
+      {
+         menu.mouseMoved(windowToMenuPosition(moved_event->position));
+      }
+   }
+   else if (const auto* ended_event = event.getIf<sf::Event::TouchEnded>())
+   {
+      if (ended_event->finger == clicking_finger)
+      {
+         menu.mouseButtonReleased(sf::Mouse::Button::Left);
+      }
+   }
+   else
+   {
+      return false;
+   }
+
+   // the finger is the pointer; the sword the menus draw for the mouse would only hide under it
+   menu.hidePointer();
+   return true;
 }
 
 void MenuPointerInput::update(sf::RenderWindow& window)
