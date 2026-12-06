@@ -43,7 +43,8 @@ sf::Vector2f windowToMenuPosition(const sf::Vector2i& window_position)
 
 bool MenuPointerInput::isPointerInUse() const
 {
-   return Menu::getInstance()->isVisible() || MessageBox::isActive();
+   // a question box the menus open still counts as the menu; dialogues in play stay with keys and gamepad
+   return Menu::getInstance()->isVisible();
 }
 
 bool MenuPointerInput::processEvent(const sf::Event& event)
@@ -179,14 +180,14 @@ void MenuPointerInput::hideStalePointer()
 
 void MenuPointerInput::highlightQuestionButton()
 {
-   // only the menus' question boxes light up their buttons; dialogues in play look as they always did
-   const auto& menu = Menu::getInstance();
-   MessageBox::highlightButtonUnderPointer(menu->isVisible() ? menu->getPointerPosition() : std::nullopt);
+   // only the menus' question boxes light up their buttons; dialogues in play look as they always did,
+   // since outside the menus the pointer is hidden and has no position to hand on
+   MessageBox::highlightButtonUnderPointer(Menu::getInstance()->getPointerPosition());
 }
 
 void MenuPointerInput::updateCursorVisibility(sf::RenderWindow& window)
 {
-   // menus and question boxes draw their own pointer; in play the cursor only shows in a window
+   // the menus draw their own pointer; in play the cursor only shows in a window
    const auto visible = !isPointerInUse() && !GameConfiguration::getInstance()._fullscreen;
    if (_cursor_visible == visible)
    {
