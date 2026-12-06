@@ -37,7 +37,14 @@ public:
    /// \brief refreshes slot presentation whenever the screen is shown.
    void showEvent() override;
 
+protected:
+   std::vector<MenuPointerArea> pointerAreas() override;
+
 private:
+   /// \brief selects a slot, e.g. the one under the mouse pointer.
+   /// \param slot the slot to select.
+   void highlight(Slot slot);
+
    /// \brief updates slot visuals, slot names, and button prompts from current save state data.
    void updateLayers();
 

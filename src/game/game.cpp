@@ -286,6 +286,7 @@ void Game::initializeWindow()
 #endif
    _window->setKeyRepeatEnabled(false);
    _window->setMouseCursorVisible(!game_config._fullscreen);
+   _menu_pointer_input.resetCursorVisibility();
 
    if (game_config._splash_screen_enabled)
    {
@@ -904,6 +905,7 @@ void Game::draw()
    Menu::getInstance()->draw(*_window_render_texture.get(), {sf::BlendAlpha});
 #endif
    MessageBox::draw(*_window_render_texture.get());
+   _menu_pointer_input.draw(*_window_render_texture.get());
 
 #ifdef DEVELOPMENT_MODE
    _draw_section_timer.mark("menu and overlays");
@@ -1207,6 +1209,7 @@ void Game::update()
    _delta_clock.restart();
 
    Timer::update(Timer::Scope::UpdateAlways);
+   _menu_pointer_input.update(*_window);
    MusicPlayer::getInstance().update(dt);
    MessageBox::update(dt);
    PostProcessing::getInstance().update(dt);
@@ -1478,6 +1481,7 @@ void Game::toggleFullScreen()
 #endif
    _window->setKeyRepeatEnabled(false);
    _window->setMouseCursorVisible(!config._fullscreen);
+   _menu_pointer_input.resetCursorVisibility();
 
    // the new window needs a render texture and level targets sized for it, which is what this does. it
    // also picks the texture filtering that goes with the current scaling options, which a hand rolled
@@ -1655,6 +1659,11 @@ void Game::processEvent(const sf::Event& event)
    };
 
    invokePlayerControls([&event, this]() { _player->getControls()->handleEvent(event); });
+
+   if (_menu_pointer_input.processEvent(event))
+   {
+      return;
+   }
 
    if (event.is<sf::Event::Closed>())
    {

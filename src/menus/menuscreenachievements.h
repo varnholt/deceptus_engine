@@ -36,6 +36,9 @@ public:
    /// \param states render states forwarded to draw calls.
    void draw(sf::RenderTarget& window, sf::RenderStates states) override;
 
+protected:
+   std::vector<MenuPointerArea> pointerAreas() override;
+
 private:
    std::unique_ptr<sf::Text> _text_back_button;
 };

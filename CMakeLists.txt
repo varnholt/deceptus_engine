@@ -690,6 +690,11 @@ set(GAME_FILES
     src/menus/menu.h
     src/menus/menuaudio.cpp
     src/menus/menuaudio.h
+    src/menus/menupointer.cpp
+    src/menus/menupointer.h
+    src/menus/menupointerarea.h
+    src/menus/menupointerinput.cpp
+    src/menus/menupointerinput.h
     src/menus/menuscreen.cpp
     src/menus/menuscreen.h
     src/menus/menuscreenachievements.cpp
@@ -1006,6 +1011,15 @@ if(EMSCRIPTEN OR NINTENDO_SWITCH)
     option(DECEPTUS_DEVELOPMENT_MODE "build with the profiling and debug instrumentation" OFF)
 else()
     option(DECEPTUS_DEVELOPMENT_MODE "build with the profiling and debug instrumentation" ON)
+endif()
+
+# MENU_MOUSE_SUPPORT lets the mouse point at and click menu entries and message box buttons. The
+# Switch has no mouse, so it is always off there; everywhere else it can be switched off with
+# -DMENU_MOUSE_SUPPORT=OFF.
+if(NINTENDO_SWITCH)
+    set(MENU_MOUSE_SUPPORT OFF)
+else()
+    option(MENU_MOUSE_SUPPORT "let the mouse point at and click menu entries and message box buttons" ON)
 endif()
 
 # fetch dependencies
@@ -1390,6 +1404,10 @@ if(DECEPTUS_DEVELOPMENT_MODE)
                     src/game/debug/mechanismsourceeditor.cpp
                     src/game/debug/mechanismsourceeditor.h)
     endif()
+endif()
+
+if(MENU_MOUSE_SUPPORT)
+    target_compile_definitions(deceptus PRIVATE MENU_MOUSE_SUPPORT)
 endif()
 
 # Selects the VRSFML API rather than vanilla SFML's. Both the Emscripten and the Switch target build

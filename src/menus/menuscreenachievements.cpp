@@ -93,6 +93,17 @@ void MenuScreenAchievements::draw(sf::RenderTarget& window, sf::RenderStates sta
    window.draw(*_text_back_button, states);
 }
 
+std::vector<MenuPointerArea> MenuScreenAchievements::pointerAreas()
+{
+   if (!_text_back_button)
+   {
+      return {};
+   }
+
+   // the button image and its label to the right of it
+   return {{._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { back(); }}};
+}
+
 /*
 data/menus/achievements.psd
     bg_tmp

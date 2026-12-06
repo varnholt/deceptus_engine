@@ -53,6 +53,25 @@ public:
    /// \brief restores default audio configuration values and refreshes the screen.
    void setDefaults();
 
+   /// \brief selects a row, e.g. the one under the mouse pointer.
+   /// \param selection the row to select.
+   void highlight(Selection selection);
+
+protected:
+   std::vector<MenuPointerArea> pointerAreas() override;
+
+private:
+   /// \brief sets the selected row's volume to what lies under the pointer on its slider, in whole steps.
+   /// \param slider_layer the slider's handle layer.
+   /// \param pointer_x the pointer's x in menu pixels.
+   void dragSlider(const std::shared_ptr<Layer>& slider_layer, float pointer_x);
+
+   /// \brief returns the selected row's volume.
+   /// \return the volume, 0 to 100.
+   int32_t selectedVolume() const;
+
+public:
+
    /// \brief draws the audio screen layers and label text.
    /// \param window render target receiving the audio screen.
    /// \param states render states forwarded to draw calls.

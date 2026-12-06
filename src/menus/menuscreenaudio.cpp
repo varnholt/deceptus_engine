@@ -8,7 +8,10 @@
 #include "menu.h"
 #include "menuaudio.h"
 
+#include <array>
 #include <format>
+#include <string>
+#include <utility>
 
 #define STEP_SIZE 10
 
@@ -130,6 +133,101 @@ void MenuScreenAudio::setDefaults()
    updateLayers();
 
    MenuAudio::play(MenuAudio::SoundEffect::Apply);
+}
+
+void MenuScreenAudio::highlight(Selection selection)
+{
+   if (_selection == selection)
+   {
+      return;
+   }
+
+   _selection = selection;
+   updateLayers();
+
+   MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+int32_t MenuScreenAudio::selectedVolume() const
+{
+   const auto& config = GameConfiguration::getInstance();
+   switch (_selection)
+   {
+      case Selection::Master:
+      {
+         return config._audio_volume_master;
+      }
+      case Selection::Music:
+      {
+         return config._audio_volume_music;
+      }
+      case Selection::SFX:
+      {
+         return config._audio_volume_sfx;
+      }
+      case Selection::Count:
+      {
+         break;
+      }
+   }
+
+   return 0;
+}
+
+void MenuScreenAudio::dragSlider(const std::shared_ptr<Layer>& slider_layer, float pointer_x)
+{
+   const auto change = sliderValueUnderPointer(*slider_layer, pointer_x, STEP_SIZE) - selectedVolume();
+   if (change != 0)
+   {
+      set(change);
+   }
+}
+
+std::vector<MenuPointerArea> MenuScreenAudio::pointerAreas()
+{
+   std::vector<MenuPointerArea> areas;
+
+   const std::array<std::pair<Selection, std::string>, 3> rows{
+      {{Selection::Master, "master_h_0"}, {Selection::Music, "mscVolume_h_0"}, {Selection::SFX, "sfxVolume_h_0"}}
+   };
+
+   for (const auto& [selection, slider_layer_name] : rows)
+   {
+      const auto label_rect = rowRect(_row_label_base_rect, static_cast<int32_t>(selection));
+      const auto row_top = label_rect.position.y - (_row_stride - label_rect.size.y) / 2.0f;
+
+      // the handle sits above the bar, so the slider takes the row's full height to cover both
+      const auto slider_layer = _layers[slider_layer_name];
+      auto slider_rect = sliderRect(*slider_layer);
+      slider_rect.position.y = row_top;
+      slider_rect.size.y = _row_stride;
+
+      const auto highlight_row = [this, selection]() { highlight(selection); };
+      const auto nudge = [this](int32_t steps) { set(steps * STEP_SIZE); };
+
+      // the slider first, so the pointer on it drags; the rest of the row only selects it
+      areas.push_back(
+         {._rect = slider_rect,
+          ._highlight = highlight_row,
+          ._drag = [this, slider_layer](float pointer_x) { dragSlider(slider_layer, pointer_x); },
+          ._scroll = nudge}
+      );
+
+      const auto row_right = slider_rect.position.x + slider_rect.size.x;
+      areas.push_back(
+         {._rect = {{label_rect.position.x, row_top}, {row_right - label_rect.position.x, _row_stride}},
+          ._highlight = highlight_row,
+          ._scroll = nudge}
+      );
+   }
+
+   if (_text_back_button && _text_defaults_button)
+   {
+      areas.push_back({._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { back(); }});
+      areas.push_back({._rect = buttonPointerRect("defaults", *_text_defaults_button), ._choose = [this]() { setDefaults(); }});
+   }
+
+   return areas;
 }
 
 void MenuScreenAudio::keyboardKeyPressed(sf::Keyboard::Key key)

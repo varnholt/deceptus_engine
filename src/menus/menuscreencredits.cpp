@@ -126,6 +126,17 @@ void MenuScreenCredits::keyboardKeyPressed(sf::Keyboard::Key key)
    }
 }
 
+std::vector<MenuPointerArea> MenuScreenCredits::pointerAreas()
+{
+   if (!_text_back_button)
+   {
+      return {};
+   }
+
+   // the button image and its label to the right of it
+   return {{._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { back(); }}};
+}
+
 /*
 data/menus/credits.psd
     bg_tmp

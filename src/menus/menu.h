@@ -2,10 +2,12 @@
 
 #include <deque>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "game/effects/screenswaptransition.h"
+#include "menupointer.h"
 #include "menuscreen.h"
 #include "menutransitions.h"
 
@@ -67,6 +69,36 @@ public:
    /// \brief forwards the controller Y action to the active menu screen.
    void controllerButtonY();
 
+   /// \brief shows the pointer where the mouse is and highlights what lies under it.
+   /// \param position mouse position in menu pixels.
+   void mouseMoved(const sf::Vector2f& position);
+
+   /// \brief forwards a mouse click to the active menu screen; ignored while screens are being swapped.
+   /// \param button mouse button that was pressed.
+   /// \param position mouse position in menu pixels.
+   void mouseButtonPressed(sf::Mouse::Button button, const sf::Vector2f& position);
+
+   /// \brief forwards the release of a mouse button to the active menu screen.
+   /// \param button mouse button that was released.
+   void mouseButtonReleased(sf::Mouse::Button button);
+
+   /// \brief forwards a turn of the mouse wheel to the active menu screen.
+   /// \param delta wheel movement; positive is away from the player.
+   /// \param position mouse position in menu pixels.
+   void mouseWheelScrolled(float delta, const sf::Vector2f& position);
+
+   /// \brief draws the mouse pointer over everything else while the player uses the mouse; the caller
+   /// decides when, i.e. while a menu or a message box shows.
+   /// \param window render target that receives the pointer.
+   void drawPointer(sf::RenderTarget& window);
+
+   /// \brief tells where the mouse pointer is while it shows.
+   /// \return position in menu pixels, or nothing while the pointer is hidden.
+   std::optional<sf::Vector2f> getPointerPosition() const;
+
+   /// \brief hides the mouse pointer until the mouse moves again.
+   void hidePointer();
+
    /// \brief checks whether a menu screen is currently visible.
    /// \return true when the current menu type is not None.
    bool isVisible() const;
@@ -102,6 +134,11 @@ private:
    /// \param to_type the screen that comes.
    void startTransition(MenuType from_type, const std::shared_ptr<MenuScreen>& from_screen, MenuType to_type);
 
+   /// \brief tells whether a screen takes input right now: one is shown and no swap is half way through.
+   /// \return true when the current screen may act on input.
+   bool isTakingInput() const;
+
+   MenuPointer _pointer;
    MenuType _current_type = MenuType::None;
    MenuType _previous_type = MenuType::None;
    std::deque<MenuType> _history;

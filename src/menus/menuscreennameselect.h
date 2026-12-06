@@ -55,6 +55,13 @@ public:
    /// \brief returns to the file select screen.
    void back();
 
+   /// \brief moves the character-grid cursor to a cell, e.g. the one under the mouse pointer.
+   /// \param cell column and row of the character in the grid.
+   void highlight(const sf::Vector2i& cell);
+
+protected:
+   std::vector<MenuPointerArea> pointerAreas() override;
+
 private:
    /// \brief removes the last character from the entered name and refreshes text and layers.
    void chop();

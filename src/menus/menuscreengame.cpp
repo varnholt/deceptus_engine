@@ -110,6 +110,45 @@ void MenuScreenGame::set(int32_t x)
    MenuAudio::play(MenuAudio::SoundEffect::ItemTick);
 }
 
+void MenuScreenGame::highlight(Selection selection)
+{
+   if (_selection == selection)
+   {
+      return;
+   }
+
+   _selection = selection;
+   updateLayers();
+
+   MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+std::vector<MenuPointerArea> MenuScreenGame::pointerAreas()
+{
+   std::vector<MenuPointerArea> areas;
+
+   // the language row has no highlight bar of its own, so all rows take the text speed one's width
+   const auto bar_rect = _layers["textSpeed_highlight"]->_sprite->getGlobalBounds();
+
+   // enter only confirms on this screen, so a click steps the row like the right key does
+   for (const auto selection : {Selection::TextSpeed, Selection::Rumble, Selection::AutomaticPause, Selection::Language})
+   {
+      areas.push_back(
+         {._rect = rowPointerRect(static_cast<int32_t>(selection), bar_rect),
+          ._highlight = [this, selection]() { highlight(selection); },
+          ._choose = [this]() { set(1); },
+          ._scroll = [this](int32_t steps) { set(steps); }}
+      );
+   }
+
+   if (_text_back_button)
+   {
+      areas.push_back({._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { back(); }});
+   }
+
+   return areas;
+}
+
 void MenuScreenGame::keyboardKeyPressed(sf::Keyboard::Key key)
 {
    if (key == sf::Keyboard::Key::Up)

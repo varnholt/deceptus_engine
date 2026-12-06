@@ -38,6 +38,9 @@ public:
    /// \param key key that was pressed.
    void keyboardKeyPressed(sf::Keyboard::Key key) override;
 
+protected:
+   std::vector<MenuPointerArea> pointerAreas() override;
+
 private:
    std::unique_ptr<sf::Text> _text_code;
    std::unique_ptr<sf::Text> _text_artwork;

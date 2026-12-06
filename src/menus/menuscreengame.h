@@ -27,6 +27,13 @@ protected:
    /// \brief refreshes screen layers after PSD loading.
    void loadingFinished() override;
 
+   std::vector<MenuPointerArea> pointerAreas() override;
+
+public:
+   /// \brief selects a row, e.g. the one under the mouse pointer.
+   /// \param selection the row to select.
+   void highlight(Selection selection);
+
 private:
    /// \brief returns whether rumble is enabled in the persisted game configuration.
    /// \return true when rumble is enabled.

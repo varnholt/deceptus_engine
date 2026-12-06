@@ -73,9 +73,20 @@ public:
    /// \param callback function called after pixel precision or aspect preservation changes.
    void setScalingCallback(ScalingCallback callback);
 
+   /// \brief selects a row, e.g. the one under the mouse pointer.
+   /// \param selection the row to select.
+   void highlight(Selection selection);
+
    Selection _selection = Selection::Resolution;
 
+protected:
+   std::vector<MenuPointerArea> pointerAreas() override;
+
 private:
+   /// \brief sets the brightness to what lies under the pointer on its slider, in whole steps.
+   /// \param pointer_x the pointer's x in menu pixels.
+   void dragBrightnessSlider(float pointer_x);
+
    /// \brief rebuilds the selectable resolution list so it contains the active resolution.
    void refreshVideoModes();
 

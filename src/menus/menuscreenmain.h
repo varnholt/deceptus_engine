@@ -54,6 +54,15 @@ public:
    /// \param callback function called after the quit confirmation dialog returns yes.
    void setExitCallback(ExitCallback callback);
 
+   /// \brief selects a row, e.g. the one under the mouse pointer.
+   /// \param selection the row to select.
+   void highlight(Selection selection);
+
+protected:
+   std::vector<MenuPointerArea> pointerAreas() override;
+
+public:
+
    Selection _selection = Selection::Start;
 
 private:

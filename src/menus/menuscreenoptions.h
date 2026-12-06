@@ -52,7 +52,14 @@ public:
    /// \brief opens the submenu corresponding to the current selection.
    void select();
 
+   /// \brief selects a row, e.g. the one under the mouse pointer.
+   /// \param selection the row to select.
+   void highlight(Selection selection);
+
    Selection _selection = Selection::Controls;
+
+protected:
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    Menu::MenuType _back_target = Menu::MenuType::Main;  //!< parent menu to return to when pressing back.

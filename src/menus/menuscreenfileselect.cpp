@@ -14,6 +14,7 @@
 #include <iostream>
 #include <ostream>
 #include <sstream>
+#include <string>
 
 namespace
 {
@@ -118,6 +119,49 @@ void MenuScreenFileSelect::down()
    updateLayers();
 
    MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+void MenuScreenFileSelect::highlight(Slot slot)
+{
+   if (_slot == slot)
+   {
+      return;
+   }
+
+   _slot = slot;
+   updateLayers();
+
+   MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+std::vector<MenuPointerArea> MenuScreenFileSelect::pointerAreas()
+{
+   std::vector<MenuPointerArea> areas;
+
+   // a slot's frame is the background layer updateLayers() shows for its save state
+   const auto& save_states = SaveState::getSaveStates();
+   for (const auto slot : {Slot::A, Slot::B, Slot::C})
+   {
+      const auto slot_index = static_cast<int32_t>(slot);
+      const auto slot_prefix = "slot_" + std::to_string(slot_index + 1);
+      const auto is_slot_empty = save_states[slot_index].isEmpty();
+      const auto& background_layer = _layers[slot_prefix + (is_slot_empty ?"_new_game_background" : "_background")];
+
+      areas.push_back(
+         {._rect = background_layer->_sprite->getGlobalBounds(),
+          ._highlight = [this, slot]() { highlight(slot); },
+          ._choose = [this]() { select(); }}
+      );
+   }
+
+   if (_text_back_button && _text_delete_button && _text_confirm_button)
+   {
+      areas.push_back({._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { back(); }});
+      areas.push_back({._rect = buttonPointerRect("delete", *_text_delete_button), ._choose = [this]() { remove(); }});
+      areas.push_back({._rect = buttonPointerRect("confirm", *_text_confirm_button), ._choose = [this]() { select(); }});
+   }
+
+   return areas;
 }
 
 void MenuScreenFileSelect::select()

@@ -28,6 +28,7 @@
 #include "game/rendering/rendertargets.h"
 #include "game/scenes/forestscene.h"
 #include "game/sfx/gameaudio.h"
+#include "menus/menupointerinput.h"
 #include "opengl/render3d/menubackgroundscene.h"
 
 #include <SFML/Graphics.hpp>
@@ -200,6 +201,7 @@ private:
 
    std::shared_ptr<sf::RenderWindow> _window;
    std::shared_ptr<sf::RenderTexture> _window_render_texture;
+   MenuPointerInput _menu_pointer_input;  //!< lets the mouse drive the menus and their question boxes
 
    //! \brief owns the render target and blits needed to apply a post processing effect to the frame
    PostProcessingPass _post_processing_pass;
