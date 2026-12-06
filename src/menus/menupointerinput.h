@@ -14,7 +14,7 @@
 class MenuPointerInput
 {
 public:
-   /// \brief hands a mouse event or a touch to the menu's open question box, else to the menu while one shows.
+   /// \brief hands a mouse event or a touch to the open question box, else to the menu while one shows.
    /// \param event window event.
    /// \return true when the event was taken and nothing else should act on it.
    bool processEvent(const sf::Event& event);
@@ -23,7 +23,7 @@ public:
    /// \param window window whose system cursor is shown or hidden.
    void update(sf::RenderWindow& window);
 
-   /// \brief draws the pointer over the menus and their question boxes while it is in use.
+   /// \brief draws the pointer over the menus and question boxes while it is in use.
    /// \param target render target the menus are drawn into.
    void draw(sf::RenderTarget& target);
 
@@ -41,7 +41,7 @@ private:
    /// \return true when the event was a touch and nothing else should act on it.
    bool forwardTouchEvent(const sf::Event& event);
 
-   /// \brief tells whether the menu's pointer stands in for the mouse: while a menu shows, with or without its question box.
+   /// \brief tells whether the menu's pointer stands in for the mouse: while a menu or a question box shows.
    /// \return true when the pointer is drawn and the system cursor hidden.
    bool isPointerInUse() const;
 
