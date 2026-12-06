@@ -86,16 +86,22 @@ private:
    /// \param event event to process.
    void processEvent(const sf::Event& event);
 
-   /// \brief hands a mouse event to the menus while they are shown.
+#ifdef MENU_MOUSE_SUPPORT
+   /// \brief hands a mouse event to the message box when one is open, else to the menus while they are shown.
    /// \param event event to process.
-   /// \return true when the event was a mouse event the menus took.
-   bool forwardMouseEventToMenu(const sf::Event& event);
+   /// \return true when the event was a mouse event they took.
+   bool forwardMouseEventToMenuOrMessageBox(const sf::Event& event);
 
-   /// \brief turns a position in the window into a position in menu pixels.
+   /// \brief turns a position in the window into a position in menu pixels, which message boxes share.
    /// \param window_x x in window pixels.
    /// \param window_y y in window pixels.
    /// \return the position in menu pixels.
    sf::Vector2f windowToMenuPosition(int32_t window_x, int32_t window_y) const;
+
+   /// \brief tells whether the menus' own pointer stands in for the mouse: while a menu or a message box shows.
+   /// \return true when the pointer is drawn and the system cursor hidden.
+   bool isMenuPointerInUse() const;
+#endif
 
    /// \brief hides the system's mouse cursor while the menus draw their own pointer, and in fullscreen.
    void updateMouseCursorVisibility();

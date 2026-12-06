@@ -905,7 +905,12 @@ void Game::draw()
    Menu::getInstance()->draw(*_window_render_texture.get(), {sf::BlendAlpha});
 #endif
    MessageBox::draw(*_window_render_texture.get());
-   Menu::getInstance()->drawPointer(*_window_render_texture.get());
+#ifdef MENU_MOUSE_SUPPORT
+   if (isMenuPointerInUse())
+   {
+      Menu::getInstance()->drawPointer(*_window_render_texture.get());
+   }
+#endif
 
 #ifdef DEVELOPMENT_MODE
    _draw_section_timer.mark("menu and overlays");
@@ -1210,6 +1215,13 @@ void Game::update()
 
    Timer::update(Timer::Scope::UpdateAlways);
    updateMouseCursorVisibility();
+#ifdef MENU_MOUSE_SUPPORT
+   // a pointer left over from the last menu would show stale when a message box opens in play
+   if (!isMenuPointerInUse())
+   {
+      Menu::getInstance()->hidePointer();
+   }
+#endif
    MusicPlayer::getInstance().update(dt);
    MessageBox::update(dt);
    PostProcessing::getInstance().update(dt);
@@ -1646,6 +1658,7 @@ void Game::takeScreenshot()
    _screenshot = true;
 }
 
+#ifdef MENU_MOUSE_SUPPORT
 sf::Vector2f Game::windowToMenuPosition(int32_t window_x, int32_t window_y) const
 {
    // undo the final placement of the image in the window, then the whole number scale it was drawn at
@@ -1659,15 +1672,20 @@ sf::Vector2f Game::windowToMenuPosition(int32_t window_x, int32_t window_y) cons
    };
 }
 
-bool Game::forwardMouseEventToMenu(const sf::Event& event)
+bool Game::isMenuPointerInUse() const
 {
-   auto& menu = *Menu::getInstance();
-   if (!menu.isVisible())
+   return Menu::getInstance()->isVisible() || MessageBox::isActive();
+}
+
+bool Game::forwardMouseEventToMenuOrMessageBox(const sf::Event& event)
+{
+   if (!isMenuPointerInUse())
    {
       return false;
    }
 
-   // with a question on top, the pointer moves but the screen behind it takes no clicks
+   // with a question on top, the pointer moves but the screen behind it takes no clicks; the box does
+   auto& menu = *Menu::getInstance();
    const auto screen_takes_clicks = !MessageBox::isActive();
 
    if (const auto* moved_event = event.getIf<sf::Event::MouseMoved>())
@@ -1678,9 +1696,14 @@ bool Game::forwardMouseEventToMenu(const sf::Event& event)
 
    if (const auto* pressed_event = event.getIf<sf::Event::MouseButtonPressed>())
    {
+      const auto position = windowToMenuPosition(pressed_event->position.x, pressed_event->position.y);
       if (screen_takes_clicks)
       {
-         menu.mouseButtonPressed(pressed_event->button, windowToMenuPosition(pressed_event->position.x, pressed_event->position.y));
+         menu.mouseButtonPressed(pressed_event->button, position);
+      }
+      else
+      {
+         MessageBox::mouseButtonPressed(pressed_event->button, position);
       }
       return true;
    }
@@ -1702,11 +1725,17 @@ bool Game::forwardMouseEventToMenu(const sf::Event& event)
 
    return false;
 }
+#endif
 
 void Game::updateMouseCursorVisibility()
 {
-   // the menus draw their own pointer; in play the cursor only shows in a window
-   const auto visible = !Menu::getInstance()->isVisible() && !GameConfiguration::getInstance()._fullscreen;
+#ifdef MENU_MOUSE_SUPPORT
+   // menus and message boxes draw their own pointer; in play the cursor only shows in a window
+   const auto visible = !isMenuPointerInUse() && !GameConfiguration::getInstance()._fullscreen;
+#else
+   // the cursor only shows in a window
+   const auto visible = !GameConfiguration::getInstance()._fullscreen;
+#endif
    if (_mouse_cursor_visible == visible)
    {
       return;
@@ -1730,10 +1759,12 @@ void Game::processEvent(const sf::Event& event)
 
    invokePlayerControls([&event, this]() { _player->getControls()->handleEvent(event); });
 
-   if (forwardMouseEventToMenu(event))
+#ifdef MENU_MOUSE_SUPPORT
+   if (forwardMouseEventToMenuOrMessageBox(event))
    {
       return;
    }
+#endif
 
    if (event.is<sf::Event::Closed>())
    {
@@ -1788,6 +1819,10 @@ void Game::processEvent(const sf::Event& event)
          return;
       }
 
+#ifdef MENU_MOUSE_SUPPORT
+      // keys take over from the mouse in a message box as they do in the menus
+      Menu::getInstance()->hidePointer();
+#endif
       if (MessageBox::keyboardKeyPressed(key_pressed_event->code))
       {
          // nom nom nom

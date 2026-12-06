@@ -86,9 +86,15 @@ public:
    /// \param position mouse position in menu pixels.
    void mouseWheelScrolled(float delta, const sf::Vector2f& position);
 
-   /// \brief draws the mouse pointer over everything else while the player uses the mouse in the menus.
+#ifdef MENU_MOUSE_SUPPORT
+   /// \brief draws the mouse pointer over everything else while the player uses the mouse; the caller
+   /// decides when, i.e. while a menu or a message box shows.
    /// \param window render target that receives the pointer.
    void drawPointer(sf::RenderTarget& window);
+
+   /// \brief hides the mouse pointer until the mouse moves again.
+   void hidePointer();
+#endif
 
    /// \brief checks whether a menu screen is currently visible.
    /// \return true when the current menu type is not None.

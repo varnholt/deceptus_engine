@@ -91,6 +91,15 @@ struct MessageBox
    /// \return true when the key was handled by the message box system.
    static bool keyboardKeyPressed(sf::Keyboard::Key key);
 
+   /// \brief answers the active dialog with a click, just as the matching key would.
+   ///
+   /// a left click on a yes or no button, or anywhere on a box that only has ok, confirms or cancels;
+   /// the right button cancels, like escape.
+   /// \param button mouse button that was pressed.
+   /// \param position pointer position in view pixels, the space the box is drawn in.
+   /// \return true when the click was handled by the message box system.
+   static bool mouseButtonPressed(sf::Mouse::Button button, const sf::Vector2f& position);
+
    /// \brief clears the active dialog instance immediately.
    static void reset();
 

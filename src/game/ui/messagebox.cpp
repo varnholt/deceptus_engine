@@ -147,6 +147,38 @@ void close(MessageBox::Button button)
    }
 }
 
+/// \brief finds the key a left click stands for: enter on yes, escape on no, enter anywhere on a box with only ok.
+/// \param box dialog that was clicked.
+/// \param position pointer position in view pixels.
+/// \return the key to act on, or nothing when the click hit no button.
+std::optional<sf::Keyboard::Key> keyForLeftClick(MessageBox& box, const sf::Vector2f& position)
+{
+   const auto is_under_pointer = [&box, &position](const std::string& layer_name)
+   {
+      const auto& layer = box._layers[layer_name];
+      return layer && layer->_visible && layer->_sprite && layer->_sprite->getGlobalBounds().contains(position);
+   };
+
+   if (is_under_pointer("yes_pc_1") || is_under_pointer("yes_xbox_1"))
+   {
+      return sf::Keyboard::Key::Enter;
+   }
+
+   if (is_under_pointer("no_pc_1") || is_under_pointer("no_xbox_1"))
+   {
+      return sf::Keyboard::Key::Escape;
+   }
+
+   // a box with only ok draws no button to aim at, so the whole box is the button
+   const auto has_only_ok = (box._buttons == static_cast<int32_t>(MessageBox::Button::Ok));
+   if (has_only_ok && is_under_pointer("window"))
+   {
+      return sf::Keyboard::Key::Enter;
+   }
+
+   return std::nullopt;
+}
+
 void messageBox(
    MessageBox::Type type,
    const std::string& message,
@@ -511,6 +543,32 @@ bool MessageBox::keyboardKeyPressed(sf::Keyboard::Key key)
    }
 
    return true;
+}
+
+bool MessageBox::mouseButtonPressed(sf::Mouse::Button button, const sf::Vector2f& position)
+{
+   if (!__active)
+   {
+      return false;
+   }
+
+   if (button == sf::Mouse::Button::Right)
+   {
+      return keyboardKeyPressed(sf::Keyboard::Key::Escape);
+   }
+
+   if (button != sf::Mouse::Button::Left)
+   {
+      return true;
+   }
+
+   const auto key = keyForLeftClick(*__active, position);
+   if (!key.has_value())
+   {
+      return true;
+   }
+
+   return keyboardKeyPressed(key.value());
 }
 
 bool MessageBox::isActive()

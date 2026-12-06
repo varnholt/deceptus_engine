@@ -321,17 +321,19 @@ void Menu::mouseWheelScrolled(float delta, const sf::Vector2f& position)
    _current_menu->mouseWheelScrolled(delta, position);
 }
 
+#ifdef MENU_MOUSE_SUPPORT
 void Menu::drawPointer(sf::RenderTarget& window)
 {
-   if (!isVisible())
-   {
-      return;
-   }
-
    sf::RenderStates states;
    applyMenuView(window, states);
    _pointer.draw(window, states);
 }
+
+void Menu::hidePointer()
+{
+   _pointer.hide();
+}
+#endif
 
 void Menu::keyboardKeyReleased(sf::Keyboard::Key key)
 {
@@ -422,7 +424,9 @@ const std::shared_ptr<MenuScreen>& Menu::getMenuScreen(Menu::MenuType type) cons
 
 void Menu::initialize()
 {
+#ifdef MENU_MOUSE_SUPPORT
    _pointer.initialize();
+#endif
 
    auto& gci = GameControllerIntegration::getInstance();
 
