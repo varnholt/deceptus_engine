@@ -14,7 +14,10 @@
 #include "menuaudio.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <string>
+#include <utility>
 
 namespace
 {
@@ -257,6 +260,46 @@ void MenuScreenPause::select()
          );
          break;
    }
+}
+
+void MenuScreenPause::highlight(Selection selection)
+{
+   if (_selection == selection)
+   {
+      return;
+   }
+
+   _selection = selection;
+   updateLayers();
+
+   MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+std::vector<MenuScreen::PointerArea> MenuScreenPause::pointerAreas()
+{
+   std::vector<PointerArea> areas;
+
+   // the selected layer is the word between its ornaments, so it covers the row in either state
+   const std::array<std::pair<Selection, std::string>, 3> rows{
+      {{Selection::Resume, "resume_1"}, {Selection::Options, "options_1"}, {Selection::Quit, "quit_game_1"}}
+   };
+
+   for (const auto& [selection, selected_layer_name] : rows)
+   {
+      areas.push_back(
+         {._rect = _layers[selected_layer_name]->_sprite->getGlobalBounds(),
+          ._highlight = [this, selection]() { highlight(selection); },
+          ._choose = [this]() { select(); }}
+      );
+   }
+
+   if (_text_back_button && _text_accept_button)
+   {
+      areas.push_back({._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { resume(); }});
+      areas.push_back({._rect = buttonPointerRect("accept", *_text_accept_button), ._choose = [this]() { select(); }});
+   }
+
+   return areas;
 }
 
 void MenuScreenPause::showEvent()

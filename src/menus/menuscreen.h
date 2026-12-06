@@ -146,6 +146,31 @@ protected:
    /// \brief returns a copy of base_rect shifted down by row_index * _row_stride.
    sf::FloatRect rowRect(const sf::FloatRect& base_rect, int32_t row_index) const;
 
+   /// \brief returns the area the mouse can point at for a settings row: from its label to the right end of its bar, over the full row height.
+   /// \param row_index the row, counted like rowRect() counts it from _row_label_base_rect.
+   /// \param bar_rect the row's highlight bar, or any row's when they share one width; only its left and right edges are used.
+   /// \return the rectangle in menu pixels.
+   sf::FloatRect rowPointerRect(int32_t row_index, const sf::FloatRect& bar_rect) const;
+
+   /// \brief returns the rectangle a slider's handle moves in, from value 0 to value 100.
+   /// \param slider_layer the slider's handle layer.
+   /// \return the rectangle in menu pixels.
+   static sf::FloatRect sliderRect(const Layer& slider_layer);
+
+   /// \brief returns the slider value under the pointer, with the handle's center on the pointer.
+   /// \param slider_layer the slider's handle layer.
+   /// \param pointer_x the pointer's x in menu pixels.
+   /// \param step_size the value is rounded to whole steps of this size.
+   /// \return the value, 0 to 100.
+   static int32_t sliderValueUnderPointer(const Layer& slider_layer, float pointer_x, int32_t step_size);
+
+   /// \brief returns the area the mouse can point at for a bottom button: its prompt image up to the right end of its label.
+   /// \param button_name the button's layer name without the device suffix, e.g. "back" for back_pc_0 and back_xbox_0;
+   ///        the keyboard or the controller image is used, whichever is shown.
+   /// \param label the button's label, placed to the right of the image.
+   /// \return the rectangle in menu pixels.
+   sf::FloatRect buttonPointerRect(const std::string& button_name, const sf::Text& label) const;
+
    sf::FloatRect _row_label_base_rect;  //!< reference rect for the label column at row 0
    float _row_stride = 0.0f;            //!< vertical pixel distance between consecutive rows
 

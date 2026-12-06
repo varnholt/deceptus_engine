@@ -689,6 +689,51 @@ void MenuScreenControls::controllerButtonY()
    MenuAudio::play(MenuAudio::SoundEffect::ItemSelect);
 }
 
+void MenuScreenControls::highlight(int32_t action_row_index)
+{
+   if (_action_row_index == action_row_index)
+   {
+      return;
+   }
+
+   const auto action = InputConfiguration::actionList()[static_cast<size_t>(action_row_index)];
+   if (_device_mode == DeviceMode::Controller && isReadOnlyControllerAction(action))
+   {
+      return;
+   }
+
+   _action_row_index = action_row_index;
+   MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+std::vector<MenuScreen::PointerArea> MenuScreenControls::pointerAreas()
+{
+   // while a key or button is being captured, everything but escape is ignored, so the mouse is too
+   if ((_assignment_state != AssignmentState::Idle) || !_text_back_button)
+   {
+      return {};
+   }
+
+   std::vector<PointerArea> areas;
+
+   // a click only moves the cursor: rebinding waits for the next key, so it stays with the keyboard and gamepad
+   const auto row_count = static_cast<int32_t>(InputConfiguration::actionList().size());
+   const auto row_size = _cursor_highlight.getLocalBounds().size;
+   for (auto row_index = 0; row_index < row_count; row_index++)
+   {
+      const auto label_rect = rowRect(_row_label_base_rect, row_index);
+      const auto highlight_row = [this, row_index]() { highlight(row_index); };
+      areas.push_back(
+         {._rect = {{_cursor_highlight_x + _row_x_offset, label_rect.position.y}, row_size}, ._highlight = highlight_row, ._choose = highlight_row}
+      );
+   }
+
+   areas.push_back({._rect = buttonPointerRect("defaults", *_text_defaults_button), ._choose = [this]() { resetDefaults(); }});
+   areas.push_back({._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { back(); }});
+
+   return areas;
+}
+
 void MenuScreenControls::cycleDevice(int32_t direction)
 {
    const auto new_index = std::clamp(_device_row_index + direction, 0, static_cast<int32_t>(_device_entries.size()) - 1);

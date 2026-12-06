@@ -5,6 +5,8 @@
 #include "menu.h"
 #include "menuaudio.h"
 
+#include <array>
+
 MenuScreenOptions::MenuScreenOptions()
 {
    setFilename("data/menus/options.psd");
@@ -174,6 +176,45 @@ void MenuScreenOptions::select()
    }
 
    MenuAudio::play(MenuAudio::SoundEffect::ItemSelect);
+}
+
+void MenuScreenOptions::highlight(Selection selection)
+{
+   if (_selection == selection)
+   {
+      return;
+   }
+
+   _selection = selection;
+   updateLayers();
+
+   MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+std::vector<MenuScreen::PointerArea> MenuScreenOptions::pointerAreas()
+{
+   std::vector<PointerArea> areas;
+
+   // achievements are skipped at the moment, so the rows on screen are these, see updateLayers()
+   const std::array<Selection, 5> visible_rows{Selection::Controls, Selection::Video, Selection::Audio, Selection::Game, Selection::Credits};
+
+   for (auto row_index = 0u; row_index < visible_rows.size(); ++row_index)
+   {
+      const auto selection = visible_rows[row_index];
+      areas.push_back(
+         {._rect = rowRect(_row_label_base_rect, static_cast<int32_t>(row_index)),
+          ._highlight = [this, selection]() { highlight(selection); },
+          ._choose = [this]() { select(); }}
+      );
+   }
+
+   if (_text_back_button && _text_accept_button)
+   {
+      areas.push_back({._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { back(); }});
+      areas.push_back({._rect = buttonPointerRect("accept", *_text_accept_button), ._choose = [this]() { select(); }});
+   }
+
+   return areas;
 }
 
 void MenuScreenOptions::updateLayers()

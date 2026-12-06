@@ -230,6 +230,79 @@ void MenuScreenVideo::select(int32_t step)
    MenuAudio::play(MenuAudio::SoundEffect::ItemTick);
 }
 
+void MenuScreenVideo::highlight(Selection selection)
+{
+   if (_selection == selection)
+   {
+      return;
+   }
+
+   _selection = selection;
+   updateLayers();
+
+   MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
+}
+
+void MenuScreenVideo::dragBrightnessSlider(float pointer_x)
+{
+   // select() takes the brightness in hundredths
+   const auto stepped_hundredths = sliderValueUnderPointer(*_layers.at("brightness_h_0"), pointer_x, STEP_SIZE);
+   const auto current_hundredths = static_cast<int32_t>(std::lround(GameConfiguration::getInstance()._brightness * 100.0f));
+
+   const auto change = stepped_hundredths - current_hundredths;
+   if (change != 0)
+   {
+      select(change);
+   }
+}
+
+std::vector<MenuScreen::PointerArea> MenuScreenVideo::pointerAreas()
+{
+   std::vector<PointerArea> areas;
+
+   const auto step = [this](int32_t steps) { select(steps * STEP_SIZE); };
+
+   // the resolution bar's highlight never moves, unlike the vsync one that is shifted onto other rows
+   const auto bar_rect = _layers["resolution_highlight"]->_sprite->getGlobalBounds();
+
+   for (auto row_index = 0; row_index < static_cast<int32_t>(Selection::Count); row_index++)
+   {
+      const auto selection = static_cast<Selection>(row_index);
+      if (!isRowAvailable(selection))
+      {
+         continue;
+      }
+
+      const auto row_rect = rowPointerRect(row_index, bar_rect);
+      const auto highlight_row = [this, selection]() { highlight(selection); };
+
+      // the slider first, so the pointer on it drags; the rest of the row steps like the right key
+      if (selection == Selection::Brightness)
+      {
+         // the handle sits above the bar, so the slider takes the row's full height to cover both
+         auto slider_rect = sliderRect(*_layers.at("brightness_h_0"));
+         slider_rect.position.y = row_rect.position.y;
+         slider_rect.size.y = row_rect.size.y;
+
+         areas.push_back(
+            {._rect = slider_rect,
+             ._highlight = highlight_row,
+             ._drag = [this](float pointer_x) { dragBrightnessSlider(pointer_x); },
+             ._scroll = step}
+         );
+      }
+
+      areas.push_back({._rect = row_rect, ._highlight = highlight_row, ._choose = [this]() { select(STEP_SIZE); }, ._scroll = step});
+   }
+
+   if (_text_back_button)
+   {
+      areas.push_back({._rect = buttonPointerRect("back", *_text_back_button), ._choose = [this]() { back(); }});
+   }
+
+   return areas;
+}
+
 void MenuScreenVideo::back()
 {
    Menu::getInstance()->show(Menu::MenuType::Options);

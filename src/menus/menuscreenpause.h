@@ -50,7 +50,14 @@ public:
    /// \param states render states forwarded to draw calls.
    void draw(sf::RenderTarget& window, sf::RenderStates states) override;
 
+   /// \brief selects a row, e.g. the one under the mouse pointer.
+   /// \param selection the row to select.
+   void highlight(Selection selection);
+
    Selection _selection = Selection::Resume;
+
+protected:
+   std::vector<PointerArea> pointerAreas() override;
 
 private:
    /// \brief closes the pause menu, resumes gameplay, and restores level music playback.

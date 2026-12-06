@@ -15,6 +15,8 @@ namespace
 {
 static const int32_t char_width = 19;
 static const int32_t char_height = 24;
+static const int32_t grid_columns = 13;  //!< letters per row of the grid
+static const int32_t grid_rows = 5;      //!< rows of letters in the grid
 static const size_t max_length = 11;
 }  // namespace
 
@@ -213,6 +215,47 @@ void MenuScreenNameSelect::controllerButtonY()
 {
    char c = _chars[static_cast<size_t>(_char_offset.x + _char_offset.y * 13)];
    appendChar(c);
+}
+
+void MenuScreenNameSelect::highlight(const sf::Vector2i& cell)
+{
+   if (_char_offset == cell)
+   {
+      return;
+   }
+
+   _char_offset = cell;
+   updateLayers();
+}
+
+std::vector<MenuScreen::PointerArea> MenuScreenNameSelect::pointerAreas()
+{
+   std::vector<PointerArea> areas;
+
+   // the grid cells are laid out like the cursor positions in updateLayers()
+   for (auto row = 0; row < grid_rows; ++row)
+   {
+      for (auto column = 0; column < grid_columns; ++column)
+      {
+         const sf::Vector2i cell{column, row};
+         const sf::Vector2f cell_position{_char_origin.x + static_cast<float>(column * char_width), _char_origin.y + static_cast<float>(row * char_height)};
+
+         areas.push_back(
+            {._rect = {cell_position, {static_cast<float>(char_width), static_cast<float>(char_height)}},
+             ._highlight = [this, cell]() { highlight(cell); },
+             ._choose = [this]() { controllerButtonY(); }}
+         );
+      }
+   }
+
+   if (_text_cancel_button && _text_delete_button && _text_confirm_button)
+   {
+      areas.push_back({._rect = buttonPointerRect("cancel", *_text_cancel_button), ._choose = [this]() { back(); }});
+      areas.push_back({._rect = buttonPointerRect("delete", *_text_delete_button), ._choose = [this]() { chop(); }});
+      areas.push_back({._rect = buttonPointerRect("confirm", *_text_confirm_button), ._choose = [this]() { select(); }});
+   }
+
+   return areas;
 }
 
 std::string MenuScreenNameSelect::keepSupportedChars(std::string_view raw_name) const

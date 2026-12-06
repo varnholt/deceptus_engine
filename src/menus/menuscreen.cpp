@@ -178,6 +178,46 @@ sf::FloatRect MenuScreen::rowRect(const sf::FloatRect& base_rect, int32_t row_in
    return rect;
 }
 
+sf::FloatRect MenuScreen::rowPointerRect(int32_t row_index, const sf::FloatRect& bar_rect) const
+{
+   const auto label_rect = rowRect(_row_label_base_rect, row_index);
+
+   const auto left = std::min(label_rect.position.x, bar_rect.position.x);
+   const auto right = std::max(label_rect.position.x + label_rect.size.x, bar_rect.position.x + bar_rect.size.x);
+   const auto top = label_rect.position.y - (_row_stride - label_rect.size.y) / 2.0f;
+   return {{left, top}, {right - left, _row_stride}};
+}
+
+sf::FloatRect MenuScreen::sliderRect(const Layer& slider_layer)
+{
+   // the handle's origin moves it from 50 pixels left of its layer position at 0 to 50 pixels right
+   // of it at 100, see the screens' updateLayers()
+   constexpr auto half_travel_px = 50.0f;
+
+   const auto position = sfcompat::getPosition(*slider_layer._sprite);
+   const auto handle_size = slider_layer._sprite->getLocalBounds().size;
+   return {{position.x - half_travel_px, position.y}, {2.0f * half_travel_px + handle_size.x, handle_size.y}};
+}
+
+int32_t MenuScreen::sliderValueUnderPointer(const Layer& slider_layer, float pointer_x, int32_t step_size)
+{
+   const auto rect = sliderRect(slider_layer);
+   const auto handle_width = slider_layer._sprite->getLocalBounds().size.x;
+
+   // the handle's center follows the pointer
+   const auto value = pointer_x - rect.position.x - (handle_width / 2.0f);
+   return std::clamp(static_cast<int32_t>(std::lround(value / static_cast<float>(step_size))) * step_size, 0, 100);
+}
+
+sf::FloatRect MenuScreen::buttonPointerRect(const std::string& button_name, const sf::Text& label) const
+{
+   const auto layer_name = button_name + (isControllerUsed() ? "_xbox_0" : "_pc_0");
+   const auto button_rect = _layers.at(layer_name)->_sprite->getGlobalBounds();
+   const auto label_rect = label.getGlobalBounds();
+   const auto right = label_rect.position.x + label_rect.size.x;
+   return {button_rect.position, {right - button_rect.position.x, button_rect.size.y}};
+}
+
 void MenuScreen::placeDecorators(const sf::FloatRect& reference_rect)
 {
    placeDecorators(*_layers["deco_l"]->_sprite, *_layers["deco_r"]->_sprite, reference_rect);

@@ -54,6 +54,13 @@ public:
    /// \brief updates button prompt layer visibility based on the current input device.
    void updateLayers();
 
+   /// \brief moves the cursor to a row of the action list, e.g. the one under the mouse pointer.
+   /// \param action_row_index the row to move to; read-only controller rows are not selected.
+   void highlight(int32_t action_row_index);
+
+protected:
+   std::vector<PointerArea> pointerAreas() override;
+
 private:
    /// \brief identifies the interaction state within the assignment view.
    enum class AssignmentState

@@ -66,11 +66,6 @@ private:
    /// \param pointer_x the pointer's x in menu pixels.
    void dragSlider(const std::shared_ptr<Layer>& slider_layer, float pointer_x);
 
-   /// \brief returns the rectangle the slider's handle moves in.
-   /// \param slider_layer the slider's handle layer.
-   /// \return the rectangle in menu pixels.
-   sf::FloatRect sliderRect(const std::shared_ptr<Layer>& slider_layer) const;
-
    /// \brief returns the selected row's volume.
    /// \return the volume, 0 to 100.
    int32_t selectedVolume() const;
