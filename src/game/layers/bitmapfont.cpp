@@ -27,6 +27,13 @@ void BitmapFont::load(const std::string& texturePath, const std::string& mapPath
    std::vector<int32_t> vals;
    while (std::getline(file, line))
    {
+      // a map checked out on Windows ends its lines in \r, which would take a glyph slot of its own;
+      // only that goes, since the last row ends in the space glyph
+      if (!line.empty() && (line.back() == '\r'))
+      {
+         line.pop_back();
+      }
+
       if (i == 0)
       {
          auto tmp = 0;
