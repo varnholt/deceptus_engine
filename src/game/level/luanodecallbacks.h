@@ -233,6 +233,11 @@ int32_t boom(lua_State* state);
 /// \return number of lua return values pushed to the stack.
 int32_t spawnBubbles(lua_State* state);
 
+/// \brief tells the level script that something happened to this node; it arrives in mechanismEvent.
+/// \param state active lua state with the event name and its value.
+/// \return number of lua return values pushed to the stack.
+int32_t raiseEvent(lua_State* state);
+
 /// \brief stirs the water for a while: bubbles near the center circle round it instead of rising.
 /// \param state active lua state with center x, center y, radius in pixels, turns per second, duration in seconds and
 /// the release at its end in seconds and the upward lift while it releases in pixels per second.

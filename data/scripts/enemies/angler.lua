@@ -25,6 +25,8 @@
 -- the player steps onto a stone); then bubbles rise in the pool nearest them and it ambushes them from below, before
 -- the fight above goes on.
 -- Three hits end a phase, three phases kill it. Sword hits on its body only clank; only a hit on the lure flashes it.
+-- It tells the level when the fight begins (raiseEvent "fight" "started", as the ambush bubbles rise) and when it is
+-- over ("fight" "over", as it stops and flashes); the level picks the music.
 --
 -- The fight is one state machine: STATES holds what every state does on enter, update and exit, and
 -- chooseNextState holds every transition.
@@ -676,6 +678,7 @@ local function enterAmbushTell()
    mAmbushX = ambushX()
    mNextBubbles = 0
    playSample("underwater_bubbles.ogg", 1.0)
+   raiseEvent("fight", "started")
 end
 
 -- more and more bubbles where it will come up: fixed when the warning begins, so moving to another stone does not
@@ -1001,6 +1004,7 @@ local function enterDying()
    mFade = 1.0
    mNextFlash = 0
    setHittable(false, false)
+   raiseEvent("fight", "over")
 end
 
 local function updateDying()

@@ -785,6 +785,21 @@ spawnBubbles(position:getX(), position:getY(), 40, 64, 1.5)
 ```
 
 
+## `raiseEvent`
+
+Tells the level script that something happened to this enemy. The level script receives it in `mechanismEvent(object_id, group_id, event_name, value)`, with the enemy's name as `object_id` and `"enemies"` as `group_id`. The enemy only reports what happened; the level decides what follows, e.g. which music plays.
+
+|Parameter Position|Type|Description|
+|-|-|-|
+|1|string|Event name|
+|2|string|Value|
+
+```lua
+-- a boss tells the level that its fight began
+raiseEvent("fight", "started")
+```
+
+
 ## `addBubbleWhirl`
 
 Stirs the water for a while: bubbles near the center stop rising and circle round it, bubbles towards its edge are swept along less. Over the last part of its duration the whirl lets go smoothly, and the water there can well up and carry the bubbles upwards, as when something shoots up through it. Afterwards the bubbles rise on as before. The whirl moves bubbles only; feed it with `spawnBubbles`.
