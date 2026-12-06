@@ -1221,7 +1221,9 @@ void Game::update()
    {
       Menu::getInstance()->hidePointer();
    }
-   MessageBox::highlightButtonUnderPointer(Menu::getInstance()->getPointerPosition());
+   // only the menus' question boxes light up their buttons; dialogues in play look as they always did
+   const auto& menu = Menu::getInstance();
+   MessageBox::highlightButtonUnderPointer(menu->isVisible() ? menu->getPointerPosition() : std::nullopt);
 #endif
    MusicPlayer::getInstance().update(dt);
    MessageBox::update(dt);
@@ -1824,8 +1826,10 @@ void Game::processEvent(const sf::Event& event)
       // keys take over from the mouse in a message box as they do in the menus
       Menu::getInstance()->hidePointer();
 #endif
-      // an open box keeps every key from what lies behind it, also while it fades out after an answer
-      if (MessageBox::keyboardKeyPressed(key_pressed_event->code) || MessageBox::isActive())
+      // a question box over a menu keeps every key from the menu, also while it fades out after an
+      // answer; in play the keys go back to the player as soon as a dialogue is answered
+      const auto is_menu_question_open = MessageBox::isActive() && Menu::getInstance()->isVisible();
+      if (MessageBox::keyboardKeyPressed(key_pressed_event->code) || is_menu_question_open)
       {
          // nom nom nom
          return;
