@@ -100,6 +100,10 @@ struct MessageBox
    /// \return true when the click was handled by the message box system.
    static bool mouseButtonPressed(sf::Mouse::Button button, const sf::Vector2f& position);
 
+   /// \brief lights up the yes or no button under the pointer by dimming the other one.
+   /// \param pointer_position pointer position in view pixels, or nothing while the pointer is hidden.
+   static void highlightButtonUnderPointer(const std::optional<sf::Vector2f>& pointer_position);
+
    /// \brief clears the active dialog instance immediately.
    static void reset();
 
@@ -200,6 +204,7 @@ struct MessageBox
    MessageBoxCallback _callback;
    LayoutProperties _properties;
    int32_t _buttons = 0;
+   Button _highlighted_button = Button::Invalid;  //!< yes or no while the pointer rests on it, else invalid
    bool _closed = false;
    bool _reset_instance = false;
    std::function<void(void)> _button_callback_a;

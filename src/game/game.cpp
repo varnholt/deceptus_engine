@@ -1221,6 +1221,7 @@ void Game::update()
    {
       Menu::getInstance()->hidePointer();
    }
+   MessageBox::highlightButtonUnderPointer(Menu::getInstance()->getPointerPosition());
 #endif
    MusicPlayer::getInstance().update(dt);
    MessageBox::update(dt);
@@ -1823,7 +1824,8 @@ void Game::processEvent(const sf::Event& event)
       // keys take over from the mouse in a message box as they do in the menus
       Menu::getInstance()->hidePointer();
 #endif
-      if (MessageBox::keyboardKeyPressed(key_pressed_event->code))
+      // an open box keeps every key from what lies behind it, also while it fades out after an answer
+      if (MessageBox::keyboardKeyPressed(key_pressed_event->code) || MessageBox::isActive())
       {
          // nom nom nom
          return;

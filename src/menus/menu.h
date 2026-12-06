@@ -2,6 +2,7 @@
 
 #include <deque>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -91,6 +92,10 @@ public:
    /// decides when, i.e. while a menu or a message box shows.
    /// \param window render target that receives the pointer.
    void drawPointer(sf::RenderTarget& window);
+
+   /// \brief tells where the mouse pointer is while it shows.
+   /// \return position in menu pixels, or nothing while the pointer is hidden.
+   std::optional<sf::Vector2f> getPointerPosition() const;
 
    /// \brief hides the mouse pointer until the mouse moves again.
    void hidePointer();

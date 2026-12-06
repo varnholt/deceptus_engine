@@ -26,6 +26,11 @@ void MenuPointer::hide()
    _visible = false;
 }
 
+const sf::Vector2f& MenuPointer::getPosition() const
+{
+   return _position;
+}
+
 bool MenuPointer::isVisible() const
 {
    return _visible;

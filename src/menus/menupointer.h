@@ -25,6 +25,10 @@ public:
    /// \return true while the player uses the mouse.
    bool isVisible() const;
 
+   /// \brief tells where the pointer's tip is.
+   /// \return position in menu pixels.
+   const sf::Vector2f& getPosition() const;
+
    /// \brief draws the pointer at its position when it is shown.
    /// \param target target to draw onto, set up with the menu's view.
    /// \param states render states, including the menu's view on vrsfml.

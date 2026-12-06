@@ -4,6 +4,7 @@
 #include "game/config/gameconfiguration.h"
 #include "game/controller/gamecontrollerintegration.h"
 #include "game/state/displaymode.h"
+#include "game/ui/messagebox.h"
 
 #include "menuaudio.h"
 #include "menuscreenachievements.h"
@@ -260,8 +261,9 @@ void Menu::hide()
 
 bool Menu::isTakingInput() const
 {
-   // input half way through a transition would act on a screen the player can hardly see yet
-   return (_current_menu != nullptr) && !_screen_swap.isRunning();
+   // input half way through a transition would act on a screen the player can hardly see yet, and
+   // while a question box is open only the box answers
+   return (_current_menu != nullptr) && !_screen_swap.isRunning() && !MessageBox::isActive();
 }
 
 void Menu::keyboardKeyPressed(sf::Keyboard::Key key)
@@ -327,6 +329,16 @@ void Menu::drawPointer(sf::RenderTarget& window)
    sf::RenderStates states;
    applyMenuView(window, states);
    _pointer.draw(window, states);
+}
+
+std::optional<sf::Vector2f> Menu::getPointerPosition() const
+{
+   if (!_pointer.isVisible())
+   {
+      return std::nullopt;
+   }
+
+   return _pointer.getPosition();
 }
 
 void Menu::hidePointer()

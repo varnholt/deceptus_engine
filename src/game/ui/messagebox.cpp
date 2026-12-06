@@ -17,6 +17,7 @@
 #include "game/ui/menulabel.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iostream>
 #include <string>
@@ -147,31 +148,56 @@ void close(MessageBox::Button button)
    }
 }
 
+/// \brief tells whether the pointer is over a shown layer of a dialog.
+/// \param box dialog to look at.
+/// \param layer_name name of the layer.
+/// \param position pointer position in view pixels.
+/// \return true when the layer shows and the position lies on it.
+bool isLayerUnderPointer(MessageBox& box, const std::string& layer_name, const sf::Vector2f& position)
+{
+   const auto& layer = box._layers[layer_name];
+   return layer && layer->_visible && layer->_sprite && layer->_sprite->getGlobalBounds().contains(position);
+}
+
+/// \brief finds the drawn yes or no button under the pointer.
+/// \param box dialog to look at.
+/// \param position pointer position in view pixels.
+/// \return yes or no, or invalid when the pointer is on neither.
+MessageBox::Button buttonUnderPointer(MessageBox& box, const sf::Vector2f& position)
+{
+   if (isLayerUnderPointer(box, "yes_pc_1", position) || isLayerUnderPointer(box, "yes_xbox_1", position))
+   {
+      return MessageBox::Button::Yes;
+   }
+
+   if (isLayerUnderPointer(box, "no_pc_1", position) || isLayerUnderPointer(box, "no_xbox_1", position))
+   {
+      return MessageBox::Button::No;
+   }
+
+   return MessageBox::Button::Invalid;
+}
+
 /// \brief finds the key a left click stands for: enter on yes, escape on no, enter anywhere on a box with only ok.
 /// \param box dialog that was clicked.
 /// \param position pointer position in view pixels.
 /// \return the key to act on, or nothing when the click hit no button.
 std::optional<sf::Keyboard::Key> keyForLeftClick(MessageBox& box, const sf::Vector2f& position)
 {
-   const auto is_under_pointer = [&box, &position](const std::string& layer_name)
-   {
-      const auto& layer = box._layers[layer_name];
-      return layer && layer->_visible && layer->_sprite && layer->_sprite->getGlobalBounds().contains(position);
-   };
-
-   if (is_under_pointer("yes_pc_1") || is_under_pointer("yes_xbox_1"))
+   const auto button = buttonUnderPointer(box, position);
+   if (button == MessageBox::Button::Yes)
    {
       return sf::Keyboard::Key::Enter;
    }
 
-   if (is_under_pointer("no_pc_1") || is_under_pointer("no_xbox_1"))
+   if (button == MessageBox::Button::No)
    {
       return sf::Keyboard::Key::Escape;
    }
 
    // a box with only ok draws no button to aim at, so the whole box is the button
    const auto has_only_ok = (box._buttons == static_cast<int32_t>(MessageBox::Button::Ok));
-   if (has_only_ok && is_under_pointer("window"))
+   if (has_only_ok && isLayerUnderPointer(box, "window", position))
    {
       return sf::Keyboard::Key::Enter;
    }
@@ -571,6 +597,17 @@ bool MessageBox::mouseButtonPressed(sf::Mouse::Button button, const sf::Vector2f
    return keyboardKeyPressed(key.value());
 }
 
+void MessageBox::highlightButtonUnderPointer(const std::optional<sf::Vector2f>& pointer_position)
+{
+   if (!__active)
+   {
+      return;
+   }
+
+   __active->_highlighted_button =
+      pointer_position.has_value() ? buttonUnderPointer(*__active, pointer_position.value()) : Button::Invalid;
+}
+
 bool MessageBox::isActive()
 {
    return __active != nullptr;
@@ -850,6 +887,26 @@ void MessageBox::updateTextAndButtonColor(float contents_alpha)
       layer->_sprite->color = color;
 #else
       layer->_sprite->setColor(color);
+#endif
+   }
+
+   // the button under the pointer stands out because the other one dims, as the artwork has no lit state
+   if (_highlighted_button == Button::Invalid)
+   {
+      return;
+   }
+
+   constexpr auto unhighlighted_brightness = 0.55f;
+   const auto dimmed_channel = static_cast<uint8_t>(255 * unhighlighted_brightness);
+   const auto dimmed_color = sf::Color{dimmed_channel, dimmed_channel, dimmed_channel, alpha};
+   const auto dimmed_layer_names = (_highlighted_button == Button::Yes) ? std::array<std::string, 2>{"no_pc_1", "no_xbox_1"}
+                                                                        : std::array<std::string, 2>{"yes_pc_1", "yes_xbox_1"};
+   for (const auto& layer_name : dimmed_layer_names)
+   {
+#ifdef DECEPTUS_VRSFML
+      _layers[layer_name]->_sprite->color = dimmed_color;
+#else
+      _layers[layer_name]->_sprite->setColor(dimmed_color);
 #endif
    }
 }
