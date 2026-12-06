@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "framework/image/layer.h"
+#include "menupointerarea.h"
 
 /// \brief base class for PSD-driven menu screens with shared input and layer rendering behavior.
 class MenuScreen
@@ -111,19 +112,9 @@ protected:
    /// \param color color to draw it in.
    void setCaption(const std::string& layer_name, const std::string& source_text, const sf::Color& color);
 
-   /// \brief a part of the screen the mouse can point at, and what it does there.
-   struct PointerArea
-   {
-      sf::FloatRect _rect;                   //!< where the area is, in menu pixels
-      std::function<void()> _highlight;      //!< the pointer is over it; may be empty
-      std::function<void()> _choose;         //!< the left button was clicked on it; may be empty
-      std::function<void(float)> _drag;      //!< the left button holds it, with the pointer's x in menu pixels; may be empty
-      std::function<void(int32_t)> _scroll;  //!< the wheel turned over it by this many steps, positive is up; may be empty
-   };
-
    /// \brief lists the parts of the screen the mouse can point at; a screen without mouse support lists none.
    /// \return the areas; where two overlap, the one listed first takes the pointer, e.g. a slider before its row.
-   virtual std::vector<PointerArea> pointerAreas();
+   virtual std::vector<MenuPointerArea> pointerAreas();
 
    /// \brief positions text so it is centered horizontally and vertically inside reference_rect.
    static void placeTextCentered(sf::Text& text, const sf::FloatRect& reference_rect);

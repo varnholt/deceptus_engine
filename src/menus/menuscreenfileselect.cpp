@@ -134,9 +134,9 @@ void MenuScreenFileSelect::highlight(Slot slot)
    MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenFileSelect::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenFileSelect::pointerAreas()
 {
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    // a slot's frame is the background layer updateLayers() shows for its save state
    const auto& save_states = SaveState::getSaveStates();

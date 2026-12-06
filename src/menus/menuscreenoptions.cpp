@@ -191,9 +191,9 @@ void MenuScreenOptions::highlight(Selection selection)
    MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenOptions::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenOptions::pointerAreas()
 {
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    // achievements are skipped at the moment, so the rows on screen are these, see updateLayers()
    const std::array<Selection, 5> visible_rows{Selection::Controls, Selection::Video, Selection::Audio, Selection::Game, Selection::Credits};

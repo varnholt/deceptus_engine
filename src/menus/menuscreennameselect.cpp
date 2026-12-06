@@ -228,9 +228,9 @@ void MenuScreenNameSelect::highlight(const sf::Vector2i& cell)
    updateLayers();
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenNameSelect::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenNameSelect::pointerAreas()
 {
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    // the grid cells are laid out like the cursor positions in updateLayers()
    for (auto row = 0; row < grid_rows; ++row)

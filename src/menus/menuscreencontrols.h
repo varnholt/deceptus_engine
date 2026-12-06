@@ -59,7 +59,7 @@ public:
    void highlight(int32_t action_row_index);
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    /// \brief identifies the interaction state within the assignment view.

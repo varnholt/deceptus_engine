@@ -57,7 +57,7 @@ public:
    Selection _selection = Selection::Resume;
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    /// \brief closes the pause menu, resumes gameplay, and restores level music playback.

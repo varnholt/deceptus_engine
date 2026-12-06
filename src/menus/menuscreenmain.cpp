@@ -391,9 +391,9 @@ void MenuScreenMain::highlight(Selection selection)
    MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenMain::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenMain::pointerAreas()
 {
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    for (const auto selection : {Selection::Start, Selection::Options, Selection::Quit})
    {

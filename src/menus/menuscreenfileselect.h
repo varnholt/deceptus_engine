@@ -38,7 +38,7 @@ public:
    void showEvent() override;
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    /// \brief selects a slot, e.g. the one under the mouse pointer.

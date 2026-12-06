@@ -256,9 +256,9 @@ void MenuScreenVideo::dragBrightnessSlider(float pointer_x)
    }
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenVideo::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenVideo::pointerAreas()
 {
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    const auto step = [this](int32_t steps) { select(steps * STEP_SIZE); };
 

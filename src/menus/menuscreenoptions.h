@@ -59,7 +59,7 @@ public:
    Selection _selection = Selection::Controls;
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    Menu::MenuType _back_target = Menu::MenuType::Main;  //!< parent menu to return to when pressing back.

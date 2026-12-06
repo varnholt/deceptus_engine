@@ -80,7 +80,7 @@ public:
    Selection _selection = Selection::Resolution;
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    /// \brief sets the brightness to what lies under the pointer on its slider, in whole steps.

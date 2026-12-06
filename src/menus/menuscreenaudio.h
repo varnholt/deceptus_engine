@@ -58,7 +58,7 @@ public:
    void highlight(Selection selection);
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    /// \brief sets the selected row's volume to what lies under the pointer on its slider, in whole steps.

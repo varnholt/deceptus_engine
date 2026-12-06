@@ -323,7 +323,6 @@ void Menu::mouseWheelScrolled(float delta, const sf::Vector2f& position)
    _current_menu->mouseWheelScrolled(delta, position);
 }
 
-#ifdef MENU_MOUSE_SUPPORT
 void Menu::drawPointer(sf::RenderTarget& window)
 {
    sf::RenderStates states;
@@ -345,7 +344,6 @@ void Menu::hidePointer()
 {
    _pointer.hide();
 }
-#endif
 
 void Menu::keyboardKeyReleased(sf::Keyboard::Key key)
 {

@@ -183,9 +183,9 @@ void MenuScreenAudio::dragSlider(const std::shared_ptr<Layer>& slider_layer, flo
    }
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenAudio::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenAudio::pointerAreas()
 {
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    const std::array<std::pair<Selection, std::string>, 3> rows{
       {{Selection::Master, "master_h_0"}, {Selection::Music, "mscVolume_h_0"}, {Selection::SFX, "sfxVolume_h_0"}}

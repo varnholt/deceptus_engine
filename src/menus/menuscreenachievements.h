@@ -37,7 +37,7 @@ public:
    void draw(sf::RenderTarget& window, sf::RenderStates states) override;
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    std::unique_ptr<sf::Text> _text_back_button;

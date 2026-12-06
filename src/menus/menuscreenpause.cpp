@@ -275,9 +275,9 @@ void MenuScreenPause::highlight(Selection selection)
    MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenPause::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenPause::pointerAreas()
 {
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    // the selected layer is the word between its ornaments, so it covers the row in either state
    const std::array<std::pair<Selection, std::string>, 3> rows{

@@ -39,7 +39,7 @@ public:
    void keyboardKeyPressed(sf::Keyboard::Key key) override;
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    std::unique_ptr<sf::Text> _text_code;

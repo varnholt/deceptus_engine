@@ -59,7 +59,7 @@ public:
    void highlight(Selection selection);
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 public:
 

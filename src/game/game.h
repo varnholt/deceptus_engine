@@ -28,6 +28,7 @@
 #include "game/rendering/rendertargets.h"
 #include "game/scenes/forestscene.h"
 #include "game/sfx/gameaudio.h"
+#include "menus/menupointerinput.h"
 #include "opengl/render3d/menubackgroundscene.h"
 
 #include <SFML/Graphics.hpp>
@@ -85,26 +86,6 @@ private:
    /// \brief handles one sfml event and routes it to relevant systems.
    /// \param event event to process.
    void processEvent(const sf::Event& event);
-
-#ifdef MENU_MOUSE_SUPPORT
-   /// \brief hands a mouse event to the message box when one is open, else to the menus while they are shown.
-   /// \param event event to process.
-   /// \return true when the event was a mouse event they took.
-   bool forwardMouseEventToMenuOrMessageBox(const sf::Event& event);
-
-   /// \brief turns a position in the window into a position in menu pixels, which message boxes share.
-   /// \param window_x x in window pixels.
-   /// \param window_y y in window pixels.
-   /// \return the position in menu pixels.
-   sf::Vector2f windowToMenuPosition(int32_t window_x, int32_t window_y) const;
-
-   /// \brief tells whether the menus' own pointer stands in for the mouse: while a menu or a message box shows.
-   /// \return true when the pointer is drawn and the system cursor hidden.
-   bool isMenuPointerInUse() const;
-#endif
-
-   /// \brief hides the system's mouse cursor while the menus draw their own pointer, and in fullscreen.
-   void updateMouseCursorVisibility();
 
    /// \brief creates or recreates window and render textures from configuration.
    void initializeWindow();
@@ -219,8 +200,8 @@ private:
    void playLevelMusic();
 
    std::shared_ptr<sf::RenderWindow> _window;
-   std::optional<bool> _mouse_cursor_visible;  //!< what the window was last told; empty for a new window
    std::shared_ptr<sf::RenderTexture> _window_render_texture;
+   MenuPointerInput _menu_pointer_input;  //!< lets the mouse drive the menus and their question boxes
 
    //! \brief owns the render target and blits needed to apply a post processing effect to the frame
    PostProcessingPass _post_processing_pass;

@@ -27,7 +27,7 @@ protected:
    /// \brief refreshes screen layers after PSD loading.
    void loadingFinished() override;
 
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 public:
    /// \brief selects a row, e.g. the one under the mouse pointer.

@@ -123,9 +123,9 @@ void MenuScreenGame::highlight(Selection selection)
    MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenGame::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenGame::pointerAreas()
 {
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    // the language row has no highlight bar of its own, so all rows take the text speed one's width
    const auto bar_rect = _layers["textSpeed_highlight"]->_sprite->getGlobalBounds();

@@ -340,7 +340,7 @@ bool MenuScreen::isControllerUsed() const
    return GameControllerIntegration::getInstance().isControllerConnected();
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreen::pointerAreas()
+std::vector<MenuPointerArea> MenuScreen::pointerAreas()
 {
    return {};
 }

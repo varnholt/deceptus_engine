@@ -126,7 +126,7 @@ void MenuScreenCredits::keyboardKeyPressed(sf::Keyboard::Key key)
    }
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenCredits::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenCredits::pointerAreas()
 {
    if (!_text_back_button)
    {

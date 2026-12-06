@@ -93,7 +93,7 @@ void MenuScreenAchievements::draw(sf::RenderTarget& window, sf::RenderStates sta
    window.draw(*_text_back_button, states);
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenAchievements::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenAchievements::pointerAreas()
 {
    if (!_text_back_button)
    {

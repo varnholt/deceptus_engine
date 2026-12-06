@@ -706,7 +706,7 @@ void MenuScreenControls::highlight(int32_t action_row_index)
    MenuAudio::play(MenuAudio::SoundEffect::ItemNavigate);
 }
 
-std::vector<MenuScreen::PointerArea> MenuScreenControls::pointerAreas()
+std::vector<MenuPointerArea> MenuScreenControls::pointerAreas()
 {
    // while a key or button is being captured, everything but escape is ignored, so the mouse is too
    if ((_assignment_state != AssignmentState::Idle) || !_text_back_button)
@@ -714,7 +714,7 @@ std::vector<MenuScreen::PointerArea> MenuScreenControls::pointerAreas()
       return {};
    }
 
-   std::vector<PointerArea> areas;
+   std::vector<MenuPointerArea> areas;
 
    // a click only moves the cursor: rebinding waits for the next key, so it stays with the keyboard and gamepad
    const auto row_count = static_cast<int32_t>(InputConfiguration::actionList().size());

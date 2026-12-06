@@ -60,7 +60,7 @@ public:
    void highlight(const sf::Vector2i& cell);
 
 protected:
-   std::vector<PointerArea> pointerAreas() override;
+   std::vector<MenuPointerArea> pointerAreas() override;
 
 private:
    /// \brief removes the last character from the entered name and refreshes text and layers.
