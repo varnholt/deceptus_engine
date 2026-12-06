@@ -8,12 +8,16 @@ It reuses the WebAssembly rendering stack rather than the desktop one. Vanilla S
 through the fixed-function pipeline, and the Switch's mesa/nouveau driver exposes a core
 profile only, so the desktop path cannot work there. The Switch therefore runs on
 [VRSFML](https://github.com/vittorioromeo/VRSFML) over SDL 3, the same as the web build, with
-a Switch video, audio and joystick backend added to SDL.
+a Switch video, audio, joystick and touchscreen backend added to SDL.
 
 **State:** it builds, boots and plays. In Ryujinx menus, file select, level loading, movement,
 lighting, shaders and controller input all work; on a real console it runs too, **provided it
 is launched in title takeover mode** — see [Run it on hardware](#run-it-on-hardware), because
 launching it the usual way fails in a thoroughly misleading way. **Audio is silent.**
+
+In handheld mode the menus and question boxes also take taps on the touchscreen: a tap is a
+click, and a finger held on a slider drags it. The build setting `MENU_TOUCH_SUPPORT` in
+`CMakeLists.txt` switches this; it is on for the Switch.
 
 The decisions behind the port are summed up under [Platform traps](#platform-traps).
 
@@ -273,7 +277,7 @@ The Switch support in those two projects is carried as patches in this repositor
 
 |Patch|What it holds|
 |-|-|
-|`patches/switch-sdl3-backend.patch`|The SDL 3 Switch platform: video, joystick and audio backends, plus the CMake platform detection|
+|`patches/switch-sdl3-backend.patch`|The SDL 3 Switch platform: video, touchscreen, joystick and audio backends, plus the CMake platform detection|
 |`patches/switch-vrsfml-backend.patch`|VRSFML platform gates — every change is a `#if` chain that had no Switch case|
 |`patches/switch-lua-c89-numbers.patch`|Makes Lua's own `LUA_C89_NUMBERS` knob settable, which `luaconf.h` otherwise overwrites|
 
