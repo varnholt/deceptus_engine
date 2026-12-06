@@ -214,8 +214,15 @@ std::vector<MenuScreen::PointerArea> MenuScreenAudio::pointerAreas()
 
    for (const auto& [selection, slider_layer_name] : rows)
    {
+      const auto label_rect = rowRect(_row_label_base_rect, static_cast<int32_t>(selection));
+      const auto row_top = label_rect.position.y - (_row_stride - label_rect.size.y) / 2.0f;
+
+      // the handle sits above the bar, so the slider takes the row's full height to cover both
       const auto slider_layer = _layers[slider_layer_name];
-      const auto slider_rect = sliderRect(slider_layer);
+      auto slider_rect = sliderRect(slider_layer);
+      slider_rect.position.y = row_top;
+      slider_rect.size.y = _row_stride;
+
       const auto highlight_row = [this, selection]() { highlight(selection); };
       const auto nudge = [this](int32_t steps) { set(steps * STEP_SIZE); };
 
@@ -227,8 +234,6 @@ std::vector<MenuScreen::PointerArea> MenuScreenAudio::pointerAreas()
           ._scroll = nudge}
       );
 
-      const auto label_rect = rowRect(_row_label_base_rect, static_cast<int32_t>(selection));
-      const auto row_top = label_rect.position.y - (_row_stride - label_rect.size.y) / 2.0f;
       const auto row_right = slider_rect.position.x + slider_rect.size.x;
       areas.push_back(
          {._rect = {{label_rect.position.x, row_top}, {row_right - label_rect.position.x, _row_stride}},
