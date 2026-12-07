@@ -72,6 +72,10 @@ public:
    b2Body* getAnchorBody() const;
 
 protected:
+   /// \brief describes every chain link as a rod one segment long, hanging from its own pivot.
+   /// \param link_mass mass of one link in kilograms.
+   void shapeLinksAsRods(float link_mass);
+
    int32_t _segment_count = 7;
    float _segment_length_m = 0.01f;
 
