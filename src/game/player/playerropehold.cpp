@@ -192,7 +192,7 @@ void PlayerRopeHold::applySwingControl(b2Body* player_body, float direction, flo
    // projecting the requested direction onto the tangent of the arc puts all of it into the swing:
    // full effect at the bottom of the arc, nothing at the point where the rope is horizontal and
    // pulling sideways would just stretch it. the pivot is taken from the rope body the player hangs
-   // on, so this keeps working while the rope is wrapped around a corner.
+   // on.
    //
    // a rope that hangs free can ask for the suspension point instead: the anchor limit is what carries the
    // player there, and a long chain bows between the anchor and him, so its last link points somewhere other

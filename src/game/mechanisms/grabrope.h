@@ -19,7 +19,7 @@ public:
    /// \return constant string view containing "GrabRope".
    std::string_view objectName() const override;
 
-   /// \brief builds the rope chain, conditions it to be hung from and makes it collide with the level.
+   /// \brief builds the rope chain, conditions it to be hung from; the chain touches nothing.
    /// \param data deserialization data with polyline path, world, and properties.
    void setup(const GameDeserializeData& data) override;
 
@@ -53,4 +53,8 @@ private:
    ///       arm it swings on. a short decorative rope survives that; a long one drifts apart on its own
    ///       and folds its slack into knots.
    void makeChainCarryable();
+
+   /// \brief keeps every link within the length of rope above it from the suspension point.
+   /// \param world world the chain lives in.
+   void limitChainLength(b2World& world);
 };

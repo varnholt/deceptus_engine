@@ -21,13 +21,6 @@ constexpr auto grab_tolerance_px = 8.0f;
 constexpr auto chain_link_linear_damping = 0.1f;
 constexpr auto chain_link_angular_damping = 0.1f;
 
-// the chain must not collide with the player: his solid fixtures collide with CategoryBoundary,
-// CategoryEnemyCollideWith and CategoryMoveableBox, his sensors additionally with
-// CategoryEnemyWalkThrough. CategoryNoCastShadow appears in none of those masks, so the chain only ever
-// touches the level geometry - the same filter the harpoon rope uses.
-constexpr uint16_t chain_category_bits = CategoryNoCastShadow;
-constexpr uint16_t chain_mask_bits = CategoryBoundary;
-
 static constexpr std::array grab_rope_properties{
    PropertyInfo{.name = "z", .type = "int", .default_value = int32_t{20}},
 };
@@ -82,27 +75,36 @@ void GrabRope::setup(const GameDeserializeData& data)
 {
    Rope::setup(data);
 
-   // Rope leaves its chain as sensors, which is fine for something that is only looked at: it hangs
-   // through the level geometry and nobody notices. a rope the player hangs on is looked at closely and
-   // has to lie against the rock it is next to instead of sweeping through it. the filter is the one the
-   // harpoon rope uses: CategoryNoCastShadow appears in no player or enemy mask, so the chain only ever
-   // touches level geometry - which is also what lets it wrap around a corner.
+   // the chain stays the sensors Rope leaves it as and touches nothing; the player holds on through his
+   // own joints. a chain that collided with the level could be dragged through a thin floor by the player
+   // hanging on it, and then stayed caught underneath, stretched to several times its length.
    makeChainCarryable();
+   limitChainLength(*data._world);
+}
 
-   for (auto element_index = 0u; element_index < _chain_elements.size(); element_index++)
+void GrabRope::limitChainLength(b2World& world)
+{
+   // the joints between the links give way under the player's pull and let the chain grow to several
+   // times its length. a limit from the suspension point to every link, as long as the rope up to that
+   // link, makes that impossible whatever pulls on it; it never pulls a link that is closer. each limit
+   // leaves one segment of slack: a limit sitting exactly at the hanging length is touched all the time
+   // and fights the links' own joints, which keeps the rope from ever coming to rest.
+   const auto anchor_m = getAnchorLocalPosition();
+
+   for (auto* chain_element : _chain_elements)
    {
-      for (auto* fixture = _chain_elements[element_index]->GetFixtureList(); fixture != nullptr; fixture = fixture->GetNext())
-      {
-         b2Filter filter;
-         filter.categoryBits = chain_category_bits;
-
-         // the topmost link sits in whatever the rope is bolted to; letting it collide would push the
-         // whole chain back out of that surface
-         filter.maskBits = (element_index > 0) ? chain_mask_bits : 0;
-
-         fixture->SetSensor(false);
-         fixture->SetFilterData(filter);
-      }
+      b2DistanceJointDef limit_def;
+      limit_def.bodyA = getAnchorBody();
+      limit_def.bodyB = chain_element;
+      limit_def.localAnchorA = anchor_m;
+      limit_def.localAnchorB = b2Vec2{0.0f, 0.0f};
+      limit_def.length = 0.0f;
+      limit_def.minLength = 0.0f;
+      limit_def.maxLength = (chain_element->GetPosition() - anchor_m).Length() + _segment_length_m;
+      limit_def.stiffness = 0.0f;
+      limit_def.damping = 0.0f;
+      limit_def.collideConnected = false;
+      world.CreateJoint(&limit_def);
    }
 }
 

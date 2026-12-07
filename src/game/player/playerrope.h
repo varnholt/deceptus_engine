@@ -103,6 +103,7 @@ private:
    float _link_length_m{0.0f};     //!< distance below the held element, always within one segment
    float _segment_length_m{0.0f};  //!< spacing of the chain elements, cached from the rope
    float _regrab_blocked_s{0.0f};  //!< keeps letting go from grabbing the same rope again right away
+   std::weak_ptr<GrabRope> _released_rope;  //!< the rope just let go of, the only one the block applies to
    float _release_grace_remaining_s{0.0f};
    bool _jump_button_was_pressed{false};
 };

@@ -48,12 +48,9 @@ constexpr auto aim_dot_alpha_max = 190.0f;
 
 const auto flat_normal_color = sf::Color{128, 128, 255};
 
-// the rope must not collide with the player: the player's solid fixtures collide with
-// CategoryBoundary, CategoryEnemyCollideWith and CategoryMoveableBox, its sensors additionally with
-// CategoryEnemyWalkThrough. CategoryNoCastShadow appears in none of those masks, so the rope only
-// ever touches the level geometry - which is what makes it wrap around corners.
+// the rope touches nothing: a rope colliding with the level could be dragged through a thin wall or
+// floor and stay caught on its far side. CategoryNoCastShadow keeps it out of the shadow casting too.
 constexpr uint16_t rope_category_bits = CategoryNoCastShadow;
-constexpr uint16_t rope_mask_bits = CategoryBoundary;
 
 class HarpoonRayCastCallback : public b2RayCastCallback
 {
@@ -370,12 +367,8 @@ void PlayerHarpoon::createRope(const HarpoonInput& input)
 
    for (auto segment_index = 0; segment_index < segment_count; segment_index++)
    {
-      // the first segment sits inside the surface the hook is stuck in; letting it collide would
-      // push the whole rope back out of the wall
       auto* segment_body = createSegment(
-         _anchor_position_m + ((static_cast<float>(segment_index) + 0.5f) * _segment_length_m) * rope_direction_m,
-         segment_angle,
-         segment_index > 0
+         _anchor_position_m + ((static_cast<float>(segment_index) + 0.5f) * _segment_length_m) * rope_direction_m, segment_angle
       );
 
       b2RevoluteJointDef joint_def;
@@ -396,7 +389,7 @@ void PlayerHarpoon::createRope(const HarpoonInput& input)
    Audio::getInstance().playSample({"arrow_hit_1.ogg", 0.5f});
 }
 
-b2Body* PlayerHarpoon::createSegment(const b2Vec2& center_m, float angle, bool colliding)
+b2Body* PlayerHarpoon::createSegment(const b2Vec2& center_m, float angle)
 {
    b2BodyDef segment_body_def;
    segment_body_def.type = b2_dynamicBody;
@@ -414,7 +407,7 @@ b2Body* PlayerHarpoon::createSegment(const b2Vec2& center_m, float angle, bool c
    segment_fixture_def.density = _segment_density;
    segment_fixture_def.friction = 0.2f;
    segment_fixture_def.filter.categoryBits = rope_category_bits;
-   segment_fixture_def.filter.maskBits = colliding ? rope_mask_bits : 0;
+   segment_fixture_def.filter.maskBits = 0;
    segment_body->CreateFixture(&segment_fixture_def);
 
    return segment_body;
@@ -522,7 +515,7 @@ void PlayerHarpoon::appendSegment(const HarpoonInput& input)
    _hold.detach();
 
    auto* segment_body = createSegment(
-      joint_position_m + (_segment_length_m * 0.5f) * segment_direction_m, std::atan2(segment_direction_m.y, segment_direction_m.x), true
+      joint_position_m + (_segment_length_m * 0.5f) * segment_direction_m, std::atan2(segment_direction_m.y, segment_direction_m.x)
    );
 
    // inheriting the player velocity keeps the rope from jerking when it grows

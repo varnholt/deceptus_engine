@@ -78,11 +78,6 @@ void PlayerRope::updateGrab(const RopeInput& input)
       return;
    }
 
-   if (_regrab_blocked_s > 0.0f)
-   {
-      return;
-   }
-
    // climbing is up and down, so the rope cannot be grabbed while they belong to something else - the
    // harpoon aiming, for one, would otherwise sweep its angle from the same key that climbs
    if (_hold.areVerticalKeysOwnedElsewhere(input._controls))
@@ -93,6 +88,12 @@ void PlayerRope::updateGrab(const RopeInput& input)
    const auto rope = GrabRopeWrapper::getGrabRopeAt(input._player_rect_px);
 
    if (!rope || rope->getChainElements().empty())
+   {
+      return;
+   }
+
+   // only the rope just let go of stays out of reach for a moment; another one can be caught mid-jump
+   if ((_regrab_blocked_s > 0.0f) && (rope == _released_rope.lock()))
    {
       return;
    }
@@ -287,6 +288,7 @@ b2Body* PlayerRope::readHeldElement() const
 void PlayerRope::release()
 {
    _hold.detach();
+   _released_rope = _rope;
    _rope.reset();
    _element_index = 0;
    _link_length_m = 0.0f;
@@ -333,6 +335,7 @@ void PlayerRope::reset()
    _segment_length_m = 0.0f;
    _release_grace_remaining_s = 0.0f;
    _regrab_blocked_s = 0.0f;
+   _released_rope.reset();
    _jump_button_was_pressed = false;
 }
 
