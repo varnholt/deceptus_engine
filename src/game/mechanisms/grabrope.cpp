@@ -1,7 +1,10 @@
 #include "grabrope.h"
 
+#include "framework/tmxparser/tmxobject.h"
+#include "framework/tmxparser/tmxproperties.h"
 #include "framework/tools/sfmlcompat.h"
 #include "game/constants.h"
+#include "game/io/valuereader.h"
 #include "game/mechanisms/gamemechanismdeserializerregistry.h"
 
 #include <algorithm>
@@ -12,17 +15,18 @@ namespace
 {
 // how much a metre of rope weighs. the player is carried by the anchor limit rather than by the chain,
 // so this only has to be heavy enough that he cannot fling the rope around.
-constexpr auto rope_linear_density = 0.5f;
+constexpr auto default_weight_kg_per_m = 0.5f;
 
 // how far off the chain the player may be and still grab it
 constexpr auto grab_tolerance_px = 8.0f;
 
-// same values the harpoon gives its rope segments
-constexpr auto chain_link_linear_damping = 0.1f;
-constexpr auto chain_link_angular_damping = 0.1f;
+// same value the harpoon gives its rope segments
+constexpr auto default_chain_link_damping = 0.1f;
 
 static constexpr std::array grab_rope_properties{
    PropertyInfo{.name = "z", .type = "int", .default_value = int32_t{20}},
+   PropertyInfo{.name = "damping", .type = "float", .default_value = default_chain_link_damping},
+   PropertyInfo{.name = "weight", .type = "float", .default_value = default_weight_kg_per_m},
 };
 static constexpr MechanismSchema grab_rope_schema{
    .type_name = "GrabRope",
@@ -64,6 +68,9 @@ const auto registered_grabrope = []
 GrabRope::GrabRope(GameNode* parent) : Rope(parent)
 {
    setClassName(typeid(GrabRope).name());
+
+   // without damping the slack tail keeps swinging on its own long after the player stopped moving
+   _damping = default_chain_link_damping;
 }
 
 std::string_view GrabRope::objectName() const
@@ -74,6 +81,8 @@ std::string_view GrabRope::objectName() const
 void GrabRope::setup(const GameDeserializeData& data)
 {
    Rope::setup(data);
+
+   _weight_kg_per_m = ValueReader::readValue<float>("weight", data._tmx_object->_properties->_map).value_or(default_weight_kg_per_m);
 
    // the chain stays the sensors Rope leaves it as and touches nothing; the player holds on through his
    // own joints. a chain that collided with the level could be dragged through a thin floor by the player
@@ -166,7 +175,7 @@ void GrabRope::makeChainCarryable()
    // both are fixed by describing each link as what it actually represents: a rod one segment long,
    // hanging from its own pivot. b2MassData::I is measured about the local origin, which is the pivot,
    // and for a rod about its end that is mass * length^2 / 3.
-   const auto link_mass = rope_linear_density * _segment_length_m;
+   const auto link_mass = _weight_kg_per_m * _segment_length_m;
 
    for (auto* chain_element : _chain_elements)
    {
@@ -175,9 +184,5 @@ void GrabRope::makeChainCarryable()
       mass_data.center = b2Vec2{0.0f, _segment_length_m * 0.5f};
       mass_data.I = link_mass * _segment_length_m * _segment_length_m / 3.0f;
       chain_element->SetMassData(&mass_data);
-
-      // without damping the slack tail keeps swinging on its own long after the player stopped moving
-      chain_element->SetLinearDamping(chain_link_linear_damping);
-      chain_element->SetAngularDamping(chain_link_angular_damping);
    }
 }

@@ -33,6 +33,7 @@ static constexpr std::array rope_properties{
    PropertyInfo{.name = "z", .type = "int", .default_value = int32_t{20}},
    PropertyInfo{.name = "texture", .type = "string", .default_value = default_rope_texture},
    PropertyInfo{.name = "sprite", .type = "int", .default_value = int32_t{1}},
+   PropertyInfo{.name = "damping", .type = "float", .default_value = 0.0f},
 };
 static constexpr MechanismSchema rope_schema{
    .type_name = "Rope",
@@ -395,6 +396,14 @@ void Rope::setup(const GameDeserializeData& data)
       // store chain elements
       previous_body = chain_body;
       _chain_elements.push_back(chain_body);
+   }
+
+   // how quickly the rope calms down once nothing pushes it any more
+   _damping = ValueReader::readValue<float>("damping", property_map).value_or(_damping);
+   for (auto* chain_element : _chain_elements)
+   {
+      chain_element->SetLinearDamping(_damping);
+      chain_element->SetAngularDamping(_damping);
    }
 }
 

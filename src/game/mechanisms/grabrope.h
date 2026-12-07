@@ -57,4 +57,6 @@ private:
    /// \brief keeps every link within the length of rope above it from the suspension point.
    /// \param world world the chain lives in.
    void limitChainLength(b2World& world);
+
+   float _weight_kg_per_m = 0.5f;  //!< how much a metre of rope weighs, read from the weight property
 };

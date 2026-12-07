@@ -1381,6 +1381,7 @@ Moreover, ropes have a number of properties to simulate 'wind behavior'. So you 
 |push_strength|float|The amount of force applied to the rope for each frame during the push duration (a good value is `0.01`).|
 |player_impulse|float|The amount the player influences the rope when passing by (`0.018` is a good value; the default is `0.0`).|
 |segments|int|The number of segments that make up the rope (fewer segments improve performance; `7` is a good value).|
+|damping|float|How quickly the rope calms down once nothing pushes it; higher values settle faster (the default is `0.0`).|
 |z|int|The object's z index|
 
 Read more about Ropes in the paragraph 'Ropes with Lights'.
@@ -1394,7 +1395,11 @@ A grab rope is a rope the player can swing on. Jumping into it in mid-air grabs 
 |Object Type|`GrabRope`|
 |Object Group|`grab_ropes`|
 
-Grab ropes take the same properties as ropes. 20 segments for a rope of about 10 tiles has worked well.
+Grab ropes take the same properties as ropes. 20 segments for a rope of about 10 tiles has worked well. Their `damping` defaults to `0.1`, and one more property sets how heavy the rope is:
+
+|Property|Type|Description|
+|-|-|-|
+|weight|float|How much a metre of rope weighs in kilograms; a heavier rope is harder for the player to fling around (the default is `0.5`).|
 
 ---
 

@@ -74,6 +74,7 @@ public:
 protected:
    int32_t _segment_count = 7;
    float _segment_length_m = 0.01f;
+   float _damping = 0.0f;  //!< linear and angular damping of every link, the default for a rope without the property
 
    std::vector<b2Body*> _chain_elements;
 
