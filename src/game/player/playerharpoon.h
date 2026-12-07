@@ -110,9 +110,8 @@ private:
    /// \brief creates one rope segment body.
    /// \param center_m segment center in box2d world units.
    /// \param angle segment angle in radians.
-   /// \param colliding false for the segment stuck inside the hooked surface.
    /// \return the created segment body.
-   b2Body* createSegment(const b2Vec2& center_m, float angle, bool colliding);
+   b2Body* createSegment(const b2Vec2& center_m, float angle);
 
    /// \brief hangs the player off the current rope end.
    /// \param player_body player body the rope end is jointed to.

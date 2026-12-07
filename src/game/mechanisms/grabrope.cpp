@@ -21,13 +21,6 @@ constexpr auto grab_tolerance_px = 8.0f;
 constexpr auto chain_link_linear_damping = 0.1f;
 constexpr auto chain_link_angular_damping = 0.1f;
 
-// the chain must not collide with the player: his solid fixtures collide with CategoryBoundary,
-// CategoryEnemyCollideWith and CategoryMoveableBox, his sensors additionally with
-// CategoryEnemyWalkThrough. CategoryNoCastShadow appears in none of those masks, so the chain only ever
-// touches the level geometry - the same filter the harpoon rope uses.
-constexpr uint16_t chain_category_bits = CategoryNoCastShadow;
-constexpr uint16_t chain_mask_bits = CategoryBoundary;
-
 static constexpr std::array grab_rope_properties{
    PropertyInfo{.name = "z", .type = "int", .default_value = int32_t{20}},
 };
@@ -82,28 +75,10 @@ void GrabRope::setup(const GameDeserializeData& data)
 {
    Rope::setup(data);
 
-   // Rope leaves its chain as sensors, which is fine for something that is only looked at: it hangs
-   // through the level geometry and nobody notices. a rope the player hangs on is looked at closely and
-   // has to lie against the rock it is next to instead of sweeping through it. the filter is the one the
-   // harpoon rope uses: CategoryNoCastShadow appears in no player or enemy mask, so the chain only ever
-   // touches level geometry - which is also what lets it wrap around a corner.
+   // the chain stays the sensors Rope leaves it as and touches nothing; the player holds on through his
+   // own joints. a chain that collided with the level could be dragged through a thin floor by the player
+   // hanging on it, and then stayed caught underneath, stretched to several times its length.
    makeChainCarryable();
-
-   for (auto element_index = 0u; element_index < _chain_elements.size(); element_index++)
-   {
-      for (auto* fixture = _chain_elements[element_index]->GetFixtureList(); fixture != nullptr; fixture = fixture->GetNext())
-      {
-         b2Filter filter;
-         filter.categoryBits = chain_category_bits;
-
-         // the topmost link sits in whatever the rope is bolted to; letting it collide would push the
-         // whole chain back out of that surface
-         filter.maskBits = (element_index > 0) ? chain_mask_bits : 0;
-
-         fixture->SetSensor(false);
-         fixture->SetFilterData(filter);
-      }
-   }
 }
 
 const std::vector<b2Body*>& GrabRope::getChainElements() const

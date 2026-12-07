@@ -19,7 +19,7 @@ public:
    /// \return constant string view containing "GrabRope".
    std::string_view objectName() const override;
 
-   /// \brief builds the rope chain, conditions it to be hung from and makes it collide with the level.
+   /// \brief builds the rope chain, conditions it to be hung from; the chain touches nothing.
    /// \param data deserialization data with polyline path, world, and properties.
    void setup(const GameDeserializeData& data) override;
 
