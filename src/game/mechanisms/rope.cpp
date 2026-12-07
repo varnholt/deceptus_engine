@@ -20,10 +20,6 @@ int32_t Rope::_instance_counter = 0;
 
 namespace
 {
-// same values the harpoon gives its rope segments
-constexpr auto chain_link_linear_damping = 0.1f;
-constexpr auto chain_link_angular_damping = 0.1f;
-
 //!< rope 1 is the plain rope with a single knot, rope 2 the vine rope with its hook and side knots.
 //!< the rect width is also the rope's width on screen, so the knots keep sticking out of the strand.
 //!< not constexpr: the wasm compat shim wraps IntRect to keep the implicit widening to FloatRect
@@ -399,32 +395,6 @@ void Rope::setup(const GameDeserializeData& data)
       // store chain elements
       previous_body = chain_body;
       _chain_elements.push_back(chain_body);
-   }
-
-   // each link keeps the weight its collision box gives it, so wind and player push it as far as before
-   if (!_chain_elements.empty())
-   {
-      shapeLinksAsRods(_chain_elements.front()->GetMass());
-   }
-}
-
-void Rope::shapeLinksAsRods(float link_mass)
-{
-   // every link gets the same tiny collision box however far apart the joints put them, which leaves
-   // its inertia far too small for the joint arm it swings on and its centre of mass on its own pivot;
-   // a long rope then folds itself into a zigzag. GrabRope::makeChainCarryable explains it in full,
-   // including why the inertia is mass * length^2 / 3.
-   for (auto* chain_element : _chain_elements)
-   {
-      b2MassData mass_data;
-      mass_data.mass = link_mass;
-      mass_data.center = b2Vec2{0.0f, _segment_length_m * 0.5f};
-      mass_data.I = link_mass * _segment_length_m * _segment_length_m / 3.0f;
-      chain_element->SetMassData(&mass_data);
-
-      // without damping the slack tail keeps swinging on its own long after the player stopped moving
-      chain_element->SetLinearDamping(chain_link_linear_damping);
-      chain_element->SetAngularDamping(chain_link_angular_damping);
    }
 }
 
