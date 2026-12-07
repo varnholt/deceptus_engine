@@ -79,6 +79,33 @@ void GrabRope::setup(const GameDeserializeData& data)
    // own joints. a chain that collided with the level could be dragged through a thin floor by the player
    // hanging on it, and then stayed caught underneath, stretched to several times its length.
    makeChainCarryable();
+   limitChainLength(*data._world);
+}
+
+void GrabRope::limitChainLength(b2World& world)
+{
+   // the joints between the links give way under the player's pull and let the chain grow to several
+   // times its length. a limit from the suspension point to every link, as long as the rope up to that
+   // link, makes that impossible whatever pulls on it; it never pulls a link that is closer. each limit
+   // leaves one segment of slack: a limit sitting exactly at the hanging length is touched all the time
+   // and fights the links' own joints, which keeps the rope from ever coming to rest.
+   const auto anchor_m = getAnchorLocalPosition();
+
+   for (auto* chain_element : _chain_elements)
+   {
+      b2DistanceJointDef limit_def;
+      limit_def.bodyA = getAnchorBody();
+      limit_def.bodyB = chain_element;
+      limit_def.localAnchorA = anchor_m;
+      limit_def.localAnchorB = b2Vec2{0.0f, 0.0f};
+      limit_def.length = 0.0f;
+      limit_def.minLength = 0.0f;
+      limit_def.maxLength = (chain_element->GetPosition() - anchor_m).Length() + _segment_length_m;
+      limit_def.stiffness = 0.0f;
+      limit_def.damping = 0.0f;
+      limit_def.collideConnected = false;
+      world.CreateJoint(&limit_def);
+   }
 }
 
 const std::vector<b2Body*>& GrabRope::getChainElements() const

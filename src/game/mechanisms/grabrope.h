@@ -53,4 +53,8 @@ private:
    ///       arm it swings on. a short decorative rope survives that; a long one drifts apart on its own
    ///       and folds its slack into knots.
    void makeChainCarryable();
+
+   /// \brief keeps every link within the length of rope above it from the suspension point.
+   /// \param world world the chain lives in.
+   void limitChainLength(b2World& world);
 };
