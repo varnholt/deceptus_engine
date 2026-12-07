@@ -1388,18 +1388,19 @@ Read more about Ropes in the paragraph 'Ropes with Lights'.
 
 ### Grab Ropes
 
-A grab rope is a rope the player can swing on. Jumping into it in mid-air grabs the link closest to the player, left and right swing, and jump lets go with the momentum intact. The player cannot climb along it. Grab ropes are drawn as polylines like other ropes; set `push_strength` to `0` so wind gusts don't fight the player.
+A grab rope is a rope the player can swing on. Jumping into it in mid-air grabs the link closest to the player. The speed he had down the rope is kept: he slides on and the rope's friction brakes him, so falling onto a rope slides him a good way down while just reaching it at the top of a jump barely moves him. Up and down climb along it, left and right swing, and jump lets go with the momentum intact plus a small push towards the side being held. Grab ropes are drawn as polylines like other ropes; set `push_strength` to `0` so wind gusts don't fight the player.
 
 |Method|Value|
 |-|-|
 |Object Type|`GrabRope`|
 |Object Group|`grab_ropes`|
 
-Grab ropes take the same properties as ropes. 20 segments for a rope of about 10 tiles has worked well. Their `damping` defaults to `0.1`, and one more property sets how heavy the rope is:
+Grab ropes take the same properties as ropes. 20 segments for a rope of about 10 tiles has worked well. Their `damping` defaults to `0.1`, and two more properties set how heavy the rope is and how far the player slides on it:
 
 |Property|Type|Description|
 |-|-|-|
 |weight|float|How much a metre of rope weighs in kilograms; a heavier rope is harder for the player to fling around (the default is `0.5`).|
+|slide_friction|float|How hard the rope brakes a player sliding down it after catching it, in metres per second squared; higher values stop him sooner (the default is `4.0`).|
 
 ---
 

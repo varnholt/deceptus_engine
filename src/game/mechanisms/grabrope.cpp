@@ -17,6 +17,10 @@ namespace
 // so this only has to be heavy enough that he cannot fling the rope around.
 constexpr auto default_weight_kg_per_m = 0.5f;
 
+// how hard a player sliding down the rope is braked. gravity is 8, so this slides him about twice as far
+// as he fell before catching the rope; a normal jump across slides him one to two metres.
+constexpr auto default_slide_friction_mps2 = 4.0f;
+
 // how far off the chain the player may be and still grab it
 constexpr auto grab_tolerance_px = 8.0f;
 
@@ -27,6 +31,7 @@ static constexpr std::array grab_rope_properties{
    PropertyInfo{.name = "z", .type = "int", .default_value = int32_t{20}},
    PropertyInfo{.name = "damping", .type = "float", .default_value = default_chain_link_damping},
    PropertyInfo{.name = "weight", .type = "float", .default_value = default_weight_kg_per_m},
+   PropertyInfo{.name = "slide_friction", .type = "float", .default_value = default_slide_friction_mps2},
 };
 static constexpr MechanismSchema grab_rope_schema{
    .type_name = "GrabRope",
@@ -83,6 +88,8 @@ void GrabRope::setup(const GameDeserializeData& data)
    Rope::setup(data);
 
    _weight_kg_per_m = ValueReader::readValue<float>("weight", data._tmx_object->_properties->_map).value_or(default_weight_kg_per_m);
+   _slide_friction_mps2 =
+      ValueReader::readValue<float>("slide_friction", data._tmx_object->_properties->_map).value_or(default_slide_friction_mps2);
 
    // the chain stays the sensors Rope leaves it as and touches nothing; the player holds on through his
    // own joints. a chain that collided with the level could be dragged through a thin floor by the player
@@ -125,6 +132,11 @@ const std::vector<b2Body*>& GrabRope::getChainElements() const
 float GrabRope::getSegmentLength() const
 {
    return _segment_length_m;
+}
+
+float GrabRope::getSlideFriction() const
+{
+   return _slide_friction_mps2;
 }
 
 b2Vec2 GrabRope::getAnchorLocalPosition() const

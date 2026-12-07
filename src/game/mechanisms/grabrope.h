@@ -37,6 +37,10 @@ public:
    ///       shape instead, so the body's local frame and the world frame are the same thing here.
    b2Vec2 getAnchorLocalPosition() const;
 
+   /// \brief returns how hard the rope brakes a player sliding down it.
+   /// \return deceleration in metres per second squared.
+   float getSlideFriction() const;
+
    /// \brief reports whether a rectangle is close enough to the chain to grab it.
    /// \param rect_px rectangle to test, in pixels.
    /// \return true when any segment of the chain passes through the rectangle.
@@ -59,4 +63,5 @@ private:
    void limitChainLength(b2World& world);
 
    float _weight_kg_per_m = 0.5f;  //!< how much a metre of rope weighs, read from the weight property
+   float _slide_friction_mps2 = 0.0f;  //!< how hard a player sliding down is braked, read from the slide_friction property
 };
