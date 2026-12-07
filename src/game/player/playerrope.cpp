@@ -15,7 +15,7 @@ constexpr auto climb_speed_up_mps = 1.6f;
 constexpr auto climb_speed_down_mps = 2.2f;
 constexpr auto climb_pull_acceleration = 14.0f;
 constexpr auto swing_control_acceleration = 14.0f;
-constexpr auto jump_off_push_mps = 0.0f;
+constexpr auto jump_off_push_mps = 1.5f;
 constexpr auto jump_off_lift_share = 0.5f;
 constexpr auto settle_speed_mps = 1.5f;
 constexpr auto release_grace_duration_s = 0.6f;
@@ -132,6 +132,13 @@ void PlayerRope::grab(const std::shared_ptr<GrabRope>& rope, const RopeInput& in
    _hold.attach(input._world, chain_elements[static_cast<size_t>(_element_index)], input._player_body, b2Vec2{0.0f, 0.0f}, _link_length_m);
    _hold.setAnchorLimit(rope->getAnchorBody(), rope->getAnchorLocalPosition(), readDistanceFromAnchor());
 
+   // the gap between his hands and the rope is drawn in after the grab, so he does not hang beside it
+   _grab_gap_m = _link_length_m;
+
+   // whatever speed he has down the rope is not thrown away: he slides on with it until friction stops
+   // him. his speed across the rope stays with the body and becomes the swing.
+   _slide_speed_mps = std::max(0.0f, b2Dot(input._player_body->GetLinearVelocity(), readDirectionDownRope(input._player_body)));
+
    // claimed right here rather than at the end of the frame, so climbing can read its own keys on the
    // very frame the rope is grabbed instead of sitting at zero for one frame
    _hold.syncVerticalKeyClaim(input._controls, true);
@@ -150,22 +157,15 @@ float PlayerRope::readDistanceFromAnchor() const
 
 void PlayerRope::updateHold(const sf::Time& dt, const RopeInput& input)
 {
-   if (!_rope || !input._player_body)
+   if (!_rope || _rope->getChainElements().empty() || !input._player_body)
    {
       reset();
       return;
    }
 
-   // a grab rope is only swung on: the player hangs where he caught it and up and down do nothing
-
-   // the grab keeps the distance the player had to the link so it does not yank him, after that the link is
-   // drawn in until his hands are on the rope instead of half a tile beside it
-   if (_link_length_m > 0.0f)
-   {
-      _link_length_m = std::max(0.0f, _link_length_m - settle_speed_mps * dt.asSeconds());
-      _hold.setLinkLength(_link_length_m);
-      _hold.setAnchorLimitDistance(readDistanceFromAnchor());
-   }
+   drawHandsOntoRope(dt);
+   updateSlide(dt, input);
+   updateClimb(dt, input);
 
    auto direction = 0.0f;
 
@@ -194,15 +194,7 @@ void PlayerRope::updateClimb(const sf::Time& dt, const RopeInput& input)
    }
 
    const auto& chain_elements = _rope->getChainElements();
-
-   if (chain_elements.empty())
-   {
-      reset();
-      return;
-   }
-
    const auto climbing_up = up_pressed;
-   const auto last_index = static_cast<int32_t>(chain_elements.size()) - 1;
 
    // shortening the link alone does not lift the player: the chain carries a body several times the
    // mass of one link, so box2d pulls the light rope down instead of hoisting him. the pull towards
@@ -221,7 +213,49 @@ void PlayerRope::updateClimb(const sf::Time& dt, const RopeInput& input)
    }
 
    const auto climb_speed_mps = climbing_up ? -climb_speed_up_mps : climb_speed_down_mps;
-   _link_length_m += climb_speed_mps * dt.asSeconds();
+   moveAlongRope(climb_speed_mps * dt.asSeconds());
+}
+
+void PlayerRope::drawHandsOntoRope(const sf::Time& dt)
+{
+   if (_grab_gap_m <= 0.0f)
+   {
+      return;
+   }
+
+   const auto step_m = std::min(_grab_gap_m, settle_speed_mps * dt.asSeconds());
+   _grab_gap_m -= step_m;
+   moveAlongRope(-step_m);
+}
+
+void PlayerRope::updateSlide(const sf::Time& dt, const RopeInput& input)
+{
+   if (_slide_speed_mps <= 0.0f)
+   {
+      return;
+   }
+
+   _slide_speed_mps = std::max(0.0f, _slide_speed_mps - _rope->getSlideFriction() * dt.asSeconds());
+   moveAlongRope(_slide_speed_mps * dt.asSeconds());
+
+   if (isAtRopeEnd())
+   {
+      _slide_speed_mps = 0.0f;
+      return;
+   }
+
+   // the body is moved down the rope at the slide speed itself: left to gravity he would fall away from
+   // the hold and be caught with a jolt, or lag behind it and slide slower than he arrived
+   const auto down_rope = readDirectionDownRope(input._player_body);
+   const auto velocity = input._player_body->GetLinearVelocity();
+   const auto speed_down_rope = b2Dot(velocity, down_rope);
+   input._player_body->SetLinearVelocity(velocity + (_slide_speed_mps - speed_down_rope) * down_rope);
+}
+
+void PlayerRope::moveAlongRope(float distance_m)
+{
+   const auto last_index = static_cast<int32_t>(_rope->getChainElements().size()) - 1;
+   _link_length_m += distance_m;
 
    // the link only ever spans one segment; crossing that boundary moves the hold to the neighbouring
    // element, which is what walks the player along a chain that stays as it is
@@ -239,7 +273,7 @@ void PlayerRope::updateClimb(const sf::Time& dt, const RopeInput& input)
       _link_length_m -= _segment_length_m;
    }
 
-   // the top of the rope and the free end below the last element are where climbing stops
+   // the top of the rope and the free end below the last element are where the player stops
    _link_length_m = std::clamp(_link_length_m, 0.0f, _segment_length_m);
 
    if (element_index != _element_index)
@@ -253,6 +287,27 @@ void PlayerRope::updateClimb(const sf::Time& dt, const RopeInput& input)
    }
 
    _hold.setAnchorLimitDistance(readDistanceFromAnchor());
+}
+
+bool PlayerRope::isAtRopeEnd() const
+{
+   const auto last_index = static_cast<int32_t>(_rope->getChainElements().size()) - 1;
+   return (_element_index == last_index) && (_link_length_m >= _segment_length_m);
+}
+
+b2Vec2 PlayerRope::readDirectionDownRope(b2Body* player_body) const
+{
+   // the player swings around the suspension point, so down the rope is away from it; the chain itself
+   // bows and its links point elsewhere
+   const auto anchor_m = _rope->getAnchorBody()->GetWorldPoint(_rope->getAnchorLocalPosition());
+   auto direction = PlayerRopeHold::readPlayerAttachmentPosition(player_body) - anchor_m;
+
+   if (direction.Normalize() < b2_epsilon)
+   {
+      return b2Vec2{0.0f, 1.0f};
+   }
+
+   return direction;
 }
 
 void PlayerRope::bindToElement()
@@ -292,6 +347,8 @@ void PlayerRope::release()
    _rope.reset();
    _element_index = 0;
    _link_length_m = 0.0f;
+   _grab_gap_m = 0.0f;
+   _slide_speed_mps = 0.0f;
    _segment_length_m = 0.0f;
    _release_grace_remaining_s = release_grace_duration_s;
    _regrab_blocked_s = regrab_block_duration_s;
@@ -332,6 +389,8 @@ void PlayerRope::reset()
    _rope.reset();
    _element_index = 0;
    _link_length_m = 0.0f;
+   _grab_gap_m = 0.0f;
+   _slide_speed_mps = 0.0f;
    _segment_length_m = 0.0f;
    _release_grace_remaining_s = 0.0f;
    _regrab_blocked_s = 0.0f;

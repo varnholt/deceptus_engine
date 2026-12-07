@@ -69,6 +69,28 @@ private:
    /// \param input current rope input.
    void updateClimb(const sf::Time& dt, const RopeInput& input);
 
+   /// \brief draws in the gap the player had to the rope when he grabbed it, until his hands are on it.
+   /// \param dt elapsed frame time.
+   void drawHandsOntoRope(const sf::Time& dt);
+
+   /// \brief carries the player down the rope with the speed he caught it with, braked by its friction.
+   /// \param dt elapsed frame time.
+   /// \param input current rope input.
+   void updateSlide(const sf::Time& dt, const RopeInput& input);
+
+   /// \brief moves the hold up (negative) or down (positive) the chain, stopping at its top and end.
+   /// \param distance_m distance along the rope in box2d units.
+   void moveAlongRope(float distance_m);
+
+   /// \brief reports whether the hold has reached the free end below the last chain element.
+   /// \return true at the end of the rope.
+   bool isAtRopeEnd() const;
+
+   /// \brief returns the direction from the rope's suspension point to the player.
+   /// \param player_body player body.
+   /// \return unit vector pointing down the rope.
+   b2Vec2 readDirectionDownRope(b2Body* player_body) const;
+
    /// \brief hangs the player off the chain element closest to him.
    /// \param rope rope to grab.
    /// \param input current rope input.
@@ -102,6 +124,8 @@ private:
    int32_t _element_index{0};      //!< index into the rope chain, 0 is the element at the anchor
    float _link_length_m{0.0f};     //!< distance below the held element, always within one segment
    float _segment_length_m{0.0f};  //!< spacing of the chain elements, cached from the rope
+   float _grab_gap_m{0.0f};        //!< what is left of the distance between hands and rope at the grab
+   float _slide_speed_mps{0.0f};   //!< how fast the player still slides down the rope after catching it
    float _regrab_blocked_s{0.0f};  //!< keeps letting go from grabbing the same rope again right away
    std::weak_ptr<GrabRope> _released_rope;  //!< the rope just let go of, the only one the block applies to
    float _release_grace_remaining_s{0.0f};
