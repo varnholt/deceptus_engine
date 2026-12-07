@@ -216,10 +216,11 @@ void Rope::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::Ren
 
 void Rope::pushChain(float impulse)
 {
-   auto* last_element = _chain_elements.back();
+   // each piece is pushed through its own centre; a push through any other point also spins the piece,
+   // and since the joints hold the next piece a whole segment away, that spin folds the rope into a zigzag
    for (auto* element : _chain_elements)
    {
-      element->ApplyLinearImpulse(b2Vec2{impulse, 0.0f}, last_element->GetWorldCenter(), true);
+      element->ApplyLinearImpulseToCenter(b2Vec2{impulse, 0.0f}, true);
    }
 }
 
