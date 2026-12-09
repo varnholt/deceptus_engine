@@ -409,19 +409,21 @@
       "texture": "data/sprites/player.png"
    },
    "player_rope_hang_l": {
-      "frame_durations": [60],
+      "anchors": [[36.5, 14.7], [36.8, 15.1]],
+      "frame_durations": [60, 60],
       "frame_offset": [1152, 48],
       "frame_size": [72, 48],
-      "origin": [36.0, 38.0],
-      "sprite_count": 1,
+      "origin": [36.0, 48.0],
+      "sprite_count": 2,
       "texture": "data/sprites/player.png"
    },
    "player_rope_hang_r": {
-      "frame_durations": [60],
+      "anchors": [[35.5, 14.7], [35.2, 15.1]],
+      "frame_durations": [60, 60],
       "frame_offset": [1152, 0],
       "frame_size": [72, 48],
-      "origin": [36.0, 38.0],
-      "sprite_count": 1,
+      "origin": [36.0, 48.0],
+      "sprite_count": 2,
       "texture": "data/sprites/player.png"
    },
    "player_jump_down_l": {

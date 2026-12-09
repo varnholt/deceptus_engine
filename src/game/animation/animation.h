@@ -6,6 +6,7 @@
 
 #include <chrono>
 #include <memory>
+#include <optional>
 #include <vector>
 
 /// \brief drawable sprite-sheet animation that advances frames over time and can own child animations.
@@ -122,12 +123,21 @@ public:
    /// \brief reverses frame order and corresponding frame durations for backward playback.
    void reverse();
 
+   /// \brief shows one frame and holds it there instead of playing on.
+   /// \param frame_index frame to show, counted from 0.
+   void showFrame(int32_t frame_index);
+
+   /// \brief returns the current frame's anchor, the point something attaches to, measured from the origin.
+   /// \return anchor in pixels, or nullopt when the animation defines no anchors.
+   std::optional<sf::Vector2f> readAnchorFromOrigin() const;
+
    /// \brief attaches a child animation that can be updated and drawn together with this one.
    /// \param child child animation instance to append.
    void addChild(const std::shared_ptr<Animation>& child);
 
    std::string _name;
    std::vector<sf::IntRect> _frames;
+   std::vector<sf::Vector2f> _anchors_from_origin;  //!< one point per frame, measured from the origin, empty when none
    std::shared_ptr<sf::Texture> _color_texture;
    std::shared_ptr<sf::Texture> _normal_texture;
    sf::Vertex _vertices[4];

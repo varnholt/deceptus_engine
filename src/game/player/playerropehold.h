@@ -39,6 +39,11 @@ public:
    /// \param link_length_m length of the link between the new rope body and the player.
    void rebind(b2Body* rope_body, const b2Vec2& local_anchor_rope, float link_length_m);
 
+   /// \brief moves the point on the player the rope hangs from, e.g. to the hand that holds it.
+   /// \param local_anchor_player point in the player body's local frame, in box2d units.
+   /// \note the joint is recreated only when the point actually changes.
+   void setPlayerAnchor(const b2Vec2& local_anchor_player);
+
    /// \brief changes the link length without recreating the joint.
    /// \param link_length_m new length of the link.
    void setLinkLength(float link_length_m);
@@ -141,6 +146,7 @@ private:
    b2DistanceJoint* _joint{nullptr};
    b2DistanceJoint* _anchor_limit_joint{nullptr};  //!< keeps a soft chain from being stretched apart
    b2Vec2 _local_anchor_rope{0.0f, 0.0f};
+   b2Vec2 _local_anchor_player{0.0f, 0.0f};  //!< where the rope hangs from on the player, reset on every grab
    float _link_length_m{0.0f};
    KeyClaim _vertical_key_claim;
 };

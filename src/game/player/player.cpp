@@ -45,6 +45,7 @@ constexpr uint16_t mask_bits_standing = CategoryBoundary | CategoryEnemyCollideW
 constexpr uint16_t mask_bits_sensors = mask_bits_standing | CategoryEnemyWalkThrough;
 constexpr uint16_t mask_bits_crouching = CategoryEnemyCollideWith;
 constexpr int16_t group_index = 0;
+constexpr auto sprite_offset_y_px = 8.0f;  // the player sprites sit this far below the body position
 constexpr auto impulse_epsilon = 0.0000001f;
 
 constexpr auto wall_slide_sensor_width = 8.0f;
@@ -407,7 +408,7 @@ void Player::updateSpritePositions()
    // that y offset compensates the wonky box2d origin. It belongs to these sprites rather than to
    // the position: anything else riding on the player, the head torch helmet for one, has its own
    // offset from the player and would be pushed down by this one
-   const auto body_position_px = _sprite_position_px + sf::Vector2f(0, 8);
+   const auto body_position_px = _sprite_position_px + sf::Vector2f(0, sprite_offset_y_px);
 
    const auto& current_cycle = _player_animation->getCurrentCycle();
    if (current_cycle)
@@ -880,6 +881,7 @@ void Player::updateAnimation(const sf::Time& dt)
    data._points_right = !_points_to_left;
    data._climb_joint_present = _climb._climb_joint;
    data._hanging_on_rope = _harpoon.isAttached() || _rope.isAttached();
+   data._distance_along_rope_m = _rope.isAttached() ? _rope.readDistanceAlongRope() : 0.0f;
    data._jump_frame_count = _jump._jump_frame_count;
    data._dash_frame_count = _dash._frame_count;
    data._moving_left = _controls->isMovingLeft();
@@ -921,6 +923,27 @@ void Player::updateAnimation(const sf::Time& dt)
    }
 
    _player_animation->update(dt, data);
+   updateRopeHandAnchor();
+}
+
+void Player::updateRopeHandAnchor()
+{
+   const auto& current_cycle = _player_animation->getCurrentCycle();
+   if (!current_cycle)
+   {
+      return;
+   }
+
+   const auto anchor_px = current_cycle->readAnchorFromOrigin();
+   if (!anchor_px)
+   {
+      return;
+   }
+
+   // the frame's anchor is the hand on the rope; the rope hangs from there instead of from a fixed point
+   const auto local_anchor_m = b2Vec2{anchor_px->x * MPP, (anchor_px->y + sprite_offset_y_px) * MPP};
+   _rope.setHandAnchor(local_anchor_m);
+   _harpoon.setHandAnchor(local_anchor_m);
 }
 
 float Player::readDesiredVelocity() const

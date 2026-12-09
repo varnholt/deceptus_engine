@@ -601,6 +601,11 @@ void PlayerHarpoon::reset()
    _hold.syncVerticalKeyClaim({}, false);
 }
 
+void PlayerHarpoon::setHandAnchor(const b2Vec2& local_anchor_player)
+{
+   _hold.setPlayerAnchor(local_anchor_player);
+}
+
 bool PlayerHarpoon::isAttached() const
 {
    return _state == State::Attached;

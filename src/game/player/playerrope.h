@@ -50,6 +50,14 @@ public:
    /// \return true while the player hangs.
    bool isAttached() const;
 
+   /// \brief hangs the rope from this point on the player from now on, the hand that holds it.
+   /// \param local_anchor_player point in the player body's local frame, in box2d units.
+   void setHandAnchor(const b2Vec2& local_anchor_player);
+
+   /// \brief returns how much rope there is between the suspension point and the player.
+   /// \return length in box2d units.
+   float readDistanceAlongRope() const;
+
    /// \brief reports whether the player still keeps the momentum gained from a released swing.
    /// \return true while the post-release grace period is running.
    bool isReleaseGraceActive() const;
@@ -109,10 +117,6 @@ private:
    /// \brief returns the chain element the player hangs on.
    /// \return chain element body, or nullptr when there is no rope.
    b2Body* readHeldElement() const;
-
-   /// \brief returns how much rope there is between the suspension point and the player.
-   /// \return length in box2d units.
-   float readDistanceAlongRope() const;
 
    /// \brief returns the distance the anchor limit allows between the suspension point and the player.
    /// \return length in box2d units, including the slack the chain is allowed to sag by.

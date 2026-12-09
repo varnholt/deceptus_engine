@@ -20,6 +20,7 @@ struct AnimationSettings
    std::shared_ptr<sf::Texture> _texture;
    std::shared_ptr<sf::Texture> _normal_map;
    std::vector<sf::IntRect> _frames;
+   std::vector<std::array<float, 2>> _anchors;  //!< optional, one point per frame in frame pixels that something attaches to
    bool _valid{true};
 
    /// \brief rebuilds frame rectangles from frame size, offset, and frame duration count.

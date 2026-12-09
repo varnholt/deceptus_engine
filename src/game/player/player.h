@@ -323,6 +323,9 @@ private:
    /// \param dt elapsed frame time.
    void updateAnimation(const sf::Time& dt);
 
+   /// \brief hangs the rope from the hand of the frame on screen, for frames that mark where the hand is.
+   void updateRopeHandAnchor();
+
    /// \brief refreshes water entry/exit state, gravity settings, splash effects, and swim velocity cleanup.
    void updateAtmosphere();
 

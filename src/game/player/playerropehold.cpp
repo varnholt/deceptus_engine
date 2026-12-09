@@ -25,8 +25,27 @@ void PlayerRopeHold::attach(
    _rope_body = rope_body;
    _player_body = player_body;
    _local_anchor_rope = local_anchor_rope;
+   _local_anchor_player = b2Vec2{0.0f, player_attachment_offset_m};
    _link_length_m = link_length_m;
 
+   createJoint();
+}
+
+void PlayerRopeHold::setPlayerAnchor(const b2Vec2& local_anchor_player)
+{
+   if (local_anchor_player == _local_anchor_player)
+   {
+      return;
+   }
+
+   _local_anchor_player = local_anchor_player;
+
+   if (!_joint)
+   {
+      return;
+   }
+
+   destroyJoint();
    createJoint();
 }
 
@@ -119,7 +138,7 @@ void PlayerRopeHold::createJoint()
    player_joint_def.bodyA = _rope_body;
    player_joint_def.bodyB = _player_body;
    player_joint_def.localAnchorA = _local_anchor_rope;
-   player_joint_def.localAnchorB = b2Vec2{0.0f, player_attachment_offset_m};
+   player_joint_def.localAnchorB = _local_anchor_player;
    player_joint_def.length = _link_length_m;
    player_joint_def.minLength = 0.0f;
    player_joint_def.maxLength = _link_length_m;

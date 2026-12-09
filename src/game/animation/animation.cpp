@@ -10,6 +10,7 @@ Animation::Animation(const Animation& anim)
     : sf::Drawable(anim),
       _name(anim._name),
       _frames(anim._frames),
+      _anchors_from_origin(anim._anchors_from_origin),
       _color_texture(anim._color_texture),
       _normal_texture(anim._normal_texture),
       _overall_time(anim._overall_time),
@@ -33,6 +34,24 @@ void Animation::play()
 void Animation::pause()
 {
    _paused = true;
+}
+
+void Animation::showFrame(int32_t frame_index)
+{
+   _paused = true;
+   _previous_frame = _current_frame;
+   _current_frame = frame_index;
+   updateVertices();
+}
+
+std::optional<sf::Vector2f> Animation::readAnchorFromOrigin() const
+{
+   if (_anchors_from_origin.empty())
+   {
+      return std::nullopt;
+   }
+
+   return _anchors_from_origin[static_cast<size_t>(_current_frame)];
 }
 
 void Animation::seekToStart()
