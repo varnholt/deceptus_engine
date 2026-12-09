@@ -16,12 +16,16 @@ using json = nlohmann::json;
 namespace
 {
 // the anchors are stored in frame pixels, the animation measures them from its origin
-std::vector<sf::Vector2f> readAnchorsFromOrigin(const AnimationSettings& settings)
+std::map<std::string, std::vector<sf::Vector2f>> readAnchorsFromOrigin(const AnimationSettings& settings)
 {
-   std::vector<sf::Vector2f> anchors;
-   for (const auto& anchor : settings._anchors)
+   std::map<std::string, std::vector<sf::Vector2f>> anchors;
+   for (const auto& [name, points] : settings._anchors)
    {
-      anchors.emplace_back(anchor[0] - settings._origin[0], anchor[1] - settings._origin[1]);
+      auto& points_from_origin = anchors[name];
+      for (const auto& point : points)
+      {
+         points_from_origin.emplace_back(point[0] - settings._origin[0], point[1] - settings._origin[1]);
+      }
    }
 
    return anchors;
@@ -74,6 +78,7 @@ std::shared_ptr<Animation> AnimationPool::create(const std::string& name, float 
    animation->_name = name;
    animation->_frames = settings->_frames;
    animation->_anchors_from_origin = readAnchorsFromOrigin(*settings);
+   animation->_distance_per_frame_m = settings->_distance_per_frame_m;
    animation->_color_texture = settings->_texture;
    animation->_normal_texture = settings->_normal_map;
    animation->setFrameTimes(settings->_frame_durations);
@@ -259,6 +264,7 @@ void AnimationPool::recreateAnimationsFromSettings(UpdateFlag flag)
       settings->createFrames();
       animation->_frames = settings->_frames;
       animation->_anchors_from_origin = readAnchorsFromOrigin(*settings);
+      animation->_distance_per_frame_m = settings->_distance_per_frame_m;
 #ifdef DECEPTUS_VRSFML
       animation->origin = {settings->_origin[0], settings->_origin[1]};
 #else

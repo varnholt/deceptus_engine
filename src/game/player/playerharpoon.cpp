@@ -215,8 +215,7 @@ void PlayerHarpoon::updateAiming(const sf::Time& dt, const HarpoonInput& input)
       }
 
       // the stick is only read when a controller is actually the input device
-      const auto stick =
-         input._analogue_aim ? sf::Vector2f{_hold.readHorizontalAxis(), _hold.readVerticalAxis()} : sf::Vector2f{};
+      const auto stick = input._analogue_aim ? sf::Vector2f{_hold.readHorizontalAxis(), _hold.readVerticalAxis()} : sf::Vector2f{};
       const auto analogue_aim = (stick.x * stick.x) + (stick.y * stick.y) > aim_deadzone * aim_deadzone;
 
       if (analogue_aim)
@@ -601,7 +600,7 @@ void PlayerHarpoon::reset()
    _hold.syncVerticalKeyClaim({}, false);
 }
 
-void PlayerHarpoon::setHandAnchor(const b2Vec2& local_anchor_player)
+void PlayerHarpoon::setHandAnchor(const std::optional<b2Vec2>& local_anchor_player)
 {
    _hold.setPlayerAnchor(local_anchor_player);
 }

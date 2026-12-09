@@ -37,8 +37,8 @@ public:
       bool _points_left = false;
       bool _points_right = false;
       bool _climb_joint_present = false;
-      bool _hanging_on_rope = false;        //!< true on the harpoon rope and on a grab rope alike
-      float _distance_along_rope_m = 0.0f;  //!< how far down a grab rope he hangs, picks the climb frame
+      bool _hanging_on_rope = false;       //!< true on the harpoon rope and on a grab rope alike
+      float _travelled_distance_m = 0.0f;  //!< drives animations whose frames follow distance, e.g. rope climbed
       bool _moving_left = false;
       bool _moving_right = false;
       bool _wall_sliding = false;
@@ -188,10 +188,6 @@ private:
    /// \param data current animation context.
    /// \return mid-air animation while hanging without another candidate, otherwise empty.
    std::optional<std::shared_ptr<Animation>> processRopeHangAnimation(const PlayerAnimationData& data);
-
-   /// \brief shows the rope frame that belongs to how far down the rope he is, so his hands take turns as he climbs.
-   /// \param data current animation context.
-   void showRopeClimbFrame(const PlayerAnimationData& data);
 
    /// \brief forces idle/swim animation during screen transition mode.
    /// \param data current animation context.

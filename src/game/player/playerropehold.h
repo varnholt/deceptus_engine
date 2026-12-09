@@ -40,9 +40,9 @@ public:
    void rebind(b2Body* rope_body, const b2Vec2& local_anchor_rope, float link_length_m);
 
    /// \brief moves the point on the player the rope hangs from, e.g. to the hand that holds it.
-   /// \param local_anchor_player point in the player body's local frame, in box2d units.
-   /// \note the joint is recreated only when the point actually changes.
-   void setPlayerAnchor(const b2Vec2& local_anchor_player);
+   /// \param local_anchor_player point in the player body's local frame in box2d units, nullopt for the default point.
+   /// \note box2d cannot move a joint's anchor, so the joints are recreated, and only when the point changes.
+   void setPlayerAnchor(const std::optional<b2Vec2>& local_anchor_player);
 
    /// \brief changes the link length without recreating the joint.
    /// \param link_length_m new length of the link.
@@ -137,6 +137,10 @@ private:
    /// \brief destroys the distance joint if one exists.
    void destroyJoint();
 
+   /// \brief creates the anchor limit joint from the stored suspension point.
+   /// \param max_distance_m amount of rope between the suspension point and the player.
+   void createAnchorLimit(float max_distance_m);
+
    /// \brief destroys the anchor limit joint if one exists.
    void destroyAnchorLimit();
 
@@ -145,6 +149,8 @@ private:
    b2Body* _player_body{nullptr};
    b2DistanceJoint* _joint{nullptr};
    b2DistanceJoint* _anchor_limit_joint{nullptr};  //!< keeps a soft chain from being stretched apart
+   b2Body* _anchor_limit_body{nullptr};            //!< body the rope is suspended from, for the anchor limit
+   b2Vec2 _local_anchor_limit{0.0f, 0.0f};         //!< suspension point in that body's local frame
    b2Vec2 _local_anchor_rope{0.0f, 0.0f};
    b2Vec2 _local_anchor_player{0.0f, 0.0f};  //!< where the rope hangs from on the player, reset on every grab
    float _link_length_m{0.0f};

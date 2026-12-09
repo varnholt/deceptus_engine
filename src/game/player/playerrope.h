@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 
 class GrabRope;
 
@@ -51,8 +52,8 @@ public:
    bool isAttached() const;
 
    /// \brief hangs the rope from this point on the player from now on, the hand that holds it.
-   /// \param local_anchor_player point in the player body's local frame, in box2d units.
-   void setHandAnchor(const b2Vec2& local_anchor_player);
+   /// \param local_anchor_player point in the player body's local frame in box2d units, nullopt for the default point.
+   void setHandAnchor(const std::optional<b2Vec2>& local_anchor_player);
 
    /// \brief returns how much rope there is between the suspension point and the player.
    /// \return length in box2d units.

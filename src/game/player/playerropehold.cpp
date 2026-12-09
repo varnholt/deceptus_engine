@@ -5,6 +5,7 @@
 namespace
 {
 constexpr auto player_attachment_offset_m = -0.25f;
+const auto default_local_anchor_player = b2Vec2{0.0f, player_attachment_offset_m};
 
 // the deadzone the vertical axis has to leave before up or down count as pressed, matching the default
 // analog threshold of the regular movement queries
@@ -25,28 +26,35 @@ void PlayerRopeHold::attach(
    _rope_body = rope_body;
    _player_body = player_body;
    _local_anchor_rope = local_anchor_rope;
-   _local_anchor_player = b2Vec2{0.0f, player_attachment_offset_m};
+   _local_anchor_player = default_local_anchor_player;
    _link_length_m = link_length_m;
 
    createJoint();
 }
 
-void PlayerRopeHold::setPlayerAnchor(const b2Vec2& local_anchor_player)
+void PlayerRopeHold::setPlayerAnchor(const std::optional<b2Vec2>& local_anchor_player)
 {
-   if (local_anchor_player == _local_anchor_player)
+   const auto anchor = local_anchor_player.value_or(default_local_anchor_player);
+   if (anchor == _local_anchor_player)
    {
       return;
    }
 
-   _local_anchor_player = local_anchor_player;
+   _local_anchor_player = anchor;
 
-   if (!_joint)
+   if (_joint)
    {
-      return;
+      destroyJoint();
+      createJoint();
    }
 
-   destroyJoint();
-   createJoint();
+   // the limit measures from the same point, otherwise it would hold back a point the rope no longer hangs from
+   if (_anchor_limit_joint)
+   {
+      const auto max_distance_m = _anchor_limit_joint->GetMaxLength();
+      destroyAnchorLimit();
+      createAnchorLimit(max_distance_m);
+   }
 }
 
 void PlayerRopeHold::detach()
@@ -54,6 +62,7 @@ void PlayerRopeHold::detach()
    destroyAnchorLimit();
    destroyJoint();
 
+   _anchor_limit_body = nullptr;
    _rope_body = nullptr;
    _player_body = nullptr;
    _world.reset();
@@ -63,16 +72,23 @@ void PlayerRopeHold::setAnchorLimit(b2Body* anchor_body, const b2Vec2& local_anc
 {
    destroyAnchorLimit();
 
-   if (!_world || !_player_body || !anchor_body)
+   _anchor_limit_body = anchor_body;
+   _local_anchor_limit = local_anchor;
+   createAnchorLimit(max_distance_m);
+}
+
+void PlayerRopeHold::createAnchorLimit(float max_distance_m)
+{
+   if (!_world || !_player_body || !_anchor_limit_body)
    {
       return;
    }
 
    b2DistanceJointDef anchor_joint_def;
-   anchor_joint_def.bodyA = anchor_body;
+   anchor_joint_def.bodyA = _anchor_limit_body;
    anchor_joint_def.bodyB = _player_body;
-   anchor_joint_def.localAnchorA = local_anchor;
-   anchor_joint_def.localAnchorB = b2Vec2{0.0f, player_attachment_offset_m};
+   anchor_joint_def.localAnchorA = _local_anchor_limit;
+   anchor_joint_def.localAnchorB = _local_anchor_player;
 
    // a length of zero with a maximum keeps this from ever pulling: it is a limit, not a spring
    anchor_joint_def.length = 0.0f;
@@ -307,5 +323,5 @@ bool PlayerRopeHold::isDownPressed() const
 
 b2Vec2 PlayerRopeHold::readPlayerAttachmentPosition(b2Body* player_body)
 {
-   return player_body->GetPosition() + b2Vec2{0.0f, player_attachment_offset_m};
+   return player_body->GetPosition() + default_local_anchor_player;
 }

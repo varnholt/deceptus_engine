@@ -3,6 +3,7 @@
 #include "framework/tools/sfmlcompat.h"
 
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <numeric>
 
@@ -11,6 +12,7 @@ Animation::Animation(const Animation& anim)
       _name(anim._name),
       _frames(anim._frames),
       _anchors_from_origin(anim._anchors_from_origin),
+      _distance_per_frame_m(anim._distance_per_frame_m),
       _color_texture(anim._color_texture),
       _normal_texture(anim._normal_texture),
       _overall_time(anim._overall_time),
@@ -36,22 +38,54 @@ void Animation::pause()
    _paused = true;
 }
 
-void Animation::showFrame(int32_t frame_index)
+bool Animation::followsDistance() const
 {
-   _paused = true;
+   return _distance_per_frame_m > 0.0f;
+}
+
+void Animation::showDistance(float distance_m)
+{
+   if (!followsDistance() || _frames.empty())
+   {
+      return;
+   }
+
+   const auto frame_position = distance_m / _distance_per_frame_m;
+   const auto frame_steps = std::floor(frame_position);
+   const auto frame_count = static_cast<int32_t>(_frames.size());
+
+   // the modulo is taken twice so a negative distance loops backwards rather than giving a negative index
+   const auto frame_index = ((static_cast<int32_t>(frame_steps) % frame_count) + frame_count) % frame_count;
+   _progress_to_next_frame = frame_position - frame_steps;
+
+   if (frame_index == _current_frame)
+   {
+      return;
+   }
+
    _previous_frame = _current_frame;
    _current_frame = frame_index;
    updateVertices();
 }
 
-std::optional<sf::Vector2f> Animation::readAnchorFromOrigin() const
+std::optional<sf::Vector2f> Animation::readAnchorFromOrigin(const std::string& name) const
 {
-   if (_anchors_from_origin.empty())
+   const auto anchor_entry = _anchors_from_origin.find(name);
+   if ((anchor_entry == _anchors_from_origin.end()) || anchor_entry->second.empty())
    {
       return std::nullopt;
    }
 
-   return _anchors_from_origin[static_cast<size_t>(_current_frame)];
+   const auto& points = anchor_entry->second;
+   const auto frame_index = static_cast<size_t>(_current_frame) % points.size();
+   const auto& point = points[frame_index];
+   if (!followsDistance())
+   {
+      return point;
+   }
+
+   const auto& next_point = points[(frame_index + 1) % points.size()];
+   return point + ((next_point - point) * _progress_to_next_frame);
 }
 
 void Animation::seekToStart()
@@ -165,7 +199,7 @@ void Animation::setAlphaTree(uint8_t alpha)
 
 void Animation::update(const sf::Time& dt)
 {
-   if (_frame_times.empty())
+   if (_frame_times.empty() || followsDistance())
    {
       return;
    }
@@ -380,4 +414,8 @@ void Animation::reverse()
 {
    std::ranges::reverse(_frame_times.begin(), _frame_times.end());
    std::ranges::reverse(_frames.begin(), _frames.end());
+   for (auto& [name, points] : _anchors_from_origin)
+   {
+      std::ranges::reverse(points.begin(), points.end());
+   }
 }

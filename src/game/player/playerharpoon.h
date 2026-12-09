@@ -54,8 +54,8 @@ public:
    bool isAttached() const;
 
    /// \brief hangs the rope from this point on the player from now on, the hand that holds it.
-   /// \param local_anchor_player point in the player body's local frame, in box2d units.
-   void setHandAnchor(const b2Vec2& local_anchor_player);
+   /// \param local_anchor_player point in the player body's local frame in box2d units, nullopt for the default point.
+   void setHandAnchor(const std::optional<b2Vec2>& local_anchor_player);
 
    /// \brief reports whether the player still keeps the momentum gained from a released swing.
    /// \return true while the post-release grace period is running.

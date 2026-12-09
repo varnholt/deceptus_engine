@@ -407,7 +407,7 @@ void PlayerRope::reset()
    _jump_button_was_pressed = false;
 }
 
-void PlayerRope::setHandAnchor(const b2Vec2& local_anchor_player)
+void PlayerRope::setHandAnchor(const std::optional<b2Vec2>& local_anchor_player)
 {
    _hold.setPlayerAnchor(local_anchor_player);
 }

@@ -46,6 +46,7 @@ constexpr uint16_t mask_bits_sensors = mask_bits_standing | CategoryEnemyWalkThr
 constexpr uint16_t mask_bits_crouching = CategoryEnemyCollideWith;
 constexpr int16_t group_index = 0;
 constexpr auto sprite_offset_y_px = 8.0f;  // the player sprites sit this far below the body position
+constexpr auto hand_anchor_name = "hand";  // the anchor in the player animations where his hand holds something
 constexpr auto impulse_epsilon = 0.0000001f;
 
 constexpr auto wall_slide_sensor_width = 8.0f;
@@ -881,7 +882,7 @@ void Player::updateAnimation(const sf::Time& dt)
    data._points_right = !_points_to_left;
    data._climb_joint_present = _climb._climb_joint;
    data._hanging_on_rope = _harpoon.isAttached() || _rope.isAttached();
-   data._distance_along_rope_m = _rope.isAttached() ? _rope.readDistanceAlongRope() : 0.0f;
+   data._travelled_distance_m = _rope.isAttached() ? _rope.readDistanceAlongRope() : 0.0f;
    data._jump_frame_count = _jump._jump_frame_count;
    data._dash_frame_count = _dash._frame_count;
    data._moving_left = _controls->isMovingLeft();
@@ -928,20 +929,18 @@ void Player::updateAnimation(const sf::Time& dt)
 
 void Player::updateRopeHandAnchor()
 {
+   std::optional<b2Vec2> local_anchor_m;
+
+   // the rope hangs from the hand of the frame on screen; frames without a hand anchor use the default point
    const auto& current_cycle = _player_animation->getCurrentCycle();
-   if (!current_cycle)
+   if (current_cycle)
    {
-      return;
+      if (const auto anchor_px = current_cycle->readAnchorFromOrigin(hand_anchor_name))
+      {
+         local_anchor_m = b2Vec2{anchor_px->x * MPP, (anchor_px->y + sprite_offset_y_px) * MPP};
+      }
    }
 
-   const auto anchor_px = current_cycle->readAnchorFromOrigin();
-   if (!anchor_px)
-   {
-      return;
-   }
-
-   // the frame's anchor is the hand on the rope; the rope hangs from there instead of from a fixed point
-   const auto local_anchor_m = b2Vec2{anchor_px->x * MPP, (anchor_px->y + sprite_offset_y_px) * MPP};
    _rope.setHandAnchor(local_anchor_m);
    _harpoon.setHandAnchor(local_anchor_m);
 }

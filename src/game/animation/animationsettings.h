@@ -7,6 +7,8 @@
 #include <stdint.h>
 #include <cstdint>
 #include <filesystem>
+#include <map>
+#include <string>
 #include <vector>
 
 /// \brief serializable animation definition loaded from json and converted to frame rectangles.
@@ -20,7 +22,8 @@ struct AnimationSettings
    std::shared_ptr<sf::Texture> _texture;
    std::shared_ptr<sf::Texture> _normal_map;
    std::vector<sf::IntRect> _frames;
-   std::vector<std::array<float, 2>> _anchors;  //!< optional, one point per frame in frame pixels that something attaches to
+   std::map<std::string, std::vector<std::array<float, 2>>> _anchors;  //!< optional named points, one per frame, in frame pixels
+   float _distance_per_frame_m{0.0f};  //!< optional, above 0 the frames follow a distance travelled instead of time
    bool _valid{true};
 
    /// \brief rebuilds frame rectangles from frame size, offset, and frame duration count.

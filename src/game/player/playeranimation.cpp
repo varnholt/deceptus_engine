@@ -17,7 +17,6 @@ namespace
 constexpr auto FRAMES_COUNT_JUMP_INIT = 5;
 constexpr auto JUMP_UP_VELOCITY_THRESHOLD = -1.2f;
 constexpr auto JUMP_DOWN_VELOCITY_THRESHOLD = 1.2f;
-constexpr auto ROPE_CLIMB_STEP_M = 0.25f;  // rope climbed per hand swap
 
 std::chrono::high_resolution_clock::time_point now;
 
@@ -1006,19 +1005,6 @@ std::optional<std::shared_ptr<Animation>> PlayerAnimation::processRopeHangAnimat
    return data._points_right ? _rope_hang_r : _rope_hang_l;
 }
 
-void PlayerAnimation::showRopeClimbFrame(const PlayerAnimationData& data)
-{
-   if ((_current_cycle != _rope_hang_r) && (_current_cycle != _rope_hang_l))
-   {
-      return;
-   }
-
-   // the hands swap every climb step, and they stay where they are when he stops climbing
-   const auto step_index = static_cast<int32_t>(data._distance_along_rope_m / ROPE_CLIMB_STEP_M);
-   const auto frame_count = static_cast<int32_t>(_current_cycle->_frames.size());
-   _current_cycle->showFrame(step_index % frame_count);
-}
-
 std::optional<std::shared_ptr<Animation>> PlayerAnimation::processAppearAnimation(const PlayerAnimationData& data)
 {
    // if player didn't die earlier and is also located at the start position, don't play the appear animation
@@ -1118,7 +1104,7 @@ void PlayerAnimation::update(const sf::Time& dt, const PlayerAnimationData& data
 
    _current_cycle = next_cycle;
    _current_cycle->update(dt);
-   showRopeClimbFrame(data);
+   _current_cycle->showDistance(data._travelled_distance_m);
 
    if (_auxiliary_cycle)
    {

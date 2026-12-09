@@ -5,8 +5,10 @@
 #include "game/constants.h"
 
 #include <chrono>
+#include <map>
 #include <memory>
 #include <optional>
+#include <string>
 #include <vector>
 
 /// \brief drawable sprite-sheet animation that advances frames over time and can own child animations.
@@ -123,13 +125,21 @@ public:
    /// \brief reverses frame order and corresponding frame durations for backward playback.
    void reverse();
 
-   /// \brief shows one frame and holds it there instead of playing on.
-   /// \param frame_index frame to show, counted from 0.
-   void showFrame(int32_t frame_index);
+   /// \brief reports whether the frames follow a distance travelled instead of time.
+   /// \return true when the animation defines a distance per frame.
+   bool followsDistance() const;
 
-   /// \brief returns the current frame's anchor, the point something attaches to, measured from the origin.
-   /// \return anchor in pixels, or nullopt when the animation defines no anchors.
-   std::optional<sf::Vector2f> readAnchorFromOrigin() const;
+   /// \brief shows the frame that belongs to a distance travelled, for animations that follow distance.
+   /// \param distance_m distance travelled; every distance per frame shows the next frame, looping.
+   /// \note the time based playback in update() does nothing for these animations.
+   void showDistance(float distance_m);
+
+   /// \brief returns a named anchor, a point something attaches to, measured from the origin.
+   /// \param name anchor name as given in the animation's json, e.g. "hand".
+   /// \return anchor in pixels, or nullopt when the animation defines no anchor of that name.
+   /// \note in animations that follow distance the point moves on towards the next frame's point as
+   ///       the distance grows, so what hangs on it travels smoothly instead of jumping at each frame.
+   std::optional<sf::Vector2f> readAnchorFromOrigin(const std::string& name) const;
 
    /// \brief attaches a child animation that can be updated and drawn together with this one.
    /// \param child child animation instance to append.
@@ -137,7 +147,9 @@ public:
 
    std::string _name;
    std::vector<sf::IntRect> _frames;
-   std::vector<sf::Vector2f> _anchors_from_origin;  //!< one point per frame, measured from the origin, empty when none
+   std::map<std::string, std::vector<sf::Vector2f>> _anchors_from_origin;  //!< named points, one per frame, from the origin
+   float _distance_per_frame_m{0.0f};    //!< above 0 the frames follow a distance travelled instead of time
+   float _progress_to_next_frame{0.0f};  //!< 0 to 1, how far the distance has moved on towards the next frame
    std::shared_ptr<sf::Texture> _color_texture;
    std::shared_ptr<sf::Texture> _normal_texture;
    sf::Vertex _vertices[4];
