@@ -121,13 +121,14 @@ private:
    PlayerRopeHold _hold;
    std::shared_ptr<GrabRope> _rope;
 
-   int32_t _element_index{0};      //!< index into the rope chain, 0 is the element at the anchor
-   float _link_length_m{0.0f};     //!< distance below the held element, always within one segment
-   float _segment_length_m{0.0f};  //!< spacing of the chain elements, cached from the rope
-   float _grab_gap_m{0.0f};        //!< what is left of the distance between hands and rope at the grab
-   float _slide_speed_mps{0.0f};   //!< how fast the player still slides down the rope after catching it
-   float _regrab_blocked_s{0.0f};  //!< keeps letting go from grabbing the same rope again right away
+   int32_t _element_index{0};               //!< index into the rope chain, 0 is the element at the anchor
+   float _link_length_m{0.0f};              //!< distance below the held element, always within one segment
+   float _segment_length_m{0.0f};           //!< spacing of the chain elements, cached from the rope
+   float _grab_gap_m{0.0f};                 //!< what is left of the distance between hands and rope at the grab
+   float _slide_speed_mps{0.0f};            //!< how fast the player still slides down the rope after catching it
+   float _regrab_blocked_s{0.0f};           //!< keeps letting go from grabbing the same rope again right away
    std::weak_ptr<GrabRope> _released_rope;  //!< the rope just let go of, the only one the block applies to
+   int32_t _rope_z_before_grab{0};          //!< the held rope's own draw depth, restored when it is let go of
    float _release_grace_remaining_s{0.0f};
    bool _jump_button_was_pressed{false};
 };

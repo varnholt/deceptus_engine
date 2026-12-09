@@ -1,6 +1,7 @@
 #include "playerrope.h"
 
 #include "game/audio/audio.h"
+#include "game/constants.h"
 #include "game/mechanisms/grabrope.h"
 #include "game/mechanisms/grabropewrapper.h"
 #include "game/physics/physicsconfiguration.h"
@@ -123,6 +124,9 @@ void PlayerRope::grab(const std::shared_ptr<GrabRope>& rope, const RopeInput& in
    }
 
    _rope = rope;
+   // the player grips the rope in front of his body, so the rope he holds is drawn over him
+   _rope_z_before_grab = rope->getZ();
+   rope->setZ(static_cast<int32_t>(ZDepth::Player) + 1);
    _segment_length_m = rope->getSegmentLength();
    _element_index = closest_index;
 
@@ -343,6 +347,11 @@ b2Body* PlayerRope::readHeldElement() const
 void PlayerRope::release()
 {
    _hold.detach();
+   if (_rope)
+   {
+      _rope->setZ(_rope_z_before_grab);
+   }
+
    _released_rope = _rope;
    _rope.reset();
    _element_index = 0;
