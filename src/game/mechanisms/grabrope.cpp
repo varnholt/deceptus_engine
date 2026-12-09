@@ -134,6 +134,26 @@ float GrabRope::getSegmentLength() const
    return _segment_length_m;
 }
 
+void GrabRope::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+{
+   if (_drawn_by_holder)
+   {
+      return;
+   }
+
+   Rope::draw(color, normal, states);
+}
+
+void GrabRope::drawForHolder(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+{
+   Rope::draw(color, normal, states);
+}
+
+void GrabRope::setDrawnByHolder(bool drawn_by_holder)
+{
+   _drawn_by_holder = drawn_by_holder;
+}
+
 float GrabRope::getSlideFriction() const
 {
    return _slide_friction_mps2;

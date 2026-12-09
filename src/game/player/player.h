@@ -25,6 +25,7 @@
 #include "game/player/playerjumptrace.h"
 #include "game/player/playerplatform.h"
 #include "game/player/playerrope.h"
+#include "game/player/playerropegrip.h"
 #include "game/player/playerspeed.h"
 #include "game/player/weaponsystem.h"
 
@@ -545,6 +546,7 @@ private:
    PlayerFootsteps _footsteps;
    PlayerHarpoon _harpoon;
    PlayerRope _rope;
+   PlayerRopeGrip _rope_grip{_rope, _harpoon};
    PlayerJump _jump;
    PlayerJumpTrace _jump_trace;
    PlayerPlatform _platform;

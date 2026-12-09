@@ -128,6 +128,7 @@ Player::Player(GameNode* parent) : PlayerInterface(parent)
    _dash._reset_dash_callback = [this]() { resetMotionBlur(); };
 
    _player_animation->loadAnimations(_animation_pool);
+   _rope_grip.loadAnimations(_animation_pool);
 }
 
 void Player::initialize()
@@ -300,13 +301,9 @@ void Player::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::R
    // drawn before the visibility checks below, the rope should not blink along with the damaged player
    _harpoon.draw(color, normal, states);
 
-   if (!_visible)
+   if (!_visible || checkDamageDrawSkip())
    {
-      return;
-   }
-
-   if (checkDamageDrawSkip())
-   {
+      _rope_grip.draw(color, normal, states, nullptr);
       return;
    }
 
@@ -336,6 +333,9 @@ void Player::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::R
       auxiliary_cycle->setColor(sf::Color(255, 255, 255, static_cast<uint8_t>(_fade_out_alpha * 255)));
       auxiliary_cycle->draw(color, normal, states);
    }
+
+   // the rope he holds goes over his body and under his fingers
+   _rope_grip.draw(color, normal, states, current_cycle);
 
    // draw additional effects such as dust, water splash
    _animation_pool.drawAnimations(
@@ -1739,6 +1739,7 @@ void Player::reloadAnimationPool()
 {
    _animation_pool.reload();
    _player_animation->loadAnimations(_animation_pool);
+   _rope_grip.loadAnimations(_animation_pool);
 }
 
 void Player::resetMotionBlur()

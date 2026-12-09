@@ -40,11 +40,18 @@ public:
    /// \param input harpoon command, environment state and player body.
    void update(const sf::Time& dt, const HarpoonInput& input);
 
-   /// \brief draws the rope and the hook head.
+   /// \brief draws the aim indicator, and the rope and the hook head while they fly.
    /// \param color color render target.
    /// \param normal normal-map render target.
    /// \param states render states to apply (used in WASM to carry the level view).
+   /// \note once the rope carries the player, drawHeldRope() draws it, in front of him.
    void draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states = {});
+
+   /// \brief draws the rope and the hook head while the rope carries the player.
+   /// \param color color render target.
+   /// \param normal normal-map render target.
+   /// \param states render states to apply.
+   void drawHeldRope(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states);
 
    /// \brief destroys all rope bodies and joints and returns to the idle state.
    void reset();
@@ -80,6 +87,12 @@ private:
    ///       dropping through platforms and opening dialogues must not happen from the same key then, and
    ///       none of those need to know that the harpoon exists.
    void updateVerticalKeyClaim(const HarpoonInput& input);
+
+   /// \brief draws the rope from the hook to the player and the hook head.
+   /// \param color color render target.
+   /// \param normal normal-map render target.
+   /// \param states render states to apply.
+   void drawRopeAndHook(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states);
 
    /// \brief draws the aim angle indicator around the player.
    /// \param color color render target.

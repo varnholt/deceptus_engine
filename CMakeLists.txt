@@ -654,6 +654,8 @@ set(GAME_FILES
     src/game/player/playerropehold.h
     src/game/player/playerrope.cpp
     src/game/player/playerrope.h
+    src/game/player/playerropegrip.cpp
+    src/game/player/playerropegrip.h
     src/game/weapons/bow.cpp
     src/game/weapons/harpoon.cpp
     src/game/weapons/harpoon.h

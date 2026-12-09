@@ -50,6 +50,24 @@ public:
    ///       rope while it moves.
    bool isWithinGrabRange(const sf::FloatRect& rect_px) const;
 
+   /// \brief draws the rope at its own depth, unless the one holding it draws it.
+   /// \param color color render target.
+   /// \param normal normal-map render target.
+   /// \param states render states to apply.
+   void draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states) override;
+   using Rope::draw;
+
+   /// \brief draws the rope for the one holding it, at whatever depth they draw at.
+   /// \param color color render target.
+   /// \param normal normal-map render target.
+   /// \param states render states to apply.
+   void drawForHolder(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states);
+
+   /// \brief hands the drawing over to the one holding the rope, or gives it back.
+   /// \param drawn_by_holder true while the holder draws the rope.
+   /// \note the rope texture has half transparent edges, so drawing it twice would darken them.
+   void setDrawnByHolder(bool drawn_by_holder);
+
 private:
    /// \brief describes every chain link as a rod hanging from its own pivot.
    /// \note Rope gives every link the same fixed tiny collision box regardless of how far apart the
@@ -62,6 +80,7 @@ private:
    /// \param world world the chain lives in.
    void limitChainLength(b2World& world);
 
-   float _weight_kg_per_m = 0.5f;  //!< how much a metre of rope weighs, read from the weight property
+   float _weight_kg_per_m = 0.5f;      //!< how much a metre of rope weighs, read from the weight property
    float _slide_friction_mps2 = 0.0f;  //!< how hard a player sliding down is braked, read from the slide_friction property
+   bool _drawn_by_holder = false;      //!< true while the player holding the rope draws it
 };

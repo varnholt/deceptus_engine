@@ -620,11 +620,27 @@ void PlayerHarpoon::draw(sf::RenderTarget& color, sf::RenderTarget& normal, cons
    loadTextures();
    drawAimIndicator(color, states);
 
-   if (_state == State::Idle)
+   if (_state != State::Flying)
    {
       return;
    }
 
+   drawRopeAndHook(color, normal, states);
+}
+
+void PlayerHarpoon::drawHeldRope(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+{
+   if (_state != State::Attached)
+   {
+      return;
+   }
+
+   loadTextures();
+   drawRopeAndHook(color, normal, states);
+}
+
+void PlayerHarpoon::drawRopeAndHook(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+{
    // the rope is drawn from the hook towards the player
    std::vector<b2Vec2> rope_points_m;
 

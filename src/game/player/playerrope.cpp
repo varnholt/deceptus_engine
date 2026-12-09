@@ -1,7 +1,6 @@
 #include "playerrope.h"
 
 #include "game/audio/audio.h"
-#include "game/constants.h"
 #include "game/mechanisms/grabrope.h"
 #include "game/mechanisms/grabropewrapper.h"
 #include "game/physics/physicsconfiguration.h"
@@ -124,9 +123,8 @@ void PlayerRope::grab(const std::shared_ptr<GrabRope>& rope, const RopeInput& in
    }
 
    _rope = rope;
-   // the player grips the rope in front of his body, so the rope he holds is drawn over him
-   _rope_z_before_grab = rope->getZ();
-   rope->setZ(static_cast<int32_t>(ZDepth::Player) + 1);
+   // the player grips the rope in front of his body, so the player side draws the rope he holds
+   rope->setDrawnByHolder(true);
    _segment_length_m = rope->getSegmentLength();
    _element_index = closest_index;
 
@@ -349,7 +347,7 @@ void PlayerRope::release()
    _hold.detach();
    if (_rope)
    {
-      _rope->setZ(_rope_z_before_grab);
+      _rope->setDrawnByHolder(false);
    }
 
    _released_rope = _rope;
@@ -395,6 +393,11 @@ void PlayerRope::reset()
 {
    _hold.detach();
    _hold.syncVerticalKeyClaim({}, false);
+   if (_rope)
+   {
+      _rope->setDrawnByHolder(false);
+   }
+
    _rope.reset();
    _element_index = 0;
    _link_length_m = 0.0f;
@@ -405,6 +408,16 @@ void PlayerRope::reset()
    _regrab_blocked_s = 0.0f;
    _released_rope.reset();
    _jump_button_was_pressed = false;
+}
+
+void PlayerRope::drawHeldRope(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+{
+   if (!_rope)
+   {
+      return;
+   }
+
+   _rope->drawForHolder(color, normal, states);
 }
 
 void PlayerRope::setHandAnchor(const std::optional<b2Vec2>& local_anchor_player)
