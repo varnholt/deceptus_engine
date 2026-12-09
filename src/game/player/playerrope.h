@@ -125,7 +125,8 @@ private:
    void jumpOff(const RopeInput& input);
 
    /// \brief moves the hold onto the chain element the current link length points at.
-   void bindToElement();
+   /// \param moved_up true when the hold moved to the element above, which happens while climbing up.
+   void bindToElement(bool moved_up);
 
    /// \brief returns the chain element the player hangs on.
    /// \return chain element body, or nullptr when there is no rope.

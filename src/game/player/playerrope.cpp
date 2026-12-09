@@ -14,7 +14,6 @@ namespace
 {
 constexpr auto climb_speed_up_mps = 1.6f;
 constexpr auto climb_speed_down_mps = 2.2f;
-constexpr auto climb_pull_acceleration = 14.0f;
 constexpr auto swing_control_acceleration = 14.0f;
 constexpr auto jump_off_push_mps = 1.5f;
 constexpr auto jump_off_lift_share = 0.5f;
@@ -196,23 +195,33 @@ void PlayerRope::updateClimb(const sf::Time& dt, const RopeInput& input)
       return;
    }
 
-   const auto& chain_elements = _rope->getChainElements();
    const auto climbing_up = up_pressed;
 
-   // shortening the link alone does not lift the player: the chain carries a body several times the
-   // mass of one link, so box2d pulls the light rope down instead of hoisting him. the pull towards
-   // the element above is what turns climbing up into actual climbing.
-   if (climbing_up)
-   {
-      const auto target_index = std::max(_element_index - 1, 0);
-      _hold.pullPlayerTowards(
-         input._player_body, chain_elements[static_cast<size_t>(target_index)]->GetPosition(), climb_pull_acceleration
-      );
-   }
-
+   // at the top he stops where he is; the speed he climbed with would carry him past it and drop him back
    if (climbing_up && readDistanceAlongRope() <= climb_min_distance_from_anchor_m)
    {
+      const auto down_rope = readDirectionDownRope(input._player_body);
+      const auto velocity = input._player_body->GetLinearVelocity();
+      const auto speed_down_rope = b2Dot(velocity, down_rope);
+      if (speed_down_rope < 0.0f)
+      {
+         input._player_body->SetLinearVelocity(velocity - speed_down_rope * down_rope);
+      }
+
       return;
+   }
+
+   // shortening the link alone does not lift the player: the chain carries a body several times the
+   // mass of one link, so box2d pulls the light rope down instead of hoisting him. a pull towards the
+   // element above did lift him, but in surges: he overshot the shortened link, fell back onto it and was
+   // caught again at every element. setting his speed up the rope, as sliding does down it, lifts him at
+   // the climb speed itself.
+   if (climbing_up)
+   {
+      const auto down_rope = readDirectionDownRope(input._player_body);
+      const auto velocity = input._player_body->GetLinearVelocity();
+      const auto speed_down_rope = b2Dot(velocity, down_rope);
+      input._player_body->SetLinearVelocity(velocity + (-climb_speed_up_mps - speed_down_rope) * down_rope);
    }
 
    const auto climb_speed_mps = climbing_up ? -climb_speed_up_mps : climb_speed_down_mps;
@@ -281,8 +290,9 @@ void PlayerRope::moveAlongRope(float distance_m)
 
    if (element_index != _element_index)
    {
+      const auto moved_up = element_index < _element_index;
       _element_index = element_index;
-      bindToElement();
+      bindToElement(moved_up);
    }
    else
    {
@@ -313,7 +323,7 @@ b2Vec2 PlayerRope::readDirectionDownRope(b2Body* player_body) const
    return direction;
 }
 
-void PlayerRope::bindToElement()
+void PlayerRope::bindToElement(bool moved_up)
 {
    auto* element = readHeldElement();
 
@@ -321,6 +331,17 @@ void PlayerRope::bindToElement()
    {
       reset();
       return;
+   }
+
+   // the chain bends, so the next element is rarely exactly a segment away from where the previous one
+   // was. a link shorter than the real gap would yank him onto the element, which while climbing is a
+   // jolt at every element; the link starts at the real gap instead and is shortened from there. on the
+   // way down the gap is the rope below him, which he has not reached yet, so it is left alone
+   const auto hand_m = _hold.readPlayerAnchorPosition();
+   if (moved_up && hand_m)
+   {
+      const auto gap_m = (element->GetPosition() - hand_m.value()).Length();
+      _link_length_m = std::clamp(std::max(_link_length_m, gap_m), 0.0f, _segment_length_m);
    }
 
    _hold.rebind(element, b2Vec2{0.0f, 0.0f}, _link_length_m);
