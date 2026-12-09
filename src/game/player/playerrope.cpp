@@ -211,20 +211,23 @@ void PlayerRope::updateClimb(const sf::Time& dt, const RopeInput& input)
       return;
    }
 
+   if (!climbing_up && isAtRopeEnd())
+   {
+      return;
+   }
+
    // shortening the link alone does not lift the player: the chain carries a body several times the
    // mass of one link, so box2d pulls the light rope down instead of hoisting him. a pull towards the
    // element above did lift him, but in surges: he overshot the shortened link, fell back onto it and was
-   // caught again at every element. setting his speed up the rope, as sliding does down it, lifts him at
-   // the climb speed itself.
-   if (climbing_up)
-   {
-      const auto down_rope = readDirectionDownRope(input._player_body);
-      const auto velocity = input._player_body->GetLinearVelocity();
-      const auto speed_down_rope = b2Dot(velocity, down_rope);
-      input._player_body->SetLinearVelocity(velocity + (-climb_speed_up_mps - speed_down_rope) * down_rope);
-   }
-
+   // caught again at every element.
+   // both ways he moves along the rope at the climb speed itself, so his height changes evenly for as
+   // long as the key is held; left to gravity on the way down, every element he passed was a small jolt
    const auto climb_speed_mps = climbing_up ? -climb_speed_up_mps : climb_speed_down_mps;
+   const auto down_rope = readDirectionDownRope(input._player_body);
+   const auto velocity = input._player_body->GetLinearVelocity();
+   const auto speed_down_rope = b2Dot(velocity, down_rope);
+   input._player_body->SetLinearVelocity(velocity + (climb_speed_mps - speed_down_rope) * down_rope);
+
    moveAlongRope(climb_speed_mps * dt.asSeconds());
 }
 
