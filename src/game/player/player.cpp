@@ -303,7 +303,7 @@ void Player::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::R
 
    if (!_visible || checkDamageDrawSkip())
    {
-      _rope_grip.draw(color, normal, states, nullptr);
+      _rope_grip.draw(color, normal, states, _player_animation->getCurrentCycle(), false);
       return;
    }
 
@@ -335,7 +335,7 @@ void Player::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::R
    }
 
    // the rope he holds goes over his body and under his fingers
-   _rope_grip.draw(color, normal, states, current_cycle);
+   _rope_grip.draw(color, normal, states, current_cycle, true);
 
    // draw additional effects such as dust, water splash
    _animation_pool.drawAnimations(

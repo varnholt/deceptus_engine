@@ -55,7 +55,13 @@ public:
    /// \param color color render target.
    /// \param normal normal-map render target.
    /// \param states render states to apply.
-   void drawHeldRope(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states);
+   /// \param hand_px where the holding hand is drawn, the rope passes through it; nullopt when no frame marks it.
+   void drawHeldRope(
+      sf::RenderTarget& color,
+      sf::RenderTarget& normal,
+      const sf::RenderStates& states,
+      const std::optional<sf::Vector2f>& hand_px
+   );
 
    /// \brief hangs the rope from this point on the player from now on, the hand that holds it.
    /// \param local_anchor_player point in the player body's local frame in box2d units, nullopt for the default point.

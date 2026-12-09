@@ -1,11 +1,18 @@
 #include "playerropehold.h"
 
+#include "game/constants.h"
+
 #include <cmath>
 
 namespace
 {
 constexpr auto player_attachment_offset_m = -0.25f;
 const auto default_local_anchor_player = b2Vec2{0.0f, player_attachment_offset_m};
+
+// recreating the joint drops the hold it has built up over the last steps, so the hanging player sags and
+// is caught again; done every frame while a hand slides along, that is a visible shake. moves smaller than
+// a pixel are not worth it
+constexpr auto player_anchor_tolerance_m = MPP;
 
 // the deadzone the vertical axis has to leave before up or down count as pressed, matching the default
 // analog threshold of the regular movement queries
@@ -35,7 +42,7 @@ void PlayerRopeHold::attach(
 void PlayerRopeHold::setPlayerAnchor(const std::optional<b2Vec2>& local_anchor_player)
 {
    const auto anchor = local_anchor_player.value_or(default_local_anchor_player);
-   if (anchor == _local_anchor_player)
+   if ((anchor - _local_anchor_player).Length() < player_anchor_tolerance_m)
    {
       return;
    }
@@ -256,7 +263,7 @@ void PlayerRopeHold::pullPlayerTowards(b2Body* player_body, const b2Vec2& target
       return;
    }
 
-   auto pull_direction_m = target_m - readPlayerAttachmentPosition(player_body);
+   auto pull_direction_m = target_m - readHeldPointPosition(player_body);
 
    if (pull_direction_m.LengthSquared() < 0.0001f)
    {
@@ -319,6 +326,11 @@ bool PlayerRopeHold::isUpPressed() const
 bool PlayerRopeHold::isDownPressed() const
 {
    return readVerticalAxis() > vertical_axis_threshold;
+}
+
+b2Vec2 PlayerRopeHold::readHeldPointPosition(b2Body* player_body) const
+{
+   return player_body->GetWorldPoint(_local_anchor_player);
 }
 
 b2Vec2 PlayerRopeHold::readPlayerAttachmentPosition(b2Body* player_body)

@@ -104,6 +104,11 @@ void Rope::updateSpritePositions()
       return;
    }
 
+   _strip = buildStrip(readDrawnChainPoints());
+}
+
+std::vector<Rope::DrawnPoint> Rope::readDrawnChainPoints() const
+{
    // the chain positions this frame is drawn at, between the last two simulation steps. They are
    // interpolated in meters and converted to pixels when the vertex is built, so the rounding to
    // whole pixels happens once, on the vertex itself
@@ -125,19 +130,35 @@ void Rope::updateSpritePositions()
       return b2Vec2{previous_m.x + (current_m.x - previous_m.x) * alpha, previous_m.y + (current_m.y - previous_m.y) * alpha};
    };
 
+   std::vector<DrawnPoint> points;
+   for (auto i = 0u; i < _chain_elements.size(); i++)
+   {
+      points.push_back({interpolated(i), static_cast<float>(i)});
+   }
+
+   return points;
+}
+
+std::vector<sf::Vertex> Rope::buildStrip(const std::vector<DrawnPoint>& points) const
+{
    std::optional<b2Vec2> q1_prev;
    std::optional<b2Vec2> q4_prev;
 
-   _strip.clear();
+   std::vector<sf::Vertex> strip;
 
-   for (auto i = 0u; i < _chain_elements.size() - 1; i++)
+   for (auto i = 0u; i + 1 < points.size(); i++)
    {
-      const auto c1_pos_m = interpolated(i);
-      const auto c2_pos_m = interpolated(i + 1);
+      const auto c1_pos_m = points[i]._position_m;
+      const auto c2_pos_m = points[i + 1]._position_m;
 
       const auto thickness_m = static_cast<float>(_texture_rect_px.size.x) * MPP * 0.5f;
 
       const auto dist = (c2_pos_m - c1_pos_m);
+      if (dist.LengthSquared() < b2_epsilon)
+      {
+         continue;
+      }
+
       auto normal_vec = b2Vec2(dist.y, -dist.x);
       normal_vec.Normalize();
 
@@ -149,8 +170,8 @@ void Rope::updateSpritePositions()
       q1_prev = q2;
       q4_prev = q3;
 
-      auto u0 = static_cast<float>(i) / static_cast<float>(_segment_count);
-      auto u1 = static_cast<float>(i + 1) / static_cast<float>(_segment_count);
+      auto u0 = points[i]._element_position / static_cast<float>(_segment_count);
+      auto u1 = points[i + 1]._element_position / static_cast<float>(_segment_count);
 
       const auto v1 = sf::Vertex(
          sf::Vector2f(q1.x * PPM, q1.y * PPM),
@@ -183,16 +204,28 @@ void Rope::updateSpritePositions()
          )
       );
 
-      _strip.push_back(v1);
-      _strip.push_back(v2);
-      _strip.push_back(v4);
-      _strip.push_back(v3);
+      strip.push_back(v1);
+      strip.push_back(v2);
+      strip.push_back(v4);
+      strip.push_back(v3);
    }
+
+   return strip;
 }
 
 void Rope::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& incoming_states)
 {
-   if (_strip.empty())
+   drawStrip(color, normal, incoming_states, _strip);
+}
+
+void Rope::drawStrip(
+   sf::RenderTarget& color,
+   sf::RenderTarget& normal,
+   const sf::RenderStates& incoming_states,
+   const std::vector<sf::Vertex>& strip
+)
+{
+   if (strip.empty())
    {
       return;
    }
@@ -201,17 +234,17 @@ void Rope::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::Ren
    sf::RenderStates states = incoming_states;
    states.texture = _texture.get();
 #ifdef DECEPTUS_VRSFML
-   color.draw(std::span<const sf::Vertex>{_strip.data(), _strip.size()}, sf::PrimitiveType::TriangleStrip, states);
+   color.draw(std::span<const sf::Vertex>{strip.data(), strip.size()}, sf::PrimitiveType::TriangleStrip, states);
 #else
-   color.draw(_strip.data(), _strip.size(), sf::PrimitiveType::TriangleStrip, states);
+   color.draw(strip.data(), strip.size(), sf::PrimitiveType::TriangleStrip, states);
 #endif
 
    // render normal map (same geometry, different texture)
    states.texture = _normal_map.get();
 #ifdef DECEPTUS_VRSFML
-   normal.draw(std::span<const sf::Vertex>{_strip.data(), _strip.size()}, sf::PrimitiveType::TriangleStrip, states);
+   normal.draw(std::span<const sf::Vertex>{strip.data(), strip.size()}, sf::PrimitiveType::TriangleStrip, states);
 #else
-   normal.draw(_strip.data(), _strip.size(), sf::PrimitiveType::TriangleStrip, states);
+   normal.draw(strip.data(), strip.size(), sf::PrimitiveType::TriangleStrip, states);
 #endif
 }
 

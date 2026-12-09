@@ -625,10 +625,15 @@ void PlayerHarpoon::draw(sf::RenderTarget& color, sf::RenderTarget& normal, cons
       return;
    }
 
-   drawRopeAndHook(color, normal, states);
+   drawRopeAndHook(color, normal, states, std::nullopt);
 }
 
-void PlayerHarpoon::drawHeldRope(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+void PlayerHarpoon::drawHeldRope(
+   sf::RenderTarget& color,
+   sf::RenderTarget& normal,
+   const sf::RenderStates& states,
+   const std::optional<sf::Vector2f>& hand_px
+)
 {
    if (_state != State::Attached)
    {
@@ -636,10 +641,15 @@ void PlayerHarpoon::drawHeldRope(sf::RenderTarget& color, sf::RenderTarget& norm
    }
 
    loadTextures();
-   drawRopeAndHook(color, normal, states);
+   drawRopeAndHook(color, normal, states, hand_px);
 }
 
-void PlayerHarpoon::drawRopeAndHook(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+void PlayerHarpoon::drawRopeAndHook(
+   sf::RenderTarget& color,
+   sf::RenderTarget& normal,
+   const sf::RenderStates& states,
+   const std::optional<sf::Vector2f>& hand_px
+)
 {
    // the rope is drawn from the hook towards the player
    std::vector<b2Vec2> rope_points_m;
@@ -658,7 +668,12 @@ void PlayerHarpoon::drawRopeAndHook(sf::RenderTarget& color, sf::RenderTarget& n
          rope_points_m.push_back(body->GetPosition());
       }
 
-      if (const auto player_anchor_m = _hold.readPlayerAnchorPosition())
+      // the rope ends in the hand as it is drawn, which sits between two physics steps rather than at the last one
+      if (hand_px)
+      {
+         rope_points_m.push_back(b2Vec2{hand_px->x * MPP, hand_px->y * MPP});
+      }
+      else if (const auto player_anchor_m = _hold.readPlayerAnchorPosition())
       {
          rope_points_m.push_back(player_anchor_m.value());
       }

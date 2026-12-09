@@ -1,6 +1,7 @@
 #include "playerrope.h"
 
 #include "game/audio/audio.h"
+#include "game/constants.h"
 #include "game/mechanisms/grabrope.h"
 #include "game/mechanisms/grabropewrapper.h"
 #include "game/physics/physicsconfiguration.h"
@@ -302,7 +303,7 @@ b2Vec2 PlayerRope::readDirectionDownRope(b2Body* player_body) const
    // the player swings around the suspension point, so down the rope is away from it; the chain itself
    // bows and its links point elsewhere
    const auto anchor_m = _rope->getAnchorBody()->GetWorldPoint(_rope->getAnchorLocalPosition());
-   auto direction = PlayerRopeHold::readPlayerAttachmentPosition(player_body) - anchor_m;
+   auto direction = _hold.readHeldPointPosition(player_body) - anchor_m;
 
    if (direction.Normalize() < b2_epsilon)
    {
@@ -410,14 +411,27 @@ void PlayerRope::reset()
    _jump_button_was_pressed = false;
 }
 
-void PlayerRope::drawHeldRope(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+void PlayerRope::drawHeldRope(
+   sf::RenderTarget& color,
+   sf::RenderTarget& normal,
+   const sf::RenderStates& states,
+   const std::optional<sf::Vector2f>& hand_px
+)
 {
    if (!_rope)
    {
       return;
    }
 
-   _rope->drawForHolder(color, normal, states);
+   if (!hand_px || (_segment_length_m <= 0.0f))
+   {
+      _rope->drawForHolder(color, normal, states, std::nullopt);
+      return;
+   }
+
+   // the hand sits a link length below the held element, which is that share of a segment further down the chain
+   const auto hand_element_position = static_cast<float>(_element_index) + (_link_length_m / _segment_length_m);
+   _rope->drawForHolder(color, normal, states, GrabRope::DrawnPoint{b2Vec2{hand_px->x * MPP, hand_px->y * MPP}, hand_element_position});
 }
 
 void PlayerRope::setHandAnchor(const std::optional<b2Vec2>& local_anchor_player)

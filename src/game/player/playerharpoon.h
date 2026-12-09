@@ -51,7 +51,13 @@ public:
    /// \param color color render target.
    /// \param normal normal-map render target.
    /// \param states render states to apply.
-   void drawHeldRope(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states);
+   /// \param hand_px where the holding hand is drawn, the rope ends there; nullopt to end it at the physics point.
+   void drawHeldRope(
+      sf::RenderTarget& color,
+      sf::RenderTarget& normal,
+      const sf::RenderStates& states,
+      const std::optional<sf::Vector2f>& hand_px
+   );
 
    /// \brief destroys all rope bodies and joints and returns to the idle state.
    void reset();
@@ -92,7 +98,13 @@ private:
    /// \param color color render target.
    /// \param normal normal-map render target.
    /// \param states render states to apply.
-   void drawRopeAndHook(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states);
+   /// \param hand_px where the holding hand is drawn, the rope ends there; nullopt to end it at the physics point.
+   void drawRopeAndHook(
+      sf::RenderTarget& color,
+      sf::RenderTarget& normal,
+      const sf::RenderStates& states,
+      const std::optional<sf::Vector2f>& hand_px
+   );
 
    /// \brief draws the aim angle indicator around the player.
    /// \param color color render target.

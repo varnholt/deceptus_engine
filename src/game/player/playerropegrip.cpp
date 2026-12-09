@@ -7,10 +7,13 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <utility>
 
 namespace
 {
+constexpr auto hand_anchor_name = "hand";  // the anchor in the rope frames where the hand holds the rope
+
 // every rope frame animation and the layer that has only its hands
 constexpr std::array<std::pair<const char*, const char*>, 2> hands_layers{
    {{"player_rope_hang_r", "player_rope_hang_hands_r"}, {"player_rope_hang_l", "player_rope_hang_hands_l"}}
@@ -34,13 +37,29 @@ void PlayerRopeGrip::draw(
    sf::RenderTarget& color,
    sf::RenderTarget& normal,
    const sf::RenderStates& states,
-   const std::shared_ptr<Animation>& body_cycle
+   const std::shared_ptr<Animation>& body_cycle,
+   bool body_drawn
 )
 {
-   _rope.drawHeldRope(color, normal, states);
-   _harpoon.drawHeldRope(color, normal, states);
+   // the rope is drawn through the hand where the frame shows it, so it neither passes beside the glove nor
+   // trails behind it between two physics steps
+   std::optional<sf::Vector2f> hand_px;
+   if (body_cycle)
+   {
+      if (const auto hand_from_origin_px = body_cycle->readAnchorFromOrigin(hand_anchor_name))
+      {
+#ifdef DECEPTUS_VRSFML
+         hand_px = body_cycle->position + hand_from_origin_px.value();
+#else
+         hand_px = body_cycle->getPosition() + hand_from_origin_px.value();
+#endif
+      }
+   }
 
-   if (!body_cycle || (!_rope.isAttached() && !_harpoon.isAttached()))
+   _rope.drawHeldRope(color, normal, states, hand_px);
+   _harpoon.drawHeldRope(color, normal, states, hand_px);
+
+   if (!body_cycle || !body_drawn || (!_rope.isAttached() && !_harpoon.isAttached()))
    {
       return;
    }

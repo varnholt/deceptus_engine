@@ -144,9 +144,24 @@ void GrabRope::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf:
    Rope::draw(color, normal, states);
 }
 
-void GrabRope::drawForHolder(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states)
+void GrabRope::drawForHolder(
+   sf::RenderTarget& color,
+   sf::RenderTarget& normal,
+   const sf::RenderStates& states,
+   const std::optional<DrawnPoint>& hand
+)
 {
-   Rope::draw(color, normal, states);
+   if (!hand || (_chain_elements.size() < 2))
+   {
+      Rope::draw(color, normal, states);
+      return;
+   }
+
+   auto points = readDrawnChainPoints();
+   const auto after_hand =
+      std::ranges::find_if(points, [&hand](const DrawnPoint& point) { return point._element_position > hand->_element_position; });
+   points.insert(after_hand, hand.value());
+   drawStrip(color, normal, states, buildStrip(points));
 }
 
 void GrabRope::setDrawnByHolder(bool drawn_by_holder)

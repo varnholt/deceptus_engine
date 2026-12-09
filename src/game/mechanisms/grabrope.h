@@ -3,6 +3,8 @@
 #include "game/io/gamedeserializedata.h"
 #include "game/mechanisms/rope.h"
 
+#include <optional>
+
 /// \brief a rope the player can grab, climb and swing on.
 /// \note the chain, the drawing and the wind all come from Rope. what this mechanism adds is a chain
 ///       that holds its shape well enough to be hung from, and access to its links so the player side
@@ -57,11 +59,15 @@ public:
    void draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states) override;
    using Rope::draw;
 
-   /// \brief draws the rope for the one holding it, at whatever depth they draw at.
+   /// \brief draws the rope for the one holding it, at whatever depth they draw at, through the holding hand.
    /// \param color color render target.
    /// \param normal normal-map render target.
    /// \param states render states to apply.
-   void drawForHolder(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states);
+   /// \param hand where the rope is held, nullopt to draw the chain as it hangs.
+   /// \note the hand hangs off a chain element by a link of its own, so the chain alone passes beside the hand
+   ///       rather than through it.
+   void
+   drawForHolder(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states, const std::optional<DrawnPoint>& hand);
 
    /// \brief hands the drawing over to the one holding the rope, or gives it back.
    /// \param drawn_by_holder true while the holder draws the rope.
