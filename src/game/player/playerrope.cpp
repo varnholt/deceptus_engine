@@ -9,12 +9,15 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numbers>
 
 namespace
 {
-constexpr auto climb_speed_up_mps = 1.6f;
-constexpr auto climb_speed_down_mps = 2.2f;
-constexpr auto swing_control_acceleration = 14.0f;
+constexpr auto climb_speed_up_mps = 0.3f;
+constexpr auto climb_speed_down_mps = 0.3f;
+// a person on a rope pumps the swing with his body: less than gravity, and no further lift past a steep angle
+constexpr auto swing_control_acceleration = 6.0f;
+constexpr auto max_pumped_swing_angle_rad = 45.0f * std::numbers::pi_v<float> / 180.0f;
 constexpr auto jump_off_push_mps = 1.5f;
 constexpr auto jump_off_lift_share = 0.5f;
 constexpr auto settle_speed_mps = 1.5f;
@@ -201,6 +204,14 @@ void PlayerRope::updateHold(const sf::Time& dt, const RopeInput& input)
    if (input._move_right_pressed)
    {
       direction += 1.0f;
+   }
+
+   // swung out past the steepest angle he can pump to, pushing further out does nothing
+   const auto from_anchor_m = input._player_body->GetPosition() - _rope->getAnchorLocalPosition();
+   const auto swing_angle_rad = std::atan2(from_anchor_m.x, from_anchor_m.y);
+   if ((std::fabs(swing_angle_rad) > max_pumped_swing_angle_rad) && ((direction * swing_angle_rad) > 0.0f))
+   {
+      direction = 0.0f;
    }
 
    _hold.applySwingControl(input._player_body, direction, swing_control_acceleration, true);
