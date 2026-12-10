@@ -47,6 +47,7 @@ constexpr uint16_t mask_bits_crouching = CategoryEnemyCollideWith;
 constexpr int16_t group_index = 0;
 constexpr auto sprite_offset_y_px = 8.0f;  // the player sprites sit this far below the body position
 constexpr auto hand_anchor_name = "hand";  // the anchor in the player animations where his hand holds something
+constexpr auto feet_anchor_name = "feet";  // the anchor in the player animations where his feet clamp a rope
 constexpr auto impulse_epsilon = 0.0000001f;
 
 constexpr auto wall_slide_sensor_width = 8.0f;
@@ -925,6 +926,7 @@ void Player::updateAnimation(const sf::Time& dt)
 
    _player_animation->update(dt, data);
    updateRopeHandAnchor();
+   updateRopeFeetAnchor();
 }
 
 void Player::updateRopeHandAnchor()
@@ -943,6 +945,22 @@ void Player::updateRopeHandAnchor()
 
    _rope.setHandAnchor(local_anchor_m);
    _harpoon.setHandAnchor(local_anchor_m);
+}
+
+void Player::updateRopeFeetAnchor()
+{
+   std::optional<b2Vec2> local_feet_m;
+
+   const auto& current_cycle = _player_animation->getCurrentCycle();
+   if (current_cycle)
+   {
+      if (const auto feet_px = current_cycle->readAnchorFromOrigin(feet_anchor_name))
+      {
+         local_feet_m = b2Vec2{feet_px->x * MPP, (feet_px->y + sprite_offset_y_px) * MPP};
+      }
+   }
+
+   _rope.setFeetAnchor(local_feet_m);
 }
 
 float Player::readDesiredVelocity() const

@@ -327,6 +327,9 @@ private:
    /// \brief hangs the rope from the hand of the frame on screen, for frames that mark where the hand is.
    void updateRopeHandAnchor();
 
+   /// \brief clamps the rope between the feet of the frame on screen, for frames that mark where the feet are.
+   void updateRopeFeetAnchor();
+
    /// \brief refreshes water entry/exit state, gravity settings, splash effects, and swim velocity cleanup.
    void updateAtmosphere();
 

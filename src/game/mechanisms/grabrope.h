@@ -63,11 +63,10 @@ public:
    /// \param color color render target.
    /// \param normal normal-map render target.
    /// \param states render states to apply.
-   /// \param hand where the rope is held, nullopt to draw the chain as it hangs.
+   /// \param grips where the rope is held, by the hand and the feet, from the top down; empty to draw the chain as it hangs.
    /// \note the hand hangs off a chain element by a link of its own, so the chain alone passes beside the hand
    ///       rather than through it.
-   void
-   drawForHolder(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states, const std::optional<DrawnPoint>& hand);
+   void drawForHolder(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states, const std::vector<DrawnPoint>& grips);
 
    /// \brief hands the drawing over to the one holding the rope, or gives it back.
    /// \param drawn_by_holder true while the holder draws the rope.
@@ -75,16 +74,17 @@ public:
    void setDrawnByHolder(bool drawn_by_holder);
 
    /// \brief holds the rope above the hand straight, on the line from the suspension point to the hand,
-   ///        and ties the rope below the hand to the hand.
+   ///        lays it along the legs down to the feet, and ties the rope below to the lowest grip.
    /// \param holder body holding the rope.
    /// \param local_hand_m where the holder holds it, in the holder's local frame in box2d units.
+   /// \param local_feet_m where the holder's feet clamp it, in the holder's local frame; nullopt when they do not.
    /// \param hand_element_position where along the chain the hand holds it, in elements from the anchor.
    /// \note a few light links cannot carry a body as heavy as the player: they sag into a U and give a
    ///       little at every link he climbs past. under that load a real rope is straight, so the links
    ///       above the hand stop being simulated and are moved along that line instead. the rope below the
    ///       hand hangs from the holder rather than from those links: moved links ignore what pulls on them,
    ///       so the rope below would be swung harder at every swing of the hand and never give anything back.
-   void holdStraight(b2Body* holder, const b2Vec2& local_hand_m, float hand_element_position);
+   void holdStraight(b2Body* holder, const b2Vec2& local_hand_m, const std::optional<b2Vec2>& local_feet_m, float hand_element_position);
 
    /// \brief lets the whole chain hang freely again.
    void releaseStraightHold();
@@ -96,14 +96,26 @@ private:
    /// \param hand_element_position where along the chain the hand holds it, in elements from the anchor.
    void layStraight(const b2Vec2& hand_m, const b2Vec2& hand_velocity_mps, float hand_element_position);
 
-   /// \brief hangs the rope below the hand from the holder instead of from the held link.
+   /// \brief moves the links between the hand and the feet onto the line along the legs.
    /// \param holder body holding the rope.
    /// \param local_hand_m where the holder holds it, in the holder's local frame in box2d units.
+   /// \param local_feet_m where the holder's feet clamp it, in the holder's local frame in box2d units.
    /// \param hand_element_position where along the chain the hand holds it, in elements from the anchor.
-   void tieBelowHand(b2Body* holder, const b2Vec2& local_hand_m, float hand_element_position);
+   /// \return where along the chain the feet clamp it, in elements from the anchor.
+   float layAlongLegs(b2Body* holder, const b2Vec2& local_hand_m, const b2Vec2& local_feet_m, float hand_element_position);
+
+   /// \brief lets every link below a point of the chain be simulated again.
+   /// \param element_position point along the chain, in elements from the anchor.
+   void freeBelow(float element_position);
+
+   /// \brief hangs the rope below the lowest grip from the holder instead of from the link held there.
+   /// \param holder body holding the rope.
+   /// \param local_grip_m where the lowest grip is, in the holder's local frame in box2d units.
+   /// \param grip_element_position where along the chain the lowest grip is, in elements from the anchor.
+   void tieBelowGrip(b2Body* holder, const b2Vec2& local_grip_m, float grip_element_position);
 
    /// \brief puts the joint below the held link back and lets go of the holder.
-   void untieFromHand();
+   void untieFromHolder();
 
    /// \brief makes a link simulated again, with the mass of a rod hanging from its own pivot.
    /// \param chain_element link to free.
@@ -129,7 +141,7 @@ private:
    float _slide_friction_mps2 = 0.0f;  //!< how hard a player sliding down is braked, read from the slide_friction property
    bool _drawn_by_holder = false;      //!< true while the player holding the rope draws it
    std::optional<size_t> _cut_element_index;  //!< link whose joint to the link below is taken out while it is held
-   b2Joint* _hand_tie{nullptr};               //!< what the rope below the hand hangs from while it is held
-   b2Vec2 _hand_tie_local_anchor{0.0f, 0.0f}; //!< where the tie sits on the holder
+   b2Joint* _grip_tie{nullptr};               //!< what the rope below the lowest grip hangs from while it is held
+   b2Vec2 _grip_tie_local_anchor{0.0f, 0.0f}; //!< where the tie sits on the holder
    std::vector<b2DistanceJoint*> _length_limits;  //!< one limit from the suspension point to every link
 };

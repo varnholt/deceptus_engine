@@ -425,7 +425,7 @@
       "texture": "data/sprites/player.png"
    },
    "player_rope_hang_l": {
-      "anchors": {"hand": [[36.5, 14.7], [36.8, 15.1]]},
+      "anchors": {"hand": [[36.5, 14.7], [36.8, 15.1]], "feet": [[35.0, 42.5], [35.0, 42.5]]},
       "distance_per_frame": 2.5,
       "frame_durations": [60, 60],
       "frame_offset": [1152, 48],
@@ -435,7 +435,7 @@
       "texture": "data/sprites/player.png"
    },
    "player_rope_hang_r": {
-      "anchors": {"hand": [[35.5, 14.7], [35.2, 15.1]]},
+      "anchors": {"hand": [[35.5, 14.7], [35.2, 15.1]], "feet": [[37.0, 42.5], [37.0, 42.5]]},
       "distance_per_frame": 2.5,
       "frame_durations": [60, 60],
       "frame_offset": [1152, 0],

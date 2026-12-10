@@ -155,6 +155,18 @@ float PlayerRope::readHandElementPosition() const
    return static_cast<float>(_element_index) + (_link_length_m / _segment_length_m);
 }
 
+std::optional<float> PlayerRope::readFeetElementPosition() const
+{
+   if (!_local_feet_m.has_value() || (_segment_length_m <= 0.0f))
+   {
+      return std::nullopt;
+   }
+
+   // the rope runs straight along his legs, so the feet are as much rope further down as they are below the hand
+   const auto legs_length_m = (_local_feet_m.value() - _hold.readLocalHeldPoint()).Length();
+   return readHandElementPosition() + (legs_length_m / _segment_length_m);
+}
+
 float PlayerRope::readLooseLinkLength() const
 {
    // the rope above the hand is held straight, so the anchor limit alone carries him on a line exactly as
@@ -198,7 +210,7 @@ void PlayerRope::updateHold(const sf::Time& dt, const RopeInput& input)
 
 void PlayerRope::holdRopeStraight(b2Body* player_body)
 {
-   _rope->holdStraight(player_body, _hold.readLocalHeldPoint(), readHandElementPosition());
+   _rope->holdStraight(player_body, _hold.readLocalHeldPoint(), _local_feet_m, readHandElementPosition());
 }
 
 void PlayerRope::updateClimb(const sf::Time& dt, const RopeInput& input)
@@ -446,7 +458,8 @@ void PlayerRope::drawHeldRope(
    sf::RenderTarget& color,
    sf::RenderTarget& normal,
    const sf::RenderStates& states,
-   const std::optional<sf::Vector2f>& hand_px
+   const std::optional<sf::Vector2f>& hand_px,
+   const std::optional<sf::Vector2f>& feet_px
 )
 {
    if (!_rope)
@@ -454,18 +467,29 @@ void PlayerRope::drawHeldRope(
       return;
    }
 
-   if (!hand_px || (_segment_length_m <= 0.0f))
+   std::vector<GrabRope::DrawnPoint> grips;
+   if (hand_px && (_segment_length_m > 0.0f))
    {
-      _rope->drawForHolder(color, normal, states, std::nullopt);
-      return;
+      grips.push_back(GrabRope::DrawnPoint{b2Vec2{hand_px->x * MPP, hand_px->y * MPP}, readHandElementPosition()});
+
+      const auto feet_element_position = readFeetElementPosition();
+      if (feet_px && feet_element_position)
+      {
+         grips.push_back(GrabRope::DrawnPoint{b2Vec2{feet_px->x * MPP, feet_px->y * MPP}, feet_element_position.value()});
+      }
    }
 
-   _rope->drawForHolder(color, normal, states, GrabRope::DrawnPoint{b2Vec2{hand_px->x * MPP, hand_px->y * MPP}, readHandElementPosition()});
+   _rope->drawForHolder(color, normal, states, grips);
 }
 
 void PlayerRope::setHandAnchor(const std::optional<b2Vec2>& local_anchor_player)
 {
    _hold.setPlayerAnchor(local_anchor_player);
+}
+
+void PlayerRope::setFeetAnchor(const std::optional<b2Vec2>& local_feet_m)
+{
+   _local_feet_m = local_feet_m;
 }
 
 bool PlayerRope::isAttached() const

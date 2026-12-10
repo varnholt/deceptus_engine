@@ -56,16 +56,22 @@ public:
    /// \param normal normal-map render target.
    /// \param states render states to apply.
    /// \param hand_px where the holding hand is drawn, the rope passes through it; nullopt when no frame marks it.
+   /// \param feet_px where the feet clamping the rope are drawn, the rope passes through them; nullopt when no frame marks them.
    void drawHeldRope(
       sf::RenderTarget& color,
       sf::RenderTarget& normal,
       const sf::RenderStates& states,
-      const std::optional<sf::Vector2f>& hand_px
+      const std::optional<sf::Vector2f>& hand_px,
+      const std::optional<sf::Vector2f>& feet_px
    );
 
    /// \brief hangs the rope from this point on the player from now on, the hand that holds it.
    /// \param local_anchor_player point in the player body's local frame in box2d units, nullopt for the default point.
    void setHandAnchor(const std::optional<b2Vec2>& local_anchor_player);
+
+   /// \brief clamps the rope between the player's feet at this point from now on.
+   /// \param local_feet_m point in the player body's local frame in box2d units, nullopt when the feet do not clamp it.
+   void setFeetAnchor(const std::optional<b2Vec2>& local_feet_m);
 
    /// \brief returns how much rope there is between the suspension point and the player.
    /// \return length in box2d units.
@@ -139,12 +145,17 @@ private:
    /// \return position in elements from the anchor, fractions lie between two elements.
    float readHandElementPosition() const;
 
+   /// \brief returns where along the chain the feet clamp the rope.
+   /// \return position in elements from the anchor, nullopt when the feet do not clamp it.
+   std::optional<float> readFeetElementPosition() const;
+
       /// \brief returns the length of the link between the held element and the hand.
    /// \return length in box2d units, with the slack that keeps it from carrying the player.
    float readLooseLinkLength() const;
 
    PlayerRopeHold _hold;
    std::shared_ptr<GrabRope> _rope;
+   std::optional<b2Vec2> _local_feet_m;     //!< where his feet clamp the rope, in the player body's local frame
 
    int32_t _element_index{0};               //!< index into the rope chain, 0 is the element at the anchor
    float _link_length_m{0.0f};              //!< distance below the held element, always within one segment
