@@ -120,10 +120,16 @@ private:
    /// \param world world the chain lives in.
    void limitChainLength(b2World& world);
 
+   /// \brief sets how far from the suspension point a link may hang.
+   /// \param element_index link whose limit to set.
+   /// \param slack_m how much longer than the rope above the link the limit is.
+   void setLengthLimit(size_t element_index, float slack_m);
+
    float _weight_kg_per_m = 0.5f;      //!< how much a metre of rope weighs, read from the weight property
    float _slide_friction_mps2 = 0.0f;  //!< how hard a player sliding down is braked, read from the slide_friction property
    bool _drawn_by_holder = false;      //!< true while the player holding the rope draws it
    std::optional<size_t> _cut_element_index;  //!< link whose joint to the link below is taken out while it is held
    b2Joint* _hand_tie{nullptr};               //!< what the rope below the hand hangs from while it is held
    b2Vec2 _hand_tie_local_anchor{0.0f, 0.0f}; //!< where the tie sits on the holder
+   std::vector<b2DistanceJoint*> _length_limits;  //!< one limit from the suspension point to every link
 };

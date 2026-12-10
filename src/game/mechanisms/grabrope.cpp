@@ -120,8 +120,14 @@ void GrabRope::limitChainLength(b2World& world)
       limit_def.stiffness = 0.0f;
       limit_def.damping = 0.0f;
       limit_def.collideConnected = false;
-      world.CreateJoint(&limit_def);
+      _length_limits.push_back(static_cast<b2DistanceJoint*>(world.CreateJoint(&limit_def)));
    }
+}
+
+void GrabRope::setLengthLimit(size_t element_index, float slack_m)
+{
+   const auto rope_above_m = (static_cast<float>(element_index) * _segment_length_m) + chain_element_pivot_offset_m;
+   _length_limits[element_index]->SetMaxLength(rope_above_m + slack_m);
 }
 
 const std::vector<b2Body*>& GrabRope::getChainElements() const
@@ -360,6 +366,11 @@ void GrabRope::tieBelowHand(b2Body* holder, const b2Vec2& local_hand_m, float ha
    tie_def.damping = 0.0f;
    tie_def.collideConnected = false;
    _hand_tie = world->CreateJoint(&tie_def);
+
+   // the tie alone cannot carry the rope below while he climbs down: his hand moves towards the rope, so the
+   // tie never pulls, and the rope falls until the limits further down catch it, stretched into waves. the
+   // suspension point does not move, so a limit from there exactly as long as the rope above holds it in place
+   setLengthLimit(element_below_index, 0.0f);
 }
 
 void GrabRope::untieFromHand()
@@ -387,6 +398,8 @@ void GrabRope::untieFromHand()
    joint_def.referenceAngle = 0.0f;
    joint_def.collideConnected = false;
    world->CreateJoint(&joint_def);
+
+   setLengthLimit(_cut_element_index.value() + 1, _segment_length_m);
 
    _cut_element_index.reset();
 }
