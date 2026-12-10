@@ -99,6 +99,10 @@ private:
    /// \param input current rope input.
    void updateSlide(const sf::Time& dt, const RopeInput& input);
 
+   /// \brief keeps the rope above the hand straight, from its suspension point to the hand, and ties the rest to the hand.
+   /// \param player_body player body holding the rope.
+   void holdRopeStraight(b2Body* player_body);
+
    /// \brief moves the hold up (negative) or down (positive) the chain, stopping at its top and end.
    /// \param distance_m distance along the rope in box2d units.
    void moveAlongRope(float distance_m);
@@ -125,16 +129,19 @@ private:
    void jumpOff(const RopeInput& input);
 
    /// \brief moves the hold onto the chain element the current link length points at.
-   /// \param moved_up true when the hold moved to the element above, which happens while climbing up.
-   void bindToElement(bool moved_up);
+   void bindToElement();
 
    /// \brief returns the chain element the player hangs on.
    /// \return chain element body, or nullptr when there is no rope.
    b2Body* readHeldElement() const;
 
-   /// \brief returns the distance the anchor limit allows between the suspension point and the player.
-   /// \return length in box2d units, including the slack the chain is allowed to sag by.
-   float readDistanceFromAnchor() const;
+   /// \brief returns where along the chain the hand holds the rope.
+   /// \return position in elements from the anchor, fractions lie between two elements.
+   float readHandElementPosition() const;
+
+      /// \brief returns the length of the link between the held element and the hand.
+   /// \return length in box2d units, with the slack that keeps it from carrying the player.
+   float readLooseLinkLength() const;
 
    PlayerRopeHold _hold;
    std::shared_ptr<GrabRope> _rope;

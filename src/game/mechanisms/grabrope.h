@@ -74,7 +74,41 @@ public:
    /// \note the rope texture has half transparent edges, so drawing it twice would darken them.
    void setDrawnByHolder(bool drawn_by_holder);
 
+   /// \brief holds the rope above the hand straight, on the line from the suspension point to the hand,
+   ///        and ties the rope below the hand to the hand.
+   /// \param holder body holding the rope.
+   /// \param local_hand_m where the holder holds it, in the holder's local frame in box2d units.
+   /// \param hand_element_position where along the chain the hand holds it, in elements from the anchor.
+   /// \note a few light links cannot carry a body as heavy as the player: they sag into a U and give a
+   ///       little at every link he climbs past. under that load a real rope is straight, so the links
+   ///       above the hand stop being simulated and are moved along that line instead. the rope below the
+   ///       hand hangs from the holder rather than from those links: moved links ignore what pulls on them,
+   ///       so the rope below would be swung harder at every swing of the hand and never give anything back.
+   void holdStraight(b2Body* holder, const b2Vec2& local_hand_m, float hand_element_position);
+
+   /// \brief lets the whole chain hang freely again.
+   void releaseStraightHold();
+
 private:
+   /// \brief moves the links above the hand onto the line from the suspension point to the hand.
+   /// \param hand_m where the rope is held, in box2d units.
+   /// \param hand_velocity_mps how fast the hand moves, so the straight part turns along with it.
+   /// \param hand_element_position where along the chain the hand holds it, in elements from the anchor.
+   void layStraight(const b2Vec2& hand_m, const b2Vec2& hand_velocity_mps, float hand_element_position);
+
+   /// \brief hangs the rope below the hand from the holder instead of from the held link.
+   /// \param holder body holding the rope.
+   /// \param local_hand_m where the holder holds it, in the holder's local frame in box2d units.
+   /// \param hand_element_position where along the chain the hand holds it, in elements from the anchor.
+   void tieBelowHand(b2Body* holder, const b2Vec2& local_hand_m, float hand_element_position);
+
+   /// \brief puts the joint below the held link back and lets go of the holder.
+   void untieFromHand();
+
+   /// \brief makes a link simulated again, with the mass of a rod hanging from its own pivot.
+   /// \param chain_element link to free.
+   void makeFree(b2Body* chain_element) const;
+
    /// \brief describes every chain link as a rod hanging from its own pivot.
    /// \note Rope gives every link the same fixed tiny collision box regardless of how far apart the
    ///       joints put them, which leaves each link's inertia and centre of mass unrelated to the joint
@@ -89,4 +123,7 @@ private:
    float _weight_kg_per_m = 0.5f;      //!< how much a metre of rope weighs, read from the weight property
    float _slide_friction_mps2 = 0.0f;  //!< how hard a player sliding down is braked, read from the slide_friction property
    bool _drawn_by_holder = false;      //!< true while the player holding the rope draws it
+   std::optional<size_t> _cut_element_index;  //!< link whose joint to the link below is taken out while it is held
+   b2Joint* _hand_tie{nullptr};               //!< what the rope below the hand hangs from while it is held
+   b2Vec2 _hand_tie_local_anchor{0.0f, 0.0f}; //!< where the tie sits on the holder
 };

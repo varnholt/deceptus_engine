@@ -100,6 +100,9 @@ protected:
       const std::vector<sf::Vertex>& strip
    );
 
+   //!< how far below the joint it hangs from a chain element's body sits
+   static constexpr auto chain_element_pivot_offset_m = 0.01f;
+
    int32_t _segment_count = 7;
    float _segment_length_m = 0.01f;
    float _damping = 0.0f;  //!< linear and angular damping of every link, the default for a rope without the property

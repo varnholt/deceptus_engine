@@ -222,14 +222,185 @@ void GrabRope::makeChainCarryable()
    // both are fixed by describing each link as what it actually represents: a rod one segment long,
    // hanging from its own pivot. b2MassData::I is measured about the local origin, which is the pivot,
    // and for a rod about its end that is mass * length^2 / 3.
-   const auto link_mass = _weight_kg_per_m * _segment_length_m;
-
    for (auto* chain_element : _chain_elements)
    {
-      b2MassData mass_data;
-      mass_data.mass = link_mass;
-      mass_data.center = b2Vec2{0.0f, _segment_length_m * 0.5f};
-      mass_data.I = link_mass * _segment_length_m * _segment_length_m / 3.0f;
-      chain_element->SetMassData(&mass_data);
+      makeFree(chain_element);
+   }
+}
+
+void GrabRope::makeFree(b2Body* chain_element) const
+{
+   // box2d recomputes the mass from the fixture whenever the body type changes, so it is set again here
+   chain_element->SetType(b2_dynamicBody);
+
+   const auto link_mass = _weight_kg_per_m * _segment_length_m;
+
+   b2MassData mass_data;
+   mass_data.mass = link_mass;
+   mass_data.center = b2Vec2{0.0f, _segment_length_m * 0.5f};
+   mass_data.I = link_mass * _segment_length_m * _segment_length_m / 3.0f;
+   chain_element->SetMassData(&mass_data);
+}
+
+void GrabRope::holdStraight(b2Body* holder, const b2Vec2& local_hand_m, float hand_element_position)
+{
+   const auto hand_m = holder->GetWorldPoint(local_hand_m);
+   layStraight(hand_m, holder->GetLinearVelocityFromWorldPoint(hand_m), hand_element_position);
+   tieBelowHand(holder, local_hand_m, hand_element_position);
+}
+
+void GrabRope::layStraight(const b2Vec2& hand_m, const b2Vec2& hand_velocity_mps, float hand_element_position)
+{
+   const auto anchor_m = getAnchorLocalPosition();
+   const auto anchor_to_hand_m = hand_m - anchor_m;
+   const auto hand_distance_m = anchor_to_hand_m.Length();
+
+   if ((hand_distance_m < b2_epsilon) || (hand_element_position <= 0.0f))
+   {
+      return;
+   }
+
+   const auto direction = (1.0f / hand_distance_m) * anchor_to_hand_m;
+
+   // a link's body hangs along its local y axis
+   const auto angle = std::atan2(-direction.x, direction.y);
+
+   // the straight part turns about the suspension point as the hand swings around it
+   const auto angular_velocity = b2Cross(anchor_to_hand_m, hand_velocity_mps) / (hand_distance_m * hand_distance_m);
+
+   // the links keep their spacing even while the hand has not caught up with the hold yet, which happens
+   // all the time on the way down: squeezed towards the anchor they would hold him back. only a hand above
+   // the link it holds on to makes them share the shorter line. the held link always stays above the hand:
+   // box2d keeps a distance joint at least a linear slop long, so a hand below it could never pass it
+   const auto held_element_index = std::floor(hand_element_position);
+   const auto room_above_hand_m = hand_distance_m - chain_element_pivot_offset_m - b2_linearSlop;
+   const auto spacing_m =
+      (held_element_index > 0.0f) ? std::clamp(room_above_hand_m / held_element_index, 0.0f, _segment_length_m) : _segment_length_m;
+
+   for (auto element_index = 0u; element_index < _chain_elements.size(); element_index++)
+   {
+      auto* chain_element = _chain_elements[element_index];
+
+      if (static_cast<float>(element_index) > hand_element_position)
+      {
+         if (chain_element->GetType() != b2_dynamicBody)
+         {
+            makeFree(chain_element);
+         }
+
+         continue;
+      }
+
+      chain_element->SetType(b2_kinematicBody);
+
+      const auto position_m = anchor_m + ((static_cast<float>(element_index) * spacing_m) + chain_element_pivot_offset_m) * direction;
+      chain_element->SetTransform(position_m, angle);
+      chain_element->SetLinearVelocity(b2Cross(angular_velocity, position_m - anchor_m));
+      chain_element->SetAngularVelocity(angular_velocity);
+   }
+}
+
+void GrabRope::tieBelowHand(b2Body* holder, const b2Vec2& local_hand_m, float hand_element_position)
+{
+   const auto held_element_index = static_cast<size_t>(std::max(0.0f, std::floor(hand_element_position)));
+   const auto element_below_index = held_element_index + 1;
+
+   // the next link hangs by whatever rope is left between the hand and it. the hold already says where the
+   // hand will be at the end of the coming step, which is when box2d asks for the length: measured from where
+   // the hand is now, the rope below would sink along with a hand climbing down
+   const auto tie_length_m = std::max(b2_linearSlop, (static_cast<float>(element_below_index) - hand_element_position) * _segment_length_m);
+
+   const auto is_same_tie = (_cut_element_index == held_element_index) &&
+                            ((local_hand_m - _hand_tie_local_anchor).Length() < MPP);
+   if (is_same_tie)
+   {
+      if (_hand_tie)
+      {
+         auto* tie = static_cast<b2DistanceJoint*>(_hand_tie);
+         tie->SetLength(tie_length_m);
+         tie->SetMaxLength(tie_length_m);
+      }
+
+      return;
+   }
+
+   untieFromHand();
+
+   if (element_below_index >= _chain_elements.size())
+   {
+      return;
+   }
+
+   auto* held_element = _chain_elements[held_element_index];
+   auto* element_below = _chain_elements[element_below_index];
+   auto* world = held_element->GetWorld();
+
+   for (auto* joint_edge = held_element->GetJointList(); joint_edge; joint_edge = joint_edge->next)
+   {
+      if ((joint_edge->other == element_below) && (joint_edge->joint->GetType() == e_revoluteJoint))
+      {
+         world->DestroyJoint(joint_edge->joint);
+         break;
+      }
+   }
+
+   _cut_element_index = held_element_index;
+   _hand_tie_local_anchor = local_hand_m;
+
+   // a rope-style link: it carries the rope below, and it never pushes the rope, or him, around
+   b2DistanceJointDef tie_def;
+   tie_def.bodyA = holder;
+   tie_def.bodyB = element_below;
+   tie_def.localAnchorA = local_hand_m;
+   tie_def.localAnchorB = b2Vec2{0.0f, -chain_element_pivot_offset_m};
+   tie_def.length = tie_length_m;
+   tie_def.minLength = 0.0f;
+   tie_def.maxLength = tie_length_m;
+   tie_def.stiffness = 0.0f;
+   tie_def.damping = 0.0f;
+   tie_def.collideConnected = false;
+   _hand_tie = world->CreateJoint(&tie_def);
+}
+
+void GrabRope::untieFromHand()
+{
+   if (!_cut_element_index.has_value())
+   {
+      return;
+   }
+
+   auto* upper_element = _chain_elements[_cut_element_index.value()];
+   auto* world = upper_element->GetWorld();
+
+   if (_hand_tie)
+   {
+      world->DestroyJoint(_hand_tie);
+      _hand_tie = nullptr;
+   }
+
+   // the same joint Rope builds between two links: the upper link's lower end holds the lower link's pivot
+   b2RevoluteJointDef joint_def;
+   joint_def.bodyA = upper_element;
+   joint_def.bodyB = _chain_elements[_cut_element_index.value() + 1];
+   joint_def.localAnchorA = b2Vec2{0.0f, _segment_length_m - chain_element_pivot_offset_m};
+   joint_def.localAnchorB = b2Vec2{0.0f, -chain_element_pivot_offset_m};
+   joint_def.referenceAngle = 0.0f;
+   joint_def.collideConnected = false;
+   world->CreateJoint(&joint_def);
+
+   _cut_element_index.reset();
+}
+
+void GrabRope::releaseStraightHold()
+{
+   untieFromHand();
+
+   // the links keep the velocity the straight part had, so the rope swings on where the player let go
+   for (auto* chain_element : _chain_elements)
+   {
+      if (chain_element->GetType() != b2_dynamicBody)
+      {
+         makeFree(chain_element);
+      }
    }
 }

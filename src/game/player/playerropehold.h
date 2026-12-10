@@ -135,6 +135,10 @@ public:
    /// \return position in box2d world units.
    b2Vec2 readHeldPointPosition(b2Body* player_body) const;
 
+   /// \brief returns the point the rope hangs from on the player, the hand while it holds the rope.
+   /// \return point in the player body's local frame in box2d units.
+   b2Vec2 readLocalHeldPoint() const;
+
 private:
    /// \brief creates the distance joint that carries the player.
    void createJoint();

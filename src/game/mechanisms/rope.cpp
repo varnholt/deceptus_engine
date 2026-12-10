@@ -414,7 +414,7 @@ void Rope::setup(const GameDeserializeData& data)
       // create chain element
       b2BodyDef chain_body_def;
       chain_body_def.type = b2_dynamicBody;
-      chain_body_def.position.Set(pos_m.x, pos_m.y + 0.01f + i * _segment_length_m);
+      chain_body_def.position.Set(pos_m.x, pos_m.y + chain_element_pivot_offset_m + i * _segment_length_m);
       auto* chain_body = data._world->CreateBody(&chain_body_def);
       auto* chain_fixture = chain_body->CreateFixture(&_rope_element_fixture_def);
       chain_fixture->SetSensor(true);

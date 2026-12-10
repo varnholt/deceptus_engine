@@ -333,6 +333,11 @@ b2Vec2 PlayerRopeHold::readHeldPointPosition(b2Body* player_body) const
    return player_body->GetWorldPoint(_local_anchor_player);
 }
 
+b2Vec2 PlayerRopeHold::readLocalHeldPoint() const
+{
+   return _local_anchor_player;
+}
+
 b2Vec2 PlayerRopeHold::readPlayerAttachmentPosition(b2Body* player_body)
 {
    return player_body->GetPosition() + default_local_anchor_player;

@@ -21,9 +21,6 @@ constexpr auto settle_speed_mps = 1.5f;
 constexpr auto release_grace_duration_s = 0.6f;
 constexpr auto regrab_block_duration_s = 1.0f;
 
-// the chain is allowed to sag a little past its own length before the anchor limit bites, otherwise
-// the limit fights the chain constantly and the rope reads as rigid
-constexpr auto anchor_limit_slack_m = 0.15f;
 
 // a rope is bolted to something solid, so climbing all the way up to the suspension point would pull
 // the player into it. this is roughly his own height, which leaves his head below whatever holds it.
@@ -131,8 +128,8 @@ void PlayerRope::grab(const std::shared_ptr<GrabRope>& rope, const RopeInput& in
    // starting from the distance he already has keeps the grab from yanking him onto the rope
    _link_length_m = std::clamp(std::sqrt(closest_distance_squared), 0.0f, _segment_length_m);
 
-   _hold.attach(input._world, chain_elements[static_cast<size_t>(_element_index)], input._player_body, b2Vec2{0.0f, 0.0f}, _link_length_m);
-   _hold.setAnchorLimit(rope->getAnchorBody(), rope->getAnchorLocalPosition(), readDistanceFromAnchor());
+   _hold.attach(input._world, chain_elements[static_cast<size_t>(_element_index)], input._player_body, b2Vec2{0.0f, 0.0f}, readLooseLinkLength());
+   _hold.setAnchorLimit(rope->getAnchorBody(), rope->getAnchorLocalPosition(), readDistanceAlongRope());
 
    // the gap between his hands and the rope is drawn in after the grab, so he does not hang beside it
    _grab_gap_m = _link_length_m;
@@ -152,9 +149,18 @@ float PlayerRope::readDistanceAlongRope() const
    return (static_cast<float>(_element_index) * _segment_length_m) + _link_length_m;
 }
 
-float PlayerRope::readDistanceFromAnchor() const
+float PlayerRope::readHandElementPosition() const
 {
-   return readDistanceAlongRope() + anchor_limit_slack_m;
+   // the hand sits a link length below the held element, which is that share of a segment further down the chain
+   return static_cast<float>(_element_index) + (_link_length_m / _segment_length_m);
+}
+
+float PlayerRope::readLooseLinkLength() const
+{
+   // the rope above the hand is held straight, so the anchor limit alone carries him on a line exactly as
+   // long as that rope. the link to the held element only keeps the hold on the chain: a segment of slack
+   // keeps it from ever pulling, which it otherwise did whenever the hand trailed the hold by a step
+   return _link_length_m + _segment_length_m;
 }
 
 void PlayerRope::updateHold(const sf::Time& dt, const RopeInput& input)
@@ -166,8 +172,12 @@ void PlayerRope::updateHold(const sf::Time& dt, const RopeInput& input)
    }
 
    drawHandsOntoRope(dt);
-   updateSlide(dt, input);
-   updateClimb(dt, input);
+
+   // climbing and sliding set the body's speed, which the world turns into distance with its own time step;
+   // the hold has to move along the rope by that same distance, or he climbs away from his own grip
+   const auto physics_dt = sf::seconds(PhysicsConfiguration::getInstance()._time_step);
+   updateSlide(physics_dt, input);
+   updateClimb(physics_dt, input);
 
    auto direction = 0.0f;
 
@@ -182,6 +192,13 @@ void PlayerRope::updateHold(const sf::Time& dt, const RopeInput& input)
    }
 
    _hold.applySwingControl(input._player_body, direction, swing_control_acceleration, true);
+
+   holdRopeStraight(input._player_body);
+}
+
+void PlayerRope::holdRopeStraight(b2Body* player_body)
+{
+   _rope->holdStraight(player_body, _hold.readLocalHeldPoint(), readHandElementPosition());
 }
 
 void PlayerRope::updateClimb(const sf::Time& dt, const RopeInput& input)
@@ -293,16 +310,15 @@ void PlayerRope::moveAlongRope(float distance_m)
 
    if (element_index != _element_index)
    {
-      const auto moved_up = element_index < _element_index;
       _element_index = element_index;
-      bindToElement(moved_up);
+      bindToElement();
    }
    else
    {
-      _hold.setLinkLength(_link_length_m);
+      _hold.setLinkLength(readLooseLinkLength());
    }
 
-   _hold.setAnchorLimitDistance(readDistanceFromAnchor());
+   _hold.setAnchorLimitDistance(readDistanceAlongRope());
 }
 
 bool PlayerRope::isAtRopeEnd() const
@@ -326,7 +342,7 @@ b2Vec2 PlayerRope::readDirectionDownRope(b2Body* player_body) const
    return direction;
 }
 
-void PlayerRope::bindToElement(bool moved_up)
+void PlayerRope::bindToElement()
 {
    auto* element = readHeldElement();
 
@@ -336,18 +352,7 @@ void PlayerRope::bindToElement(bool moved_up)
       return;
    }
 
-   // the chain bends, so the next element is rarely exactly a segment away from where the previous one
-   // was. a link shorter than the real gap would yank him onto the element, which while climbing is a
-   // jolt at every element; the link starts at the real gap instead and is shortened from there. on the
-   // way down the gap is the rope below him, which he has not reached yet, so it is left alone
-   const auto hand_m = _hold.readPlayerAnchorPosition();
-   if (moved_up && hand_m)
-   {
-      const auto gap_m = (element->GetPosition() - hand_m.value()).Length();
-      _link_length_m = std::clamp(std::max(_link_length_m, gap_m), 0.0f, _segment_length_m);
-   }
-
-   _hold.rebind(element, b2Vec2{0.0f, 0.0f}, _link_length_m);
+   _hold.rebind(element, b2Vec2{0.0f, 0.0f}, readLooseLinkLength());
 }
 
 b2Body* PlayerRope::readHeldElement() const
@@ -373,6 +378,7 @@ void PlayerRope::release()
    if (_rope)
    {
       _rope->setDrawnByHolder(false);
+      _rope->releaseStraightHold();
    }
 
    _released_rope = _rope;
@@ -421,6 +427,7 @@ void PlayerRope::reset()
    if (_rope)
    {
       _rope->setDrawnByHolder(false);
+      _rope->releaseStraightHold();
    }
 
    _rope.reset();
@@ -453,9 +460,7 @@ void PlayerRope::drawHeldRope(
       return;
    }
 
-   // the hand sits a link length below the held element, which is that share of a segment further down the chain
-   const auto hand_element_position = static_cast<float>(_element_index) + (_link_length_m / _segment_length_m);
-   _rope->drawForHolder(color, normal, states, GrabRope::DrawnPoint{b2Vec2{hand_px->x * MPP, hand_px->y * MPP}, hand_element_position});
+   _rope->drawForHolder(color, normal, states, GrabRope::DrawnPoint{b2Vec2{hand_px->x * MPP, hand_px->y * MPP}, readHandElementPosition()});
 }
 
 void PlayerRope::setHandAnchor(const std::optional<b2Vec2>& local_anchor_player)
