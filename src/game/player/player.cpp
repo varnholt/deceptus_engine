@@ -45,6 +45,9 @@ constexpr uint16_t mask_bits_standing = CategoryBoundary | CategoryEnemyCollideW
 constexpr uint16_t mask_bits_sensors = mask_bits_standing | CategoryEnemyWalkThrough;
 constexpr uint16_t mask_bits_crouching = CategoryEnemyCollideWith;
 constexpr int16_t group_index = 0;
+constexpr auto sprite_offset_y_px = 8.0f;  // the player sprites sit this far below the body position
+constexpr auto hand_anchor_name = "hand";  // the anchor in the player animations where his hand holds something
+constexpr auto feet_anchor_name = "feet";  // the anchor in the player animations where his feet clamp a rope
 constexpr auto impulse_epsilon = 0.0000001f;
 
 constexpr auto wall_slide_sensor_width = 8.0f;
@@ -126,6 +129,7 @@ Player::Player(GameNode* parent) : PlayerInterface(parent)
    _dash._reset_dash_callback = [this]() { resetMotionBlur(); };
 
    _player_animation->loadAnimations(_animation_pool);
+   _rope_grip.loadAnimations(_animation_pool);
 }
 
 void Player::initialize()
@@ -298,13 +302,9 @@ void Player::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::R
    // drawn before the visibility checks below, the rope should not blink along with the damaged player
    _harpoon.draw(color, normal, states);
 
-   if (!_visible)
+   if (!_visible || checkDamageDrawSkip())
    {
-      return;
-   }
-
-   if (checkDamageDrawSkip())
-   {
+      _rope_grip.draw(color, normal, states, _player_animation->getCurrentCycle(), false);
       return;
    }
 
@@ -334,6 +334,9 @@ void Player::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::R
       auxiliary_cycle->setColor(sf::Color(255, 255, 255, static_cast<uint8_t>(_fade_out_alpha * 255)));
       auxiliary_cycle->draw(color, normal, states);
    }
+
+   // the rope he holds goes over his body and under his fingers
+   _rope_grip.draw(color, normal, states, current_cycle, true);
 
    // draw additional effects such as dust, water splash
    _animation_pool.drawAnimations(
@@ -407,7 +410,7 @@ void Player::updateSpritePositions()
    // that y offset compensates the wonky box2d origin. It belongs to these sprites rather than to
    // the position: anything else riding on the player, the head torch helmet for one, has its own
    // offset from the player and would be pushed down by this one
-   const auto body_position_px = _sprite_position_px + sf::Vector2f(0, 8);
+   const auto body_position_px = _sprite_position_px + sf::Vector2f(0, sprite_offset_y_px);
 
    const auto& current_cycle = _player_animation->getCurrentCycle();
    if (current_cycle)
@@ -880,6 +883,7 @@ void Player::updateAnimation(const sf::Time& dt)
    data._points_right = !_points_to_left;
    data._climb_joint_present = _climb._climb_joint;
    data._hanging_on_rope = _harpoon.isAttached() || _rope.isAttached();
+   data._travelled_distance_m = _rope.isAttached() ? _rope.readDistanceAlongRope() : 0.0f;
    data._jump_frame_count = _jump._jump_frame_count;
    data._dash_frame_count = _dash._frame_count;
    data._moving_left = _controls->isMovingLeft();
@@ -921,6 +925,42 @@ void Player::updateAnimation(const sf::Time& dt)
    }
 
    _player_animation->update(dt, data);
+   updateRopeHandAnchor();
+   updateRopeFeetAnchor();
+}
+
+void Player::updateRopeHandAnchor()
+{
+   std::optional<b2Vec2> local_anchor_m;
+
+   // the rope hangs from the hand of the frame on screen; frames without a hand anchor use the default point
+   const auto& current_cycle = _player_animation->getCurrentCycle();
+   if (current_cycle)
+   {
+      if (const auto anchor_px = current_cycle->readAnchorFromOrigin(hand_anchor_name))
+      {
+         local_anchor_m = b2Vec2{anchor_px->x * MPP, (anchor_px->y + sprite_offset_y_px) * MPP};
+      }
+   }
+
+   _rope.setHandAnchor(local_anchor_m);
+   _harpoon.setHandAnchor(local_anchor_m);
+}
+
+void Player::updateRopeFeetAnchor()
+{
+   std::optional<b2Vec2> local_feet_m;
+
+   const auto& current_cycle = _player_animation->getCurrentCycle();
+   if (current_cycle)
+   {
+      if (const auto feet_px = current_cycle->readAnchorFromOrigin(feet_anchor_name))
+      {
+         local_feet_m = b2Vec2{feet_px->x * MPP, (feet_px->y + sprite_offset_y_px) * MPP};
+      }
+   }
+
+   _rope.setFeetAnchor(local_feet_m);
 }
 
 float Player::readDesiredVelocity() const
@@ -1717,6 +1757,7 @@ void Player::reloadAnimationPool()
 {
    _animation_pool.reload();
    _player_animation->loadAnimations(_animation_pool);
+   _rope_grip.loadAnimations(_animation_pool);
 }
 
 void Player::resetMotionBlur()

@@ -37,7 +37,8 @@ public:
       bool _points_left = false;
       bool _points_right = false;
       bool _climb_joint_present = false;
-      bool _hanging_on_rope = false;  //!< true on the harpoon rope and on a grab rope alike
+      bool _hanging_on_rope = false;       //!< true on the harpoon rope and on a grab rope alike
+      float _travelled_distance_m = 0.0f;  //!< drives animations whose frames follow distance, e.g. rope climbed
       bool _moving_left = false;
       bool _moving_right = false;
       bool _wall_sliding = false;
@@ -186,8 +187,7 @@ private:
    /// \param next_cycle animation picked by the previous steps, kept when already set.
    /// \param data current animation context.
    /// \return mid-air animation while hanging without another candidate, otherwise empty.
-   std::optional<std::shared_ptr<Animation>>
-   processRopeHangAnimation(const std::shared_ptr<Animation>& next_cycle, const PlayerAnimationData& data);
+   std::optional<std::shared_ptr<Animation>> processRopeHangAnimation(const PlayerAnimationData& data);
 
    /// \brief forces idle/swim animation during screen transition mode.
    /// \param data current animation context.
@@ -284,6 +284,9 @@ private:
    std::shared_ptr<Animation> _jump_midair_l;
    std::shared_ptr<Animation> _jump_down_l;
    std::shared_ptr<Animation> _jump_landing_l;
+
+   std::shared_ptr<Animation> _rope_hang_r;
+   std::shared_ptr<Animation> _rope_hang_l;
 
    std::shared_ptr<Animation> _sword_jump_init_r;
    std::shared_ptr<Animation> _sword_jump_up_r;

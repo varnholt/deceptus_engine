@@ -13,6 +13,16 @@ void from_json(const nlohmann::json& j, AnimationSettings& settings)
       settings._frame_durations.push_back(sf::milliseconds(duration));
    }
 
+   if (j.find("anchors") != j.end())
+   {
+      settings._anchors = j.at("anchors").get<std::map<std::string, std::vector<std::array<float, 2>>>>();
+   }
+
+   if (j.find("distance_per_frame") != j.end())
+   {
+      settings._distance_per_frame_m = j.at("distance_per_frame").get<float>();
+   }
+
    settings.createFrames();
 }
 
@@ -44,7 +54,9 @@ AnimationSettings::AnimationSettings(const AnimationSettings& other)
       _texture_path(other._texture_path),
       _texture(other._texture),
       _normal_map(other._normal_map),
-      _frames(other._frames)
+      _frames(other._frames),
+      _anchors(other._anchors),
+      _distance_per_frame_m(other._distance_per_frame_m)
 {
 }
 
@@ -65,4 +77,14 @@ void to_json(nlohmann::json& j, const AnimationSettings& settings)
       {"texture", settings._texture_path.string()},
       {"frame_durations", durations}
    };
+
+   if (!settings._anchors.empty())
+   {
+      j["anchors"] = settings._anchors;
+   }
+
+   if (settings._distance_per_frame_m > 0.0f)
+   {
+      j["distance_per_frame"] = settings._distance_per_frame_m;
+   }
 }

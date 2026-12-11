@@ -25,6 +25,7 @@
 #include "game/player/playerjumptrace.h"
 #include "game/player/playerplatform.h"
 #include "game/player/playerrope.h"
+#include "game/player/playerropegrip.h"
 #include "game/player/playerspeed.h"
 #include "game/player/weaponsystem.h"
 
@@ -323,6 +324,12 @@ private:
    /// \param dt elapsed frame time.
    void updateAnimation(const sf::Time& dt);
 
+   /// \brief hangs the rope from the hand of the frame on screen, for frames that mark where the hand is.
+   void updateRopeHandAnchor();
+
+   /// \brief clamps the rope between the feet of the frame on screen, for frames that mark where the feet are.
+   void updateRopeFeetAnchor();
+
    /// \brief refreshes water entry/exit state, gravity settings, splash effects, and swim velocity cleanup.
    void updateAtmosphere();
 
@@ -542,6 +549,7 @@ private:
    PlayerFootsteps _footsteps;
    PlayerHarpoon _harpoon;
    PlayerRope _rope;
+   PlayerRopeGrip _rope_grip{_rope, _harpoon};
    PlayerJump _jump;
    PlayerJumpTrace _jump_trace;
    PlayerPlatform _platform;

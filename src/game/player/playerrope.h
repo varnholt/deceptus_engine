@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 
 class GrabRope;
 
@@ -50,6 +51,32 @@ public:
    /// \return true while the player hangs.
    bool isAttached() const;
 
+   /// \brief draws the rope the player holds; while he holds it, it is drawn here rather than at its own depth.
+   /// \param color color render target.
+   /// \param normal normal-map render target.
+   /// \param states render states to apply.
+   /// \param hand_px where the holding hand is drawn, the rope passes through it; nullopt when no frame marks it.
+   /// \param feet_px where the feet clamping the rope are drawn, the rope passes through them; nullopt when no frame marks them.
+   void drawHeldRope(
+      sf::RenderTarget& color,
+      sf::RenderTarget& normal,
+      const sf::RenderStates& states,
+      const std::optional<sf::Vector2f>& hand_px,
+      const std::optional<sf::Vector2f>& feet_px
+   );
+
+   /// \brief hangs the rope from this point on the player from now on, the hand that holds it.
+   /// \param local_anchor_player point in the player body's local frame in box2d units, nullopt for the default point.
+   void setHandAnchor(const std::optional<b2Vec2>& local_anchor_player);
+
+   /// \brief clamps the rope between the player's feet at this point from now on.
+   /// \param local_feet_m point in the player body's local frame in box2d units, nullopt when the feet do not clamp it.
+   void setFeetAnchor(const std::optional<b2Vec2>& local_feet_m);
+
+   /// \brief returns how much rope there is between the suspension point and the player.
+   /// \return length in box2d units.
+   float readDistanceAlongRope() const;
+
    /// \brief reports whether the player still keeps the momentum gained from a released swing.
    /// \return true while the post-release grace period is running.
    bool isReleaseGraceActive() const;
@@ -77,6 +104,10 @@ private:
    /// \param dt elapsed frame time.
    /// \param input current rope input.
    void updateSlide(const sf::Time& dt, const RopeInput& input);
+
+   /// \brief keeps the rope above the hand straight, from its suspension point to the hand, and ties the rest to the hand.
+   /// \param player_body player body holding the rope.
+   void holdRopeStraight(b2Body* player_body);
 
    /// \brief moves the hold up (negative) or down (positive) the chain, stopping at its top and end.
    /// \param distance_m distance along the rope in box2d units.
@@ -110,23 +141,28 @@ private:
    /// \return chain element body, or nullptr when there is no rope.
    b2Body* readHeldElement() const;
 
-   /// \brief returns how much rope there is between the suspension point and the player.
-   /// \return length in box2d units.
-   float readDistanceAlongRope() const;
+   /// \brief returns where along the chain the hand holds the rope.
+   /// \return position in elements from the anchor, fractions lie between two elements.
+   float readHandElementPosition() const;
 
-   /// \brief returns the distance the anchor limit allows between the suspension point and the player.
-   /// \return length in box2d units, including the slack the chain is allowed to sag by.
-   float readDistanceFromAnchor() const;
+   /// \brief returns where along the chain the feet clamp the rope.
+   /// \return position in elements from the anchor, nullopt when the feet do not clamp it.
+   std::optional<float> readFeetElementPosition() const;
+
+      /// \brief returns the length of the link between the held element and the hand.
+   /// \return length in box2d units, with the slack that keeps it from carrying the player.
+   float readLooseLinkLength() const;
 
    PlayerRopeHold _hold;
    std::shared_ptr<GrabRope> _rope;
+   std::optional<b2Vec2> _local_feet_m;     //!< where his feet clamp the rope, in the player body's local frame
 
-   int32_t _element_index{0};      //!< index into the rope chain, 0 is the element at the anchor
-   float _link_length_m{0.0f};     //!< distance below the held element, always within one segment
-   float _segment_length_m{0.0f};  //!< spacing of the chain elements, cached from the rope
-   float _grab_gap_m{0.0f};        //!< what is left of the distance between hands and rope at the grab
-   float _slide_speed_mps{0.0f};   //!< how fast the player still slides down the rope after catching it
-   float _regrab_blocked_s{0.0f};  //!< keeps letting go from grabbing the same rope again right away
+   int32_t _element_index{0};               //!< index into the rope chain, 0 is the element at the anchor
+   float _link_length_m{0.0f};              //!< distance below the held element, always within one segment
+   float _segment_length_m{0.0f};           //!< spacing of the chain elements, cached from the rope
+   float _grab_gap_m{0.0f};                 //!< what is left of the distance between hands and rope at the grab
+   float _slide_speed_mps{0.0f};            //!< how fast the player still slides down the rope after catching it
+   float _regrab_blocked_s{0.0f};           //!< keeps letting go from grabbing the same rope again right away
    std::weak_ptr<GrabRope> _released_rope;  //!< the rope just let go of, the only one the block applies to
    float _release_grace_remaining_s{0.0f};
    bool _jump_button_was_pressed{false};

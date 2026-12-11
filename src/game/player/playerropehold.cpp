@@ -1,14 +1,27 @@
 #include "playerropehold.h"
 
+#include "game/constants.h"
+
+#include <algorithm>
 #include <cmath>
 
 namespace
 {
 constexpr auto player_attachment_offset_m = -0.25f;
+const auto default_local_anchor_player = b2Vec2{0.0f, player_attachment_offset_m};
+
+// recreating the joint drops the hold it has built up over the last steps, so the hanging player sags and
+// is caught again; done every frame while a hand slides along, that is a visible shake. moves smaller than
+// a pixel are not worth it
+constexpr auto player_anchor_tolerance_m = MPP;
 
 // the deadzone the vertical axis has to leave before up or down count as pressed, matching the default
 // analog threshold of the regular movement queries
 constexpr auto vertical_axis_threshold = 0.3f;
+
+// below this speed the rope's friction fades out: held at full strength it would stop him at a slant and
+// keep him there, with the rope hanging crooked
+constexpr auto suspension_friction_full_speed_mps = 0.5f;
 }  // namespace
 
 void PlayerRopeHold::attach(
@@ -25,9 +38,35 @@ void PlayerRopeHold::attach(
    _rope_body = rope_body;
    _player_body = player_body;
    _local_anchor_rope = local_anchor_rope;
+   _local_anchor_player = default_local_anchor_player;
    _link_length_m = link_length_m;
 
    createJoint();
+}
+
+void PlayerRopeHold::setPlayerAnchor(const std::optional<b2Vec2>& local_anchor_player)
+{
+   const auto anchor = local_anchor_player.value_or(default_local_anchor_player);
+   if ((anchor - _local_anchor_player).Length() < player_anchor_tolerance_m)
+   {
+      return;
+   }
+
+   _local_anchor_player = anchor;
+
+   if (_joint)
+   {
+      destroyJoint();
+      createJoint();
+   }
+
+   // the limit measures from the same point, otherwise it would hold back a point the rope no longer hangs from
+   if (_anchor_limit_joint)
+   {
+      const auto max_distance_m = _anchor_limit_joint->GetMaxLength();
+      destroyAnchorLimit();
+      createAnchorLimit(max_distance_m);
+   }
 }
 
 void PlayerRopeHold::detach()
@@ -35,6 +74,7 @@ void PlayerRopeHold::detach()
    destroyAnchorLimit();
    destroyJoint();
 
+   _anchor_limit_body = nullptr;
    _rope_body = nullptr;
    _player_body = nullptr;
    _world.reset();
@@ -44,16 +84,23 @@ void PlayerRopeHold::setAnchorLimit(b2Body* anchor_body, const b2Vec2& local_anc
 {
    destroyAnchorLimit();
 
-   if (!_world || !_player_body || !anchor_body)
+   _anchor_limit_body = anchor_body;
+   _local_anchor_limit = local_anchor;
+   createAnchorLimit(max_distance_m);
+}
+
+void PlayerRopeHold::createAnchorLimit(float max_distance_m)
+{
+   if (!_world || !_player_body || !_anchor_limit_body)
    {
       return;
    }
 
    b2DistanceJointDef anchor_joint_def;
-   anchor_joint_def.bodyA = anchor_body;
+   anchor_joint_def.bodyA = _anchor_limit_body;
    anchor_joint_def.bodyB = _player_body;
-   anchor_joint_def.localAnchorA = local_anchor;
-   anchor_joint_def.localAnchorB = b2Vec2{0.0f, player_attachment_offset_m};
+   anchor_joint_def.localAnchorA = _local_anchor_limit;
+   anchor_joint_def.localAnchorB = _local_anchor_player;
 
    // a length of zero with a maximum keeps this from ever pulling: it is a limit, not a spring
    anchor_joint_def.length = 0.0f;
@@ -119,7 +166,7 @@ void PlayerRopeHold::createJoint()
    player_joint_def.bodyA = _rope_body;
    player_joint_def.bodyB = _player_body;
    player_joint_def.localAnchorA = _local_anchor_rope;
-   player_joint_def.localAnchorB = b2Vec2{0.0f, player_attachment_offset_m};
+   player_joint_def.localAnchorB = _local_anchor_player;
    player_joint_def.length = _link_length_m;
    player_joint_def.minLength = 0.0f;
    player_joint_def.maxLength = _link_length_m;
@@ -214,6 +261,36 @@ void PlayerRopeHold::applySwingControl(b2Body* player_body, float direction, flo
    player_body->ApplyForceToCenter(force * tangent_m, true);
 }
 
+void PlayerRopeHold::applySuspensionFriction(b2Body* player_body, float friction_coefficient, float time_step_s) const
+{
+   if (!player_body || !_anchor_limit_joint || (time_step_s <= 0.0f))
+   {
+      return;
+   }
+
+   // the rope rubs where it hangs, and the harder it is pulled, the more it brakes. its pull is his weight
+   // plus what keeps him on the circle, and both grow just as the swing does at any length of rope: the
+   // swing therefore tops out at the same angle wherever he holds on
+   const auto pivot_m = _anchor_limit_joint->GetAnchorA();
+   auto from_pivot_m = player_body->GetPosition() - pivot_m;
+   if (from_pivot_m.Normalize() < b2_epsilon)
+   {
+      return;
+   }
+
+   const auto tangent_m = b2Vec2{-from_pivot_m.y, from_pivot_m.x};
+   const auto tangential_speed_mps = b2Dot(player_body->GetLinearVelocity(), tangent_m);
+   const auto pull_n = _anchor_limit_joint->GetReactionForce(1.0f / time_step_s).Length();
+
+   // friction stops the swing at most, it never sends him back
+   const auto stopping_force_n = player_body->GetMass() * std::fabs(tangential_speed_mps) / time_step_s;
+   const auto speed_share = std::min(1.0f, std::fabs(tangential_speed_mps) / suspension_friction_full_speed_mps);
+   const auto friction_n = std::min(friction_coefficient * pull_n * speed_share, stopping_force_n);
+   const auto braking_direction = (tangential_speed_mps > 0.0f) ? -1.0f : 1.0f;
+
+   player_body->ApplyForceToCenter((braking_direction * friction_n) * tangent_m, true);
+}
+
 void PlayerRopeHold::pullPlayerTowards(b2Body* player_body, const b2Vec2& target_m, float acceleration) const
 {
    if (!player_body)
@@ -221,7 +298,7 @@ void PlayerRopeHold::pullPlayerTowards(b2Body* player_body, const b2Vec2& target
       return;
    }
 
-   auto pull_direction_m = target_m - readPlayerAttachmentPosition(player_body);
+   auto pull_direction_m = target_m - readHeldPointPosition(player_body);
 
    if (pull_direction_m.LengthSquared() < 0.0001f)
    {
@@ -286,7 +363,17 @@ bool PlayerRopeHold::isDownPressed() const
    return readVerticalAxis() > vertical_axis_threshold;
 }
 
+b2Vec2 PlayerRopeHold::readHeldPointPosition(b2Body* player_body) const
+{
+   return player_body->GetWorldPoint(_local_anchor_player);
+}
+
+b2Vec2 PlayerRopeHold::readLocalHeldPoint() const
+{
+   return _local_anchor_player;
+}
+
 b2Vec2 PlayerRopeHold::readPlayerAttachmentPosition(b2Body* player_body)
 {
-   return player_body->GetPosition() + b2Vec2{0.0f, player_attachment_offset_m};
+   return player_body->GetPosition() + default_local_anchor_player;
 }

@@ -39,6 +39,11 @@ public:
    /// \param link_length_m length of the link between the new rope body and the player.
    void rebind(b2Body* rope_body, const b2Vec2& local_anchor_rope, float link_length_m);
 
+   /// \brief moves the point on the player the rope hangs from, e.g. to the hand that holds it.
+   /// \param local_anchor_player point in the player body's local frame in box2d units, nullopt for the default point.
+   /// \note box2d cannot move a joint's anchor, so the joints are recreated, and only when the point changes.
+   void setPlayerAnchor(const std::optional<b2Vec2>& local_anchor_player);
+
    /// \brief changes the link length without recreating the joint.
    /// \param link_length_m new length of the link.
    void setLinkLength(float link_length_m);
@@ -80,6 +85,12 @@ public:
    /// \param acceleration swing acceleration in box2d units.
    /// \param pivot_on_anchor swing around the suspension point instead of the held rope link, for ropes that hang free.
    void applySwingControl(b2Body* player_body, float direction, float acceleration, bool pivot_on_anchor = false) const;
+
+   /// \brief brakes the swing with the friction of the rope where it hangs, which grows with the rope's pull.
+   /// \param player_body player body the force is applied to.
+   /// \param friction_coefficient share of the rope's pull that brakes the swing.
+   /// \param time_step_s the world's time step, over which the pull of the anchor limit was measured.
+   void applySuspensionFriction(b2Body* player_body, float friction_coefficient, float time_step_s) const;
 
    /// \brief pulls the player towards a point on the rope so shortening the link lifts him.
    /// \param player_body player body the force is applied to.
@@ -125,12 +136,25 @@ public:
    /// \return rope attachment position in box2d world units.
    static b2Vec2 readPlayerAttachmentPosition(b2Body* player_body);
 
+   /// \brief returns the world position of the point the rope hangs from on the player, the hand while it holds the rope.
+   /// \param player_body player body the rope hangs from.
+   /// \return position in box2d world units.
+   b2Vec2 readHeldPointPosition(b2Body* player_body) const;
+
+   /// \brief returns the point the rope hangs from on the player, the hand while it holds the rope.
+   /// \return point in the player body's local frame in box2d units.
+   b2Vec2 readLocalHeldPoint() const;
+
 private:
    /// \brief creates the distance joint that carries the player.
    void createJoint();
 
    /// \brief destroys the distance joint if one exists.
    void destroyJoint();
+
+   /// \brief creates the anchor limit joint from the stored suspension point.
+   /// \param max_distance_m amount of rope between the suspension point and the player.
+   void createAnchorLimit(float max_distance_m);
 
    /// \brief destroys the anchor limit joint if one exists.
    void destroyAnchorLimit();
@@ -140,7 +164,10 @@ private:
    b2Body* _player_body{nullptr};
    b2DistanceJoint* _joint{nullptr};
    b2DistanceJoint* _anchor_limit_joint{nullptr};  //!< keeps a soft chain from being stretched apart
+   b2Body* _anchor_limit_body{nullptr};            //!< body the rope is suspended from, for the anchor limit
+   b2Vec2 _local_anchor_limit{0.0f, 0.0f};         //!< suspension point in that body's local frame
    b2Vec2 _local_anchor_rope{0.0f, 0.0f};
+   b2Vec2 _local_anchor_player{0.0f, 0.0f};  //!< where the rope hangs from on the player, reset on every grab
    float _link_length_m{0.0f};
    KeyClaim _vertical_key_claim;
 };

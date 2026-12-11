@@ -408,6 +408,42 @@
       "sprite_count": 3,
       "texture": "data/sprites/player.png"
    },
+   "player_rope_hang_hands_l": {
+      "frame_durations": [60, 60],
+      "frame_offset": [1152, 144],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_rope_hang_hands_r": {
+      "frame_durations": [60, 60],
+      "frame_offset": [1152, 96],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_rope_hang_l": {
+      "anchors": {"hand": [[36.5, 14.7], [36.8, 15.1]], "feet": [[35.0, 42.5], [35.0, 42.5]]},
+      "distance_per_frame": 0.125,
+      "frame_durations": [60, 60],
+      "frame_offset": [1152, 48],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_rope_hang_r": {
+      "anchors": {"hand": [[35.5, 14.7], [35.2, 15.1]], "feet": [[37.0, 42.5], [37.0, 42.5]]},
+      "distance_per_frame": 0.125,
+      "frame_durations": [60, 60],
+      "frame_offset": [1152, 0],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
    "player_jump_down_l": {
       "frame_durations": [60, 60],
       "frame_offset": [360, 336],

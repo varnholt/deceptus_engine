@@ -215,8 +215,7 @@ void PlayerHarpoon::updateAiming(const sf::Time& dt, const HarpoonInput& input)
       }
 
       // the stick is only read when a controller is actually the input device
-      const auto stick =
-         input._analogue_aim ? sf::Vector2f{_hold.readHorizontalAxis(), _hold.readVerticalAxis()} : sf::Vector2f{};
+      const auto stick = input._analogue_aim ? sf::Vector2f{_hold.readHorizontalAxis(), _hold.readVerticalAxis()} : sf::Vector2f{};
       const auto analogue_aim = (stick.x * stick.x) + (stick.y * stick.y) > aim_deadzone * aim_deadzone;
 
       if (analogue_aim)
@@ -601,6 +600,11 @@ void PlayerHarpoon::reset()
    _hold.syncVerticalKeyClaim({}, false);
 }
 
+void PlayerHarpoon::setHandAnchor(const std::optional<b2Vec2>& local_anchor_player)
+{
+   _hold.setPlayerAnchor(local_anchor_player);
+}
+
 bool PlayerHarpoon::isAttached() const
 {
    return _state == State::Attached;
@@ -616,11 +620,37 @@ void PlayerHarpoon::draw(sf::RenderTarget& color, sf::RenderTarget& normal, cons
    loadTextures();
    drawAimIndicator(color, states);
 
-   if (_state == State::Idle)
+   if (_state != State::Flying)
    {
       return;
    }
 
+   drawRopeAndHook(color, normal, states, std::nullopt);
+}
+
+void PlayerHarpoon::drawHeldRope(
+   sf::RenderTarget& color,
+   sf::RenderTarget& normal,
+   const sf::RenderStates& states,
+   const std::optional<sf::Vector2f>& hand_px
+)
+{
+   if (_state != State::Attached)
+   {
+      return;
+   }
+
+   loadTextures();
+   drawRopeAndHook(color, normal, states, hand_px);
+}
+
+void PlayerHarpoon::drawRopeAndHook(
+   sf::RenderTarget& color,
+   sf::RenderTarget& normal,
+   const sf::RenderStates& states,
+   const std::optional<sf::Vector2f>& hand_px
+)
+{
    // the rope is drawn from the hook towards the player
    std::vector<b2Vec2> rope_points_m;
 
@@ -638,7 +668,12 @@ void PlayerHarpoon::draw(sf::RenderTarget& color, sf::RenderTarget& normal, cons
          rope_points_m.push_back(body->GetPosition());
       }
 
-      if (const auto player_anchor_m = _hold.readPlayerAnchorPosition())
+      // the rope ends in the hand as it is drawn, which sits between two physics steps rather than at the last one
+      if (hand_px)
+      {
+         rope_points_m.push_back(b2Vec2{hand_px->x * MPP, hand_px->y * MPP});
+      }
+      else if (const auto player_anchor_m = _hold.readPlayerAnchorPosition())
       {
          rope_points_m.push_back(player_anchor_m.value());
       }

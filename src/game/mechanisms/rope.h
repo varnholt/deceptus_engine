@@ -19,6 +19,13 @@ constexpr std::string_view default_rope_texture{"data/sprites/ropes.png"};
 class Rope : public GameMechanism, public GameNode
 {
 public:
+   /// \brief a point the rope strip passes through.
+   struct DrawnPoint
+   {
+      b2Vec2 _position_m;             //!< where the rope passes, in box2d units
+      float _element_position{0.0f};  //!< where along the chain, in elements from the anchor; picks the texture row
+   };
+
    /// \brief creates a rope mechanism with default segment and wind settings.
    /// \param parent owning game node in the scene graph.
    Rope(GameNode* parent);
@@ -72,6 +79,30 @@ public:
    b2Body* getAnchorBody() const;
 
 protected:
+   /// \brief reads where the chain elements are drawn this frame, between the last two simulation steps.
+   /// \return one point per chain element, from the anchor downwards.
+   std::vector<DrawnPoint> readDrawnChainPoints() const;
+
+   /// \brief builds the textured strip the rope is drawn as.
+   /// \param points points the rope passes through, in order.
+   /// \return triangle strip vertices.
+   std::vector<sf::Vertex> buildStrip(const std::vector<DrawnPoint>& points) const;
+
+   /// \brief draws a rope strip to the color and normal targets.
+   /// \param color color render target.
+   /// \param normal normal-map render target.
+   /// \param incoming_states render states to apply.
+   /// \param strip triangle strip vertices.
+   void drawStrip(
+      sf::RenderTarget& color,
+      sf::RenderTarget& normal,
+      const sf::RenderStates& incoming_states,
+      const std::vector<sf::Vertex>& strip
+   );
+
+   //!< how far below the joint it hangs from a chain element's body sits
+   static constexpr auto chain_element_pivot_offset_m = 0.01f;
+
    int32_t _segment_count = 7;
    float _segment_length_m = 0.01f;
    float _damping = 0.0f;  //!< linear and angular damping of every link, the default for a rope without the property
