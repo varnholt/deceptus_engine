@@ -3299,6 +3299,7 @@
  <objectgroup id="64" name="grab_ropes">
   <object id="109" name="mausoleum_rope" x="2652" y="1626">
    <properties>
+    <property name="pin" type="int" value="11"/>
     <property name="push_strength" type="float" value="0"/>
     <property name="segments" type="int" value="22"/>
     <property name="z" type="int" value="24"/>
