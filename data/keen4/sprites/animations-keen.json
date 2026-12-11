@@ -1,0 +1,3040 @@
+{
+   "player_appear_l": {
+      "frame_durations": [
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20
+      ],
+      "frame_offset": [
+         0,
+         0
+      ],
+      "frame_size": [
+         120,
+         72
+      ],
+      "origin": [
+         67,
+         72
+      ],
+      "sprite_count": 20,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_appear_r": {
+      "frame_durations": [
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20,
+         20
+      ],
+      "frame_offset": [
+         0,
+         72
+      ],
+      "frame_size": [
+         120,
+         72
+      ],
+      "origin": [
+         53,
+         72
+      ],
+      "sprite_count": 20,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_appear_sword_l": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         144
+      ],
+      "frame_size": [
+         120,
+         72
+      ],
+      "origin": [
+         67.0,
+         72.0
+      ],
+      "sprite_count": 24,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_appear_sword_r": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         216
+      ],
+      "frame_size": [
+         120,
+         72
+      ],
+      "origin": [
+         53.0,
+         72.0
+      ],
+      "sprite_count": 24,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_attack_sword_1_l": {
+      "frame_durations": [
+         40,
+         80,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         288
+      ],
+      "frame_size": [
+         96,
+         48
+      ],
+      "origin": [
+         59.0,
+         48.0
+      ],
+      "sprite_count": 9,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_attack_sword_1_r": {
+      "frame_durations": [
+         40,
+         80,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         336
+      ],
+      "frame_size": [
+         96,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 9,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_attack_sword_2_l": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         384
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 9,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_attack_sword_2_r": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         432
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 9,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_idle_blink_l": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         480
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 4,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_idle_blink_r": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         528
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 4,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_idle_blink_sword_l": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         576
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 4,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_idle_blink_sword_r": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         624
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 4,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_idle_l": {
+      "frame_durations": [
+         40
+      ],
+      "frame_offset": [
+         0,
+         672
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_idle_r": {
+      "frame_durations": [
+         40
+      ],
+      "frame_offset": [
+         0,
+         720
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_idle_sword_l": {
+      "frame_durations": [
+         40
+      ],
+      "frame_offset": [
+         0,
+         768
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_idle_sword_r": {
+      "frame_durations": [
+         40
+      ],
+      "frame_offset": [
+         0,
+         816
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_l": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         864
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 7,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_r": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         912
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 7,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_sword_l": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         960
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 7,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_bend_down_sword_r": {
+      "frame_durations": [
+         40,
+         40,
+         40,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         1008
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 7,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_dash_init_l": {
+      "frame_durations": [
+         75
+      ],
+      "frame_offset": [
+         0,
+         1056
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_dash_init_r": {
+      "frame_durations": [
+         75
+      ],
+      "frame_offset": [
+         0,
+         1104
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_dash_init_sword_l": {
+      "frame_durations": [
+         100
+      ],
+      "frame_offset": [
+         0,
+         1152
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_dash_init_sword_r": {
+      "frame_durations": [
+         100
+      ],
+      "frame_offset": [
+         0,
+         1200
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_dash_l": {
+      "frame_durations": [
+         75
+      ],
+      "frame_offset": [
+         0,
+         1248
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_dash_r": {
+      "frame_durations": [
+         75
+      ],
+      "frame_offset": [
+         0,
+         1296
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_dash_sword_l": {
+      "frame_durations": [
+         100
+      ],
+      "frame_offset": [
+         0,
+         1344
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_dash_sword_r": {
+      "frame_durations": [
+         100
+      ],
+      "frame_offset": [
+         0,
+         1392
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_death": {
+      "frame_durations": [
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         60,
+         60,
+         60,
+         60,
+         70,
+         70,
+         70,
+         70,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80
+      ],
+      "frame_offset": [
+         0,
+         1440
+      ],
+      "frame_size": [
+         72,
+         72
+      ],
+      "origin": [
+         36.0,
+         72.0
+      ],
+      "sprite_count": 20,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_death_electrocuted_l": {
+      "frame_durations": [
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65
+      ],
+      "frame_offset": [
+         0,
+         1512
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 18,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_death_electrocuted_r": {
+      "frame_durations": [
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65,
+         65
+      ],
+      "frame_offset": [
+         0,
+         1560
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 18,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_double_jump_l": {
+      "frame_durations": [
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30
+      ],
+      "frame_offset": [
+         0,
+         1608
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 16,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_double_jump_r": {
+      "frame_durations": [
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30
+      ],
+      "frame_offset": [
+         0,
+         1656
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 16,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_double_jump_sword_l": {
+      "frame_durations": [
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30
+      ],
+      "frame_offset": [
+         0,
+         1704
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 16,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_double_jump_sword_r": {
+      "frame_durations": [
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30
+      ],
+      "frame_offset": [
+         0,
+         1752
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 16,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_blink_l": {
+      "frame_durations": [
+         120,
+         120,
+         120,
+         120,
+         120,
+         120,
+         120,
+         120
+      ],
+      "frame_offset": [
+         0,
+         1800
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_blink_r": {
+      "frame_durations": [
+         120,
+         120,
+         120,
+         120,
+         120,
+         120,
+         120,
+         120
+      ],
+      "frame_offset": [
+         0,
+         1848
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_blink_sword_l": {
+      "frame_durations": [
+         95,
+         95,
+         95,
+         95,
+         95,
+         95,
+         95,
+         95
+      ],
+      "frame_offset": [
+         0,
+         1896
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_blink_sword_r": {
+      "frame_durations": [
+         95,
+         95,
+         95,
+         95,
+         95,
+         95,
+         95,
+         95
+      ],
+      "frame_offset": [
+         0,
+         1944
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_l": {
+      "frame_durations": [
+         120,
+         120,
+         120,
+         120,
+         120,
+         120,
+         120,
+         120
+      ],
+      "frame_offset": [
+         0,
+         1992
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_r": {
+      "frame_durations": [
+         120,
+         120,
+         120,
+         120,
+         120,
+         120,
+         120,
+         120
+      ],
+      "frame_offset": [
+         0,
+         2040
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_sword_l": {
+      "frame_durations": [
+         95,
+         95,
+         95,
+         95,
+         95,
+         95,
+         95,
+         95
+      ],
+      "frame_offset": [
+         0,
+         2088
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_sword_r": {
+      "frame_durations": [
+         95,
+         95,
+         95,
+         95,
+         95,
+         95,
+         95,
+         95
+      ],
+      "frame_offset": [
+         0,
+         2136
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_to_run_l": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2184
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_idle_to_run_r": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2232
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_attack_sword_l": {
+      "frame_durations": [
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2280
+      ],
+      "frame_size": [
+         96,
+         48
+      ],
+      "origin": [
+         60.0,
+         48.0
+      ],
+      "sprite_count": 12,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_attack_sword_r": {
+      "frame_durations": [
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2328
+      ],
+      "frame_size": [
+         96,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 12,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_down_attack_sword_legs_l": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2376
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_down_attack_sword_legs_r": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2424
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_down_l": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         2472
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_down_r": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         2520
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_down_sword_l": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         2568
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_down_sword_r": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         2616
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_dust_inair_l": {
+      "frame_durations": [
+         50
+      ],
+      "frame_offset": [
+         768,
+         144
+      ],
+      "frame_size": [
+         24,
+         24
+      ],
+      "origin": [
+         9.0,
+         12.0
+      ],
+      "sprite_count": 14,
+      "texture": "data/sprites/player.png"
+   },
+   "player_jump_dust_inair_r": {
+      "frame_durations": [
+         50
+      ],
+      "frame_offset": [
+         768,
+         144
+      ],
+      "frame_size": [
+         24,
+         24
+      ],
+      "origin": [
+         12.0,
+         12.0
+      ],
+      "sprite_count": 14,
+      "texture": "data/sprites/player.png"
+   },
+   "player_jump_dust_l": {
+      "frame_durations": [
+         80,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80
+      ],
+      "frame_offset": [
+         768,
+         120
+      ],
+      "frame_size": [
+         24,
+         24
+      ],
+      "origin": [
+         9.0,
+         12.0
+      ],
+      "sprite_count": 10,
+      "texture": "data/sprites/player.png"
+   },
+   "player_jump_dust_r": {
+      "frame_durations": [
+         80,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80,
+         80
+      ],
+      "frame_offset": [
+         768,
+         120
+      ],
+      "frame_size": [
+         24,
+         24
+      ],
+      "origin": [
+         12.0,
+         12.0
+      ],
+      "sprite_count": 10,
+      "texture": "data/sprites/player.png"
+   },
+   "player_jump_init_attack_sword_legs_l": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2664
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_init_attack_sword_legs_r": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2712
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_init_l": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         2760
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_init_r": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         2808
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_init_sword_l": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2856
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_init_sword_r": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         2904
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_landing_attack_sword_legs_l": {
+      "frame_durations": [
+         800,
+         100,
+         100
+      ],
+      "frame_offset": [
+         0,
+         2952
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 3,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_landing_attack_sword_legs_r": {
+      "frame_durations": [
+         800,
+         100,
+         100
+      ],
+      "frame_offset": [
+         0,
+         3000
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 3,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_landing_l": {
+      "frame_durations": [
+         100,
+         100,
+         100,
+         100,
+         100,
+         100,
+         240,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         3048
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 11,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_landing_r": {
+      "frame_durations": [
+         100,
+         100,
+         100,
+         100,
+         100,
+         100,
+         240,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         3096
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 11,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_landing_sword_l": {
+      "frame_durations": [
+         100,
+         100,
+         100,
+         100,
+         100,
+         100,
+         240,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         3144
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 11,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_landing_sword_r": {
+      "frame_durations": [
+         100,
+         100,
+         100,
+         100,
+         100,
+         100,
+         240,
+         40,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         3192
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 11,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_midair_attack_sword_legs_l": {
+      "frame_durations": [
+         75
+      ],
+      "frame_offset": [
+         0,
+         3240
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_midair_attack_sword_legs_r": {
+      "frame_durations": [
+         75
+      ],
+      "frame_offset": [
+         0,
+         3288
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_midair_l": {
+      "frame_durations": [
+         60,
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3336
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 3,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_midair_r": {
+      "frame_durations": [
+         60,
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3384
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 3,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_midair_sword_l": {
+      "frame_durations": [
+         60,
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3432
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 3,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_midair_sword_r": {
+      "frame_durations": [
+         60,
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3480
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 3,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_up_attack_sword_legs_l": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         3528
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_up_attack_sword_legs_r": {
+      "frame_durations": [
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         3576
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_up_l": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3624
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_up_r": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3672
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_up_sword_l": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3720
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_jump_up_sword_r": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3768
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_rope_hang_hands_l": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3816
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_rope_hang_hands_r": {
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3864
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_rope_hang_l": {
+      "anchors": {
+         "hand": [
+            [
+               36.5,
+               14.7
+            ],
+            [
+               36.8,
+               15.1
+            ]
+         ],
+         "feet": [
+            [
+               35.0,
+               42.5
+            ],
+            [
+               35.0,
+               42.5
+            ]
+         ]
+      },
+      "distance_per_frame": 0.125,
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3912
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_rope_hang_r": {
+      "anchors": {
+         "hand": [
+            [
+               35.5,
+               14.7
+            ],
+            [
+               35.2,
+               15.1
+            ]
+         ],
+         "feet": [
+            [
+               37.0,
+               42.5
+            ],
+            [
+               37.0,
+               42.5
+            ]
+         ]
+      },
+      "distance_per_frame": 0.125,
+      "frame_durations": [
+         60,
+         60
+      ],
+      "frame_offset": [
+         0,
+         3960
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_run_l": {
+      "frame_durations": [
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55
+      ],
+      "frame_offset": [
+         0,
+         4008
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 12,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_run_r": {
+      "frame_durations": [
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55
+      ],
+      "frame_offset": [
+         0,
+         4056
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 12,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_run_sword_l": {
+      "frame_durations": [
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55,
+         55
+      ],
+      "frame_offset": [
+         0,
+         4104
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 10,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_run_sword_r": {
+      "frame_durations": [
+         45,
+         45,
+         45,
+         45,
+         45,
+         45,
+         45,
+         45,
+         45,
+         45
+      ],
+      "frame_offset": [
+         0,
+         4152
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 10,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_runstop_l": {
+      "frame_durations": [
+         75
+      ],
+      "frame_offset": [
+         0,
+         4200
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_runstop_r": {
+      "frame_durations": [
+         75
+      ],
+      "frame_offset": [
+         0,
+         4248
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_standing_attack_sword_1_l": {
+      "frame_durations": [
+         30,
+         30,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50
+      ],
+      "frame_offset": [
+         0,
+         4296
+      ],
+      "frame_size": [
+         144,
+         72
+      ],
+      "origin": [
+         100.0,
+         72.0
+      ],
+      "sprite_count": 12,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_standing_attack_sword_1_r": {
+      "frame_durations": [
+         30,
+         30,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50,
+         50
+      ],
+      "frame_offset": [
+         0,
+         4368
+      ],
+      "frame_size": [
+         144,
+         72
+      ],
+      "origin": [
+         46.0,
+         72.0
+      ],
+      "sprite_count": 12,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_standing_attack_sword_2_l": {
+      "frame_durations": [
+         60,
+         50,
+         50,
+         50,
+         50,
+         50,
+         120,
+         40,
+         40,
+         40,
+         30,
+         20
+      ],
+      "frame_offset": [
+         0,
+         4440
+      ],
+      "frame_size": [
+         144,
+         72
+      ],
+      "origin": [
+         74.0,
+         72.0
+      ],
+      "sprite_count": 12,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_standing_attack_sword_2_r": {
+      "frame_durations": [
+         60,
+         50,
+         50,
+         50,
+         50,
+         50,
+         120,
+         40,
+         40,
+         40,
+         30,
+         20
+      ],
+      "frame_offset": [
+         0,
+         4512
+      ],
+      "frame_size": [
+         144,
+         72
+      ],
+      "origin": [
+         46.0,
+         72.0
+      ],
+      "sprite_count": 12,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_standing_attack_sword_3_l": {
+      "frame_durations": [
+         80,
+         80,
+         60,
+         60,
+         60,
+         60,
+         60,
+         60,
+         60,
+         80,
+         80,
+         80,
+         80
+      ],
+      "frame_offset": [
+         0,
+         4584
+      ],
+      "frame_size": [
+         120,
+         48
+      ],
+      "origin": [
+         48.0,
+         48.0
+      ],
+      "sprite_count": 13,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_standing_attack_sword_3_r": {
+      "frame_durations": [
+         80,
+         80,
+         60,
+         60,
+         60,
+         60,
+         60,
+         60,
+         60,
+         80,
+         80,
+         80,
+         80
+      ],
+      "frame_offset": [
+         0,
+         4632
+      ],
+      "frame_size": [
+         120,
+         48
+      ],
+      "origin": [
+         48.0,
+         48.0
+      ],
+      "sprite_count": 13,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_standing_attack_sword_4_l": {
+      "frame_durations": [
+         80,
+         80,
+         60,
+         60,
+         60,
+         60,
+         60,
+         60,
+         60,
+         80
+      ],
+      "frame_offset": [
+         0,
+         4680
+      ],
+      "frame_size": [
+         120,
+         48
+      ],
+      "origin": [
+         48.0,
+         48.0
+      ],
+      "sprite_count": 10,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_standing_attack_sword_4_r": {
+      "frame_durations": [
+         80,
+         80,
+         60,
+         60,
+         60,
+         60,
+         60,
+         60,
+         60,
+         80
+      ],
+      "frame_offset": [
+         0,
+         4728
+      ],
+      "frame_size": [
+         120,
+         48
+      ],
+      "origin": [
+         48.0,
+         48.0
+      ],
+      "sprite_count": 10,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_swim_idle_l": {
+      "frame_durations": [
+         75,
+         75,
+         75,
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         4776
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 5,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_swim_idle_r": {
+      "frame_durations": [
+         75,
+         75,
+         75,
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         4824
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 5,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_swim_idle_sword_l": {
+      "frame_durations": [
+         75,
+         75,
+         75,
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         4872
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 5,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_swim_idle_sword_r": {
+      "frame_durations": [
+         75,
+         75,
+         75,
+         75,
+         75
+      ],
+      "frame_offset": [
+         0,
+         4920
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 5,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_swim_l": {
+      "frame_durations": [
+         140,
+         140,
+         140,
+         140,
+         140,
+         140,
+         140,
+         140
+      ],
+      "frame_offset": [
+         0,
+         4968
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_swim_r": {
+      "frame_durations": [
+         140,
+         140,
+         140,
+         140,
+         140,
+         140,
+         140,
+         140
+      ],
+      "frame_offset": [
+         0,
+         5016
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_swim_sword_l": {
+      "frame_durations": [
+         140,
+         140,
+         140,
+         140,
+         140,
+         140,
+         140,
+         140
+      ],
+      "frame_offset": [
+         0,
+         5064
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_swim_sword_r": {
+      "frame_durations": [
+         140,
+         140,
+         140,
+         140,
+         140,
+         140,
+         140,
+         140
+      ],
+      "frame_offset": [
+         0,
+         5112
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 8,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wall_jump_l": {
+      "frame_durations": [
+         80
+      ],
+      "frame_offset": [
+         0,
+         5160
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wall_jump_r": {
+      "frame_durations": [
+         80
+      ],
+      "frame_offset": [
+         0,
+         5208
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wall_jump_sword_l": {
+      "frame_durations": [
+         80
+      ],
+      "frame_offset": [
+         0,
+         5256
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wall_jump_sword_r": {
+      "frame_durations": [
+         80
+      ],
+      "frame_offset": [
+         0,
+         5304
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wallslide_dust": {
+      "frame_durations": [
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5,
+         5
+      ],
+      "frame_offset": [
+         0,
+         1536
+      ],
+      "frame_size": [
+         24,
+         48
+      ],
+      "origin": [
+         12,
+         48
+      ],
+      "sprite_count": 60,
+      "texture": "data/sprites/player.png"
+   },
+   "player_wallslide_impact_l": {
+      "frame_durations": [
+         50
+      ],
+      "frame_offset": [
+         0,
+         5352
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wallslide_impact_r": {
+      "frame_durations": [
+         50
+      ],
+      "frame_offset": [
+         0,
+         5400
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wallslide_impact_sword_l": {
+      "frame_durations": [
+         50
+      ],
+      "frame_offset": [
+         0,
+         5448
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wallslide_impact_sword_r": {
+      "frame_durations": [
+         50
+      ],
+      "frame_offset": [
+         0,
+         5496
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wallslide_l": {
+      "frame_durations": [
+         120,
+         120
+      ],
+      "frame_offset": [
+         0,
+         5544
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wallslide_r": {
+      "frame_durations": [
+         120,
+         120
+      ],
+      "frame_offset": [
+         0,
+         5592
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wallslide_sword_l": {
+      "frame_durations": [
+         120,
+         120
+      ],
+      "frame_offset": [
+         0,
+         5640
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_wallslide_sword_r": {
+      "frame_durations": [
+         120,
+         120
+      ],
+      "frame_offset": [
+         0,
+         5688
+      ],
+      "frame_size": [
+         72,
+         48
+      ],
+      "origin": [
+         36.0,
+         48.0
+      ],
+      "sprite_count": 2,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_water_splash": {
+      "frame_durations": [
+         20,
+         20,
+         20,
+         20,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         30,
+         40,
+         40,
+         40
+      ],
+      "frame_offset": [
+         0,
+         1440
+      ],
+      "frame_size": [
+         72,
+         72
+      ],
+      "origin": [
+         36.0,
+         38.0
+      ],
+      "sprite_count": 20,
+      "texture": "data/sprites/player.png"
+   }
+}

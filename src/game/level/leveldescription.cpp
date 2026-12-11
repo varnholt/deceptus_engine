@@ -16,7 +16,8 @@ void to_json(json& j, const LevelDescription& d)
       {"startposition", d._start_position_tl},
       {"enemies", d._enemies},
       {"footstep_surface", d._footstep_surface},
-      {"pogo", d._pogo_enabled}
+      {"pogo", d._pogo_enabled},
+      {"player_animations", d._player_animations}
    };
 }
 
@@ -38,6 +39,11 @@ void from_json(const json& j, LevelDescription& d)
    if (j.find("pogo") != j.end())
    {
       d._pogo_enabled = j.at("pogo").get<bool>();
+   }
+
+   if (j.find("player_animations") != j.end())
+   {
+      d._player_animations = j.at("player_animations").get<std::string>();
    }
 }
 

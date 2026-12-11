@@ -22,6 +22,14 @@ public:
    /// \brief resets initialization state and loads settings from disk again.
    void reload();
 
+   /// \brief points the pool at another settings file and forgets the loaded settings.
+   /// \param file_path path to the json file that defines animation settings.
+   void setFilePath(const std::string& file_path);
+
+   /// \brief exposes the settings file this pool is bound to.
+   /// \return path of the json file that defines animation settings.
+   const std::string& filePath() const;
+
    /// \brief creates an animation instance from stored settings and optionally registers it in the pool.
    /// \param name animation id as defined in the settings map.
    /// \param x initial x position in world pixels.

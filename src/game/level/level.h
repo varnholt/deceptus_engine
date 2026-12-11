@@ -173,6 +173,10 @@ public:
    /// \return true when the level description opts in via "pogo".
    bool isPogoEnabled() const override;
 
+   /// \brief returns the optional player animation set requested by this level.
+   /// \return animation settings path, or an empty string for the engine default.
+   const std::string& getPlayerAnimations() const override;
+
    /// \brief returns the configured level description file path.
    /// \return level description filename.
    std::string getDescriptionFilename() const;
@@ -456,6 +460,7 @@ protected:
    Physics _physics;
    sf::Vector2f _start_position_px;
    bool _pogo_enabled = false;
+   std::string _player_animations;
 
    std::vector<std::unique_ptr<ParallaxLayer>> _parallax_layers;
 

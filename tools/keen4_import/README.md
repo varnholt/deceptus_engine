@@ -3,12 +3,18 @@
 Converts the original Commander Keen 4 files into Deceptus Engine data.
 
 ```bash
-python tools/keen4_import/extract.py --source ../keen/DOSBOX_KEEN4.ZIP
+python tools/keen4_import/extract.py --source ../keen/DOSBOX_KEEN4.ZIP   # levels
+python tools/keen4_import/assets.py  --source ../keen/DOSBOX_KEEN4.ZIP   # graphics
+python tools/keen4_import/player.py                                       # Keen player art
 ```
 
 `--source` accepts either the DOSBox zip or a directory containing
 `KEEN4E.EXE`, `EGAGRAPH.CK4` and `GAMEMAPS.CK4`. Output goes to `data/keen4`
 by default. The exported levels are appended to `data/config/levels.json`.
+
+`assets.py` writes every graphics chunk as PNG (sprites, pictures, 8x8 tiles).
+`player.py` reads those sprites and builds `sprites/player_keen.png` plus
+`sprites/animations-keen.json`, the opt-in player animation set.
 
 ## Format notes for this build
 

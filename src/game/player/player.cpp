@@ -171,6 +171,15 @@ void Player::initializeLevel()
 {
    _jump.setPogoEnabled(LevelRegistry::getCurrent()->isPogoEnabled());
 
+   // levels can ask for a different player animation set, e.g. Keen's own sprites
+   const auto& player_animations = LevelRegistry::getCurrent()->getPlayerAnimations();
+   if (!player_animations.empty() && _animation_pool.filePath() != player_animations)
+   {
+      Log::Info() << "using player animation set: " << player_animations;
+      _animation_pool.setFilePath(player_animations);
+      reloadAnimationPool();
+   }
+
    createPlayerBody();
 
    setBodyViaPixelPosition(LevelRegistry::getCurrent()->getStartPosition().x, LevelRegistry::getCurrent()->getStartPosition().y);

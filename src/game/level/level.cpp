@@ -561,6 +561,7 @@ void Level::initialize()
    }
 
    _pogo_enabled = _description->_pogo_enabled;
+   _player_animations = _description->_player_animations;
 
    if (!load())
    {
@@ -2277,6 +2278,11 @@ const sf::Vector2f& Level::getStartPosition() const
 bool Level::isPogoEnabled() const
 {
    return _pogo_enabled;
+}
+
+const std::string& Level::getPlayerAnimations() const
+{
+   return _player_animations;
 }
 
 const std::string& Level::getFootstepSurface(const sf::Vector2f& position_px) const

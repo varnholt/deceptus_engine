@@ -56,6 +56,14 @@ public:
       return false;
    }
 
+   /// \brief gets the player animation settings this level wants to use.
+   /// \return animation settings json path; empty keeps the engine's default player art.
+   virtual const std::string& getPlayerAnimations() const
+   {
+      static const std::string empty;
+      return empty;
+   }
+
    /// \brief gets the path of the level's description json, as listed in levels.json.
    /// \return level description filename, used to key per-level data in the save state.
    virtual std::string getDescriptionFilename() const = 0;

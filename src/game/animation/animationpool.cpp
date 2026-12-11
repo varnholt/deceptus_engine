@@ -51,6 +51,19 @@ void AnimationPool::reload()
    initialize();
 }
 
+void AnimationPool::setFilePath(const std::string& file_path)
+{
+   _file_path = file_path;
+   _initialized = false;
+   _settings.clear();
+   _animations.clear();
+}
+
+const std::string& AnimationPool::filePath() const
+{
+   return _file_path;
+}
+
 std::shared_ptr<Animation> AnimationPool::create(const std::string& name, float x, float y, bool auto_play, bool managed_by_pool)
 {
    if (!_initialized)

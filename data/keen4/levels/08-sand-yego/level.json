@@ -4,5 +4,6 @@
     76,
     3
   ],
-  "pogo": true
+  "pogo": true,
+  "player_animations": "data/keen4/sprites/animations-keen.json"
 }
