@@ -9,6 +9,7 @@
             "right": "Right",
             "slot_1": "LControl",
             "slot_2": "LAlt",
+            "pogo": "C",
             "up": "Up"
         },
         "controller": {

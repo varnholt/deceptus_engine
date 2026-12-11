@@ -17,6 +17,11 @@ namespace
 constexpr auto fixed_timestep = (1.0f / 60.0f);
 }
 
+void PlayerJump::setPogoEnabled(bool enabled)
+{
+   _pogo_enabled = enabled;
+}
+
 void PlayerJump::update(const PlayerJumpInfo& info)
 {
    const auto was_in_air = _jump_info._in_air;
@@ -51,6 +56,48 @@ void PlayerJump::update(const PlayerJumpInfo& info)
    updateJumpBuffer();
    updateWallSlide();
    updateWallJump();
+   updatePogo();
+}
+
+void PlayerJump::updatePogo()
+{
+   if (!_pogo_enabled)
+   {
+      return;
+   }
+
+   _pogo_active = _controls->isButtonPogoPressed();
+
+   if (!_pogo_active || _jump_info._in_air || _jump_info._in_water)
+   {
+      return;
+   }
+
+   // after a bounce the body leaves the ground on the next frame; the small
+   // guard keeps a multi-contact landing from applying the impulse twice
+   if (_pogo_clock.getElapsedTime().asMilliseconds() < 120)
+   {
+      return;
+   }
+
+   pogoBounce();
+}
+
+void PlayerJump::pogoBounce()
+{
+   auto velocity = _body->GetLinearVelocity();
+   _body->SetLinearVelocity(b2Vec2(velocity.x, 0.0f));
+
+   const auto impulse = _body->GetMass() * PhysicsConfiguration::getInstance()._player_pogo_bounce_factor;
+   _body->ApplyLinearImpulse(b2Vec2(0.0f, -impulse), _body->GetWorldCenter(), true);
+
+   _pogo_clock.restart();
+   Audio::getInstance().playSample({"player_jump_liftoff.ogg", 0.3f});
+
+   if (_jump_dust_animation_callback)
+   {
+      _jump_dust_animation_callback(DustAnimationType::Ground);
+   }
 }
 
 void PlayerJump::updateJumpBuffer()
@@ -243,6 +290,12 @@ void PlayerJump::wallJump()
 
 void PlayerJump::jump()
 {
+   // the pogo stick owns the vertical movement while it is held
+   if (_pogo_enabled && _controls->isButtonPogoPressed())
+   {
+      return;
+   }
+
    if (_jump_info._dashing)
    {
       // don't allow jump when dash is active.

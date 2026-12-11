@@ -19,6 +19,8 @@ void LevelFiles::clean(const LevelDescription& level_description)
       {"layer_level_solid_not_optimised.obj"},
       {"layer_level_solid_onesided_solid_onesided.obj"},
       {"layer_level_solid_onesided_solid_onesided_not_optimised.obj"},
+      {"layer_level_deadly_solid.obj"},
+      {"layer_level_deadly_solid_not_optimised.obj"},
       crc_path,
    };
 

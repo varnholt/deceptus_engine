@@ -169,6 +169,8 @@ void Player::initialize()
 
 void Player::initializeLevel()
 {
+   _jump.setPogoEnabled(LevelRegistry::getCurrent()->isPogoEnabled());
+
    createPlayerBody();
 
    setBodyViaPixelPosition(LevelRegistry::getCurrent()->getStartPosition().x, LevelRegistry::getCurrent()->getStartPosition().y);

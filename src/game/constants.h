@@ -205,6 +205,7 @@ enum KeyPressed
    KeyPressedLook = 0x80,
    KeyPressedAction = 0x100,
    KeyPressedInventory = 0x200,
+   KeyPressedPogo = 0x400,
 };
 
 /// \brief runtime type ids assigned to physics fixtures and mechanisms.

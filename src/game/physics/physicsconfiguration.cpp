@@ -70,6 +70,7 @@ std::string PhysicsConfiguration::serialize()
           {"player_wall_jump_lock_key_duration_ms", _player_wall_jump_lock_key_duration_ms},
 
           {"player_double_jump_factor", _player_double_jump_factor},
+          {"player_pogo_bounce_factor", _player_pogo_bounce_factor},
 
           {"player_hard_landing_damage_enabled", _player_hard_landing_damage_enabled},
           {"player_hard_landing_damage_factor", _player_hard_landing_damage_factor},
@@ -168,6 +169,7 @@ void PhysicsConfiguration::deserialize(const std::string& data)
    get_value_if_exists(physics_config, "player_wall_jump_lock_key_duration_ms", _player_wall_jump_lock_key_duration_ms);
 
    get_value_if_exists(physics_config, "player_double_jump_factor", _player_double_jump_factor);
+   get_value_if_exists(physics_config, "player_pogo_bounce_factor", _player_pogo_bounce_factor);
 
    get_value_if_exists(physics_config, "player_hard_landing_damage_enabled", _player_hard_landing_damage_enabled);
    get_value_if_exists(physics_config, "player_hard_landing_damage_factor", _player_hard_landing_damage_factor);

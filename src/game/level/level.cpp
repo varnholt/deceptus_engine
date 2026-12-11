@@ -560,6 +560,8 @@ void Level::initialize()
       return;
    }
 
+   _pogo_enabled = _description->_pogo_enabled;
+
    if (!load())
    {
       Log::Error() << "level loading failed, filename: " << _description_filename;
@@ -2216,6 +2218,15 @@ void Level::parsePhysicsTiles(
    solid_onesided_pd.object_type = ObjectTypeSolidOneWay;
    solid_onesided_pd.colliding_tiles = {1};
 
+   ParseData deadly_pd;
+   deadly_pd.filename_obj_optimized = "layer_" + layer->_name + "_solid.obj";
+   deadly_pd.filename_obj_not_optimized = "layer_" + layer->_name + "_solid_not_optimised.obj";
+   deadly_pd.filename_physics_path_csv = "physics_path_deadly.csv";
+   deadly_pd.filename_grid_image = "physics_grid_deadly.png";
+   deadly_pd.filename_path_image = "physics_path_deadly.png";
+   deadly_pd.object_type = ObjectTypeDeadly;
+   deadly_pd.colliding_tiles = {1};
+
    ParseData* parse_data = nullptr;
 
    if (layer->_name == "level")
@@ -2225,6 +2236,10 @@ void Level::parsePhysicsTiles(
    else if (layer->_name == "level_solid_onesided")
    {
       parse_data = &solid_onesided_pd;
+   }
+   else if (layer->_name == "level_deadly")
+   {
+      parse_data = &deadly_pd;
    }
 
    if (!parse_data)
@@ -2257,6 +2272,11 @@ void Level::parsePhysicsTiles(
 const sf::Vector2f& Level::getStartPosition() const
 {
    return _start_position_px;
+}
+
+bool Level::isPogoEnabled() const
+{
+   return _pogo_enabled;
 }
 
 const std::string& Level::getFootstepSurface(const sf::Vector2f& position_px) const

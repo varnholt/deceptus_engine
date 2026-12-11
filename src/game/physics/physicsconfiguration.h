@@ -62,6 +62,9 @@ struct PhysicsConfiguration
    // double jump
    float _player_double_jump_factor = 6.0f;
 
+   // pogo stick
+   float _player_pogo_bounce_factor = 7.5f;
+
    // hard landing
    bool _player_hard_landing_damage_enabled = false;
    float _player_hard_landing_damage_factor = 20.0f;

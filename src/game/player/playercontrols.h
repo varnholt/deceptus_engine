@@ -87,6 +87,10 @@ public:
    /// \return true when jump is held while moving down.
    bool isDroppingDown() const;
 
+   /// \brief determines whether the pogo stick input is active.
+   /// \return true when the pogo key or controller button is held.
+   bool isButtonPogoPressed() const;
+
    /// \brief determines whether horizontal movement input currently points right.
    /// \return true when right movement is active.
    bool isMovingRight() const;

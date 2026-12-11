@@ -169,6 +169,10 @@ public:
    /// \return spawn position in pixel coordinates.
    const sf::Vector2f& getStartPosition() const override;
 
+   /// \brief reports whether this level enables the pogo stick.
+   /// \return true when the level description opts in via "pogo".
+   bool isPogoEnabled() const override;
+
    /// \brief returns the configured level description file path.
    /// \return level description filename.
    std::string getDescriptionFilename() const;
@@ -451,6 +455,7 @@ protected:
    bool _atmosphere_visible{false};
    Physics _physics;
    sf::Vector2f _start_position_px;
+   bool _pogo_enabled = false;
 
    std::vector<std::unique_ptr<ParallaxLayer>> _parallax_layers;
 

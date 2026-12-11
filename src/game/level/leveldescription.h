@@ -14,6 +14,7 @@ struct LevelDescription
    std::vector<int32_t> _start_position_tl;
    std::vector<EnemyDescription> _enemies;
    std::string _footstep_surface;  //!< surface the player walks on where no footstep surface rectangle applies
+   bool _pogo_enabled = false;     //!< opt-in flag that gives the player the pogo stick in this level
 
    /// \brief reads and parses a level description json file.
    /// \param path filesystem path to the level description json file.

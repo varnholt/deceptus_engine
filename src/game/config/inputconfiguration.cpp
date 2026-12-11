@@ -37,6 +37,7 @@ const std::map<std::string, KeyPressed>& getActionNameToFlagMap()
       {"look", KeyPressedLook},
       {"action", KeyPressedAction},
       {"inventory", KeyPressedInventory},
+      {"pogo", KeyPressedPogo},
    };
    return action_name_to_flag;
 }
@@ -294,6 +295,7 @@ void InputConfiguration::setDefaults()
    //   slot_2   LAlt         North (Y)
    //   look     LShift       (right analog stick only, no button)
    //   action   Enter        East  (B)
+   //   pogo     C            (none, only active in levels that enable it)
 
    _action_to_key = {
       {KeyPressedUp, sf::Keyboard::Key::Up},
@@ -303,6 +305,7 @@ void InputConfiguration::setDefaults()
       {KeyPressedJump, sf::Keyboard::Key::Space},
       {KeyPressedSlot1, sf::Keyboard::Key::LControl},
       {KeyPressedSlot2, sf::Keyboard::Key::LAlt},
+      {KeyPressedPogo, sf::Keyboard::Key::C},
       {KeyPressedLook, sf::Keyboard::Key::LShift},
       {KeyPressedAction, sf::Keyboard::Key::Enter},
       {KeyPressedInventory, sf::Keyboard::Key::Tab},
@@ -567,6 +570,7 @@ std::string InputConfiguration::actionDisplayName(KeyPressed action)
       {KeyPressedLook, tr("Look")},
       {KeyPressedAction, tr("Action")},
       {KeyPressedInventory, tr("Inventory")},
+      {KeyPressedPogo, tr("Pogo")},
    };
    const auto found_entry = action_to_display_name.find(action);
    if (found_entry != action_to_display_name.end())
@@ -589,6 +593,7 @@ const std::vector<KeyPressed>& InputConfiguration::actionList()
       KeyPressedLook,
       KeyPressedAction,
       KeyPressedInventory,
+      KeyPressedPogo,
    };
    return action_list;
 }

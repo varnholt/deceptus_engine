@@ -221,6 +221,26 @@ bool PlayerControls::isButtonYPressed() const
    return false;
 }
 
+bool PlayerControls::isButtonPogoPressed() const
+{
+   if (!PlayerControlState::checkState())
+   {
+      return false;
+   }
+
+   if (_keys_pressed & KeyPressedPogo)
+   {
+      return true;
+   }
+
+   if (GameControllerIntegration::getInstance().isControllerConnected())
+   {
+      return isControllerActionPressed(KeyPressedPogo);
+   }
+
+   return false;
+}
+
 bool PlayerControls::isButtonAPressed() const
 {
    if (!PlayerControlState::checkState())

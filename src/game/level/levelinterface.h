@@ -49,6 +49,13 @@ public:
    /// \return pixel-space start position.
    virtual const sf::Vector2f& getStartPosition() const = 0;
 
+   /// \brief reports whether this level enables the pogo stick.
+   /// \return true when levels should give the player the pogo ability; off by default.
+   virtual bool isPogoEnabled() const
+   {
+      return false;
+   }
+
    /// \brief gets the path of the level's description json, as listed in levels.json.
    /// \return level description filename, used to key per-level data in the save state.
    virtual std::string getDescriptionFilename() const = 0;

@@ -2,8 +2,8 @@
 
 #include "game/player/playercontrols.h"
 
-#include "box2d/box2d.h"
 #include <SFML/Graphics.hpp>
+#include "box2d/box2d.h"
 
 #include <chrono>
 #include <functional>
@@ -23,6 +23,10 @@ struct PlayerJump
    /// \brief assigns the controls object used to query jump and movement input.
    /// \param newControls shared player controls instance.
    void setControls(const std::shared_ptr<PlayerControls>& newControls);
+
+   /// \brief enables or disables the pogo stick for the current level.
+   /// \param enabled true when the level opted into the pogo mechanic.
+   void setPogoEnabled(bool enabled);
 
    /// \brief frame context passed from player state into jump logic.
    struct PlayerJumpInfo
@@ -76,6 +80,12 @@ struct PlayerJump
    /// \brief advances wall-slide detection, friction force, and looping wall-slide audio.
    void updateWallSlide();
 
+   /// \brief bounces the player while the pogo stick is held and the player is grounded.
+   void updatePogo();
+
+   /// \brief applies a fixed upward bounce from the pogo stick.
+   void pogoBounce();
+
    /// \brief applies per-frame force for an active wall jump.
    void updateWallJump();
 
@@ -105,6 +115,10 @@ struct PlayerJump
    b2Vec2 _walljump_direction;
    bool _walljump_points_right = false;
    std::optional<int32_t> _wallslide_sample;
+
+   sf::Clock _pogo_clock;
+   bool _pogo_active = false;
+   bool _pogo_enabled = false;
 
    bool _had_ground_contact = true;
    bool _ground_contact_just_lost = false;

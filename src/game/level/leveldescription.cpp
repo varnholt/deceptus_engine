@@ -12,7 +12,11 @@ using json = nlohmann::json;
 void to_json(json& j, const LevelDescription& d)
 {
    j = json{
-      {"filename", d._filename}, {"startposition", d._start_position_tl}, {"enemies", d._enemies}, {"footstep_surface", d._footstep_surface}
+      {"filename", d._filename},
+      {"startposition", d._start_position_tl},
+      {"enemies", d._enemies},
+      {"footstep_surface", d._footstep_surface},
+      {"pogo", d._pogo_enabled}
    };
 }
 
@@ -29,6 +33,11 @@ void from_json(const json& j, LevelDescription& d)
    if (j.find("footstep_surface") != j.end())
    {
       d._footstep_surface = j.at("footstep_surface").get<std::string>();
+   }
+
+   if (j.find("pogo") != j.end())
+   {
+      d._pogo_enabled = j.at("pogo").get<bool>();
    }
 }
 
