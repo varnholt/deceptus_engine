@@ -30,6 +30,9 @@ constexpr auto grab_tolerance_px = 8.0f;
 // how close, in segments, a link may be drawn to a point where the rope is held
 constexpr auto min_drawn_distance_to_grip_in_elements = 0.5f;
 
+// row of the plain rope image where its knot sits; a grab rope is tied to its anchor there
+constexpr auto default_pin_row_px = int32_t{11};
+
 // same value the harpoon gives its rope segments
 constexpr auto default_chain_link_damping = 0.1f;
 
@@ -38,6 +41,7 @@ static constexpr std::array grab_rope_properties{
    PropertyInfo{.name = "damping", .type = "float", .default_value = default_chain_link_damping},
    PropertyInfo{.name = "weight", .type = "float", .default_value = default_weight_kg_per_m},
    PropertyInfo{.name = "slide_friction", .type = "float", .default_value = default_slide_friction_mps2},
+   PropertyInfo{.name = "pin", .type = "int", .default_value = default_pin_row_px},
 };
 static constexpr MechanismSchema grab_rope_schema{
    .type_name = "GrabRope",
@@ -82,6 +86,7 @@ GrabRope::GrabRope(GameNode* parent) : Rope(parent)
 
    // without damping the slack tail keeps swinging on its own long after the player stopped moving
    _damping = default_chain_link_damping;
+   _pin_row_px = default_pin_row_px;
 }
 
 std::string_view GrabRope::objectName() const
@@ -186,6 +191,12 @@ void GrabRope::drawForHolder(
       points,
       [&grips](const DrawnPoint& point)
       {
+         // the part above the anchor is tied in place and always drawn
+         if (point._element_position < 0.0f)
+         {
+            return false;
+         }
+
          return std::ranges::any_of(
             grips,
             [&point](const DrawnPoint& grip)
