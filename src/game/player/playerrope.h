@@ -77,6 +77,10 @@ public:
    /// \return length in box2d units.
    float readDistanceAlongRope() const;
 
+   /// \brief returns how much of his push goes into the swing at his height on the rope.
+   /// \return share of the full push, from top_swing_push_share at the top of the rope up to 1.
+   float readSwingPushShare() const;
+
    /// \brief reports whether the player still keeps the momentum gained from a released swing.
    /// \return true while the post-release grace period is running.
    bool isReleaseGraceActive() const;

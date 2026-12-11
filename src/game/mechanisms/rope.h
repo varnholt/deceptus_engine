@@ -88,6 +88,10 @@ protected:
    /// \return triangle strip vertices.
    std::vector<sf::Vertex> buildStrip(const std::vector<DrawnPoint>& points) const;
 
+   /// \brief returns how many rows of the rope image one chain element covers below the pin.
+   /// \return image rows per chain element.
+   float readImageRowsPerElement() const;
+
    /// \brief draws a rope strip to the color and normal targets.
    /// \param color color render target.
    /// \param normal normal-map render target.
@@ -105,7 +109,8 @@ protected:
 
    int32_t _segment_count = 7;
    float _segment_length_m = 0.01f;
-   float _damping = 0.0f;  //!< linear and angular damping of every link, the default for a rope without the property
+   float _damping = 0.0f;    //!< linear and angular damping of every link, the default for a rope without the property
+   int32_t _pin_row_px = 0;  //!< row of the rope image that is tied to the anchor; the image above it stands still above the anchor
 
    std::vector<b2Body*> _chain_elements;
 

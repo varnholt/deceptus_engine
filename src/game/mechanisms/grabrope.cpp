@@ -30,14 +30,21 @@ constexpr auto grab_tolerance_px = 8.0f;
 // how close, in segments, a link may be drawn to a point where the rope is held
 constexpr auto min_drawn_distance_to_grip_in_elements = 0.5f;
 
-// same value the harpoon gives its rope segments
-constexpr auto default_chain_link_damping = 0.1f;
+// how much longer than the rope between them a link below the grip may hang from the grip, in segments;
+// a limit at exactly that length is touched all the time and fights the links' own joints
+constexpr auto tail_tie_slack_in_segments = 0.25f;
+
+// started out as the same value the harpoon gives its rope segments, 0.1. it stands for the air the rope moves
+// through: with that little, the free end below a player swinging high up the rope flew out far past him at
+// the end of every swing, where a real rope trails behind him
+constexpr auto default_chain_link_damping = 3.0f;
 
 static constexpr std::array grab_rope_properties{
    PropertyInfo{.name = "z", .type = "int", .default_value = int32_t{20}},
    PropertyInfo{.name = "damping", .type = "float", .default_value = default_chain_link_damping},
    PropertyInfo{.name = "weight", .type = "float", .default_value = default_weight_kg_per_m},
    PropertyInfo{.name = "slide_friction", .type = "float", .default_value = default_slide_friction_mps2},
+   PropertyInfo{.name = "pin", .type = "int", .default_value = int32_t{0}},
 };
 static constexpr MechanismSchema grab_rope_schema{
    .type_name = "GrabRope",
@@ -186,6 +193,12 @@ void GrabRope::drawForHolder(
       points,
       [&grips](const DrawnPoint& point)
       {
+         // the part above the anchor is tied in place and always drawn
+         if (point._element_position < 0.0f)
+         {
+            return false;
+         }
+
          return std::ranges::any_of(
             grips,
             [&point](const DrawnPoint& grip)
@@ -418,6 +431,7 @@ void GrabRope::tieBelowGrip(b2Body* holder, const b2Vec2& local_grip_m, float gr
          tie->SetMaxLength(tie_length_m);
       }
 
+      updateTailTies(grip_element_position);
       return;
    }
 
@@ -462,6 +476,49 @@ void GrabRope::tieBelowGrip(b2Body* holder, const b2Vec2& local_grip_m, float gr
    // tie never pulls, and the rope falls until the limits further down catch it, stretched into waves. the
    // suspension point does not move, so a limit from there exactly as long as the rope above holds it in place
    setLengthLimit(element_below_index, 0.0f);
+
+   // the rope further down hangs from his grip now, not from the suspension point. its joints alone give way
+   // when he whips it round, so every link is kept within the rope between it and the grip; the limits from
+   // the suspension point are let go, they would catch the rope at the end of every swing and snap it back
+   setTailLengthLimits(element_below_index + 1, static_cast<float>(_chain_elements.size()) * _segment_length_m);
+   for (auto element_index = element_below_index + 1; element_index < _chain_elements.size(); element_index++)
+   {
+      b2DistanceJointDef tail_tie_def;
+      tail_tie_def.bodyA = holder;
+      tail_tie_def.bodyB = _chain_elements[element_index];
+      tail_tie_def.localAnchorA = local_grip_m;
+      tail_tie_def.localAnchorB = b2Vec2{0.0f, 0.0f};
+      tail_tie_def.length = 0.0f;
+      tail_tie_def.minLength = 0.0f;
+      tail_tie_def.maxLength = readTailTieLength(element_index, grip_element_position);
+      tail_tie_def.stiffness = 0.0f;
+      tail_tie_def.damping = 0.0f;
+      tail_tie_def.collideConnected = false;
+      _tail_ties.push_back(static_cast<b2DistanceJoint*>(world->CreateJoint(&tail_tie_def)));
+   }
+}
+
+float GrabRope::readTailTieLength(size_t element_index, float grip_element_position) const
+{
+   return ((static_cast<float>(element_index) - grip_element_position) * _segment_length_m) +
+          (tail_tie_slack_in_segments * _segment_length_m);
+}
+
+void GrabRope::updateTailTies(float grip_element_position)
+{
+   const auto first_element_index = _chain_elements.size() - _tail_ties.size();
+   for (auto tie_index = 0u; tie_index < _tail_ties.size(); tie_index++)
+   {
+      _tail_ties[tie_index]->SetMaxLength(readTailTieLength(first_element_index + tie_index, grip_element_position));
+   }
+}
+
+void GrabRope::setTailLengthLimits(size_t first_element_index, float slack_m)
+{
+   for (auto element_index = first_element_index; element_index < _length_limits.size(); element_index++)
+   {
+      setLengthLimit(element_index, slack_m);
+   }
 }
 
 void GrabRope::untieFromHolder()
@@ -480,6 +537,12 @@ void GrabRope::untieFromHolder()
       _grip_tie = nullptr;
    }
 
+   for (auto* tail_tie : _tail_ties)
+   {
+      world->DestroyJoint(tail_tie);
+   }
+   _tail_ties.clear();
+
    // the same joint Rope builds between two links: the upper link's lower end holds the lower link's pivot
    b2RevoluteJointDef joint_def;
    joint_def.bodyA = upper_element;
@@ -491,6 +554,7 @@ void GrabRope::untieFromHolder()
    world->CreateJoint(&joint_def);
 
    setLengthLimit(_cut_element_index.value() + 1, _segment_length_m);
+   setTailLengthLimits(_cut_element_index.value() + 2, _segment_length_m);
 
    _cut_element_index.reset();
 }

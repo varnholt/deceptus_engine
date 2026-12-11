@@ -34,6 +34,7 @@ static constexpr std::array rope_properties{
    PropertyInfo{.name = "texture", .type = "string", .default_value = default_rope_texture},
    PropertyInfo{.name = "sprite", .type = "int", .default_value = int32_t{1}},
    PropertyInfo{.name = "damping", .type = "float", .default_value = 0.0f},
+   PropertyInfo{.name = "pin", .type = "int", .default_value = int32_t{0}},
 };
 static constexpr MechanismSchema rope_schema{
    .type_name = "Rope",
@@ -131,6 +132,15 @@ std::vector<Rope::DrawnPoint> Rope::readDrawnChainPoints() const
    };
 
    std::vector<DrawnPoint> points;
+
+   // the part of the image above the pin is tied above the anchor and does not move
+   if (_pin_row_px > 0)
+   {
+      const auto rows_above_anchor_in_elements = static_cast<float>(_pin_row_px) / readImageRowsPerElement();
+      const auto anchor_m = b2Vec2{static_cast<float>(_position_px.x * MPP), static_cast<float>(_position_px.y * MPP)};
+      points.push_back({anchor_m - b2Vec2{0.0f, rows_above_anchor_in_elements * _segment_length_m}, -rows_above_anchor_in_elements});
+   }
+
    for (auto i = 0u; i < _chain_elements.size(); i++)
    {
       points.push_back({interpolated(i), static_cast<float>(i)});
@@ -139,8 +149,15 @@ std::vector<Rope::DrawnPoint> Rope::readDrawnChainPoints() const
    return points;
 }
 
+float Rope::readImageRowsPerElement() const
+{
+   return static_cast<float>(_texture_rect_px.size.y - _pin_row_px) / static_cast<float>(_segment_count);
+}
+
 std::vector<sf::Vertex> Rope::buildStrip(const std::vector<DrawnPoint>& points) const
 {
+   const auto rows_per_element = readImageRowsPerElement();
+
    std::optional<b2Vec2> q1_prev;
    std::optional<b2Vec2> q4_prev;
 
@@ -170,29 +187,25 @@ std::vector<sf::Vertex> Rope::buildStrip(const std::vector<DrawnPoint>& points) 
       q1_prev = q2;
       q4_prev = q3;
 
-      auto u0 = points[i]._element_position / static_cast<float>(_segment_count);
-      auto u1 = points[i + 1]._element_position / static_cast<float>(_segment_count);
+      const auto row_0_px = static_cast<float>(_pin_row_px) + points[i]._element_position * rows_per_element;
+      const auto row_1_px = static_cast<float>(_pin_row_px) + points[i + 1]._element_position * rows_per_element;
 
       const auto v1 = sf::Vertex(
          sf::Vector2f(q1.x * PPM, q1.y * PPM),
          sf::Color::White,
-         sf::Vector2f(
-            static_cast<float>(_texture_rect_px.position.x), static_cast<float>(_texture_rect_px.position.y + u0 * _texture_rect_px.size.y)
-         )
+         sf::Vector2f(static_cast<float>(_texture_rect_px.position.x), static_cast<float>(_texture_rect_px.position.y + row_0_px))
       );
       const auto v2 = sf::Vertex(
          sf::Vector2f(q2.x * PPM, q2.y * PPM),
          sf::Color::White,
-         sf::Vector2f(
-            static_cast<float>(_texture_rect_px.position.x), static_cast<float>(_texture_rect_px.position.y + u1 * _texture_rect_px.size.y)
-         )
+         sf::Vector2f(static_cast<float>(_texture_rect_px.position.x), static_cast<float>(_texture_rect_px.position.y + row_1_px))
       );
       const auto v3 = sf::Vertex(
          sf::Vector2f(q3.x * PPM, q3.y * PPM),
          sf::Color::White,
          sf::Vector2f(
             static_cast<float>(_texture_rect_px.position.x + _texture_rect_px.size.x),
-            static_cast<float>(_texture_rect_px.position.y + u1 * _texture_rect_px.size.y)
+            static_cast<float>(_texture_rect_px.position.y + row_1_px)
          )
       );
       const auto v4 = sf::Vertex(
@@ -200,7 +213,7 @@ std::vector<sf::Vertex> Rope::buildStrip(const std::vector<DrawnPoint>& points) 
          sf::Color::White,
          sf::Vector2f(
             static_cast<float>(_texture_rect_px.position.x + _texture_rect_px.size.x),
-            static_cast<float>(_texture_rect_px.position.y + u0 * _texture_rect_px.size.y)
+            static_cast<float>(_texture_rect_px.position.y + row_0_px)
          )
       );
 
@@ -342,6 +355,7 @@ void Rope::setup(const GameDeserializeData& data)
       ValueReader::readValue<int32_t>("sprite", property_map).value_or(1) - 1, 0, static_cast<int32_t>(rope_texture_rects.size()) - 1
    );
    _texture_rect_px = rope_texture_rects[rope_sprite_index];
+   _pin_row_px = std::clamp(ValueReader::readValue<int32_t>("pin", property_map).value_or(_pin_row_px), 0, _texture_rect_px.size.y - 1);
 
    // read properties
    const auto push_interval_it = data._tmx_object->_properties->_map.find("push_interval_s");

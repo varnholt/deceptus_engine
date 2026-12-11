@@ -15,8 +15,9 @@ namespace
 constexpr auto climb_speed_up_mps = 0.3f;
 constexpr auto climb_speed_down_mps = 0.3f;
 // a person on a rope pumps the swing with his body, at half of gravity. against the rope's friction where it
-// hangs, pumping in time with the swing tops out at about 75 degrees at any height on the rope: the friction
-// brakes with the rope's pull, which near the top of such a swing outgrows what pumping adds
+// hangs, pumping in time with the swing tops out at about 75 degrees with this full push: the friction
+// brakes with the rope's pull, which near the top of such a swing outgrows what pumping adds. high up the rope
+// he gets less of it, see full_swing_push_distance_from_anchor_m
 constexpr auto swing_control_acceleration = 4.0f;
 constexpr auto suspension_friction = 0.22f;
 constexpr auto jump_off_push_mps = 1.5f;
@@ -28,6 +29,13 @@ constexpr auto regrab_block_duration_s = 1.0f;
 // a rope is bolted to something solid, so climbing all the way up to the suspension point would pull
 // the player into it. this is roughly his own height, which leaves his head below whatever holds it.
 constexpr auto climb_min_distance_from_anchor_m = 0.75f;
+
+// high up the rope he is about as long as the rope above him, so most of a swing is his own body turning
+// round his hands, and he cannot throw his weight into it. below this much rope he pumps less and less
+constexpr auto full_swing_push_distance_from_anchor_m = 3.0f;
+
+// the share of the push that is left at the top of the rope
+constexpr auto top_swing_push_share = 0.7f;
 }  // namespace
 
 void PlayerRope::update(const sf::Time& dt, const RopeInput& input)
@@ -154,6 +162,18 @@ float PlayerRope::readDistanceAlongRope() const
    return (static_cast<float>(_element_index) * _segment_length_m) + _link_length_m;
 }
 
+float PlayerRope::readSwingPushShare() const
+{
+   const auto height_share = std::clamp(
+      (readDistanceAlongRope() - climb_min_distance_from_anchor_m) /
+         (full_swing_push_distance_from_anchor_m - climb_min_distance_from_anchor_m),
+      0.0f,
+      1.0f
+   );
+
+   return top_swing_push_share + ((1.0f - top_swing_push_share) * height_share);
+}
+
 float PlayerRope::readHandElementPosition() const
 {
    // the hand sits a link length below the held element, which is that share of a segment further down the chain
@@ -208,7 +228,7 @@ void PlayerRope::updateHold(const sf::Time& dt, const RopeInput& input)
       direction += 1.0f;
    }
 
-   _hold.applySwingControl(input._player_body, direction, swing_control_acceleration, true);
+   _hold.applySwingControl(input._player_body, direction, swing_control_acceleration * readSwingPushShare(), true);
    _hold.applySuspensionFriction(input._player_body, suspension_friction, physics_dt.asSeconds());
 
    holdRopeStraight(input._player_body);
