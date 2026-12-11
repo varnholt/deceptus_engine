@@ -15,7 +15,10 @@ namespace
 {
 // how much a metre of rope weighs. the player is carried by the anchor limit rather than by the chain,
 // so this only has to be heavy enough that he cannot fling the rope around.
-constexpr auto default_weight_kg_per_m = 0.5f;
+// the player's body weighs about 0.1 kg. a gym rope is about 1 kg a metre against a person of 70 kg, so a
+// metre of rope weighs a seventieth of him; at 0.5 kg the rope hanging below his feet was twenty times his
+// weight, and high up on the rope he could not swing it sideways
+constexpr auto default_weight_kg_per_m = 0.0015f;
 
 // how hard a player sliding down the rope is braked. gravity is 8, so this slides him about twice as far
 // as he fell before catching the rope; a normal jump across slides him one to two metres.
@@ -405,8 +408,7 @@ void GrabRope::tieBelowGrip(b2Body* holder, const b2Vec2& local_grip_m, float gr
    // the grip is now, the rope below would sink along with him climbing down
    const auto tie_length_m = std::max(b2_linearSlop, (static_cast<float>(element_below_index) - grip_element_position) * _segment_length_m);
 
-   const auto is_same_tie = (_cut_element_index == held_element_index) &&
-                            ((local_grip_m - _grip_tie_local_anchor).Length() < MPP);
+   const auto is_same_tie = (_cut_element_index == held_element_index) && ((local_grip_m - _grip_tie_local_anchor).Length() < MPP);
    if (is_same_tie)
    {
       if (_grip_tie)

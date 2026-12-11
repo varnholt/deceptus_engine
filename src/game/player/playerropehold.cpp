@@ -2,6 +2,7 @@
 
 #include "game/constants.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -17,6 +18,10 @@ constexpr auto player_anchor_tolerance_m = MPP;
 // the deadzone the vertical axis has to leave before up or down count as pressed, matching the default
 // analog threshold of the regular movement queries
 constexpr auto vertical_axis_threshold = 0.3f;
+
+// below this speed the rope's friction fades out: held at full strength it would stop him at a slant and
+// keep him there, with the rope hanging crooked
+constexpr auto suspension_friction_full_speed_mps = 0.5f;
 }  // namespace
 
 void PlayerRopeHold::attach(
@@ -254,6 +259,36 @@ void PlayerRopeHold::applySwingControl(b2Body* player_body, float direction, flo
    const auto force = tangent_share * acceleration * player_body->GetMass();
 
    player_body->ApplyForceToCenter(force * tangent_m, true);
+}
+
+void PlayerRopeHold::applySuspensionFriction(b2Body* player_body, float friction_coefficient, float time_step_s) const
+{
+   if (!player_body || !_anchor_limit_joint || (time_step_s <= 0.0f))
+   {
+      return;
+   }
+
+   // the rope rubs where it hangs, and the harder it is pulled, the more it brakes. its pull is his weight
+   // plus what keeps him on the circle, and both grow just as the swing does at any length of rope: the
+   // swing therefore tops out at the same angle wherever he holds on
+   const auto pivot_m = _anchor_limit_joint->GetAnchorA();
+   auto from_pivot_m = player_body->GetPosition() - pivot_m;
+   if (from_pivot_m.Normalize() < b2_epsilon)
+   {
+      return;
+   }
+
+   const auto tangent_m = b2Vec2{-from_pivot_m.y, from_pivot_m.x};
+   const auto tangential_speed_mps = b2Dot(player_body->GetLinearVelocity(), tangent_m);
+   const auto pull_n = _anchor_limit_joint->GetReactionForce(1.0f / time_step_s).Length();
+
+   // friction stops the swing at most, it never sends him back
+   const auto stopping_force_n = player_body->GetMass() * std::fabs(tangential_speed_mps) / time_step_s;
+   const auto speed_share = std::min(1.0f, std::fabs(tangential_speed_mps) / suspension_friction_full_speed_mps);
+   const auto friction_n = std::min(friction_coefficient * pull_n * speed_share, stopping_force_n);
+   const auto braking_direction = (tangential_speed_mps > 0.0f) ? -1.0f : 1.0f;
+
+   player_body->ApplyForceToCenter((braking_direction * friction_n) * tangent_m, true);
 }
 
 void PlayerRopeHold::pullPlayerTowards(b2Body* player_body, const b2Vec2& target_m, float acceleration) const

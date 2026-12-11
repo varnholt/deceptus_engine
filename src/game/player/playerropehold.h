@@ -86,6 +86,12 @@ public:
    /// \param pivot_on_anchor swing around the suspension point instead of the held rope link, for ropes that hang free.
    void applySwingControl(b2Body* player_body, float direction, float acceleration, bool pivot_on_anchor = false) const;
 
+   /// \brief brakes the swing with the friction of the rope where it hangs, which grows with the rope's pull.
+   /// \param player_body player body the force is applied to.
+   /// \param friction_coefficient share of the rope's pull that brakes the swing.
+   /// \param time_step_s the world's time step, over which the pull of the anchor limit was measured.
+   void applySuspensionFriction(b2Body* player_body, float friction_coefficient, float time_step_s) const;
+
    /// \brief pulls the player towards a point on the rope so shortening the link lifts him.
    /// \param player_body player body the force is applied to.
    /// \param target_m world position to pull towards.
