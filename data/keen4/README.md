@@ -243,6 +243,10 @@ Keen shows his own two-frame shot pose: the arm goes out, then the flash. The
 pose holds for 90 ms and 140 ms (`tools/keen4_import/player.py`,
 `SHOOT_FRAME_DURATIONS_MS`).
 
+A shot kills the enemy at once. Old builds crashed when the enemy died during
+the physics step. The body is now removed after the step
+(`src/game/level/luanode.cpp`, `LuaNode::destroyBody`).
+
 ## Doors
 
 Keen 4 marks a door with a 2x2 block in the sprite plane. That block holds the
