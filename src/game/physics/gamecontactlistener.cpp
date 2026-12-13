@@ -79,7 +79,7 @@ void GameContactListener::processProjectileContactBegin(FixtureNode* fixture_nod
    else if (fixture_node_b && fixture_node_b->getType() == ObjectTypeEnemy)
    {
       auto lua_node = dynamic_cast<LuaNode*>(fixture_node_b->getParent());
-      if (lua_node)
+      if (lua_node && !lua_node->_dead)
       {
          lua_node->luaHit(damage);
       }
@@ -283,11 +283,17 @@ void GameContactListener::processEnemyContactBegin(FixtureNode* fixture_node_a, 
       return;
    }
 
+   // an enemy that died earlier in this physics step keeps its body until the step is over
+   auto lua_node = dynamic_cast<LuaNode*>(fixture_node_a->getParent());
+   if (lua_node && lua_node->_dead)
+   {
+      return;
+   }
+
    const auto damage = std::get<int32_t>(fixture_node_a->getProperty("damage"));
    fixture_node_a->collisionWithPlayer();
 
    // Create a damage contact event to be processed later
-   auto lua_node = dynamic_cast<LuaNode*>(fixture_node_a->getParent());
    if (lua_node)
    {
       auto event = std::make_shared<DamageContactEvent>(lua_node, damage);

@@ -605,7 +605,18 @@ void LuaNode::die()
    _dead = true;
    removeLights();
 
-   // resetting the body will get it removed from the luainterface class
+   // die() usually runs inside a contact callback while the world steps. box2d ignores
+   // DestroyBody then, so the body would outlive this node with its fixtures pointing here.
+   // LuaInterface::update destroys the body after the step, before it drops the node.
+}
+
+void LuaNode::destroyBody()
+{
+   if (!_body)
+   {
+      return;
+   }
+
    LevelRegistry::getCurrent()->getWorld()->DestroyBody(_body);
    _body = nullptr;
 }

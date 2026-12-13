@@ -64,6 +64,7 @@ void LuaInterface::update(const sf::Time& dt, const ChunkFilter& filter)
 
       if ((*it)->_dead)
       {
+         (*it)->destroyBody();
          it = removeObject(*it);
       }
       else
