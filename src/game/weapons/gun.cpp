@@ -2,6 +2,7 @@
 #include "game/weapons/gun.h"
 
 // framework
+#include "framework/tools/assetsource.h"
 #include "framework/tools/sfmlcompat.h"
 
 // game
@@ -11,6 +12,8 @@
 #include "game/weapons/homingprojectile.h"
 #include "game/weapons/projectile.h"
 #include "game/weapons/projectilehitanimation.h"
+
+#include "json/json.hpp"
 
 #include <iostream>
 
@@ -35,8 +38,40 @@ Gun::Gun() : _shape(std::make_unique<b2CircleShape>())
    // start it so the elapsed timer is exceeded on first use
    _fire_clock.restart();
 
-   // a default
+   readConfiguration();
+
    setProjectileAnimation(TexturePool::getInstance().get(_projectile_reference_animation._texture_path));
+}
+
+void Gun::readConfiguration()
+{
+   const auto contents = AssetSource::readFile("data/weapons/gun.json");
+   if (!contents.has_value())
+   {
+      return;
+   }
+
+   const auto config = nlohmann::json::parse(*contents, nullptr, false);
+   if (config.is_discarded() || !config.is_object())
+   {
+      Log::Error() << "gun: data/weapons/gun.json is not a json object";
+      return;
+   }
+
+   if (const auto it = config.find("projectile"); (it != config.end()) && it->is_string())
+   {
+      _projectile_reference_animation._texture_path = it->get<std::string>();
+   }
+
+   if (const auto it = config.find("use_interval_ms"); (it != config.end()) && it->is_number_integer())
+   {
+      _use_interval_ms = it->get<int32_t>();
+   }
+
+   if (const auto it = config.find("speed_px_per_s"); (it != config.end()) && it->is_number())
+   {
+      _speed_px_per_s = it->get<float>();
+   }
 }
 
 Gun::Gun(const WeaponProperties& properties) : _shape(std::move(properties._shape))
@@ -86,7 +121,17 @@ void Gun::launch(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const
    fixture_definition.filter.categoryBits = category_bits;
    auto fixture = bullet_body->CreateFixture(&fixture_definition);
 
-   bullet_body->ApplyLinearImpulse(dir, pos, true);
+   // a fixed speed keeps every shot the same. an impulse of a fixed size made the small
+   // projectile leave at several thousand pixels per second, which reads as a laser beam
+   const auto direction_length = dir.Length();
+   if ((_speed_px_per_s > 0.0f) && (direction_length > 0.0f))
+   {
+      bullet_body->SetLinearVelocity((_speed_px_per_s * MPP / direction_length) * dir);
+   }
+   else
+   {
+      bullet_body->ApplyLinearImpulse(dir, pos, true);
+   }
 
    // create a projectile animation copy from the reference animation
    copyReferenceAnimation(projectile);
@@ -128,6 +173,11 @@ void Gun::useInIntervals(const std::shared_ptr<b2World>& world, const b2Vec2& po
 void Gun::useHoming(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileHoming& homing)
 {
    launch(world, pos, dir, new HomingProjectile(homing));
+}
+
+void Gun::setProjectileSpeedPxPerS(float speed_px_per_s)
+{
+   _speed_px_per_s = speed_px_per_s;
 }
 
 int32_t Gun::getUseIntervalMs() const

@@ -223,6 +223,26 @@ inventory and selects it, so shooting works from the first frame:
 The attack button is the action slot 1 key, which is left control on the
 keyboard. One shot removes an enemy. Bullets also stop at walls and floor.
 
+The shot is Keen's own star sprite (`data/keen4/sprites/player_shot.png`, taken
+from sprite 42). Its numbers are in `data/weapons/gun.json`:
+
+```json
+{
+  "projectile": "data/keen4/sprites/player_shot.png",
+  "use_interval_ms": 220,
+  "speed_px_per_s": 1600.0
+}
+```
+
+`speed_px_per_s` sets the speed directly. The engine's old shot used a fixed
+impulse, which made the small star leave at several thousand pixels per second,
+so it looked like a laser beam and not like Keen's shot. Leave the key out to
+keep the old impulse behaviour.
+
+Keen shows his own two-frame shot pose: the arm goes out, then the flash. The
+pose holds for 90 ms and 140 ms (`tools/keen4_import/player.py`,
+`SHOOT_FRAME_DURATIONS_MS`).
+
 ## Doors
 
 Keen 4 marks a door with a 2x2 block in the sprite plane. That block holds the

@@ -54,6 +54,10 @@ RUN_FRAME_DURATIONS_MS = [90, 90, 90, 90]
 LANDING_FRAME_COUNT = 3
 LANDING_FRAME_DURATIONS_MS = [40, 40, 40]
 
+# Keen's shot is a short move: the arm goes out and the flash shows. the engine's attack
+# animations run for well over a second, which would hold him in the shot pose
+SHOOT_FRAME_DURATIONS_MS = [90, 140]
+
 # shape groups from the reconstructed Keen 4 source (sprite index = chunk - 124)
 STAND_R = [6]
 STAND_L = [14]
@@ -64,10 +68,11 @@ JUMP_L = [19, 20, 21]
 WAIT_R = [23, 24, 25]
 LOOK_DOWN = [36, 37]
 DIE = [38, 39]
-SHOOT_R = [48]
-SHOOT_L = [43]
-AIR_SHOOT_R = [49]
-AIR_SHOOT_L = [44]
+# Keen's shot is two frames: arm out, then the same pose with the flash at the muzzle
+SHOOT_R = [48, 50]
+SHOOT_L = [43, 45]
+AIR_SHOOT_R = [49, 50]
+AIR_SHOOT_L = [44, 45]
 SHOOT_UP = [47]
 POLE_R = [56, 57, 58]
 POLE_L = [63, 64, 65]
@@ -179,6 +184,13 @@ def shorten_animation(name: str, entry: dict) -> dict:
             **entry,
             "sprite_count": LANDING_FRAME_COUNT,
             "frame_durations": list(LANDING_FRAME_DURATIONS_MS),
+        }
+
+    if ("attack_sword" in name) or ("standing_attack" in name):
+        return {
+            **entry,
+            "sprite_count": len(SHOOT_FRAME_DURATIONS_MS),
+            "frame_durations": list(SHOOT_FRAME_DURATIONS_MS),
         }
 
     return entry

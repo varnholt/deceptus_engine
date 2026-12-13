@@ -65,6 +65,9 @@ PlayerAttack::AttackResult PlayerAttack::attack(
          if (_attack_button_pressed && !_attack_button_was_pressed)
          {
             _timepoint_attack_start = StopWatch::getInstance().now();
+            _timepoint_attack_standing_start = _timepoint_attack_start;
+            _timepoint_attack_jumping_start = _timepoint_attack_start;
+            animation->prepareNextSwordStandingAttack();
          }
 
          dynamic_pointer_cast<Gun>(weapon_system._selected)->useInIntervals(world, pos, force * dir);

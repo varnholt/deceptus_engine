@@ -553,8 +553,41 @@ PlayerAnimation::processAttackAnimation(const std::shared_ptr<Animation>& next_c
 
          break;
       }
-      case WeaponType::Bow:
       case WeaponType::Gun:
+      {
+         // the gun has no blade, but it shows the same short shot cycle: the arm goes out, the
+         // muzzle flashes, and the walk continues. in the air Keen shows his jumping shot pose
+         if (data._in_air)
+         {
+            const auto in_air_attack_elapsed =
+               StopWatch::duration(data._timepoint_attack_jumping_start, now) >= _sword_attack_jump_r->_overall_time_chrono;
+
+            const auto gun_attack_cycle_it = _sword_attack_lut.find(next_cycle);
+            if (!in_air_attack_elapsed && (gun_attack_cycle_it != _sword_attack_lut.end()))
+            {
+               attack_cycle = gun_attack_cycle_it->second;
+            }
+
+            break;
+         }
+
+         const auto duration_left = _sword_attack_standing_tmp_l->_overall_time_chrono;
+         const auto duration_right = _sword_attack_standing_tmp_r->_overall_time_chrono;
+         const auto duration_since_attack = StopWatch::duration(data._timepoint_attack_standing_start, now);
+
+         if (data._points_left && (duration_since_attack < duration_left))
+         {
+            attack_cycle = _sword_attack_standing_tmp_l;
+         }
+         else if (data._points_right && (duration_since_attack < duration_right))
+         {
+            attack_cycle = _sword_attack_standing_tmp_r;
+         }
+
+         break;
+      }
+
+      case WeaponType::Bow:
       case WeaponType::None:
       {
          break;

@@ -161,15 +161,8 @@
    },
    "player_bend_down_attack_sword_1_l": {
       "frame_durations": [
-         40,
-         80,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -183,20 +176,13 @@
          79,
          64
       ],
-      "sprite_count": 9,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_bend_down_attack_sword_1_r": {
       "frame_durations": [
-         40,
-         80,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -210,20 +196,13 @@
          48,
          64
       ],
-      "sprite_count": 9,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_bend_down_attack_sword_2_l": {
       "frame_durations": [
-         40,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -237,20 +216,13 @@
          48,
          64
       ],
-      "sprite_count": 9,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_bend_down_attack_sword_2_r": {
       "frame_durations": [
-         40,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40,
-         40
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -264,7 +236,7 @@
          48,
          64
       ],
-      "sprite_count": 9,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_bend_down_idle_blink_l": {
@@ -1183,18 +1155,8 @@
    },
    "player_jump_attack_sword_l": {
       "frame_durations": [
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1208,23 +1170,13 @@
          80,
          64
       ],
-      "sprite_count": 12,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_jump_attack_sword_r": {
       "frame_durations": [
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75,
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1238,13 +1190,13 @@
          48,
          64
       ],
-      "sprite_count": 12,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_jump_down_attack_sword_legs_l": {
       "frame_durations": [
-         75,
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1263,8 +1215,8 @@
    },
    "player_jump_down_attack_sword_legs_r": {
       "frame_durations": [
-         75,
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1457,8 +1409,8 @@
    },
    "player_jump_init_attack_sword_legs_l": {
       "frame_durations": [
-         75,
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1477,8 +1429,8 @@
    },
    "player_jump_init_attack_sword_legs_r": {
       "frame_durations": [
-         75,
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1703,7 +1655,8 @@
    },
    "player_jump_midair_attack_sword_legs_l": {
       "frame_durations": [
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1717,12 +1670,13 @@
          48,
          64
       ],
-      "sprite_count": 1,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_jump_midair_attack_sword_legs_r": {
       "frame_durations": [
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1736,7 +1690,7 @@
          48,
          64
       ],
-      "sprite_count": 1,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_jump_midair_l": {
@@ -1825,8 +1779,8 @@
    },
    "player_jump_up_attack_sword_legs_l": {
       "frame_durations": [
-         75,
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -1845,8 +1799,8 @@
    },
    "player_jump_up_attack_sword_legs_r": {
       "frame_durations": [
-         75,
-         75
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2285,18 +2239,8 @@
    },
    "player_standing_attack_sword_1_l": {
       "frame_durations": [
-         30,
-         30,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2310,23 +2254,13 @@
          133,
          96
       ],
-      "sprite_count": 12,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_standing_attack_sword_1_r": {
       "frame_durations": [
-         30,
-         30,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50,
-         50
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2340,23 +2274,13 @@
          61,
          96
       ],
-      "sprite_count": 12,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_standing_attack_sword_2_l": {
       "frame_durations": [
-         60,
-         50,
-         50,
-         50,
-         50,
-         50,
-         120,
-         40,
-         40,
-         40,
-         30,
-         20
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2370,23 +2294,13 @@
          99,
          96
       ],
-      "sprite_count": 12,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_standing_attack_sword_2_r": {
       "frame_durations": [
-         60,
-         50,
-         50,
-         50,
-         50,
-         50,
-         120,
-         40,
-         40,
-         40,
-         30,
-         20
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2400,24 +2314,13 @@
          61,
          96
       ],
-      "sprite_count": 12,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_standing_attack_sword_3_l": {
       "frame_durations": [
-         80,
-         80,
-         60,
-         60,
-         60,
-         60,
-         60,
-         60,
-         60,
-         80,
-         80,
-         80,
-         80
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2431,24 +2334,13 @@
          64,
          64
       ],
-      "sprite_count": 13,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_standing_attack_sword_3_r": {
       "frame_durations": [
-         80,
-         80,
-         60,
-         60,
-         60,
-         60,
-         60,
-         60,
-         60,
-         80,
-         80,
-         80,
-         80
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2462,21 +2354,13 @@
          64,
          64
       ],
-      "sprite_count": 13,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_standing_attack_sword_4_l": {
       "frame_durations": [
-         80,
-         80,
-         60,
-         60,
-         60,
-         60,
-         60,
-         60,
-         60,
-         80
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2490,21 +2374,13 @@
          64,
          64
       ],
-      "sprite_count": 10,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_standing_attack_sword_4_r": {
       "frame_durations": [
-         80,
-         80,
-         60,
-         60,
-         60,
-         60,
-         60,
-         60,
-         60,
-         80
+         90,
+         140
       ],
       "frame_offset": [
          0,
@@ -2518,7 +2394,7 @@
          64,
          64
       ],
-      "sprite_count": 10,
+      "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
    "player_swim_idle_l": {

@@ -97,6 +97,10 @@ public:
    /// \param interval cooldown interval in milliseconds.
    void setUseIntervalMs(int32_t interval);
 
+   /// \brief sets the speed a projectile leaves the weapon with, in pixels per second.
+   /// \param speed_px_per_s speed in pixels per second; zero keeps the impulse the caller passes.
+   void setProjectileSpeedPxPerS(float speed_px_per_s);
+
    /// \brief returns the optional identifier used for hit animation and hit audio lookup.
    /// \return optional projectile identifier set on this weapon.
    std::optional<std::string> getProjectileIdentifier() const;
@@ -131,8 +135,12 @@ protected:
    std::unique_ptr<b2Shape> _shape;
    sf::Clock _fire_clock;
 
+   /// \brief reads projectile, cooldown and speed from data/weapons/gun.json when that file exists.
+   void readConfiguration();
+
    int32_t _use_interval_ms{100};
    int32_t _damage{100};
+   float _speed_px_per_s{0.0f};  //!< zero keeps the impulse the caller passes
    float _gravity_scale{0.0f};
    float _density{1.0f};
 
