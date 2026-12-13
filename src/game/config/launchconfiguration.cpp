@@ -140,7 +140,18 @@ void LaunchConfiguration::applyStartingWeapons() const
       {"bow", WeaponType::Bow}, {"gun", WeaponType::Gun}, {"sword", WeaponType::Sword}, {"harpoon", WeaponType::Harpoon}
    };
 
-   auto& weapon_system = SaveState::getPlayerInfo()._weapons;
+   auto& player_info = SaveState::getPlayerInfo();
+   auto& weapon_system = player_info._weapons;
+   auto& inventory = player_info._inventory;
+
+   // the launch configuration owns what the player carries. the engine's own starting
+   // sword must not stay in the first slot when a level set names a weapon of its own,
+   // and starting the game again may not add the same weapon twice
+   weapon_system._weapons.clear();
+   weapon_system._selected.reset();
+   inventory.clear();
+
+   auto slot = int32_t{0};
 
    for (const auto& weapon_name : _weapons)
    {
@@ -155,14 +166,15 @@ void LaunchConfiguration::applyStartingWeapons() const
       weapon_system._weapons.push_back(weapon);
       weapon_system._selected = weapon;
 
-      // the action button attacks with whatever fills an inventory slot, so the weapon
-      // has to sit in a slot as well
-      auto& slots = SaveState::getPlayerInfo()._inventory._slots;
-      const auto free_slot = std::ranges::find_if(slots, [](const auto& slot) { return slot.empty(); });
-      if (free_slot != slots.end())
+      // the slot buttons attack with whatever fills an inventory slot, so the weapon has to
+      // sit in a slot as well. the first named weapon goes to the first slot, which the
+      // first slot button uses
+      inventory.add(weapon_name);
+      if (slot < static_cast<int32_t>(inventory._slots.size()))
       {
-         *free_slot = weapon_name;
+         inventory.selectItem(slot, weapon_name);
       }
+      slot++;
 
       Log::Info() << "launch configuration: player starts with '" << weapon_name << "'";
    }
