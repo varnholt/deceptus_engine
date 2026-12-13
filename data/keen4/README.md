@@ -170,6 +170,16 @@ Keen has a single hit point. Any hit kills him, like in the original game.
 After a death he restarts the same level at its start, because every level gets
 an invisible start checkpoint.
 
+## Dying
+
+When Keen loses his last health point he drops out of the level, as in the
+original. Nothing holds him on the way down: floors and walls ignore him while he
+falls. After about half a second he is out of view, and after one second the
+screen fades and the level restarts at the last checkpoint.
+
+The settings are `player_falls_out_of_level_on_death` and
+`player_death_fall_acceleration_px_per_s2` in `data/config/physics.json`.
+
 ## Wall ledges
 
 Keen grabs the corner of a wall when he falls past it and the ledge sits at hand

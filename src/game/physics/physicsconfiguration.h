@@ -65,6 +65,12 @@ struct PhysicsConfiguration
    // pogo stick
    float _player_pogo_bounce_factor = 7.5f;
 
+
+   //!< true lets a dead player drop out of the level instead of standing still until the restart,
+   //!< which is how Keen 4 ends a life
+   bool _player_falls_out_of_level_on_death = false;
+   float _player_death_fall_acceleration_px_per_s2 = 1400.0f;
+
    // hard landing
    bool _player_hard_landing_damage_enabled = false;
    float _player_hard_landing_damage_factor = 20.0f;

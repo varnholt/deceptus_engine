@@ -398,6 +398,19 @@ private:
    /// \brief grabs a wall ledge the player falls past and climbs onto it when up is pressed.
    void updateLedge();
 
+   /// \brief lets the dead player drop out of the level instead of standing still.
+   void startDeathFall();
+
+   /// \brief moves the falling dead player down by one step.
+   void updateDeathFall(const sf::Time& dt);
+
+   /// \brief gives the player his collisions back after a death fall.
+   void stopDeathFall();
+
+   bool _death_falling = false;
+   float _death_fall_speed_px_s = 0.0f;
+   std::vector<uint16_t> _death_fall_mask_bits;
+
    /// \brief refreshes wall-slide dust animation positioning and playback.
    /// \param dt elapsed frame time.
    void updateWallslide(const sf::Time& dt);

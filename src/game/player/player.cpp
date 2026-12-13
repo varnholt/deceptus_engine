@@ -1806,6 +1806,7 @@ void Player::update(const sf::Time& dt)
    updateWallslide(dt);
    updateWaterBubbles(dt);
    updateSpawn();
+   updateDeathFall(dt);
 
    _controls->update(dt);  // called at last just to backup previous controls
 }
@@ -1922,9 +1923,68 @@ void Player::updateItems(const sf::Time& dt)
    SaveState::getPlayerInfo()._items.update(dt);
 }
 
+void Player::startDeathFall()
+{
+   const auto& physics = PhysicsConfiguration::getInstance();
+   if (!physics._player_falls_out_of_level_on_death || !_body)
+   {
+      return;
+   }
+
+   _death_falling = true;
+   _death_fall_speed_px_s = 0.0f;
+
+   // nothing may hold him on his way down: no floor, no wall, no item
+   _death_fall_mask_bits.clear();
+   for (auto* fixture = _body->GetFixtureList(); fixture != nullptr; fixture = fixture->GetNext())
+   {
+      const auto filter = fixture->GetFilterData();
+      _death_fall_mask_bits.push_back(filter.maskBits);
+
+      auto falling_filter = filter;
+      falling_filter.maskBits = 0;
+      fixture->SetFilterData(falling_filter);
+   }
+}
+
+void Player::updateDeathFall(const sf::Time& dt)
+{
+   if (!_death_falling)
+   {
+      return;
+   }
+
+   const auto& physics = PhysicsConfiguration::getInstance();
+   _death_fall_speed_px_s += physics._player_death_fall_acceleration_px_per_s2 * dt.asSeconds();
+
+   setBodyViaPixelPosition(_position_px_f.x, _position_px_f.y + _death_fall_speed_px_s * dt.asSeconds());
+}
+
+void Player::stopDeathFall()
+{
+   if (!_death_falling)
+   {
+      return;
+   }
+
+   _death_falling = false;
+
+   auto index = std::size_t{0};
+   for (auto* fixture = _body->GetFixtureList(); fixture != nullptr && index < _death_fall_mask_bits.size();
+        fixture = fixture->GetNext(), ++index)
+   {
+      auto filter = fixture->GetFilterData();
+      filter.maskBits = _death_fall_mask_bits[index];
+      fixture->SetFilterData(filter);
+   }
+
+   _death_fall_mask_bits.clear();
+}
+
 void Player::die()
 {
    _dead = true;
+   startDeathFall();
    Audio::getInstance().playSample({"death.ogg"});
 
    auto& stats = SaveState::getPlayerInfo()._stats;
@@ -1937,6 +1997,8 @@ void Player::die()
 
 void Player::reset()
 {
+   stopDeathFall();
+
    // check for checkpoints
    // so start position could vary here
    _hard_landing = false;

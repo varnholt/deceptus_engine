@@ -72,6 +72,9 @@ std::string PhysicsConfiguration::serialize()
           {"player_double_jump_factor", _player_double_jump_factor},
           {"player_pogo_bounce_factor", _player_pogo_bounce_factor},
 
+          {"player_falls_out_of_level_on_death", _player_falls_out_of_level_on_death},
+          {"player_death_fall_acceleration_px_per_s2", _player_death_fall_acceleration_px_per_s2},
+
           {"player_hard_landing_damage_enabled", _player_hard_landing_damage_enabled},
           {"player_hard_landing_damage_factor", _player_hard_landing_damage_factor},
           {"player_hard_landing_delay_s", _player_hard_landing_delay_s},
@@ -170,6 +173,11 @@ void PhysicsConfiguration::deserialize(const std::string& data)
 
    get_value_if_exists(physics_config, "player_double_jump_factor", _player_double_jump_factor);
    get_value_if_exists(physics_config, "player_pogo_bounce_factor", _player_pogo_bounce_factor);
+
+   get_value_if_exists(physics_config, "player_falls_out_of_level_on_death", _player_falls_out_of_level_on_death);
+   get_value_if_exists(
+      physics_config, "player_death_fall_acceleration_px_per_s2", _player_death_fall_acceleration_px_per_s2
+   );
 
    get_value_if_exists(physics_config, "player_hard_landing_damage_enabled", _player_hard_landing_damage_enabled);
    get_value_if_exists(physics_config, "player_hard_landing_damage_factor", _player_hard_landing_damage_factor);
