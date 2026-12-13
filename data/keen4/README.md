@@ -286,6 +286,12 @@ both ends as `KeenDoor` objects in the `keen_doors` layer, and the door
 mechanism moves Keen to the partner door when he stands in the doorway and
 presses up. One press moves him once, so he cannot bounce between two doors.
 
+A door that ends the level uses the same block, but its destination has no door
+tiles there. `extract.py` marks such a door with `level_exit`, and pressing up
+inside it loads the next level. Border Village has one, the door below its EXIT
+sign. The levels whose exit has no door block at all (Slug Village, HillVille,
+Miragia, Isle of Fire, Well of Wishes) do not end yet.
+
 ## Mechanics that still need porting
 
 The tileinfo misc flag is preserved in the source data and the importer knows
@@ -293,7 +299,8 @@ where it lives. These are not implemented yet:
 
 - gem doors that need a key
 - switches and bridges (5, 6, 15)
-- water entrances (11-14), exits, messages and teleporters
+- water entrances (11-14), messages and teleporters
+- the exits of the levels that have no door block for them
 - the remaining sprite plane objects: raygun, mines and Miragia tiles
 - tile animations (animation plane and next tile plane)
 - the world map and level transitions

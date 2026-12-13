@@ -1340,8 +1340,7 @@
   </object>
   <object id="79" name="keen_door_44_40" type="KeenDoor" x="1408" y="1280" width="64" height="128">
    <properties>
-    <property name="destination_x_px" type="int" value="45"/>
-    <property name="destination_y_px" type="int" value="500"/>
+    <property name="level_exit" type="bool" value="true"/>
    </properties>
   </object>
   <object id="80" name="keen_door_7_46" type="KeenDoor" x="224" y="1472" width="64" height="128">

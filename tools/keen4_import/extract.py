@@ -339,13 +339,16 @@ def find_sprite_items(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
     return items
 
 
-def find_doors(keen_map: KeenMap) -> list[dict]:
+def find_doors(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
     """Describe the doors that move the player inside the level.
 
     Keen 4 marks a door with a 2x2 block of one value in the sprite plane. The
     value holds the destination: x in the high byte, y in the low byte, one row
     below the destination's top row. Doors always come in pairs, one block at
     each end.
+
+    The level exit is a door too, but its destination has no door tiles. Keen
+    leaves the level instead of moving inside it.
     """
     sprites = keen_map.sprites
     width, height = keen_map.width, keen_map.height
@@ -365,9 +368,32 @@ def find_doors(keen_map: KeenMap) -> list[dict]:
             if y > 0 and sprites[(y - 1) * width + x] == value:
                 continue
 
-            doors.append({"x": x, "y": y, "destination_x": value // 256, "destination_y": value % 256 - 1})
+            destination_x = value // 256
+            destination_y = value % 256 - 1
+            doors.append(
+                {
+                    "x": x,
+                    "y": y,
+                    "destination_x": destination_x,
+                    "destination_y": destination_y,
+                    "is_exit": not has_door_tiles(keen_map, tile_info, destination_x, destination_y),
+                }
+            )
 
     return doors
+
+
+def has_door_tiles(keen_map: KeenMap, tile_info: TileInfo, x: int, y: int) -> bool:
+    """Return true when the destination holds the door tiles Keen walks out of."""
+    for offset_x in (0, 1):
+        for offset_y in (-1, 0, 1, 2):
+            check_x = x + offset_x
+            check_y = y + offset_y
+            if 0 <= check_x < keen_map.width and 0 <= check_y < keen_map.height:
+                tile = keen_map.foreground[check_y * keen_map.width + check_x]
+                if tile != 0 and tile_info.misc(tile) == 2:
+                    return True
+    return False
 
 
 def write_doors(doors: list[dict], first_object_id: int) -> str:
@@ -388,8 +414,11 @@ def write_doors(doors: list[dict], first_object_id: int) -> str:
             f'height="{4 * ENGINE_TILE_SIZE}">'
         )
         lines.append("   <properties>")
-        lines.append(f'    <property name="destination_x_px" type="int" value="{destination_x}"/>')
-        lines.append(f'    <property name="destination_y_px" type="int" value="{destination_y}"/>')
+        if door["is_exit"]:
+            lines.append('    <property name="level_exit" type="bool" value="true"/>')
+        else:
+            lines.append(f'    <property name="destination_x_px" type="int" value="{destination_x}"/>')
+            lines.append(f'    <property name="destination_y_px" type="int" value="{destination_y}"/>')
         lines.append("   </properties>")
         lines.append("  </object>")
     lines.append(" </objectgroup>")
@@ -614,7 +643,7 @@ def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo, start: tuple[i
     # tile plane holds, and removing that tile would leave a hole in the level
     item_cells = {(item["x"], item["y"]) for item in tile_items}
     enemies = find_enemies(keen_map, tile_info)
-    doors = find_doors(keen_map)
+    doors = find_doors(keen_map, tile_info)
     next_object_id = len(items) + len(enemies) + len(doors) + 4
 
     # map words are tile indices, not one-based numbers: background words are

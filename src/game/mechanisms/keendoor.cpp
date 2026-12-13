@@ -5,6 +5,7 @@
 #include "framework/tools/log.h"
 #include "framework/tools/sfmlcompat.h"
 #include "game/io/valuereader.h"
+#include "game/level/levelscript.h"
 #include "game/mechanisms/gamemechanismdeserializerregistry.h"
 #include "game/player/playercontrols.h"
 #include "game/player/playerregistry.h"
@@ -14,6 +15,7 @@ namespace
 static constexpr std::array door_properties{
    PropertyInfo{.name = "destination_x_px", .type = "int", .default_value = int32_t{0}},
    PropertyInfo{.name = "destination_y_px", .type = "int", .default_value = int32_t{0}},
+   PropertyInfo{.name = "level_exit", .type = "bool", .default_value = false},
 };
 
 static constexpr MechanismSchema door_schema{
@@ -74,6 +76,7 @@ void KeenDoor::setup(const GameDeserializeData& data)
    const auto& property_map = data._tmx_object->_properties->_map;
    _destination_px.x = static_cast<float>(ValueReader::readValue<int32_t>("destination_x_px", property_map).value_or(0));
    _destination_px.y = static_cast<float>(ValueReader::readValue<int32_t>("destination_y_px", property_map).value_or(0));
+   _level_exit = ValueReader::readValue<bool>("level_exit", property_map).value_or(false);
 
    addChunks(_rect_px);
 }
@@ -102,6 +105,14 @@ void KeenDoor::update(const sf::Time&)
 
    _armed = false;
    up_released = false;
+
+   if (_level_exit)
+   {
+      Log::Info() << "exit door '" << getObjectId() << "' used, ending the level";
+      LevelScript::getCurrent()->nextLevel();
+      return;
+   }
+
    player->setBodyViaPixelPosition(_destination_px.x, _destination_px.y);
    Log::Info() << "door '" << getObjectId() << "' used, moving player to " << _destination_px.x << ", " << _destination_px.y;
 }
