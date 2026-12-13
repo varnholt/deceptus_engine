@@ -33,9 +33,9 @@ struct GameConfiguration
    bool _splash_screen_enabled = true;  //!< false skips the start-up splash screen, e.g. while working on levels
    bool _rumble_enabled = true;
 
-   //!< false keeps the game ui from drawing the item a player carries into its slot frame. a game
-   //!< whose items have no place in that art, like Keen, turns it off and uses the frame for text
-   bool _hud_show_inventory = true;
+   //!< false keeps the game ui from drawing its status panel: the health and stamina bars, the item
+   //!< frames and the carried item. a game that shows plain numbers instead, like Keen, turns it off
+   bool _hud_show_status_panel = true;
 
    //!< sizes the level's render targets by group, see RenderTargetProfile. "full" keeps every
    //!< target at the size of the window image; "reduced" renders lighting, normals and the

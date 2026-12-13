@@ -55,6 +55,12 @@ PlayerAttack::AttackResult PlayerAttack::attack(
 
       case WeaponType::Gun:
       {
+         const auto gun = dynamic_pointer_cast<Gun>(weapon_system._selected);
+         if (!gun || !gun->hasAmmo())
+         {
+            return AttackResult::Discarded;
+         }
+
          constexpr auto force = 10.0f;
          const auto x_offset = dir.x * 1.0f;
          const auto y_offset = -0.1f;
@@ -70,7 +76,7 @@ PlayerAttack::AttackResult PlayerAttack::attack(
             animation->prepareNextSwordStandingAttack();
          }
 
-         dynamic_pointer_cast<Gun>(weapon_system._selected)->useInIntervals(world, pos, force * dir);
+         gun->useInIntervals(world, pos, force * dir);
          return AttackResult::Executed;
       }
 

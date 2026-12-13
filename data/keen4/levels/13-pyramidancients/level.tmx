@@ -1963,22 +1963,22 @@
   </object>
  </objectgroup>
  <objectgroup id="7" name="hud_texts">
-  <object id="127" name="hud_score" type="HudText" x="24" y="31" width="192" height="24">
+  <object id="127" name="hud_ammo" type="HudText" x="8" y="8" width="192" height="24">
    <properties>
-    <property name="format" value="{score}"/>
+    <property name="format" value="{ammo}"/>
     <property name="font" value="data/fonts/3x5px.ttf"/>
-    <property name="font_size" type="int" value="5"/>
+    <property name="font_size" type="int" value="8"/>
     <property name="z" type="int" value="100"/>
-    <property name="align" value="center"/>
+    <property name="align" value="left"/>
    </properties>
   </object>
-  <object id="128" name="hud_lives" type="HudText" x="63" y="31" width="192" height="24">
+  <object id="128" name="hud_lives" type="HudText" x="632" y="8" width="192" height="24">
    <properties>
     <property name="format" value="{lives}"/>
     <property name="font" value="data/fonts/3x5px.ttf"/>
-    <property name="font_size" type="int" value="5"/>
+    <property name="font_size" type="int" value="8"/>
     <property name="z" type="int" value="100"/>
-    <property name="align" value="center"/>
+    <property name="align" value="right"/>
    </properties>
   </object>
  </objectgroup>

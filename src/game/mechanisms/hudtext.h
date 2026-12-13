@@ -12,7 +12,7 @@
 
 /// \brief draws a line of text at a fixed position on the screen.
 ///
-/// The text may contain the placeholders `{score}`, `{lives}` and `{health}`; they are replaced with the
+/// The text may contain the placeholders `{score}`, `{lives}`, `{health}` and `{ammo}`; they are replaced with the
 /// player's current values whenever they change. The mechanism is drawn in screen space, so it stays in
 /// place while the camera moves.
 ///

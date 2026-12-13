@@ -530,6 +530,11 @@ void InfoLayer::updateHealthLayerOffsets()
 
 void InfoLayer::drawHealth(sf::RenderTarget& window, sf::RenderStates states)
 {
+   if (!GameConfiguration::getInstance()._hud_show_status_panel)
+   {
+      return;
+   }
+
    const auto& extra_table = SaveState::getPlayerInfo()._extra_table;
    const auto heart_quarters = extra_table._health._health;
 
@@ -1048,11 +1053,6 @@ void InfoLayer::drawHeartAnimation(sf::RenderTarget& window, sf::RenderStates st
 
 void InfoLayer::drawInventoryItem(sf::RenderTarget& window, sf::RenderStates states)
 {
-   if (!GameConfiguration::getInstance()._hud_show_inventory)
-   {
-      return;
-   }
-
    const auto& inventory = SaveState::getPlayerInfo()._inventory;
 
    for (auto i = 0u; i < inventory._slots.size(); i++)

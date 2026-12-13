@@ -72,6 +72,12 @@ void Gun::readConfiguration()
    {
       _speed_px_per_s = it->get<float>();
    }
+
+   if (const auto it = config.find("ammo"); (it != config.end()) && it->is_number_integer())
+   {
+      _max_ammo = it->get<int32_t>();
+      _ammo = _max_ammo;
+   }
 }
 
 Gun::Gun(const WeaponProperties& properties) : _shape(std::move(properties._shape))
@@ -162,12 +168,32 @@ void Gun::launch(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const
 
 void Gun::useInIntervals(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir)
 {
+   if (!hasAmmo())
+   {
+      return;
+   }
+
    if (_fire_clock.getElapsedTime().asMilliseconds() > _use_interval_ms)
    {
       use(world, pos, dir);
 
+      if (_ammo > 0)
+      {
+         _ammo--;
+      }
+
       _fire_clock.restart();
    }
+}
+
+int32_t Gun::getAmmo() const
+{
+   return _ammo;
+}
+
+bool Gun::hasAmmo() const
+{
+   return _ammo != 0;
 }
 
 void Gun::useHoming(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileHoming& homing)

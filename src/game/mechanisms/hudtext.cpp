@@ -11,6 +11,7 @@
 #include "game/io/valuereader.h"
 #include "game/mechanisms/gamemechanismdeserializerregistry.h"
 #include "game/state/savestate.h"
+#include "game/weapons/gun.h"
 
 #include <array>
 #include <string>
@@ -105,6 +106,15 @@ std::string HudText::formatText() const
    replaceAll(text, "{score}", std::to_string(player_info._stats._points));
    replaceAll(text, "{lives}", std::to_string(player_info._extra_table._health._life_count));
    replaceAll(text, "{health}", std::to_string(player_info._extra_table._health._health));
+
+   // the selected weapon may be one without ammo, or none at all
+   auto ammo = std::string{"-"};
+   if (const auto gun = std::dynamic_pointer_cast<Gun>(player_info._weapons._selected); gun && gun->getAmmo() >= 0)
+   {
+      ammo = std::to_string(gun->getAmmo());
+   }
+   replaceAll(text, "{ammo}", ammo);
+
    return text;
 }
 

@@ -150,26 +150,26 @@ missing.
 
 ## HUD
 
-Every level gets two `HudText` objects (`hud_texts` layer). The game ui draws
-two empty frames at the top left, so the numbers go into them:
+The screen shows two plain numbers and no picture:
 
 | object | place | format |
 |-|-|-|
-| `hud_score` | left frame, x 24, y 31 | `{score}` |
-| `hud_lives` | right frame, x 63, y 31 | `{lives}` |
+| `hud_ammo` | top left, x 8, y 8 | `{ammo}` |
+| `hud_lives` | top right, x 632, y 8 | `{lives}` |
 
-Both use `data/fonts/3x5px.ttf` at size 5, in white, and `align: center`, so the
-number stays in its frame when it gains or loses a digit. The text is drawn
-after the game ui, so the ui picture cannot cover it. The z value of 100 is
-above the level's own range for the same reason.
+Both use `data/fonts/3x5px.ttf` at size 8, in white. The left number aligns to
+the left edge, the right number to the right edge, so each stays in its corner
+when it gains or loses a digit. The text is drawn after the game ui, so the ui
+cannot cover it. The z value of 100 is above the level's own range for the same
+reason.
 
-The game ui also draws the item a player carries into the left frame. Keen's
-items have no place in that art, and the raygun icon covered the score, so
-`launch.json` turns it off:
+The game ui would draw a status panel behind the numbers: hearts, a stamina bar
+and the item frames. Keen does not use any of that, so `launch.json` turns the
+panel off:
 
 ```json
 "GameConfiguration": {
-  "hud_show_inventory": false
+  "hud_show_status_panel": false
 }
 ```
 
@@ -261,9 +261,15 @@ from sprite 42). Its numbers are in `data/weapons/gun.json`:
 {
   "projectile": "data/keen4/sprites/player_shot.png",
   "use_interval_ms": 220,
-  "speed_px_per_s": 1600.0
+  "speed_px_per_s": 1600.0,
+  "ammo": 99
 }
 ```
+
+`ammo` is the number of shots Keen starts with. Every shot uses one, the count
+shows in the top left corner, and at 0 the raygun no longer fires. Leave the key
+out for a gun without a limit. In the original game the raygun never runs out;
+the limit is a choice for this port.
 
 `speed_px_per_s` sets the speed directly. The engine's old shot used a fixed
 impulse, which made the small star leave at several thousand pixels per second,

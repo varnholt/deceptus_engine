@@ -89,6 +89,14 @@ public:
    /// \param frame_data frame data used for all newly spawned projectiles.
    void setProjectileAnimation(const AnimationFrameData& frame_data);
 
+   /// \brief returns the shots left.
+   /// \return shots left, or -1 when the gun has no limit.
+   int32_t getAmmo() const;
+
+   /// \brief tells whether the gun can still fire.
+   /// \return true when the gun is unlimited or still has shots left.
+   bool hasAmmo() const;
+
    /// \brief returns the minimum delay between two allowed shots.
    /// \return cooldown interval in milliseconds.
    int32_t getUseIntervalMs() const;
@@ -139,6 +147,8 @@ protected:
    void readConfiguration();
 
    int32_t _use_interval_ms{100};
+   int32_t _max_ammo{-1};  //!< start value from the config; -1 means unlimited
+   int32_t _ammo{0};       //!< shots left, -1 when unlimited
    int32_t _damage{100};
    float _speed_px_per_s{0.0f};  //!< zero keeps the impulse the caller passes
    float _gravity_scale{0.0f};
