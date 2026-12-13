@@ -62,7 +62,9 @@ void LuaInterface::update(const sf::Time& dt, const ChunkFilter& filter)
          object->updateWeapons(dt);
       }
 
-      if ((*it)->_dead)
+      // a node that died inside a contact callback still owns a body for the rest of that
+      // step. release it before dropping the node, or its fixtures keep a dangling pointer
+      if ((*it)->_dead && (*it)->destroyBody())
       {
          it = removeObject(*it);
       }

@@ -478,6 +478,11 @@ void LuaNode::luaHit(int32_t damage, std::optional<size_t> hitbox_index)
  */
 void LuaNode::luaCollisionWithPlayer()
 {
+   if (!_lua_state)
+   {
+      return;
+   }
+
    lua_getglobal(_lua_state, FUNCTION_COLLISION_WITH_PLAYER);
    if (lua_isfunction(_lua_state, -1))
    {
@@ -605,9 +610,37 @@ void LuaNode::die()
    _dead = true;
    removeLights();
 
-   // resetting the body will get it removed from the luainterface class
-   LevelRegistry::getCurrent()->getWorld()->DestroyBody(_body);
+   // die() is called from a contact callback, and box2d ignores DestroyBody while the world
+   // is stepping. the body can therefore outlive this call, and the fixture nodes still point
+   // at this node. drop their user data so no contact can call back into a dying node.
+   if (_body)
+   {
+      for (auto* fixture = _body->GetFixtureList(); fixture != nullptr; fixture = fixture->GetNext())
+      {
+         fixture->SetUserData(nullptr);
+      }
+   }
+}
+
+bool LuaNode::destroyBody()
+{
+   if (!_body)
+   {
+      return true;
+   }
+
+   const auto world = LevelRegistry::getCurrent()->getWorld();
+
+   // box2d ignores DestroyBody while the world is stepping, so try again on the next update
+   if (world->IsLocked())
+   {
+      return false;
+   }
+
+   world->DestroyBody(_body);
    _body = nullptr;
+
+   return true;
 }
 
 /*

@@ -514,6 +514,10 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \brief marks this node dead and destroys its physics body.
    void die();
 
+   /// destroys the physics body once the world is no longer stepping.
+   /// returns true when no body is left, so the node can be released safely.
+   bool destroyBody();
+
    /// \brief turns a sprite about its origin (see setSpriteOrigin), clockwise on screen.
    /// \param id sprite id.
    /// \param degrees rotation in degrees.
