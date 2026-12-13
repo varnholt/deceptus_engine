@@ -136,12 +136,17 @@ pickups:
 |-|-|
 | 21 to 26 (100, 200, 500, 1000, 2000, 5000 points) | `Extra` with that `points` value, art from the tile |
 | 27 (1UP) | `Extra` with `life_add: 1` |
+| 4 (rain drop) | `Extra` with `points: 100`, art from the tile |
 | 7, 8, 9 (red, yellow, blue key gem holder) | `Extra` that adds the matching `key_*` inventory item |
 
 The pickup art is the original tile art, so the items look like they do in the
 original game. The tile is removed from the `level` layer so it is not drawn
 twice, and the pickup disappears when Keen takes it. The points and extra lives
 are stored in the save state.
+
+The rain drop is worth 100 points. In the original game every 100th drop also
+gives an extra life. This port does not count drops yet, so that bonus is still
+missing.
 
 ## HUD
 

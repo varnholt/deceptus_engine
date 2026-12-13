@@ -108,6 +108,11 @@ ENEMY_WALK_RANGE_TL = 5
 POINT_ITEM_MISC = {21: 100, 22: 200, 23: 500, 24: 1000, 25: 2000, 26: 5000}
 LIFE_MISC = 27
 
+# the cyan raindrop is its own property in Keen 4. it is worth 100 points, and
+# every 100th drop adds an extra life in the original game
+DROP_MISC = 4
+DROP_POINTS = 100
+
 # the engine turns a start tile into a player position with these two values, so a door
 # destination uses them as well to put Keen on the floor the same way
 PLAYER_ACTUAL_WIDTH_PX = 27
@@ -273,6 +278,9 @@ def find_items(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
             if misc in POINT_ITEM_MISC:
                 properties = [("points", "int", POINT_ITEM_MISC[misc]), ("collect_item", "bool", "false")]
                 name = f"keen_points_{POINT_ITEM_MISC[misc]}_{x}_{y}"
+            elif misc == DROP_MISC:
+                properties = [("points", "int", DROP_POINTS), ("collect_item", "bool", "false")]
+                name = f"keen_drop_{x}_{y}"
             elif misc == LIFE_MISC:
                 properties = [("life_add", "int", 1), ("collect_item", "bool", "false")]
                 name = f"keen_1up_{x}_{y}"
