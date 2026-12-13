@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 /// \brief options a tool hands to one run of the game, read from a json file.
 /// \details the file is named by the environment variable in environment_variable_name, which a tool
@@ -11,6 +12,7 @@
 ///          know are ignored, so the file is the place for options added later. layout:
 ///          { "levels": "data/keen4/levels.json",
 ///            "start": { "level": "level-catacombs", "checkpoint": 3 },
+///            "weapons": ["gun"],
 ///            "GameConfiguration": { "fullscreen": false, "windowed_width": 1600 } }
 struct LaunchConfiguration
 {
@@ -26,6 +28,7 @@ struct LaunchConfiguration
 
    std::optional<LevelStart> _level_start;  //!< level to start in, the main menu when empty
    std::optional<std::string> _levels_file;  //!< level list to use, the engine's own list when empty
+   std::vector<std::string> _weapons;        //!< weapons the player owns from the first frame, the save file's when empty
    std::string _contents;                   //!< the file's json text, the GameConfiguration overrides are read from it
 
    /// \brief reads the launch configuration file named by the environment variable.
@@ -39,4 +42,7 @@ struct LaunchConfiguration
 
    /// \brief lays the file's GameConfiguration settings over the player's for this run only.
    void applyGameConfigurationOverrides() const;
+
+   /// \brief gives the player the weapons named by the 'weapons' key and selects the last one.
+   void applyStartingWeapons() const;
 };

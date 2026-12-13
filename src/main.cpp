@@ -280,6 +280,12 @@ int main(int /*argc*/, char** /*argv*/)
    Game game;
    game.initialize();
 
+   // the weapons go in after the save file is read, else they are not part of the run
+   if (launch_configuration.has_value())
+   {
+      launch_configuration->applyStartingWeapons();
+   }
+
    if (launch_configuration.has_value() && launch_configuration->_level_start.has_value())
    {
       const auto& level_start = launch_configuration->_level_start.value();

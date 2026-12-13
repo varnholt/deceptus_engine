@@ -36,6 +36,7 @@ local position_px = {x = 0.0, y = 0.0}
 local path_ready = false
 local walking_right = true
 local elapsed_s = 0.0
+local dead = false
 
 
 ------------------------------------------------------------------------------------------
@@ -141,9 +142,23 @@ function walker.setup(config)
    end
 
    _G.update = function(dt)
+      if dead then
+         return
+      end
+
       elapsed_s = elapsed_s + dt
       walk(dt)
       place_sprite()
+   end
+
+   -- one raygun shot is enough, as in the original game
+   _G.hit = function(damage, hitbox)
+      if dead then
+         return
+      end
+
+      dead = true
+      die()
    end
 end
 

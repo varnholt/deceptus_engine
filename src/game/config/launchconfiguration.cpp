@@ -6,7 +6,14 @@
 
 #include "framework/tools/log.h"
 #include "game/config/gameconfiguration.h"
+#include "game/player/weaponsystem.h"
+#include "game/state/savestate.h"
+#include "game/weapons/weapon.h"
+#include "game/weapons/weaponfactory.h"
 #include "json/json.hpp"
+
+#include <algorithm>
+#include <unordered_map>
 
 using json = nlohmann::json;
 
@@ -14,6 +21,7 @@ namespace
 {
 constexpr auto start_section = "start";
 constexpr auto levels_section = "levels";
+constexpr auto weapons_section = "weapons";
 
 // a level may be given by its index in levels.json as well as by name, so both json types are accepted
 std::optional<std::string> readLevelIdentifier(const json& start)
@@ -96,6 +104,18 @@ std::optional<LaunchConfiguration> LaunchConfiguration::parse(const std::string&
       launch_configuration._levels_file = levels_it->get<std::string>();
    }
 
+   const auto weapons_it = root.find(weapons_section);
+   if ((weapons_it != root.end()) && weapons_it->is_array())
+   {
+      for (const auto& weapon : *weapons_it)
+      {
+         if (weapon.is_string())
+         {
+            launch_configuration._weapons.push_back(weapon.get<std::string>());
+         }
+      }
+   }
+
    const auto start_it = root.find(start_section);
    if ((start_it != root.end()) && start_it->is_object())
    {
@@ -112,4 +132,38 @@ std::optional<LaunchConfiguration> LaunchConfiguration::parse(const std::string&
 void LaunchConfiguration::applyGameConfigurationOverrides() const
 {
    GameConfiguration::getInstance().applySessionOverrides(_contents);
+}
+
+void LaunchConfiguration::applyStartingWeapons() const
+{
+   static const std::unordered_map<std::string, WeaponType> weapon_types = {
+      {"bow", WeaponType::Bow}, {"gun", WeaponType::Gun}, {"sword", WeaponType::Sword}, {"harpoon", WeaponType::Harpoon}
+   };
+
+   auto& weapon_system = SaveState::getPlayerInfo()._weapons;
+
+   for (const auto& weapon_name : _weapons)
+   {
+      const auto weapon_type = weapon_types.find(weapon_name);
+      if (weapon_type == weapon_types.end())
+      {
+         Log::Error() << "launch configuration: unknown weapon '" << weapon_name << "'";
+         continue;
+      }
+
+      auto weapon = WeaponFactory::create(weapon_type->second);
+      weapon_system._weapons.push_back(weapon);
+      weapon_system._selected = weapon;
+
+      // the action button attacks with whatever fills an inventory slot, so the weapon
+      // has to sit in a slot as well
+      auto& slots = SaveState::getPlayerInfo()._inventory._slots;
+      const auto free_slot = std::ranges::find_if(slots, [](const auto& slot) { return slot.empty(); });
+      if (free_slot != slots.end())
+      {
+         *free_slot = weapon_name;
+      }
+
+      Log::Info() << "launch configuration: player starts with '" << weapon_name << "'";
+   }
 }

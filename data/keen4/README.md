@@ -19,8 +19,13 @@ of the game and keep the generated files private.
    Keen touches them and add to score, lives or inventory.
 5. **HUD.** Every level draws score and lives with a text object.
 6. **Enemies.** Slugs, licks and bounders run in Lua and patrol their row.
-7. **Not done yet.** Doors, the world map, ledge grabbing, switches, water and
-   tile animations. See "Mechanics that still need porting" below.
+   One raygun shot removes them.
+7. **Raygun.** Keen carries it from the start. The attack button shoots, and the
+   shot kills an enemy.
+8. **Doors.** Doors that lead inside a level work: stand in the doorway and press
+   up to move to the door on the other end.
+9. **Not done yet.** The world map, ledge grabbing, switches, water and tile
+   animations. See "Mechanics that still need porting" below.
 
 ## Building and running
 
@@ -37,6 +42,7 @@ in `border-village` and points the engine at Keen's own level list:
 ```json
 {
   "levels": "data/keen4/levels.json",
+  "weapons": ["gun"],
   "start": { "level": "border-village" }
 }
 ```
@@ -159,12 +165,32 @@ Keen has a single hit point. Any hit kills him, like in the original game.
 After a death he restarts the same level at its start, because every level gets
 an invisible start checkpoint.
 
+## Raygun
+
+Keen starts with the raygun. The `weapons` key in `launch.json` puts it in his
+inventory and selects it, so shooting works from the first frame:
+
+```json
+"weapons": ["gun"]
+```
+
+The attack button is the action slot 1 key, which is left control on the
+keyboard. One shot removes an enemy. Bullets also stop at walls and floor.
+
+## Doors
+
+Keen 4 marks a door with a 2x2 block in the sprite plane. That block holds the
+destination tile, so every door knows where its partner is. `extract.py` writes
+both ends as `KeenDoor` objects in the `keen_doors` layer, and the door
+mechanism moves Keen to the partner door when he stands in the doorway and
+presses up. One press moves him once, so he cannot bounce between two doors.
+
 ## Mechanics that still need porting
 
 The tileinfo misc flag is preserved in the source data and the importer knows
 where it lives. These are not implemented yet:
 
-- passage doors (2) and the gem doors that need a key
+- gem doors that need a key
 - switches and bridges (5, 6, 15)
 - water entrances (11-14), exits, messages and teleporters
 - the remaining sprite plane objects: raygun, mines and Miragia tiles

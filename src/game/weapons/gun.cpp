@@ -5,6 +5,7 @@
 #include "framework/tools/sfmlcompat.h"
 
 // game
+#include "framework/tools/log.h"
 #include "game/constants.h"
 #include "game/io/texturepool.h"
 #include "game/weapons/homingprojectile.h"
@@ -16,9 +17,12 @@
 namespace
 {
 // projectiles are too small to throw a shadow; CategoryNoCastShadow is in no mask, so collisions stay the same
-uint16_t category_bits = CategoryEnemyCollideWith | CategoryNoCastShadow;  // I am a ...
-uint16_t mask_bits_standing = CategoryBoundary | CategoryFriendly;  // I collide with ...
-int16_t group_index = 0;                                            // 0 is default
+uint16_t category_bits = CategoryEnemyCollideWith | CategoryNoCastShadow | CategoryFriendly;  // I am a ...
+// the mask also reaches enemies the player walks through, and the category carries the friendly
+// bit because such an enemy only collides with friendly and boundary fixtures
+uint16_t mask_bits_standing = CategoryBoundary | CategoryFriendly | CategoryEnemyWalkThrough;  // I collide with ...
+// one group for all bullets, so two of them pass each other instead of knocking each other out
+int16_t group_index = -1;
 }  // namespace
 
 sf::Rect<int32_t> Gun::_empty_rect;
