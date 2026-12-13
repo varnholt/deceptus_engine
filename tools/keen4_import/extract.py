@@ -79,6 +79,10 @@ KEEN_PLAYER_ANIMATIONS = "data/keen4/sprites/animations-keen.json"
 # spawn list: 12 is the bounder at index 11, 22 the easy slug at index 21
 SPRITE_VALUE_OFFSET = 1
 
+# entity ids in the sprite plane stay below this value; everything above is a door
+# marker that holds a destination position instead of an enemy or an item
+SPRITE_VALUE_OFFSET_MAX = 256
+
 # spawn list entries whose enemies have a lua script. the number is the damage
 # they deal on contact
 ENEMY_SCRIPTS = {
@@ -103,6 +107,11 @@ ENEMY_WALK_RANGE_TL = 5
 # is the engine's generic extra pickup sound
 POINT_ITEM_MISC = {21: 100, 22: 200, 23: 500, 24: 1000, 25: 2000, 26: 5000}
 LIFE_MISC = 27
+
+# the engine turns a start tile into a player position with these two values, so a door
+# destination uses them as well to put Keen on the floor the same way
+PLAYER_ACTUAL_WIDTH_PX = 27
+DIFF_PLAYER_TILE_TO_PHYSICS_PX = 20
 KEYGEM_MISC = {7: "key_red", 8: "key_yellow", 9: "key_blue"}
 ITEM_TEXTURE = "data/keen4/tilesets/keen4-foreground.png"
 ITEM_SAMPLE = "extra_02.ogg"
@@ -316,6 +325,64 @@ def find_sprite_items(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
     return items
 
 
+def find_doors(keen_map: KeenMap) -> list[dict]:
+    """Describe the doors that move the player inside the level.
+
+    Keen 4 marks a door with a 2x2 block of one value in the sprite plane. The
+    value holds the destination: x in the high byte, y in the low byte, one row
+    below the destination's top row. Doors always come in pairs, one block at
+    each end.
+    """
+    sprites = keen_map.sprites
+    width, height = keen_map.width, keen_map.height
+    doors = []
+
+    for y in range(height):
+        for x in range(width - 1):
+            value = sprites[y * width + x]
+            if value < SPRITE_VALUE_OFFSET_MAX:
+                continue
+            if sprites[y * width + x + 1] != value:
+                continue
+            # a marker is two cells wide and one or two cells tall, so only its top left
+            # cell counts: the cell to the left and the cell above must not belong to it
+            if x > 0 and sprites[y * width + x - 1] == value:
+                continue
+            if y > 0 and sprites[(y - 1) * width + x] == value:
+                continue
+
+            doors.append({"x": x, "y": y, "destination_x": value // 256, "destination_y": value % 256 - 1})
+
+    return doors
+
+
+def write_doors(doors: list[dict], first_object_id: int) -> str:
+    """Write the doors as invisible rectangles that react to the up button."""
+    if not doors:
+        return ""
+
+    lines = [' <objectgroup id="13" name="keen_doors" visible="0">']
+    for offset, door in enumerate(doors):
+        position_x = door["x"] * ENGINE_TILE_SIZE
+        position_y = door["y"] * ENGINE_TILE_SIZE
+        destination_x = door["destination_x"] * ENGINE_TILE_SIZE + PLAYER_ACTUAL_WIDTH_PX // 2
+        destination_y = door["destination_y"] * ENGINE_TILE_SIZE + DIFF_PLAYER_TILE_TO_PHYSICS_PX
+
+        lines.append(
+            f'  <object id="{first_object_id + offset}" name="keen_door_{door["x"]}_{door["y"]}" type="KeenDoor" '
+            f'x="{position_x}" y="{position_y}" width="{2 * ENGINE_TILE_SIZE}" '
+            f'height="{4 * ENGINE_TILE_SIZE}">'
+        )
+        lines.append("   <properties>")
+        lines.append(f'    <property name="destination_x_px" type="int" value="{destination_x}"/>')
+        lines.append(f'    <property name="destination_y_px" type="int" value="{destination_y}"/>')
+        lines.append("   </properties>")
+        lines.append("  </object>")
+    lines.append(" </objectgroup>")
+
+    return "\n".join(lines) + "\n"
+
+
 def is_ground(keen_map: KeenMap, tile_info: TileInfo, x: int, y: int) -> bool:
     """Return true when the cell holds a solid tile."""
     if x < 0 or y < 0 or x >= keen_map.width or y >= keen_map.height:
@@ -521,7 +588,8 @@ def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo, start: tuple[i
     # tile plane holds, and removing that tile would leave a hole in the level
     item_cells = {(item["x"], item["y"]) for item in tile_items}
     enemies = find_enemies(keen_map, tile_info)
-    next_object_id = len(items) + len(enemies) + 4
+    doors = find_doors(keen_map)
+    next_object_id = len(items) + len(enemies) + len(doors) + 4
 
     # map words are tile indices, not one-based numbers: background words are
     # unmasked tile indices including 0, foreground words are masked tile
@@ -623,7 +691,8 @@ def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo, start: tuple[i
         + write_hud(len(items) + len(enemies) + 1)
         + write_rooms(keen_map, len(items) + len(enemies) + 2)
         + write_enemies(enemies, len(items) + 1)
-        + write_checkpoint(start, len(items) + len(enemies) + 3)
+        + write_doors(doors, len(items) + len(enemies) + 3)
+        + write_checkpoint(start, len(items) + len(enemies) + len(doors) + 3)
         + "</map>\n",
         encoding="utf-8",
     )

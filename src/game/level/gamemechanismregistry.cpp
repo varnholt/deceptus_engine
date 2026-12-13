@@ -24,6 +24,7 @@ GameMechanismRegistry::GameMechanismRegistry()
       &_mechanism_destructible_blocking_rects,
       &_mechanism_dialogues,
       &_mechanism_doors,
+      &_mechanism_keen_doors,
       &_mechanism_dust,
       &_mechanism_enemy_walls,
       &_mechanism_extras,
@@ -78,6 +79,7 @@ GameMechanismRegistry::GameMechanismRegistry()
    _mechanisms_map[std::string{layer_name_destructible_blocking_rects}] = &_mechanism_destructible_blocking_rects;
    _mechanisms_map[std::string{layer_name_dialogues}] = &_mechanism_dialogues;
    _mechanisms_map[std::string{layer_name_doors}] = &_mechanism_doors;
+   _mechanisms_map[std::string{layer_name_keen_doors}] = &_mechanism_keen_doors;
    _mechanisms_map[std::string{layer_name_dust}] = &_mechanism_dust;
    _mechanisms_map[std::string{layer_name_enemy_walls}] = &_mechanism_enemy_walls;
    _mechanisms_map[std::string{layer_name_extras}] = &_mechanism_extras;
@@ -148,6 +150,11 @@ GameMechanismRegistry::MechanismVectorMap& GameMechanismRegistry::getMap()
 const GameMechanismRegistry::MechanismVectorMap& GameMechanismRegistry::getMap() const
 {
    return _mechanisms_map;
+}
+
+const GameMechanismRegistry::MechanismVector& GameMechanismRegistry::getKeenDoors() const
+{
+   return _mechanism_keen_doors;
 }
 
 const GameMechanismRegistry::MechanismVector& GameMechanismRegistry::getDoors() const

@@ -397,6 +397,8 @@ set(GAME_FILES
     src/game/mechanisms/buttonrect.h
     src/game/mechanisms/checkpoint.cpp
     src/game/mechanisms/checkpoint.h
+    src/game/mechanisms/keendoor.cpp
+    src/game/mechanisms/keendoor.h
     src/game/mechanisms/collapsingplatform.cpp
     src/game/mechanisms/collapsingplatform.h
     src/game/mechanisms/controllerhelp.cpp

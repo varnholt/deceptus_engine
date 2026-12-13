@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="165" height="80" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="174">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="165" height="80" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="177">
  <tileset firstgid="1" source="keen4-background.tsx"/>
  <tileset firstgid="1297" source="keen4-foreground.tsx"/>
  <layer id="1" name="bg" width="165" height="80">
@@ -2692,8 +2692,28 @@
    </properties>
   </object>
  </objectgroup>
+ <objectgroup id="13" name="keen_doors" visible="0">
+  <object id="173" name="keen_door_38_53" type="KeenDoor" x="1216" y="1696" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="525"/>
+    <property name="destination_y_px" type="int" value="2356"/>
+   </properties>
+  </object>
+  <object id="174" name="keen_door_51_71" type="KeenDoor" x="1632" y="2272" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1645"/>
+    <property name="destination_y_px" type="int" value="628"/>
+   </properties>
+  </object>
+  <object id="175" name="keen_door_16_73" type="KeenDoor" x="512" y="2336" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1229"/>
+    <property name="destination_y_px" type="int" value="1716"/>
+   </properties>
+  </object>
+ </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="173" name="checkpoint_start" x="2621.5" y="190" width="32" height="32">
+  <object id="176" name="checkpoint_start" x="2621.5" y="190" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="100" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="113">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="100" height="100" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="121">
  <tileset firstgid="1" source="keen4-background.tsx"/>
  <tileset firstgid="1297" source="keen4-foreground.tsx"/>
  <layer id="1" name="bg" width="100" height="100">
@@ -1989,8 +1989,58 @@
    </properties>
   </object>
  </objectgroup>
+ <objectgroup id="13" name="keen_doors" visible="0">
+  <object id="112" name="keen_door_49_12" type="KeenDoor" x="1568" y="384" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="141"/>
+    <property name="destination_y_px" type="int" value="2196"/>
+   </properties>
+  </object>
+  <object id="113" name="keen_door_43_28" type="KeenDoor" x="1376" y="896" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="2413"/>
+    <property name="destination_y_px" type="int" value="2100"/>
+   </properties>
+  </object>
+  <object id="114" name="keen_door_49_36" type="KeenDoor" x="1568" y="1152" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="749"/>
+    <property name="destination_y_px" type="int" value="2228"/>
+   </properties>
+  </object>
+  <object id="115" name="keen_door_52_65" type="KeenDoor" x="1664" y="2080" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1261"/>
+    <property name="destination_y_px" type="int" value="2996"/>
+   </properties>
+  </object>
+  <object id="116" name="keen_door_75_65" type="KeenDoor" x="2400" y="2080" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1389"/>
+    <property name="destination_y_px" type="int" value="916"/>
+   </properties>
+  </object>
+  <object id="117" name="keen_door_4_68" type="KeenDoor" x="128" y="2176" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1581"/>
+    <property name="destination_y_px" type="int" value="404"/>
+   </properties>
+  </object>
+  <object id="118" name="keen_door_23_69" type="KeenDoor" x="736" y="2208" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1581"/>
+    <property name="destination_y_px" type="int" value="1172"/>
+   </properties>
+  </object>
+  <object id="119" name="keen_door_39_93" type="KeenDoor" x="1248" y="2976" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1677"/>
+    <property name="destination_y_px" type="int" value="2100"/>
+   </properties>
+  </object>
+ </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="112" name="checkpoint_start" x="1437.5" y="350" width="32" height="32">
+  <object id="120" name="checkpoint_start" x="1437.5" y="350" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>

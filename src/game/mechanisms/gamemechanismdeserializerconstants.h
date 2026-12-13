@@ -45,6 +45,9 @@ constexpr std::string_view layer_name_dialogues{"dialogues"};
 /// \brief tmx layer name for door mechanisms.
 constexpr std::string_view layer_name_doors{"doors"};
 
+/// \brief doors that move the player inside the level when he presses up.
+constexpr std::string_view layer_name_keen_doors{"keen_doors"};
+
 /// \brief tmx layer name for dust effects.
 constexpr std::string_view layer_name_dust{"dust"};
 

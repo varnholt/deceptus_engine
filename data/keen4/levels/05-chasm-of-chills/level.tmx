@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="120" height="102" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="155">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="120" height="102" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="160">
  <tileset firstgid="1" source="keen4-background.tsx"/>
  <tileset firstgid="1297" source="keen4-foreground.tsx"/>
  <layer id="1" name="bg" width="120" height="102">
@@ -2465,8 +2465,40 @@
    </properties>
   </object>
  </objectgroup>
+ <objectgroup id="13" name="keen_doors" visible="0">
+  <object id="154" name="keen_door_51_65" type="KeenDoor" x="1632" y="2080" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="141"/>
+    <property name="destination_y_px" type="int" value="2644"/>
+   </properties>
+  </object>
+  <object id="155" name="keen_door_103_65" type="KeenDoor" x="3296" y="2080" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="205"/>
+    <property name="destination_y_px" type="int" value="1236"/>
+   </properties>
+  </object>
+  <object id="156" name="keen_door_80_71" type="KeenDoor" x="2560" y="2272" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1869"/>
+    <property name="destination_y_px" type="int" value="2484"/>
+   </properties>
+  </object>
+  <object id="157" name="keen_door_58_77" type="KeenDoor" x="1856" y="2464" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="1645"/>
+    <property name="destination_y_px" type="int" value="2100"/>
+   </properties>
+  </object>
+  <object id="158" name="keen_door_87_95" type="KeenDoor" x="2784" y="3040" width="64" height="128">
+   <properties>
+    <property name="destination_x_px" type="int" value="205"/>
+    <property name="destination_y_px" type="int" value="1236"/>
+   </properties>
+  </object>
+ </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="154" name="checkpoint_start" x="3741.5" y="670" width="32" height="32">
+  <object id="159" name="checkpoint_start" x="3741.5" y="670" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>

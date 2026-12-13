@@ -36,6 +36,7 @@ public:
    /// \brief returns the door mechanism group.
    /// \return vector containing door mechanisms.
    const MechanismVector& getDoors() const;
+   const MechanismVector& getKeenDoors() const;
 
    /// \brief returns the bouncer mechanism group.
    /// \return vector containing bouncer mechanisms.
@@ -100,6 +101,7 @@ private:
    MechanismVector _mechanism_destructible_blocking_rects;
    MechanismVector _mechanism_dialogues;
    MechanismVector _mechanism_doors;
+   MechanismVector _mechanism_keen_doors;
    MechanismVector _mechanism_dust;
    MechanismVector _mechanism_enemy_walls;
    MechanismVector _mechanism_extras;
