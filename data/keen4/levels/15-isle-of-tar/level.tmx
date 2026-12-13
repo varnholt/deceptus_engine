@@ -1110,7 +1110,7 @@
   </object>
  </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="49" name="checkpoint_start" x="3357.5" y="222" width="32" height="32">
+  <object id="49" name="checkpoint_start" x="93.5" y="478" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>

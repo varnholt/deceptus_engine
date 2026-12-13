@@ -2222,7 +2222,7 @@
   </object>
  </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="138" name="checkpoint_start" x="2173.5" y="382" width="32" height="32">
+  <object id="138" name="checkpoint_start" x="93.5" y="2462" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>

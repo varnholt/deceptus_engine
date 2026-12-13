@@ -1,8 +1,8 @@
 {
   "filename": "data/keen4/levels/07-hillville/level.tmx",
   "startposition": [
-    87,
-    30
+    4,
+    37
   ],
   "pogo": true,
   "player_animations": "data/keen4/sprites/animations-keen.json"

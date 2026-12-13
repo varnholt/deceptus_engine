@@ -161,6 +161,11 @@ All three use `keen4_walker.lua`, which handles the frames, the turn-around and
 the drawn hop. The collision box is a sensor, so Keen cannot stand on an enemy,
 but touching one costs a life.
 
+Each level starts where the original starts it: Keen 4 puts one sprite in the
+sprite plane of a level for the start. Its value is 1 in most levels and 2 in
+the rest, and it always sits on a floor tile. `extract.py` reads that marker
+and uses it for the start position and for the start checkpoint.
+
 Keen has a single hit point. Any hit kills him, like in the original game.
 After a death he restarts the same level at its start, because every level gets
 an invisible start checkpoint.

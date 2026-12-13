@@ -157,7 +157,7 @@
   <object id="2" name="room" x="32" y="64" width="704" height="416"/>
  </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="3" name="checkpoint_start" x="29.5" y="382" width="32" height="32">
+  <object id="3" name="checkpoint_start" x="61.5" y="414" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>

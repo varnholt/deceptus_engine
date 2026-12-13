@@ -1,8 +1,8 @@
 {
   "filename": "data/keen4/levels/01-border-village/level.tmx",
   "startposition": [
-    4,
-    3
+    108,
+    16
   ],
   "pogo": true,
   "player_animations": "data/keen4/sprites/animations-keen.json"

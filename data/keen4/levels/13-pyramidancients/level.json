@@ -1,8 +1,8 @@
 {
   "filename": "data/keen4/levels/13-pyramidancients/level.tmx",
   "startposition": [
-    49,
-    2
+    3,
+    58
   ],
   "pogo": true,
   "player_animations": "data/keen4/sprites/animations-keen.json"

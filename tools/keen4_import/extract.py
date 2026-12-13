@@ -120,7 +120,7 @@ HUD_FORMAT = "SCORE {score}  LIVES {lives}"
 
 # Border Village opens with Keen dropping in at the top left, before the
 # generated spawn finder would place him on a rooftop
-START_OVERRIDES = {1: (4, 3)}
+START_OVERRIDES: dict[int, tuple[int, int]] = {}
 
 EGA_PALETTE = [
     (0, 0, 0),
@@ -767,6 +767,24 @@ def write_collision_mesh(path: Path, keen_map: KeenMap, collides, slopes=None) -
 
 
 def start_position(keen_map: KeenMap, solid_tiles: set[int]) -> tuple[int, int]:
+    """Return the tile the level starts on.
+
+    Keen 4 places one sprite in the sprite plane where Keen enters the level. Its
+    value is 1 in most levels and 2 in the rest. When a level has neither, fall
+    back to a safe spot on the first reachable floor.
+    """
+    width = keen_map.width
+
+    for marker in (1, 2):
+        for y in range(keen_map.height):
+            row = keen_map.sprites[y * width : (y + 1) * width]
+            if marker in row:
+                return row.index(marker), y
+
+    return _first_floor(keen_map, solid_tiles)
+
+
+def _first_floor(keen_map: KeenMap, solid_tiles: set[int]) -> tuple[int, int]:
     """Pick a safe spawn: two tiles above the first reachable floor.
 
     The placeholder frame does not count as a floor, otherwise the search could

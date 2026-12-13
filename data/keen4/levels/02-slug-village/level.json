@@ -1,8 +1,8 @@
 {
   "filename": "data/keen4/levels/02-slug-village/level.tmx",
   "startposition": [
-    137,
-    12
+    142,
+    13
   ],
   "pogo": true,
   "player_animations": "data/keen4/sprites/animations-keen.json"
