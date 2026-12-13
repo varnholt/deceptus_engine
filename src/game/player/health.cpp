@@ -71,7 +71,9 @@ void to_json(nlohmann::json& j, const Health& d)
 
 void from_json(const nlohmann::json& j, Health& d)
 {
-   d._life_count = j.at("lives").get<int32_t>();
-   d._health = j.at("health").get<int32_t>();
-   d._health_max = j.at("health_max").get<int32_t>();
+   // only the lives survive a reload. the health maximum belongs to the game's own rules, so a
+   // save written with another maximum must not bring it back
+   d._life_count = j.value("lives", d._life_count);
+   d._health_max = Health{}._health_max;
+   d._health = d._health_max;
 }

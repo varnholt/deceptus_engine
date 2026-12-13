@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="100" height="112" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="61">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="100" height="112" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="62">
  <tileset firstgid="1" source="keen4-background.tsx"/>
  <tileset firstgid="1297" source="keen4-foreground.tsx"/>
  <layer id="1" name="bg" width="100" height="112">
@@ -1300,6 +1300,15 @@
     <property name="script" value="slug.lua"/>
     <property name="path" value="53, 103, 55, 103"/>
     <property name="damage" type="int" value="4"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="12" name="checkpoints" visible="0">
+  <object id="61" name="checkpoint_start" x="1565.5" y="94" width="32" height="32">
+   <properties>
+    <property name="index" type="int" value="0"/>
+    <property name="visible" type="bool" value="false"/>
+    <property name="z" type="int" value="19"/>
    </properties>
   </object>
  </objectgroup>

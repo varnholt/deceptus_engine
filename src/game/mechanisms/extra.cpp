@@ -6,6 +6,7 @@
 #include "framework/tools/log.h"
 #include "framework/tools/sfmlcompat.h"
 #include "game/audio/audio.h"
+#include "game/constants.h"
 #include "game/io/gamedeserializedata.h"
 #include "game/io/texturepool.h"
 #include "game/io/valuereader.h"
@@ -374,7 +375,13 @@ void Extra::update(const sf::Time& delta_time)
       }
    }
 
-   const auto& player_rect_px = PlayerRegistry::getFirst()->getPixelRectFloat();
+   // the pickup uses the whole drawn player, not only his physics box: Keen also collects an
+   // item with his head when he jumps into it from below
+   auto player_rect_px = PlayerRegistry::getFirst()->getPixelRectFloat();
+   const auto head_px = static_cast<float>(PLAYER_TILES_HEIGHT_PX - PLAYER_ACTUAL_HEIGHT_PX);
+   player_rect_px.position.y -= head_px;
+   player_rect_px.size.y += head_px;
+
    if (sfcompat::findIntersection(player_rect_px, _rect).has_value())
    {
       _active = false;

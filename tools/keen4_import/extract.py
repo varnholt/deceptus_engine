@@ -484,14 +484,39 @@ def write_hud(object_id: int) -> str:
     )
 
 
-def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo) -> None:
+def write_checkpoint(start: tuple[int, int], object_id: int) -> str:
+    """Write the invisible start checkpoint.
+
+    The engine respawns at the last checkpoint after a death, so every level
+    needs one at its own start. Its spawn point is the rect's bottom edge minus
+    a tile and the player's tile-to-physics offset, which is why the rect sits
+    below and slightly left of the start tile.
+    """
+    start_x_px = start[0] * ENGINE_TILE_SIZE - 2.5
+    start_y_px = start[1] * ENGINE_TILE_SIZE + 30
+
+    return (
+        ' <objectgroup id="12" name="checkpoints" visible="0">\n'
+        f'  <object id="{object_id}" name="checkpoint_start" x="{start_x_px:g}" y="{start_y_px}" '
+        f'width="{ENGINE_TILE_SIZE}" height="{ENGINE_TILE_SIZE}">\n'
+        "   <properties>\n"
+        '    <property name="index" type="int" value="0"/>\n'
+        '    <property name="visible" type="bool" value="false"/>\n'
+        '    <property name="z" type="int" value="19"/>\n'
+        "   </properties>\n"
+        "  </object>\n"
+        " </objectgroup>\n"
+    )
+
+
+def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo, start: tuple[int, int]) -> None:
     width = keen_map.width
     height = keen_map.height
 
     items = find_items(keen_map, tile_info) + find_sprite_items(keen_map, tile_info)
     item_cells = {(item["x"], item["y"]) for item in items}
     enemies = find_enemies(keen_map, tile_info)
-    next_object_id = len(items) + len(enemies) + 3
+    next_object_id = len(items) + len(enemies) + 4
 
     # map words are tile indices, not one-based numbers: background words are
     # unmasked tile indices including 0, foreground words are masked tile
@@ -593,6 +618,7 @@ def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo) -> None:
         + write_hud(len(items) + len(enemies) + 1)
         + write_rooms(keen_map, len(items) + len(enemies) + 2)
         + write_enemies(enemies, len(items) + 1)
+        + write_checkpoint(start, len(items) + len(enemies) + 3)
         + "</map>\n",
         encoding="utf-8",
     )
@@ -723,9 +749,11 @@ def export(source: Path, output: Path) -> list[Path]:
         directory = output / "levels" / f"{map_index:02d}-{slugify(keen_map.name)}"
         directory.mkdir(parents=True, exist_ok=True)
 
+        start_x, start_y = START_OVERRIDES.get(map_index, start_position(keen_map, solid_tiles))
+
         write_tileset(directory / "keen4-background.tsx", "keen4-background", f"../../tilesets/keen4-background.png", UNMASKED_TILE_COUNT, BACKGROUND_COLUMNS)
         write_tileset(directory / "keen4-foreground.tsx", "keen4-foreground", f"../../tilesets/keen4-foreground.png", MASKED_TILE_COUNT, FOREGROUND_COLUMNS)
-        write_map(directory / "level.tmx", keen_map, tile_info)
+        write_map(directory / "level.tmx", keen_map, tile_info, (start_x, start_y))
         write_checksum(directory / "level.tmx")
         write_collision_mesh(
             directory / "layer_level_solid.obj",
@@ -738,7 +766,6 @@ def export(source: Path, output: Path) -> list[Path]:
             directory / "layer_level_solid_onesided_solid_onesided.obj", keen_map, tile_info.is_one_way
         )
 
-        start_x, start_y = START_OVERRIDES.get(map_index, start_position(keen_map, solid_tiles))
         (directory / "level.json").write_text(
             json.dumps(
                 {

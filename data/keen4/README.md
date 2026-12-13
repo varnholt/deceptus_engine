@@ -156,6 +156,8 @@ the drawn hop. The collision box is a sensor, so Keen cannot stand on an enemy,
 but touching one costs a life.
 
 Keen has a single hit point. Any hit kills him, like in the original game.
+After a death he restarts the same level at its start, because every level gets
+an invisible start checkpoint.
 
 ## Mechanics that still need porting
 
