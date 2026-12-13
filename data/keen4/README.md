@@ -170,6 +170,13 @@ Keen has a single hit point. Any hit kills him, like in the original game.
 After a death he restarts the same level at its start, because every level gets
 an invisible start checkpoint.
 
+## Walking
+
+Keen's walk cycle is his four walk poses once, 90 milliseconds each. The engine's
+run animation repeats four poses three times at 55 milliseconds, which made his
+legs flicker. A hard landing shows his walking pose for 120 milliseconds instead
+of his standing pose for over a second, so the walk continues right after a jump.
+
 ## Dying
 
 When Keen loses his last health point he drops out of the level, as in the

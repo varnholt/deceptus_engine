@@ -45,6 +45,15 @@ LAST_SPRITE = 190
 # animations that draw something other than the player body keep the engine art
 KEEP_DEFAULT = ("player_jump_dust", "player_wallslide_dust", "player_water_splash")
 
+# the engine repeats its 4 pose run cycle three times at 55 ms per frame. Keen's walk
+# cycle is the four poses once, at the speed of the original game
+RUN_FRAME_DURATIONS_MS = [90, 90, 90, 90]
+
+# the engine shows eleven frames for a hard landing. Keen only needs a short dip back
+# into the walk, otherwise he stands still for over a second while he already moves
+LANDING_FRAME_COUNT = 3
+LANDING_FRAME_DURATIONS_MS = [40, 40, 40]
+
 # shape groups from the reconstructed Keen 4 source (sprite index = chunk - 124)
 STAND_R = [6]
 STAND_L = [14]
@@ -96,8 +105,10 @@ def keen_frames(name: str) -> list[int]:
         return pick(AIR_SHOOT_R, AIR_SHOOT_L)
     if "jump_init" in name:
         return pick(JUMP_R[:1], JUMP_L[:1])
+    # a landing keeps the walking pose so the walk continues from it instead of
+    # freezing Keen in his standing pose while he already runs on
     if "jump_landing" in name:
-        return pick(STAND_R, STAND_L)
+        return pick(RUN_R[:1], RUN_L[:1])
     if "jump_up" in name:
         return pick(JUMP_R[1:2], JUMP_L[1:2])
     if "jump_down" in name or "jump_midair" in name or "double_jump" in name:
@@ -154,6 +165,25 @@ def place(canvas: Image.Image, art: Image.Image, origin: list[float]) -> None:
     canvas.alpha_composite(art, (round(origin[0] - art.width / 2), round(origin[1] - art.height)))
 
 
+def shorten_animation(name: str, entry: dict) -> dict:
+    """Give an animation the frame count and timing Keen's own sprites need."""
+    if name in ("player_run_r", "player_run_l"):
+        return {
+            **entry,
+            "sprite_count": len(RUN_FRAME_DURATIONS_MS),
+            "frame_durations": list(RUN_FRAME_DURATIONS_MS),
+        }
+
+    if "jump_landing" in name:
+        return {
+            **entry,
+            "sprite_count": LANDING_FRAME_COUNT,
+            "frame_durations": list(LANDING_FRAME_DURATIONS_MS),
+        }
+
+    return entry
+
+
 def build_animations(settings: dict, sprites: dict[int, Image.Image]) -> tuple[dict, Image.Image]:
     frames_meta = {}
     strips: list[tuple[str, list[Image.Image]]] = []
@@ -164,6 +194,7 @@ def build_animations(settings: dict, sprites: dict[int, Image.Image]) -> tuple[d
             continue
 
         choices = keen_frames(name)
+        entry = shorten_animation(name, entry)
         art = [scaled_art(sprites[choices[index % len(choices)]]) for index in range(entry["sprite_count"])]
 
         frame_size = scaled_geometry(entry["frame_size"])
