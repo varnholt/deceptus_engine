@@ -177,6 +177,16 @@ run animation repeats four poses three times at 55 milliseconds, which made his
 legs flicker. A hard landing shows his walking pose for 120 milliseconds instead
 of his standing pose for over a second, so the walk continues right after a jump.
 
+## Deadly tiles
+
+Keen 4 marks its water and other deadly tiles in the tile data. The importer turns
+them into closed collision shapes around the tile block.
+
+A closed shape only reports a hit when something crosses its outline. Keen who
+stands inside a pool never crosses it, so the pool did not hurt him. The player now
+also tests his own centre against the deadly shapes each frame. Standing in the pool
+dies, as in the original.
+
 ## Dying
 
 When Keen loses his last health point he drops out of the level, as in the

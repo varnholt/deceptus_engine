@@ -53,6 +53,34 @@ constexpr auto impulse_epsilon = 0.0000001f;
 constexpr auto wall_slide_sensor_width = 8.0f;
 constexpr auto wall_slide_sensor_height = 0.75f;
 constexpr auto wall_slide_sensor_distance = 0.21f;
+
+/// \brief tells whether one point of the world lies inside a deadly shape.
+/// \details the deadly level shapes are closed chain loops around the deadly tiles. a body that
+///          stands inside such a loop never crosses its outline, so box2d never reports a contact
+///          and the pool would not hurt. a point test on the loop finds it.
+class DeadlyPointQuery : public b2QueryCallback
+{
+public:
+   explicit DeadlyPointQuery(const b2Vec2& point) : _point(point) {}
+
+   bool ReportFixture(b2Fixture* fixture) override
+   {
+      const auto* node = static_cast<const FixtureNode*>(fixture->GetUserData().pointer);
+      if ((node == nullptr) || (node->getType() != ObjectTypeDeadly))
+      {
+         return true;
+      }
+
+      _found = _found || fixture->GetShape()->TestPoint(fixture->GetBody()->GetTransform(), _point);
+
+      return true;
+   }
+
+   bool _found{false};
+
+private:
+   b2Vec2 _point;
+};
 }  // namespace
 
 b2Body* Player::getBody() const
@@ -2039,11 +2067,30 @@ void Player::reset()
    fadeOutReset();
 }
 
+bool Player::isInsideDeadlyShape() const
+{
+   if (!_world || !_body)
+   {
+      return false;
+   }
+
+   DeadlyPointQuery query(_body->GetPosition());
+
+   b2AABB aabb;
+   aabb.lowerBound = _body->GetPosition() - b2Vec2{0.01f, 0.01f};
+   aabb.upperBound = _body->GetPosition() + b2Vec2{0.01f, 0.01f};
+
+   _world->QueryAABB(&query, aabb);
+
+   return query._found;
+}
+
 DeathReason Player::checkDead() const
 {
    DeathReason reason = DeathReason::Invalid;
 
-   const auto touches_something_deadly = (GameContactListener::getInstance().getDeadlyContactCount() > 0);
+   const auto touches_something_deadly =
+      (GameContactListener::getInstance().getDeadlyContactCount() > 0) || isInsideDeadlyShape();
    const auto too_fast = fabs(_body->GetLinearVelocity().y) > 40;
    const auto out_of_health = SaveState::getPlayerInfo()._extra_table._health._health <= 0;
    const auto smashed = GameContactListener::getInstance().isPlayerSmashed();

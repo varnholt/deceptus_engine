@@ -398,6 +398,12 @@ private:
    /// \brief grabs a wall ledge the player falls past and climbs onto it when up is pressed.
    void updateLedge();
 
+   /// \brief tells whether the player's body centre sits inside a deadly shape.
+   /// \details a player standing inside a closed chain loop, as in a water pool, never crosses
+   ///          the outline, so no contact starts and the deadly contact count stays at zero.
+   /// \return true when a deadly shape holds the player's centre.
+   bool isInsideDeadlyShape() const;
+
    /// \brief lets the dead player drop out of the level instead of standing still.
    void startDeathFall();
 
