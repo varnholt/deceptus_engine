@@ -673,6 +673,7 @@ void Player::resetWorld()
    // the harpoon and the rope hold own bodies and joints inside that world, they have to go first
    _harpoon.reset();
    _rope.reset();
+   _ledge.reset();
 
    _world.reset();
 }
@@ -893,7 +894,7 @@ void Player::updateAnimation(const sf::Time& dt)
    data._points_left = _points_to_left;
    data._points_right = !_points_to_left;
    data._climb_joint_present = _climb._climb_joint;
-   data._hanging_on_rope = _harpoon.isAttached() || _rope.isAttached();
+   data._hanging_on_rope = _harpoon.isAttached() || _rope.isAttached() || _ledge.isHanging();
    data._travelled_distance_m = _rope.isAttached() ? _rope.readDistanceAlongRope() : 0.0f;
    data._jump_frame_count = _jump._jump_frame_count;
    data._dash_frame_count = _dash._frame_count;
@@ -1657,6 +1658,49 @@ void Player::updateJump()
    _jump.update(info);
 }
 
+void Player::updateLedge()
+{
+   const auto& physics = PhysicsConfiguration::getInstance();
+
+   const auto action = _ledge.update(
+      _world,
+      getPixelRectFloat(),
+      _position_px_f,
+      _points_to_left,
+      isInAir() && !_jump.isPogoActive(),
+      _controls->isUpButtonPressed(),
+      _controls->isBendDownActive()
+   );
+
+   switch (action)
+   {
+      case PlayerLedge::Action::Hang:
+      {
+         _body->SetGravityScale(0.0f);
+         _body->SetLinearVelocity(b2Vec2{0.0f, 0.0f});
+         setBodyViaPixelPosition(_ledge.getHangPositionPx().x, _ledge.getHangPositionPx().y);
+         break;
+      }
+
+      case PlayerLedge::Action::Climb:
+      case PlayerLedge::Action::Release:
+      {
+         _body->SetGravityScale(physics._gravity_scale_default);
+
+         if (action == PlayerLedge::Action::Climb)
+         {
+            setBodyViaPixelPosition(_ledge.getClimbPositionPx().x, _ledge.getClimbPositionPx().y);
+         }
+
+         break;
+      }
+
+      case PlayerLedge::Action::None:
+      default:
+         break;
+   }
+}
+
 void Player::updateWallslide(const sf::Time& dt)
 {
    const auto wallslide_animation = _player_animation->getWallslideAnimation();
@@ -1749,6 +1793,7 @@ void Player::update(const sf::Time& dt)
    updateOrientation();
    updateOneWayWallDrop();
    updateJump();
+   updateLedge();
    updateDash();
    _climb.update(_body, isInAir());
    _dive.update(dt, isInWater());

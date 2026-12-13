@@ -11,6 +11,7 @@
 #include "game/mechanisms/collapsingplatform.h"
 #include "game/mechanisms/conveyorbelt.h"
 #include "game/physics/onewaywall.h"
+#include "game/player/player.h"
 #include "game/player/playerregistry.h"
 #include "game/weapons/projectile.h"
 
@@ -49,6 +50,35 @@ bool isPlayer(const b2Fixture* obj)
 bool isEnemy(const FixtureNode* obj)
 {
    return obj && obj->getType() == ObjectTypeEnemy;
+}
+
+/// \brief tells whether the player comes down onto the top of a Lua enemy.
+/// \details a player above the enemy's centre and falling lands on it; he then hops off
+///          with a small bounce instead of taking damage.
+/// \param enemy the enemy whose contact is being handled.
+/// \return true when the contact was a landing, false when the enemy hits the player from the side.
+bool landsOnTopOfEnemy(const LuaNode* enemy)
+{
+   const auto& player = PlayerRegistry::getFirst();
+   if (!player || (enemy == nullptr) || !enemy->_body)
+   {
+      return false;
+   }
+
+   const auto player_rect = player->getPixelRectFloat();
+   const auto player_feet_px = player_rect.position.y + player_rect.size.y;
+   const auto enemy_centre_px = enemy->_body->GetPosition().y / MPP;
+   const auto falling = player->getBody()->GetLinearVelocity().y > 0.5f;
+
+   if (!falling || (player_feet_px > enemy_centre_px))
+   {
+      return false;
+   }
+
+   const auto player_velocity = player->getBody()->GetLinearVelocity();
+   player->knockBack({player_velocity.x, -5.0f}, 0.2f);
+
+   return true;
 }
 
 }  // namespace
@@ -286,8 +316,16 @@ void GameContactListener::processEnemyContactBegin(FixtureNode* fixture_node_a, 
    const auto damage = std::get<int32_t>(fixture_node_a->getProperty("damage"));
    fixture_node_a->collisionWithPlayer();
 
-   // Create a damage contact event to be processed later
    auto lua_node = dynamic_cast<LuaNode*>(fixture_node_a->getParent());
+
+   // landing on an enemy's head does not hurt: Keen jumps on the red ball and bounces
+   // off it instead, so an enemy he can jump over never kills him from below
+   if (lua_node && lua_node->_body && landsOnTopOfEnemy(lua_node))
+   {
+      return;
+   }
+
+   // Create a damage contact event to be processed later
    if (lua_node)
    {
       auto event = std::make_shared<DamageContactEvent>(lua_node, damage);

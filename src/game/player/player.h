@@ -22,6 +22,7 @@
 #include "game/player/playerfootsteps.h"
 #include "game/player/playerharpoon.h"
 #include "game/player/playerjump.h"
+#include "game/player/playerledge.h"
 #include "game/player/playerjumptrace.h"
 #include "game/player/playerplatform.h"
 #include "game/player/playerrope.h"
@@ -394,6 +395,9 @@ private:
    /// \brief pushes current movement state into the jump subsystem and refreshes jump behavior.
    void updateJump();
 
+   /// \brief grabs a wall ledge the player falls past and climbs onto it when up is pressed.
+   void updateLedge();
+
    /// \brief refreshes wall-slide dust animation positioning and playback.
    /// \param dt elapsed frame time.
    void updateWallslide(const sf::Time& dt);
@@ -552,6 +556,7 @@ private:
    PlayerRopeGrip _rope_grip{_rope, _harpoon};
    PlayerJump _jump;
    PlayerJumpTrace _jump_trace;
+   PlayerLedge _ledge;
    PlayerPlatform _platform;
    PlayerDive _dive;
    WaterBubbles _water_bubbles;

@@ -170,6 +170,15 @@ Keen has a single hit point. Any hit kills him, like in the original game.
 After a death he restarts the same level at its start, because every level gets
 an invisible start checkpoint.
 
+## Wall ledges
+
+Keen grabs the corner of a wall when he falls past it and the ledge sits at hand
+height. He then hangs there with the hang frames. Press up to pull himself onto
+the ledge, or down to let go. The grab uses two rays against the collision mesh:
+one forward to find the wall, one down along the wall face to find where it ends.
+
+Pogo, swimming and climbing do not grab.
+
 ## Raygun
 
 Keen starts with the raygun. The `weapons` key in `launch.json` puts it in his

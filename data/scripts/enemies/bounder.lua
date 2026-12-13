@@ -10,7 +10,8 @@ walker.setup{
    frames = {right = 2, left = 2},
    speed_px_per_s = 123.0,
    frame_duration_s = 0.2,
-   hop_height_px = 27.0,
+   -- the original ball bounces about one and a half tiles high
+   hop_height_px = 48.0,
    hop_period_s = 0.7,
    damage = 3
 }

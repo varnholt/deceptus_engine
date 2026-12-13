@@ -53,21 +53,24 @@ local function place_sprite()
 
    updateSpriteRect(0, index * cell_width_px, 0, cell_width_px, cell_height_px)
 
-   -- the hop is drawn, not simulated: the sprite is lifted off the ground line while
-   -- the node keeps standing on it, so the enemy cannot end up inside the floor
+   -- the hop lifts the sprite and the collision box together, so an enemy in the air
+   -- cannot hurt Keen on the ground below it
    local hop_px = 0.0
    if hop_height_px > 0.0 then
       hop_px = math.abs(math.sin(math.pi * elapsed_s / hop_period_s)) * hop_height_px
    end
    setSpriteOffset(0, 0, -cell_height_px / 2 - hop_px)
+
+   -- setTransform takes a pixel position and an angle; it ignores calls without the angle
+   setTransform(position_px.x, position_px.y - hop_px, 0.0)
 end
 
 
 ------------------------------------------------------------------------------------------
+-- the node position is the ground line the enemy walks on, not the current height
 local function set_ground_position(x_px, y_px)
    position_px.x = x_px
    position_px.y = y_px
-   -- setTransform takes a pixel position and an angle; it ignores calls without the angle
    setTransform(x_px, y_px, 0.0)
 end
 

@@ -591,6 +591,8 @@ set(GAME_FILES
     src/game/player/playerinput.h
     src/game/player/playerjump.cpp
     src/game/player/playerjump.h
+    src/game/player/playerledge.cpp
+    src/game/player/playerledge.h
     src/game/player/playerjumptrace.h
     src/game/player/playerplatform.cpp
     src/game/player/playerplatform.h

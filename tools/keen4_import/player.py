@@ -106,10 +106,9 @@ def keen_frames(name: str) -> list[int]:
         return pick(SHOOT_R, SHOOT_L)
     if "bend_down" in name:
         return LOOK_DOWN
-    if "rope_hang_hands" in name:
-        return pick(HANG_R, HANG_L)
+    # the hang frames show Keen holding on with both hands, which is also his ledge hang
     if "rope_hang" in name:
-        return pick(POLE_R[:1], POLE_L[:1])
+        return pick(HANG_R, HANG_L)
     if "wall_jump" in name:
         return pick(JUMP_R[2:3], JUMP_L[2:3])
     if "wallslide_impact" in name:
