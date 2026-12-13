@@ -513,8 +513,13 @@ def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo, start: tuple[i
     width = keen_map.width
     height = keen_map.height
 
-    items = find_items(keen_map, tile_info) + find_sprite_items(keen_map, tile_info)
-    item_cells = {(item["x"], item["y"]) for item in items}
+    tile_items = find_items(keen_map, tile_info)
+    items = tile_items + find_sprite_items(keen_map, tile_info)
+
+    # only a tile-plane item owns its cell: the pickup is drawn from the tile art,
+    # so the tile itself must go. a sprite-plane item sits on top of whatever the
+    # tile plane holds, and removing that tile would leave a hole in the level
+    item_cells = {(item["x"], item["y"]) for item in tile_items}
     enemies = find_enemies(keen_map, tile_info)
     next_object_id = len(items) + len(enemies) + 4
 
