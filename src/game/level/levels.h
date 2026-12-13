@@ -20,6 +20,12 @@ void from_json(const nlohmann::json& j, LevelItem& item);
 
 namespace Levels
 {
+/// \brief selects the level list file, instead of the engine's own data/config/levels.json.
+/// \details a game that brings its own levels points the engine at its own list before the first
+///          level is looked up, so level indices and names only ever mean that game's levels.
+/// \param filename level list file, relative to the data folder.
+void setConfigFile(const std::string& filename);
+
 /// \brief returns one level entry by index, loading levels.json on first use.
 /// \param index zero-based index into the cached level list.
 /// \return requested level item, or a default-constructed item when out of range.

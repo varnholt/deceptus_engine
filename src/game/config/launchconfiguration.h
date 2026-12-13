@@ -9,7 +9,8 @@
 ///          sets for the game process it starts. without that variable the game runs exactly as
 ///          before. the game only reads the file; it never writes or deletes it. keys it does not
 ///          know are ignored, so the file is the place for options added later. layout:
-///          { "start": { "level": "level-catacombs", "checkpoint": 3 },
+///          { "levels": "data/keen4/levels.json",
+///            "start": { "level": "level-catacombs", "checkpoint": 3 },
 ///            "GameConfiguration": { "fullscreen": false, "windowed_width": 1600 } }
 struct LaunchConfiguration
 {
@@ -24,6 +25,7 @@ struct LaunchConfiguration
    };
 
    std::optional<LevelStart> _level_start;  //!< level to start in, the main menu when empty
+   std::optional<std::string> _levels_file;  //!< level list to use, the engine's own list when empty
    std::string _contents;                   //!< the file's json text, the GameConfiguration overrides are read from it
 
    /// \brief reads the launch configuration file named by the environment variable.

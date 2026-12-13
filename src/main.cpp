@@ -36,6 +36,7 @@
 #include "game/constants.h"
 #include "game/debug/logui.h"
 #include "game/io/preloader.h"
+#include "game/level/levels.h"
 #include "game/tests/test.h"
 
 #ifdef __linux__
@@ -258,6 +259,13 @@ int main(int /*argc*/, char** /*argv*/)
    if (launch_configuration.has_value())
    {
       launch_configuration->applyGameConfigurationOverrides();
+
+      // a game with its own levels brings its own level list, so an index or a name
+      // in the launch configuration always points at one of its levels
+      if (const auto& levels_file = launch_configuration->_levels_file; levels_file.has_value())
+      {
+         Levels::setConfigFile(levels_file.value());
+      }
    }
 
    LocalizationLoader::loadFromConfig();

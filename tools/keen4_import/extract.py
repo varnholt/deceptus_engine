@@ -771,25 +771,27 @@ def write_checksum(tmx_path: Path) -> None:
     Path(str(tmx_path) + ".crc").write_bytes(struct.pack("<I", checksum))
 
 
-def add_to_level_list(level_files: list[Path], levels_config: Path) -> None:
-    entries = [{"levelname": path.as_posix()} for path in level_files]
-    existing = json.loads(levels_config.read_text(encoding="utf-8")) if levels_config.exists() else []
+def write_level_list(level_files: list[Path], levels_config: Path) -> None:
+    """Write the level list Keen 4 plays from.
 
-    known = {entry["levelname"] for entry in existing}
-    existing.extend(entry for entry in entries if entry["levelname"] not in known)
-    levels_config.write_text(json.dumps(existing, indent=3) + "\n", encoding="utf-8")
+    Keen keeps its own list so that a level name or index in the launch
+    configuration always means a Keen level, and the engine's own levels stay
+    out of Keen's level selection.
+    """
+    entries = [{"levelname": path.as_posix()} for path in level_files]
+    levels_config.write_text(json.dumps(entries, indent=3) + "\n", encoding="utf-8")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=Path("../keen/DOSBOX_KEEN4.ZIP"), help="Keen 4 directory or DOSBox zip")
     parser.add_argument("--output", type=Path, default=Path("data/keen4"), help="output directory")
-    parser.add_argument("--no-level-list", action="store_true", help="do not touch data/config/levels.json")
+    parser.add_argument("--no-level-list", action="store_true", help="do not write the level list")
     args = parser.parse_args()
 
     generated = export(args.source, args.output)
     if not args.no_level_list:
-        add_to_level_list(generated, Path("data/config/levels.json"))
+        write_level_list(generated, args.output / "levels.json")
 
     print(f"exported {len(generated)} levels to {args.output}")
 

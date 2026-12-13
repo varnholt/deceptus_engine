@@ -31,9 +31,19 @@ Keen level with:
 ./run-keen4.bat
 ```
 
-This launches `build/deceptus.exe` with `data/keen4/launch.json`
-(`border-village`). Every imported level is also listed in
-`data/config/levels.json`, so the normal level selection works too.
+This launches `build/deceptus.exe` with `data/keen4/launch.json`, which starts
+in `border-village` and points the engine at Keen's own level list:
+
+```json
+{
+  "levels": "data/keen4/levels.json",
+  "start": { "level": "border-village" }
+}
+```
+
+`data/keen4/levels.json` holds all 19 converted levels in map order. It is the
+only list Keen uses, so a level name or index never points at an engine level.
+The engine's own list, `data/config/levels.json`, keeps its three levels.
 
 Without the launcher, the engine reads the launch configuration from the
 environment:

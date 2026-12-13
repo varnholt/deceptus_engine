@@ -10,7 +10,8 @@ python tools/keen4_import/player.py                                       # Keen
 
 `--source` accepts either the DOSBox zip or a directory containing
 `KEEN4E.EXE`, `EGAGRAPH.CK4` and `GAMEMAPS.CK4`. Output goes to `data/keen4`
-by default. The exported levels are appended to `data/config/levels.json`.
+by default. `extract.py` also writes the level list, `data/keen4/levels.json`,
+which holds all converted Keen levels in map order.
 
 `assets.py` writes every graphics chunk as PNG (sprites, pictures, 8x8 tiles).
 `player.py` reads those sprites and builds `sprites/player_keen.png` plus

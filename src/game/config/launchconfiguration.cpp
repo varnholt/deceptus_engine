@@ -13,6 +13,7 @@ using json = nlohmann::json;
 namespace
 {
 constexpr auto start_section = "start";
+constexpr auto levels_section = "levels";
 
 // a level may be given by its index in levels.json as well as by name, so both json types are accepted
 std::optional<std::string> readLevelIdentifier(const json& start)
@@ -88,6 +89,12 @@ std::optional<LaunchConfiguration> LaunchConfiguration::parse(const std::string&
 
    LaunchConfiguration launch_configuration;
    launch_configuration._contents = contents;
+
+   const auto levels_it = root.find(levels_section);
+   if ((levels_it != root.end()) && levels_it->is_string())
+   {
+      launch_configuration._levels_file = levels_it->get<std::string>();
+   }
 
    const auto start_it = root.find(start_section);
    if ((start_it != root.end()) && start_it->is_object())

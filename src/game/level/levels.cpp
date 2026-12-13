@@ -15,6 +15,7 @@ using json = nlohmann::json;
 namespace
 {
 std::vector<LevelItem> _levels;
+std::string _config_file{"data/config/levels.json"};
 
 void deserialize(const std::string& data)
 {
@@ -36,11 +37,17 @@ void deserializeFromFile(const std::string& filename)
 
 }  // namespace
 
+void Levels::setConfigFile(const std::string& filename)
+{
+   _config_file = filename;
+   _levels.clear();
+}
+
 LevelItem Levels::readLevelItem(int32_t index)
 {
    if (_levels.empty())
    {
-      deserializeFromFile("data/config/levels.json");
+      deserializeFromFile(_config_file);
    }
 
    if (index < _levels.size())
@@ -55,7 +62,7 @@ std::vector<LevelItem> Levels::readLevelItems()
 {
    if (_levels.empty())
    {
-      deserializeFromFile("data/config/levels.json");
+      deserializeFromFile(_config_file);
    }
 
    return _levels;
