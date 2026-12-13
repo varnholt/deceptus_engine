@@ -163,6 +163,19 @@ number stays in its frame when it gains or loses a digit. The text is drawn
 after the game ui, so the ui picture cannot cover it. The z value of 100 is
 above the level's own range for the same reason.
 
+The game ui also draws the item a player carries into the left frame. Keen's
+items have no place in that art, and the raygun icon covered the score, so
+`launch.json` turns it off:
+
+```json
+"GameConfiguration": {
+  "hud_show_inventory": false
+}
+```
+
+The setting only holds for this run, so the player's own settings file does not
+change.
+
 ## Enemies in Lua
 
 `extract.py` places one Lua node per enemy in the sprite plane. The node carries

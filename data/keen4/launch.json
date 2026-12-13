@@ -3,5 +3,8 @@
   "weapons": ["gun"],
   "start": {
     "level": "border-village"
+  },
+  "GameConfiguration": {
+    "hud_show_inventory": false
   }
 }

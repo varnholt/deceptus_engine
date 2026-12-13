@@ -1048,6 +1048,11 @@ void InfoLayer::drawHeartAnimation(sf::RenderTarget& window, sf::RenderStates st
 
 void InfoLayer::drawInventoryItem(sf::RenderTarget& window, sf::RenderStates states)
 {
+   if (!GameConfiguration::getInstance()._hud_show_inventory)
+   {
+      return;
+   }
+
    const auto& inventory = SaveState::getPlayerInfo()._inventory;
 
    for (auto i = 0u; i < inventory._slots.size(); i++)

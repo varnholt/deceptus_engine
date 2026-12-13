@@ -62,6 +62,7 @@ json GameConfiguration::collectSettings() const
 
           {"text_speed", _text_speed},
           {"rumble", _rumble_enabled},
+          {"hud_show_inventory", _hud_show_inventory},
           {"pause_mode", _pause_mode},
           {"language", _language},
        }}
@@ -120,6 +121,7 @@ void GameConfiguration::deserialize(const std::string& data)
 
       readIfPresent(section, "text_speed", _text_speed);
       readIfPresent(section, "rumble", _rumble_enabled);
+      readIfPresent(section, "hud_show_inventory", _hud_show_inventory);
       readIfPresent(section, "pause_mode", _pause_mode);
       readIfPresent(section, "language", _language);
       readIfPresent(section, "render_target_profile", _render_target_profile);
