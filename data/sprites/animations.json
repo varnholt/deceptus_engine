@@ -376,12 +376,28 @@
       "sprite_count": 2,
       "texture": "data/sprites/player.png"
    },
+   "player_pogo_up_l": {
+      "frame_durations": [90],
+      "frame_offset": [0, 336],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 1,
+      "texture": "data/sprites/player.png"
+   },
    "player_jump_up_l": {
       "frame_durations": [60, 60],
       "frame_offset": [0, 336],
       "frame_size": [72, 48],
       "origin": [36.0, 48.0],
       "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_pogo_up_r": {
+      "frame_durations": [90],
+      "frame_offset": [0, 288],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 1,
       "texture": "data/sprites/player.png"
    },
    "player_jump_up_r": {
@@ -444,12 +460,28 @@
       "sprite_count": 2,
       "texture": "data/sprites/player.png"
    },
+   "player_pogo_down_l": {
+      "frame_durations": [90],
+      "frame_offset": [360, 336],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 1,
+      "texture": "data/sprites/player.png"
+   },
    "player_jump_down_l": {
       "frame_durations": [60, 60],
       "frame_offset": [360, 336],
       "frame_size": [72, 48],
       "origin": [36.0, 48.0],
       "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_pogo_down_r": {
+      "frame_durations": [90],
+      "frame_offset": [360, 288],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 1,
       "texture": "data/sprites/player.png"
    },
    "player_jump_down_r": {

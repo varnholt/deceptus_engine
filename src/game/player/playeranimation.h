@@ -45,6 +45,7 @@ public:
       bool _wall_jump_points_right = false;
       bool _jumping_through_one_way_wall = false;
       bool _attacking = false;
+      bool _pogo_active = false;  //!< true while the pogo stick button is held
       DeathReason _death_reason = DeathReason::Invalid;
       WeaponType _weapon_type = WeaponType::None;
       std::optional<Dash> _dash_dir;
@@ -273,6 +274,12 @@ private:
 
    std::shared_ptr<Animation> _crouch_r;
    std::shared_ptr<Animation> _crouch_l;
+
+   //! the pogo stick frames: 'up' is the extended stick, 'down' the compressed one
+   std::shared_ptr<Animation> _pogo_up_r;
+   std::shared_ptr<Animation> _pogo_up_l;
+   std::shared_ptr<Animation> _pogo_down_r;
+   std::shared_ptr<Animation> _pogo_down_l;
 
    std::shared_ptr<Animation> _jump_init_r;
    std::shared_ptr<Animation> _jump_up_r;

@@ -1975,6 +1975,82 @@
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
    },
+   "player_pogo_down_l": {
+      "frame_durations": [
+         90
+      ],
+      "frame_offset": [
+         0,
+         5088
+      ],
+      "frame_size": [
+         96,
+         64
+      ],
+      "origin": [
+         48,
+         64
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_pogo_down_r": {
+      "frame_durations": [
+         90
+      ],
+      "frame_offset": [
+         0,
+         5152
+      ],
+      "frame_size": [
+         96,
+         64
+      ],
+      "origin": [
+         48,
+         64
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_pogo_up_l": {
+      "frame_durations": [
+         90
+      ],
+      "frame_offset": [
+         0,
+         5216
+      ],
+      "frame_size": [
+         96,
+         64
+      ],
+      "origin": [
+         48,
+         64
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
+   "player_pogo_up_r": {
+      "frame_durations": [
+         90
+      ],
+      "frame_offset": [
+         0,
+         5280
+      ],
+      "frame_size": [
+         96,
+         64
+      ],
+      "origin": [
+         48,
+         64
+      ],
+      "sprite_count": 1,
+      "texture": "data/keen4/sprites/player_keen.png"
+   },
    "player_rope_hang_hands_l": {
       "frame_durations": [
          60,
@@ -1982,7 +2058,7 @@
       ],
       "frame_offset": [
          0,
-         5088
+         5344
       ],
       "frame_size": [
          96,
@@ -2002,7 +2078,7 @@
       ],
       "frame_offset": [
          0,
-         5152
+         5408
       ],
       "frame_size": [
          96,
@@ -2045,7 +2121,7 @@
       ],
       "frame_offset": [
          0,
-         5216
+         5472
       ],
       "frame_size": [
          96,
@@ -2088,7 +2164,7 @@
       ],
       "frame_offset": [
          0,
-         5280
+         5536
       ],
       "frame_size": [
          96,
@@ -2118,7 +2194,7 @@
       ],
       "frame_offset": [
          0,
-         5344
+         5600
       ],
       "frame_size": [
          96,
@@ -2148,7 +2224,7 @@
       ],
       "frame_offset": [
          0,
-         5408
+         5664
       ],
       "frame_size": [
          96,
@@ -2176,7 +2252,7 @@
       ],
       "frame_offset": [
          0,
-         5472
+         5728
       ],
       "frame_size": [
          96,
@@ -2204,7 +2280,7 @@
       ],
       "frame_offset": [
          0,
-         5536
+         5792
       ],
       "frame_size": [
          96,
@@ -2223,7 +2299,7 @@
       ],
       "frame_offset": [
          0,
-         5600
+         5856
       ],
       "frame_size": [
          96,
@@ -2242,7 +2318,7 @@
       ],
       "frame_offset": [
          0,
-         5664
+         5920
       ],
       "frame_size": [
          96,
@@ -2272,7 +2348,7 @@
       ],
       "frame_offset": [
          0,
-         5728
+         5984
       ],
       "frame_size": [
          192,
@@ -2302,7 +2378,7 @@
       ],
       "frame_offset": [
          0,
-         5824
+         6080
       ],
       "frame_size": [
          192,
@@ -2332,7 +2408,7 @@
       ],
       "frame_offset": [
          0,
-         5920
+         6176
       ],
       "frame_size": [
          192,
@@ -2362,7 +2438,7 @@
       ],
       "frame_offset": [
          0,
-         6016
+         6272
       ],
       "frame_size": [
          192,
@@ -2393,7 +2469,7 @@
       ],
       "frame_offset": [
          0,
-         6112
+         6368
       ],
       "frame_size": [
          160,
@@ -2424,7 +2500,7 @@
       ],
       "frame_offset": [
          0,
-         6176
+         6432
       ],
       "frame_size": [
          160,
@@ -2452,7 +2528,7 @@
       ],
       "frame_offset": [
          0,
-         6240
+         6496
       ],
       "frame_size": [
          160,
@@ -2480,7 +2556,7 @@
       ],
       "frame_offset": [
          0,
-         6304
+         6560
       ],
       "frame_size": [
          160,
@@ -2503,7 +2579,7 @@
       ],
       "frame_offset": [
          0,
-         6368
+         6624
       ],
       "frame_size": [
          96,
@@ -2526,7 +2602,7 @@
       ],
       "frame_offset": [
          0,
-         6432
+         6688
       ],
       "frame_size": [
          96,
@@ -2549,7 +2625,7 @@
       ],
       "frame_offset": [
          0,
-         6496
+         6752
       ],
       "frame_size": [
          96,
@@ -2572,7 +2648,7 @@
       ],
       "frame_offset": [
          0,
-         6560
+         6816
       ],
       "frame_size": [
          96,
@@ -2598,7 +2674,7 @@
       ],
       "frame_offset": [
          0,
-         6624
+         6880
       ],
       "frame_size": [
          96,
@@ -2624,7 +2700,7 @@
       ],
       "frame_offset": [
          0,
-         6688
+         6944
       ],
       "frame_size": [
          96,
@@ -2650,7 +2726,7 @@
       ],
       "frame_offset": [
          0,
-         6752
+         7008
       ],
       "frame_size": [
          96,
@@ -2676,7 +2752,7 @@
       ],
       "frame_offset": [
          0,
-         6816
+         7072
       ],
       "frame_size": [
          96,
@@ -2695,7 +2771,7 @@
       ],
       "frame_offset": [
          0,
-         6880
+         7136
       ],
       "frame_size": [
          96,
@@ -2714,7 +2790,7 @@
       ],
       "frame_offset": [
          0,
-         6944
+         7200
       ],
       "frame_size": [
          96,
@@ -2733,7 +2809,7 @@
       ],
       "frame_offset": [
          0,
-         7008
+         7264
       ],
       "frame_size": [
          96,
@@ -2752,7 +2828,7 @@
       ],
       "frame_offset": [
          0,
-         7072
+         7328
       ],
       "frame_size": [
          96,
@@ -2849,7 +2925,7 @@
       ],
       "frame_offset": [
          0,
-         7136
+         7392
       ],
       "frame_size": [
          96,
@@ -2868,7 +2944,7 @@
       ],
       "frame_offset": [
          0,
-         7200
+         7456
       ],
       "frame_size": [
          96,
@@ -2887,7 +2963,7 @@
       ],
       "frame_offset": [
          0,
-         7264
+         7520
       ],
       "frame_size": [
          96,
@@ -2906,7 +2982,7 @@
       ],
       "frame_offset": [
          0,
-         7328
+         7584
       ],
       "frame_size": [
          96,
@@ -2926,7 +3002,7 @@
       ],
       "frame_offset": [
          0,
-         7392
+         7648
       ],
       "frame_size": [
          96,
@@ -2946,7 +3022,7 @@
       ],
       "frame_offset": [
          0,
-         7456
+         7712
       ],
       "frame_size": [
          96,
@@ -2966,7 +3042,7 @@
       ],
       "frame_offset": [
          0,
-         7520
+         7776
       ],
       "frame_size": [
          96,
@@ -2986,7 +3062,7 @@
       ],
       "frame_offset": [
          0,
-         7584
+         7840
       ],
       "frame_size": [
          96,

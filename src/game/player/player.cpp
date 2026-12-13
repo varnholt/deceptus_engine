@@ -902,6 +902,7 @@ void Player::updateAnimation(const sf::Time& dt)
    data._wall_sliding = _jump._wallsliding;
    data._wall_jump_points_right = _jump._walljump_points_right;
    data._jumping_through_one_way_wall = isJumpingThroughOneWayWall();
+   data._pogo_active = _jump.isPogoActive();
    data._timepoint_doublejump = _jump._timepoint_doublejump;
    data._timepoint_wallslide = _jump._timepoint_wallslide;
    data._timepoint_walljump = _jump._timepoint_walljump;

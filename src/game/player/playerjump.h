@@ -24,6 +24,10 @@ struct PlayerJump
    /// \param newControls shared player controls instance.
    void setControls(const std::shared_ptr<PlayerControls>& newControls);
 
+   /// \brief tells whether the pogo stick button is held.
+   /// \return true while the player holds the pogo button, on the ground and in the air.
+   bool isPogoActive() const;
+
    /// \brief enables or disables the pogo stick for the current level.
    /// \param enabled true when the level opted into the pogo mechanic.
    void setPogoEnabled(bool enabled);

@@ -84,6 +84,10 @@ def keen_frames(name: str) -> list[int]:
     def pick(right: list[int], left: list[int]) -> list[int]:
         return right if direction == "r" else left
 
+    if "pogo_up" in name:
+        return pick(POGO_R[:1], POGO_L[:1])
+    if "pogo_down" in name:
+        return pick(POGO_R[1:], POGO_L[1:])
     if "death" in name:
         return DIE
     if "swim" in name:

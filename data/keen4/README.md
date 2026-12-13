@@ -200,7 +200,14 @@ where it lives. These are not implemented yet:
   documented id font format, so `assets.py` skips them and text keeps using the
   engine's fonts
 
-Movement that is implemented: the pogo stick bounces continuously while held
-and the player is on the ground. The `pogo` action is bound to `C` on the
-keyboard by default and has no controller binding; the bounce strength is
-`player_pogo_bounce_factor` in `data/config/physics.json`.
+## Pogo stick
+
+Hold the pogo key and Keen bounces as long as he touches the ground. While he
+is in the air he keeps the stick out and can steer left and right. The `pogo`
+action is bound to `C` on the keyboard and has no controller binding.
+
+The stick has its own frames: `player_pogo_up_l/r` show the extended stick and
+`player_pogo_down_l/r` the compressed one when Keen comes down. They come from
+Keen's own sprites 87 to 90. The bounce strength is
+`player_pogo_bounce_factor` in `data/config/physics.json`; with gravity 8 it
+reaches about four tiles.

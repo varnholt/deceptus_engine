@@ -142,6 +142,11 @@ void PlayerAnimation::loadAnimations(AnimationPool& pool)
    _sword_dash_stop_r = pool.create("player_dash_init_sword_r", 0.0f, 0.0f, true, false);
    _sword_dash_stop_l = pool.create("player_dash_init_sword_l", 0.0f, 0.0f, true, false);
 
+   _pogo_up_r = pool.create("player_pogo_up_r", 0.0f, 0.0f, true, false);
+   _pogo_up_l = pool.create("player_pogo_up_l", 0.0f, 0.0f, true, false);
+   _pogo_down_r = pool.create("player_pogo_down_r", 0.0f, 0.0f, true, false);
+   _pogo_down_l = pool.create("player_pogo_down_l", 0.0f, 0.0f, true, false);
+
    _jump_init_r = pool.create("player_jump_init_r", 0.0f, 0.0f, true, false);
    _jump_init_l = pool.create("player_jump_init_l", 0.0f, 0.0f, true, false);
    _jump_up_r = pool.create("player_jump_up_r", 0.0f, 0.0f, true, false);
@@ -916,10 +921,23 @@ std::optional<std::shared_ptr<Animation>> PlayerAnimation::processJumpAnimation(
    //   | |    |            |       |            |
    //   | ign. up           midair  down         landing
 
-   // jump init
    if (data._dash_dir.has_value())
    {
       return std::nullopt;
+   }
+
+   // the pogo stick has frames of its own: the stick is out while the button is held, and it
+   // shows compressed when Keen comes down
+   if (data._pogo_active && !data._in_water && !data._dead)
+   {
+      const auto falling = (data._linear_velocity.y > JUMP_DOWN_VELOCITY_THRESHOLD);
+
+      if (data._points_right)
+      {
+         return falling ? _pogo_down_r : _pogo_up_r;
+      }
+
+      return falling ? _pogo_down_l : _pogo_up_l;
    }
 
    // jump ignition

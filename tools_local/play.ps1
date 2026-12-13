@@ -1,7 +1,8 @@
 param(
   [string]$keys = "right",
   [int]$holdMs = 1500,
-  [string]$out = "capture.png"
+  [string]$out = "capture.png",
+  [switch]$captureDown
 )
 
 # Drives the game without a human: focus the window, hold one or more keys, then
@@ -12,6 +13,7 @@ param(
 #        play.ps1 -keys "right,space" -holdMs 900
 
 Add-Type -AssemblyName System.Drawing
+
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
@@ -41,7 +43,7 @@ public class Play {
 
 $vks = @{
   left = 0x25; up = 0x26; right = 0x27; down = 0x28
-  space = 0x20; ctrl = 0x11; alt = 0x12; return = 0x0D; escape = 0x1B
+  space = 0x20; ctrl = 0x11; alt = 0x12; return = 0x0D; escape = 0x1B; shift = 0x10; c = 0x43
   none = 0x00
 }
 
@@ -70,10 +72,12 @@ foreach ($name in $keys.Split(",")) {
   $down += ,@($vk, $scan)
 }
 Start-Sleep -Milliseconds $holdMs
-foreach ($k in $down) {
-  [Play]::keybd_event([byte]$k[0], [byte]$k[1], [Play]::KEYUP, [IntPtr]::Zero)
+if (-not $captureDown) {
+  foreach ($k in $down) {
+    [Play]::keybd_event([byte]$k[0], [byte]$k[1], [Play]::KEYUP, [IntPtr]::Zero)
+  }
+  Start-Sleep -Milliseconds 120
 }
-Start-Sleep -Milliseconds 120
 
 $rect = New-Object Play+RECT
 [Play]::GetWindowRect($hwnd, [ref]$rect) | Out-Null
@@ -87,5 +91,11 @@ $graphics.ReleaseHdc($hdc)
 $graphics.Dispose()
 $bitmap.Save((Join-Path $PSScriptRoot $out), [System.Drawing.Imaging.ImageFormat]::Png)
 $bitmap.Dispose()
+
+if ($captureDown) {
+  foreach ($k in $down) {
+    [Play]::keybd_event([byte]$k[0], [byte]$k[1], [Play]::KEYUP, [IntPtr]::Zero)
+  }
+}
 
 Write-Output "keys=$keys hold=$holdMs captured $width x $height ok=$ok"

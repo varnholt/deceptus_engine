@@ -22,6 +22,11 @@ void PlayerJump::setPogoEnabled(bool enabled)
    _pogo_enabled = enabled;
 }
 
+bool PlayerJump::isPogoActive() const
+{
+   return _pogo_enabled && _pogo_active;
+}
+
 void PlayerJump::update(const PlayerJumpInfo& info)
 {
    const auto was_in_air = _jump_info._in_air;
