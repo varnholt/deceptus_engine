@@ -54,9 +54,10 @@ RUN_FRAME_DURATIONS_MS = [90, 90, 90, 90]
 LANDING_FRAME_COUNT = 3
 LANDING_FRAME_DURATIONS_MS = [40, 40, 40]
 
-# Keen's shot is a short move: the arm goes out and the flash shows. the engine's attack
-# animations run for well over a second, which would hold him in the shot pose
-SHOOT_FRAME_DURATIONS_MS = [90, 140]
+# Keen's shot pose is a single frame: the arm goes out. the flash next to the pose is the
+# shot itself, which the engine draws as its own projectile, so it must not replace Keen.
+# the engine's attack animations run for well over a second, which would hold him in the pose
+SHOOT_FRAME_DURATIONS_MS = [70, 60]
 
 # shape groups from the reconstructed Keen 4 source (sprite index = chunk - 124)
 STAND_R = [6]
@@ -68,11 +69,12 @@ JUMP_L = [19, 20, 21]
 WAIT_R = [23, 24, 25]
 LOOK_DOWN = [36, 37]
 DIE = [38, 39]
-# Keen's shot is two frames: arm out, then the same pose with the flash at the muzzle
-SHOOT_R = [48, 50]
-SHOOT_L = [43, 45]
-AIR_SHOOT_R = [49, 50]
-AIR_SHOOT_L = [44, 45]
+# the arm goes out and stays out; 50 and 45 are the shot star and belong to the projectile.
+# the same frame twice keeps the engine's two frame attack cycle intact
+SHOOT_R = [48, 48]
+SHOOT_L = [43, 43]
+AIR_SHOOT_R = [49, 49]
+AIR_SHOOT_L = [44, 44]
 SHOOT_UP = [47]
 POLE_R = [56, 57, 58]
 POLE_L = [63, 64, 65]

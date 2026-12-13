@@ -161,8 +161,8 @@
    },
    "player_bend_down_attack_sword_1_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -181,8 +181,8 @@
    },
    "player_bend_down_attack_sword_1_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -201,8 +201,8 @@
    },
    "player_bend_down_attack_sword_2_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -221,8 +221,8 @@
    },
    "player_bend_down_attack_sword_2_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1155,8 +1155,8 @@
    },
    "player_jump_attack_sword_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1175,8 +1175,8 @@
    },
    "player_jump_attack_sword_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1195,8 +1195,8 @@
    },
    "player_jump_down_attack_sword_legs_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1215,8 +1215,8 @@
    },
    "player_jump_down_attack_sword_legs_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1409,8 +1409,8 @@
    },
    "player_jump_init_attack_sword_legs_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1429,8 +1429,8 @@
    },
    "player_jump_init_attack_sword_legs_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1655,8 +1655,8 @@
    },
    "player_jump_midair_attack_sword_legs_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1675,8 +1675,8 @@
    },
    "player_jump_midair_attack_sword_legs_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1779,8 +1779,8 @@
    },
    "player_jump_up_attack_sword_legs_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -1799,8 +1799,8 @@
    },
    "player_jump_up_attack_sword_legs_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -2239,8 +2239,8 @@
    },
    "player_standing_attack_sword_1_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -2259,8 +2259,8 @@
    },
    "player_standing_attack_sword_1_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -2279,8 +2279,8 @@
    },
    "player_standing_attack_sword_2_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -2299,8 +2299,8 @@
    },
    "player_standing_attack_sword_2_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -2319,8 +2319,8 @@
    },
    "player_standing_attack_sword_3_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -2339,8 +2339,8 @@
    },
    "player_standing_attack_sword_3_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -2359,8 +2359,8 @@
    },
    "player_standing_attack_sword_4_l": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,
@@ -2379,8 +2379,8 @@
    },
    "player_standing_attack_sword_4_r": {
       "frame_durations": [
-         90,
-         140
+         70,
+         60
       ],
       "frame_offset": [
          0,

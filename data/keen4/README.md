@@ -270,9 +270,11 @@ impulse, which made the small star leave at several thousand pixels per second,
 so it looked like a laser beam and not like Keen's shot. Leave the key out to
 keep the old impulse behaviour.
 
-Keen shows his own two-frame shot pose: the arm goes out, then the flash. The
-pose holds for 90 ms and 140 ms (`tools/keen4_import/player.py`,
-`SHOOT_FRAME_DURATIONS_MS`).
+Keen shows his own shot pose: the arm goes out and holds for 130 ms
+(`tools/keen4_import/player.py`, `SHOOT_FRAME_DURATIONS_MS`). The star next to
+that pose in Keen's own animation is the shot itself. The engine draws the shot
+as its own projectile, so Keen's pose must not use the star frame. Using it hid
+Keen for the second half of the pose and showed only a star.
 
 A shot kills the enemy at once. Old builds crashed when the enemy died during
 the physics step. The body is now removed after the step
