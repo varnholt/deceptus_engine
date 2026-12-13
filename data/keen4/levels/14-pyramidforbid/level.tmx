@@ -853,17 +853,27 @@
   </object>
  </objectgroup>
  <objectgroup id="7" name="hud_texts">
-  <object id="55" name="hud" type="HudText" x="8" y="8" width="192" height="24">
+  <object id="55" name="hud_score" type="HudText" x="24" y="31" width="192" height="24">
    <properties>
-    <property name="format" value="SCORE {score}  LIVES {lives}"/>
+    <property name="format" value="{score}"/>
     <property name="font" value="data/fonts/3x5px.ttf"/>
-    <property name="font_size" type="int" value="24"/>
+    <property name="font_size" type="int" value="5"/>
     <property name="z" type="int" value="100"/>
+    <property name="align" value="center"/>
+   </properties>
+  </object>
+  <object id="56" name="hud_lives" type="HudText" x="63" y="31" width="192" height="24">
+   <properties>
+    <property name="format" value="{lives}"/>
+    <property name="font" value="data/fonts/3x5px.ttf"/>
+    <property name="font_size" type="int" value="5"/>
+    <property name="z" type="int" value="100"/>
+    <property name="align" value="center"/>
    </properties>
   </object>
  </objectgroup>
  <objectgroup id="8" name="rooms">
-  <object id="56" name="room" x="64" y="64" width="3072" height="2752"/>
+  <object id="57" name="room" x="64" y="64" width="3072" height="2752"/>
  </objectgroup>
  <objectgroup id="11" name="enemies" visible="0">
   <object id="22" name="keen_lick_43_16" x="1392" y="544">
@@ -1099,67 +1109,67 @@
   </object>
  </objectgroup>
  <objectgroup id="13" name="keen_doors" visible="0">
-  <object id="57" name="keen_door_56_20" type="KeenDoor" x="1792" y="640" width="64" height="128">
+  <object id="58" name="keen_door_56_20" type="KeenDoor" x="1792" y="640" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="2605"/>
     <property name="destination_y_px" type="int" value="1108"/>
    </properties>
   </object>
-  <object id="58" name="keen_door_56_32" type="KeenDoor" x="1792" y="1024" width="64" height="128">
+  <object id="59" name="keen_door_56_32" type="KeenDoor" x="1792" y="1024" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="3021"/>
     <property name="destination_y_px" type="int" value="2004"/>
    </properties>
   </object>
-  <object id="59" name="keen_door_81_34" type="KeenDoor" x="2592" y="1088" width="64" height="128">
+  <object id="60" name="keen_door_81_34" type="KeenDoor" x="2592" y="1088" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1805"/>
     <property name="destination_y_px" type="int" value="660"/>
    </properties>
   </object>
-  <object id="60" name="keen_door_44_39" type="KeenDoor" x="1408" y="1248" width="64" height="128">
+  <object id="61" name="keen_door_44_39" type="KeenDoor" x="1408" y="1248" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1357"/>
     <property name="destination_y_px" type="int" value="1588"/>
    </properties>
   </object>
-  <object id="61" name="keen_door_42_49" type="KeenDoor" x="1344" y="1568" width="64" height="128">
+  <object id="62" name="keen_door_42_49" type="KeenDoor" x="1344" y="1568" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1421"/>
     <property name="destination_y_px" type="int" value="1268"/>
    </properties>
   </object>
-  <object id="62" name="keen_door_6_60" type="KeenDoor" x="192" y="1920" width="64" height="128">
+  <object id="63" name="keen_door_6_60" type="KeenDoor" x="192" y="1920" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="813"/>
     <property name="destination_y_px" type="int" value="2484"/>
    </properties>
   </object>
-  <object id="63" name="keen_door_52_60" type="KeenDoor" x="1664" y="1920" width="64" height="128">
+  <object id="64" name="keen_door_52_60" type="KeenDoor" x="1664" y="1920" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1901"/>
     <property name="destination_y_px" type="int" value="2228"/>
    </properties>
   </object>
-  <object id="64" name="keen_door_94_62" type="KeenDoor" x="3008" y="1984" width="64" height="128">
+  <object id="65" name="keen_door_94_62" type="KeenDoor" x="3008" y="1984" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1805"/>
     <property name="destination_y_px" type="int" value="1044"/>
    </properties>
   </object>
-  <object id="65" name="keen_door_59_69" type="KeenDoor" x="1888" y="2208" width="64" height="128">
+  <object id="66" name="keen_door_59_69" type="KeenDoor" x="1888" y="2208" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1677"/>
     <property name="destination_y_px" type="int" value="1940"/>
    </properties>
   </object>
-  <object id="66" name="keen_door_25_77" type="KeenDoor" x="800" y="2464" width="64" height="128">
+  <object id="67" name="keen_door_25_77" type="KeenDoor" x="800" y="2464" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="205"/>
     <property name="destination_y_px" type="int" value="1940"/>
    </properties>
   </object>
-  <object id="67" name="keen_door_40_79" type="KeenDoor" x="1280" y="2528" width="64" height="128">
+  <object id="68" name="keen_door_40_79" type="KeenDoor" x="1280" y="2528" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1709"/>
     <property name="destination_y_px" type="int" value="2324"/>
@@ -1167,7 +1177,7 @@
   </object>
  </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="68" name="checkpoint_start" x="93.5" y="1310" width="32" height="32">
+  <object id="69" name="checkpoint_start" x="93.5" y="1310" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>

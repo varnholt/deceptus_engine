@@ -161,6 +161,13 @@ public:
    /// \param screenshot when true, enables debug screenshot dumps of intermediate textures.
    void draw(const std::shared_ptr<sf::RenderTexture>& window, bool screenshot);
 
+   /// \brief draws the level's hud texts in screen space, after the info layer has been drawn.
+   ///
+   /// Hud texts always sit on top of the game ui, so they cannot be part of the normal z pass. Their
+   /// z value is above the level's own range for the same reason.
+   /// \param target render target to draw on.
+   void drawHudTexts(sf::RenderTarget& target);
+
    /// \brief returns the level's shared box2d world instance.
    /// \return shared pointer reference to the active box2d world.
    const std::shared_ptr<b2World>& getWorld() const override;

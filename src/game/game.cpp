@@ -845,6 +845,12 @@ void Game::draw()
 
    _info_layer->draw(*_window_render_texture.get());
 
+   // the hud texts belong on top of the info layer, which would otherwise cover them
+   if (_level_loading_finished && _level)
+   {
+      _level->drawHudTexts(*_window_render_texture);
+   }
+
 #ifdef DEVELOPMENT_MODE
    _draw_section_timer.mark("hud");
 #endif

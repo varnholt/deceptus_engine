@@ -737,17 +737,27 @@
   </object>
  </objectgroup>
  <objectgroup id="7" name="hud_texts">
-  <object id="45" name="hud" type="HudText" x="8" y="8" width="192" height="24">
+  <object id="45" name="hud_score" type="HudText" x="24" y="31" width="192" height="24">
    <properties>
-    <property name="format" value="SCORE {score}  LIVES {lives}"/>
+    <property name="format" value="{score}"/>
     <property name="font" value="data/fonts/3x5px.ttf"/>
-    <property name="font_size" type="int" value="24"/>
+    <property name="font_size" type="int" value="5"/>
     <property name="z" type="int" value="100"/>
+    <property name="align" value="center"/>
+   </properties>
+  </object>
+  <object id="46" name="hud_lives" type="HudText" x="63" y="31" width="192" height="24">
+   <properties>
+    <property name="format" value="{lives}"/>
+    <property name="font" value="data/fonts/3x5px.ttf"/>
+    <property name="font_size" type="int" value="5"/>
+    <property name="z" type="int" value="100"/>
+    <property name="align" value="center"/>
    </properties>
   </object>
  </objectgroup>
  <objectgroup id="8" name="rooms">
-  <object id="46" name="room" x="64" y="64" width="4704" height="1280"/>
+  <object id="47" name="room" x="64" y="64" width="4704" height="1280"/>
  </objectgroup>
  <objectgroup id="11" name="enemies" visible="0">
   <object id="34" name="keen_slug_8_12" x="272" y="416">
@@ -829,7 +839,7 @@
   </object>
  </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="47" name="checkpoint_start" x="125.5" y="1214" width="32" height="32">
+  <object id="48" name="checkpoint_start" x="125.5" y="1214" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>

@@ -141,9 +141,22 @@ pickups:
 The pickup art is the original tile art, so the items look like they do in the
 original game. The tile is removed from the `level` layer so it is not drawn
 twice, and the pickup disappears when Keen takes it. The points and extra lives
-are stored in the save state. Each level also gets a `HudText` object
-(`hud_texts` layer) that draws `SCORE {score}  LIVES {lives}` in the top left
-corner of the screen.
+are stored in the save state.
+
+## HUD
+
+Every level gets two `HudText` objects (`hud_texts` layer). The game ui draws
+two empty frames at the top left, so the numbers go into them:
+
+| object | place | format |
+|-|-|-|
+| `hud_score` | left frame, x 24, y 31 | `{score}` |
+| `hud_lives` | right frame, x 63, y 31 | `{lives}` |
+
+Both use `data/fonts/3x5px.ttf` at size 5, in white, and `align: center`, so the
+number stays in its frame when it gains or loses a digit. The text is drawn
+after the game ui, so the ui picture cannot cover it. The z value of 100 is
+above the level's own range for the same reason.
 
 ## Enemies in Lua
 

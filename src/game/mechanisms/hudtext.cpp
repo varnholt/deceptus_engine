@@ -6,6 +6,7 @@
 #include "framework/tmxparser/tmxtools.h"
 #include "framework/tools/assetsource.h"
 #include "framework/tools/log.h"
+#include "framework/tools/sfmlcompat.h"
 #include "game/config/gameconfiguration.h"
 #include "game/io/valuereader.h"
 #include "game/mechanisms/gamemechanismdeserializerregistry.h"
@@ -25,6 +26,7 @@ static constexpr std::array hud_text_properties{
    PropertyInfo{.name = "font_size", .type = "int", .default_value = int32_t{24}},
    PropertyInfo{.name = "font_color", .type = "color", .default_value = std::string_view{"#ffffffff"}},
    PropertyInfo{.name = "z", .type = "int", .default_value = int32_t{100}},
+   PropertyInfo{.name = "align", .type = "string", .default_value = std::string_view{"left"}},
 };
 static constexpr MechanismSchema hud_text_schema{
    .type_name = "HudText",
@@ -125,6 +127,28 @@ void HudText::updateText()
 #else
    _text->setString(_displayed);
 #endif
+   updatePosition();
+}
+
+void HudText::updatePosition()
+{
+   if (!_text)
+   {
+      return;
+   }
+
+   auto position = _position;
+   const auto text_width = _text->getLocalBounds().size.x;
+   if (_align == "right")
+   {
+      position.x -= text_width;
+   }
+   else if (_align == "center")
+   {
+      position.x -= text_width * 0.5f;
+   }
+
+   sfcompat::setPosition(*_text, position);
 }
 
 std::shared_ptr<HudText> HudText::deserialize(GameNode* parent, const GameDeserializeData& data)
@@ -151,6 +175,7 @@ std::shared_ptr<HudText> HudText::deserialize(GameNode* parent, const GameDeseri
       font_path = ValueReader::readValue<std::string>("font", map).value_or(font_path);
       font_size = ValueReader::readValue<int32_t>("font_size", map).value_or(font_size);
       instance->setZ(ValueReader::readValue<int32_t>("z", map).value_or(instance->getZ()));
+      instance->_align = ValueReader::readValue<std::string>("align", map).value_or("left");
 
       const auto color_string = ValueReader::readValue<std::string>("font_color", map).value_or("#ffffffff");
       const auto rgba = TmxTools::color(color_string);
@@ -193,6 +218,8 @@ std::shared_ptr<HudText> HudText::deserialize(GameNode* parent, const GameDeseri
 
    instance->_text->setCharacterSize(font_size);
    instance->_text->setFillColor(color);
+
+   instance->updatePosition();
 
    return instance;
 }

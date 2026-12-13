@@ -1739,6 +1739,21 @@ bool Level::isDirty() const
 //    11) draw level texture with gamma shader enabled            -> straight to window
 //    12) draw level map (if enabled)                             -> straight to window
 //
+void Level::drawHudTexts(sf::RenderTarget& target)
+{
+   const auto& mechanism_map = _mechanism_registry.getMap();
+   const auto hud_texts_it = mechanism_map.find(std::string{layer_name_hud_texts});
+   if (hud_texts_it == mechanism_map.end() || hud_texts_it->second == nullptr)
+   {
+      return;
+   }
+
+   for (const auto& mechanism : *hud_texts_it->second)
+   {
+      mechanism->draw(target, target);
+   }
+}
+
 void Level::draw(const std::shared_ptr<sf::RenderTexture>& window, bool screenshot)
 {
    _screenshot = screenshot;

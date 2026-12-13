@@ -788,6 +788,11 @@
             "id": 28,
             "members": [
                 {
+                    "name": "align",
+                    "type": "string",
+                    "value": "left"
+                },
+                {
                     "name": "font",
                     "type": "string",
                     "value": "data/fonts/3x5px.ttf"

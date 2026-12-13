@@ -116,7 +116,13 @@ KEYGEM_MISC = {7: "key_red", 8: "key_yellow", 9: "key_blue"}
 ITEM_TEXTURE = "data/keen4/tilesets/keen4-foreground.png"
 ITEM_SAMPLE = "extra_02.ogg"
 ITEM_Z = 19
-HUD_FORMAT = "SCORE {score}  LIVES {lives}"
+# the game ui draws two empty frames at the top left, so the score and the lives go into them.
+# the numbers are centered on the frame center; the font is small enough to stay inside
+HUD_SCORE_FORMAT = "{score}"
+HUD_LIVES_FORMAT = "{lives}"
+HUD_SCORE_POS = (24, 31)
+HUD_LIVES_POS = (63, 31)
+HUD_FONT_SIZE = 5
 
 # Border Village opens with Keen dropping in at the top left, before the
 # generated spawn finder would place him on a rooftop
@@ -536,15 +542,27 @@ def write_rooms(keen_map: KeenMap, object_id: int) -> str:
 
 
 def write_hud(object_id: int) -> str:
-    """Write the on-screen score and lives line."""
+    """Write the score and the lives into the two empty frames of the game ui."""
     return (
         ' <objectgroup id="7" name="hud_texts">\n'
-        f'  <object id="{object_id}" name="hud" type="HudText" x="8" y="8" width="192" height="24">\n'
+        f'  <object id="{object_id}" name="hud_score" type="HudText" x="{HUD_SCORE_POS[0]}" '
+        f'y="{HUD_SCORE_POS[1]}" width="192" height="24">\n'
         "   <properties>\n"
-        f'    <property name="format" value="{HUD_FORMAT}"/>\n'
+        f'    <property name="format" value="{HUD_SCORE_FORMAT}"/>\n'
         '    <property name="font" value="data/fonts/3x5px.ttf"/>\n'
-        '    <property name="font_size" type="int" value="24"/>\n'
+        f'    <property name="font_size" type="int" value="{HUD_FONT_SIZE}"/>\n'
         '    <property name="z" type="int" value="100"/>\n'
+        '    <property name="align" value="center"/>\n'
+        "   </properties>\n"
+        "  </object>\n"
+        f'  <object id="{object_id + 1}" name="hud_lives" type="HudText" x="{HUD_LIVES_POS[0]}" '
+        f'y="{HUD_LIVES_POS[1]}" width="192" height="24">\n'
+        "   <properties>\n"
+        f'    <property name="format" value="{HUD_LIVES_FORMAT}"/>\n'
+        '    <property name="font" value="data/fonts/3x5px.ttf"/>\n'
+        f'    <property name="font_size" type="int" value="{HUD_FONT_SIZE}"/>\n'
+        '    <property name="z" type="int" value="100"/>\n'
+        '    <property name="align" value="center"/>\n'
         "   </properties>\n"
         "  </object>\n"
         " </objectgroup>\n"
@@ -689,10 +707,10 @@ def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo, start: tuple[i
         " </layer>\n"
         + write_extras(items, 1)
         + write_hud(len(items) + len(enemies) + 1)
-        + write_rooms(keen_map, len(items) + len(enemies) + 2)
+        + write_rooms(keen_map, len(items) + len(enemies) + 3)
         + write_enemies(enemies, len(items) + 1)
-        + write_doors(doors, len(items) + len(enemies) + 3)
-        + write_checkpoint(start, len(items) + len(enemies) + len(doors) + 3)
+        + write_doors(doors, len(items) + len(enemies) + 4)
+        + write_checkpoint(start, len(items) + len(enemies) + len(doors) + 4)
         + "</map>\n",
         encoding="utf-8",
     )

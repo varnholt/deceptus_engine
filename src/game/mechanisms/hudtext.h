@@ -15,6 +15,10 @@
 /// The text may contain the placeholders `{score}`, `{lives}` and `{health}`; they are replaced with the
 /// player's current values whenever they change. The mechanism is drawn in screen space, so it stays in
 /// place while the camera moves.
+///
+/// The optional `align` property sets which part of the text sits at the object's x position: `left`
+/// (the default), `center` or `right`. Use `center` or `right` for a text that has to stay in a box or
+/// on the right side of the screen, because the text width changes when the number of digits changes.
 class HudText : public GameMechanism, public GameNode
 {
 public:
@@ -56,6 +60,9 @@ private:
    /// \brief rebuilds the displayed string when one of the substituted values changed.
    void updateText();
 
+   /// \brief moves the text so that the edge set by the `align` property meets the object position.
+   void updatePosition();
+
    /// \brief returns the format string with its placeholders replaced by the current player values.
    /// \return displayable text.
    std::string formatText() const;
@@ -63,6 +70,7 @@ private:
    std::string _format;
    std::string _displayed;
    sf::Vector2f _position;
+   std::string _align = "left";
 
 #ifdef DECEPTUS_VRSFML
    std::optional<sf::Font> _font;
