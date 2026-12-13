@@ -182,12 +182,17 @@ The settings are `player_falls_out_of_level_on_death` and
 
 ## Wall ledges
 
-Keen grabs the corner of a wall when he falls past it and the ledge sits at hand
-height. He then hangs there with the hang frames. Press up to pull himself onto
-the ledge, or down to let go. The grab uses two rays against the collision mesh:
-one forward to find the wall, one down along the wall face to find where it ends.
+Keen grabs the corner of a wall in the air when the ledge sits between 24 and 70
+pixels over his feet. He then hangs there with the hang frames. Press up to pull
+himself onto the ledge, or down to let go.
 
-Pogo, swimming and climbing do not grab.
+The grab casts short horizontal rays at hand height against the collision mesh.
+The highest ray that still hits a wall is where the wall ends, so the ledge sits
+just over it. A wall that still reaches the topmost ray is too tall: Keen can only
+grab a corner he can reach, not climb a wall.
+
+Pogo, swimming and climbing do not grab. Border Village has no wall corners at
+hand height, so there is nothing to grab there. The pyramids do.
 
 ## Raygun
 

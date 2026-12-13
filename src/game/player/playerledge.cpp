@@ -3,22 +3,25 @@
 #include "game/constants.h"
 #include "game/player/playerregistry.h"
 
+#include <array>
+
 namespace
 {
-//! how far in front of the body a wall has to be to count as reachable
-constexpr auto wall_reach_px = 10.0f;
+//! how far in front of the body a wall may be to count as reachable
+constexpr auto wall_reach_px = 20.0f;
 
-//! how far inside the wall the downward ray is cast, so it hits the ledge surface
-constexpr auto ledge_probe_offset_px = 6.0f;
+//! how far inside the body the rays start, so a wall he touches is found as well
+constexpr auto wall_ray_start_px = 4.0f;
 
-//! the downward ray starts this far over the chest to find a ledge out of reach above
-constexpr auto ledge_ray_start_px = 120.0f;
+//! the heights over the player's feet at which the wall is probed; a wall that still
+//! reaches the topmost probe is too tall to grab
+constexpr std::array<float, 6> probe_heights_px{24.0f, 34.0f, 44.0f, 54.0f, 64.0f, 74.0f};
 
-//! the ledge has to sit between these two heights over the player's feet, near his hands
-constexpr auto ledge_min_height_px = 40.0f;
-constexpr auto ledge_max_height_px = 86.0f;
+//! how far over the last hit the ledge surface sits, half of the probe distance
+constexpr auto ledge_surface_offset_px = 5.0f;
 
-//! how far the feet dangle below the ledge while hanging; the hands reach the ledge at about 70
+//! how far the feet dangle below the ledge while hanging; the hands of the hang pose
+//! reach about this far over his feet
 constexpr auto hang_drop_px = 70.0f;
 
 //! how far above the ledge the feet end up after the climb
@@ -39,23 +42,16 @@ public:
 
       _hit = true;
       _point = point;
-      _fraction = fraction;
 
       return fraction;
    }
 
    bool _hit{false};
    b2Vec2 _point{0.0f, 0.0f};
-   float _fraction{1.0f};
 
 private:
    const b2Body* _ignore{nullptr};
 };
-
-sf::Vector2f toPx(const b2Vec2& point)
-{
-   return {point.x / MPP, point.y / MPP};
-}
 }  // namespace
 
 PlayerLedge::Action PlayerLedge::update(
@@ -102,48 +98,47 @@ bool PlayerLedge::findLedge(
 )
 {
    const auto& player_body = PlayerRegistry::getFirst()->getBody();
-   if (!player_body)
+   if (!player_body || !world)
    {
       return false;
    }
 
    const auto forward = points_left ? -1.0f : 1.0f;
-   const auto front_x_px = (points_left ? player_rect_px.position.x : player_rect_px.position.x + player_rect_px.size.x);
-   const auto chest_y_px = player_rect_px.position.y + 12.0f;
+   const auto front_x_px = points_left ? player_rect_px.position.x : (player_rect_px.position.x + player_rect_px.size.x);
    const auto feet_y_px = player_rect_px.position.y + player_rect_px.size.y;
 
-   // is there a wall right in front of him?
-   RayResult wall(player_body);
-   world->RayCast(
-      &wall,
-      b2Vec2{front_x_px * MPP, chest_y_px * MPP},
-      b2Vec2{(front_x_px + forward * wall_reach_px) * MPP, chest_y_px * MPP}
-   );
+   const auto ray_from_px = front_x_px - forward * wall_ray_start_px;
+   const auto ray_to_px = front_x_px + forward * wall_reach_px;
 
-   if (!wall._hit)
+   // probe the wall face at hand height, from low to high. the highest probe that still
+   // hits a wall is the height where the wall ends, so the ledge sits just over it
+   auto ledge_y_px = feet_y_px;
+   auto wall_reaches_too_high = false;
+
+   for (const auto height_px : probe_heights_px)
+   {
+      RayResult probe(player_body);
+      world->RayCast(
+         &probe,
+         b2Vec2{ray_from_px * MPP, (feet_y_px - height_px) * MPP},
+         b2Vec2{ray_to_px * MPP, (feet_y_px - height_px) * MPP}
+      );
+
+      if (probe._hit)
+      {
+         ledge_y_px = feet_y_px - height_px - ledge_surface_offset_px;
+         wall_reaches_too_high = (height_px == probe_heights_px.back());
+      }
+   }
+
+   // a wall that is still solid above the highest probe has no reachable ledge
+   if (wall_reaches_too_high || (ledge_y_px >= feet_y_px))
    {
       return false;
    }
 
-   // where does that wall end? the first fixture below the chest height is its top
-   const auto probe_x_px = toPx(wall._point).x + forward * ledge_probe_offset_px;
-
-   RayResult top(player_body);
-   world->RayCast(
-      &top,
-      b2Vec2{probe_x_px * MPP, (chest_y_px - ledge_ray_start_px) * MPP},
-      b2Vec2{probe_x_px * MPP, (feet_y_px + hang_drop_px) * MPP}
-   );
-
-   if (!top._hit)
-   {
-      return false;
-   }
-
-   const auto ledge_y_px = toPx(top._point).y;
    const auto height_over_feet_px = feet_y_px - ledge_y_px;
-
-   if ((height_over_feet_px < ledge_min_height_px) || (height_over_feet_px > ledge_max_height_px))
+   if (height_over_feet_px < probe_heights_px.front())
    {
       return false;
    }
@@ -151,11 +146,10 @@ bool PlayerLedge::findLedge(
    // the body centre moves with the feet: hanging drops them below the ledge, climbing lifts them onto it
    const auto hang_shift_px = (ledge_y_px + hang_drop_px) - feet_y_px;
    const auto climb_shift_px = (ledge_y_px - climb_lift_px) - feet_y_px;
-   const auto wall_x_px = toPx(wall._point).x;
    const auto half_width_px = PLAYER_ACTUAL_WIDTH_PX * 0.5f;
 
-   _hang_position_px = {wall_x_px - forward * half_width_px, player_centre_px.y + hang_shift_px};
-   _climb_position_px = {wall_x_px + forward * (half_width_px + 2.0f), player_centre_px.y + climb_shift_px};
+   _hang_position_px = {front_x_px - forward * half_width_px, player_centre_px.y + hang_shift_px};
+   _climb_position_px = {front_x_px + forward * (half_width_px + 2.0f), player_centre_px.y + climb_shift_px};
 
    return true;
 }
