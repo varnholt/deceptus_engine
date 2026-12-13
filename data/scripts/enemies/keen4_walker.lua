@@ -1,0 +1,151 @@
+------------------------------------------------------------------------------------------
+-- shared walking behaviour for the Keen 4 enemies.
+--
+-- The extractor gives every enemy a patrol path with two points on its own row of the
+-- level. The enemy walks between them, turns around, and can hop on the way. Its sprite
+-- sheet holds one row of cells: the right facing frames first, then the left facing ones.
+--
+-- A script turns this module into an enemy of its own:
+--
+--    local walker = require "data/scripts/enemies/keen4_walker"
+--    walker.setup{
+--       sprite = "data/keen4/sprites/enemy_keen_slug.png",
+--       cell = {36, 36},
+--       frames = {right = 2, left = 2},
+--       speed_px_per_s = 24.0,
+--       damage = 2
+--    }
+------------------------------------------------------------------------------------------
+
+local walker = {}
+
+local cell_width_px = 0
+local cell_height_px = 0
+local right_frames = 0
+local left_frames = 0
+local frame_duration_s = 0.15
+local speed_px_per_s = 24.0
+local hop_height_px = 0.0
+local hop_period_s = 1.0
+
+-- positions of the two ends of the patrol path, in pixels
+local left_px = 0.0
+local right_px = 0.0
+
+local position_px = {x = 0.0, y = 0.0}
+local path_ready = false
+local walking_right = true
+local elapsed_s = 0.0
+
+
+------------------------------------------------------------------------------------------
+-- the sprite frames are drawn centered on the node position, so the sprite is lifted
+-- until its feet rest on the node position: that position is the ground line
+local function place_sprite()
+   local index = 0
+
+   if walking_right then
+      index = math.floor(elapsed_s / frame_duration_s) % right_frames
+   else
+      index = right_frames + math.floor(elapsed_s / frame_duration_s) % left_frames
+   end
+
+   updateSpriteRect(0, index * cell_width_px, 0, cell_width_px, cell_height_px)
+
+   -- the hop is drawn, not simulated: the sprite is lifted off the ground line while
+   -- the node keeps standing on it, so the enemy cannot end up inside the floor
+   local hop_px = 0.0
+   if hop_height_px > 0.0 then
+      hop_px = math.abs(math.sin(math.pi * elapsed_s / hop_period_s)) * hop_height_px
+   end
+   setSpriteOffset(0, 0, -cell_height_px / 2 - hop_px)
+end
+
+
+------------------------------------------------------------------------------------------
+local function set_ground_position(x_px, y_px)
+   position_px.x = x_px
+   position_px.y = y_px
+   -- setTransform takes a pixel position and an angle; it ignores calls without the angle
+   setTransform(x_px, y_px, 0.0)
+end
+
+
+------------------------------------------------------------------------------------------
+local function walk(dt)
+   if not path_ready then
+      return
+   end
+
+   local target_px = walking_right and right_px or left_px
+   local distance_px = target_px - position_px.x
+
+   -- the ends of the path are half a tile apart or more, so a small remainder only
+   -- means the enemy has reached its turning point
+   if math.abs(distance_px) < speed_px_per_s * dt then
+      set_ground_position(target_px, position_px.y)
+      walking_right = not walking_right
+      return
+   end
+
+   local step_px = speed_px_per_s * dt * (distance_px > 0.0 and 1.0 or -1.0)
+   set_ground_position(position_px.x + step_px, position_px.y)
+end
+
+
+------------------------------------------------------------------------------------------
+function walker.setup(config)
+   cell_width_px = config.cell[1]
+   cell_height_px = config.cell[2]
+   right_frames = config.frames.right
+   left_frames = config.frames.left
+   frame_duration_s = config.frame_duration_s or frame_duration_s
+   speed_px_per_s = config.speed_px_per_s or speed_px_per_s
+   hop_height_px = config.hop_height_px or hop_height_px
+   hop_period_s = config.hop_period_s or hop_period_s
+
+   -- the collision box only notices the player, it must not carry him: a sensor reports
+   -- the touch without blocking, so Keen cannot stand on an enemy
+   _G.properties = {
+      sprite = config.sprite,
+      static_body = true,
+      damage = config.damage,
+      sensor = true
+   }
+
+   _G.initialize = function()
+      addShapeRect(0.4, 0.4, 0.0, 0.0)
+      addHitbox(-cell_width_px / 2, -cell_height_px, cell_width_px, cell_height_px)
+      setZ(19)
+      place_sprite()
+   end
+
+   _G.retrieveProperties = function()
+      updateProperties(properties)
+   end
+
+   _G.movedTo = function(x, y)
+      position_px.x = x
+      position_px.y = y
+   end
+
+   _G.setPath = function(_, table)
+      if #table < 4 then
+         return
+      end
+
+      left_px = math.min(table[1], table[3])
+      right_px = math.max(table[1], table[3])
+      position_px.y = table[2]
+      path_ready = true
+   end
+
+   _G.update = function(dt)
+      elapsed_s = elapsed_s + dt
+      walk(dt)
+      place_sprite()
+   end
+end
+
+
+return walker

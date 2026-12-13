@@ -2,8 +2,8 @@
 
 #include <ranges>
 
-#include <cmath>
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <map>
 
@@ -16,46 +16,49 @@
 #include "framework/tmxparser/tmxproperty.h"
 #include "framework/tmxparser/tmxtile.h"
 #include "framework/tmxparser/tmxtileset.h"
+#include "framework/tmxparser/tmxtools.h"
 #include "framework/tools/assetsource.h"
 #include "framework/tools/log.h"
 #include "framework/tools/sfmlcompat.h"
 #include "game/debug/drawcallcounter.h"
 #include "game/io/texturepool.h"
 #include "game/level/blendmodedeserializer.h"
-#include "game/player/playerregistry.h"
 
 namespace
 {
 constexpr auto tile_count_per_block = 16;
-constexpr auto block_range_half_x = 3;
-constexpr auto block_range_half_y = 2;
+constexpr std::array quad_triangles{0, 1, 2, 0, 2, 3};
 
 //! slack added around the view before the block window is derived from it, in pixels. the view used
 //! for culling is the very one being rendered, so this only has to absorb rounding rather than any
 //! camera movement, and is deliberately far smaller than the block size
 constexpr auto block_margin_px = 48.0f;
 
-std::array<int32_t, 2> getPlayerBlock()
+void setTextureCoordinates(
+   std::array<sf::Vertex, 4>& quad,
+   sf::Vector2u atlas_origin,
+   sf::Vector2u tile_size,
+   int32_t gid,
+   sf::Vector2f inset
+)
 {
-   // draw the vertex arrays
-   const auto& player_pos_px = PlayerRegistry::getFirst()->getPixelPositionInt();
-   return {(player_pos_px.x / PIXELS_PER_TILE) / tile_count_per_block, (player_pos_px.y / PIXELS_PER_TILE) / tile_count_per_block};
+   const auto left = static_cast<float>(atlas_origin.x) + inset.x;
+   const auto top = static_cast<float>(atlas_origin.y) + inset.y;
+   const auto right = static_cast<float>(atlas_origin.x + tile_size.x) - inset.x;
+   const auto bottom = static_cast<float>(atlas_origin.y + tile_size.y) - inset.y;
+   constexpr std::array corners{sf::Vector2f{0.0f, 0.0f}, sf::Vector2f{1.0f, 0.0f}, sf::Vector2f{1.0f, 1.0f}, sf::Vector2f{0.0f, 1.0f}};
+
+   for (const auto& source : corners)
+   {
+      const auto [x, y] = TmxTools::transformTilePoint(gid, source.x, source.y);
+      const auto destination = static_cast<size_t>(y ? 3.0f - x : x);
+      quad[destination].texCoords = {source.x ? right : left, source.y ? bottom : top};
+   }
 }
 
 }  // namespace
 
-TileMap::~TileMap()
-{
-   _vertices_animated.clear();
-
-   for (auto& [k1, v1] : _vertices_static_blocks)
-   {
-      for (auto& [k2, v2] : v1)
-      {
-         v2.clear();
-      }
-   }
-}
+TileMap::~TileMap() = default;
 
 bool TileMap::isVisible() const
 {
@@ -67,6 +70,14 @@ void TileMap::setVisible(bool visible)
    _visible = visible;
 }
 
+sf::Vector2u TileMap::atlasTileOrigin(uint32_t local_id) const
+{
+   return {
+      _atlas_margin_px + (local_id % _atlas_columns) * _atlas_stride_px.x,
+      _atlas_margin_px + (local_id / _atlas_columns) * _atlas_stride_px.y
+   };
+}
+
 size_t TileMap::tileAnimationIndex(const std::shared_ptr<TmxAnimation>& animation)
 {
    const auto known = _tile_animation_indices.find(animation.get());
@@ -75,12 +86,10 @@ size_t TileMap::tileAnimationIndex(const std::shared_ptr<TmxAnimation>& animatio
       return known->second;
    }
 
-   const auto tiles_per_row = _texture_map->getSize().x / _tile_size_px.x;
-
    TileAnimation tile_animation;
    for (const auto& frame : animation->_frames)
    {
-      tile_animation._frame_tiles.emplace_back(frame->_tile_id % tiles_per_row, frame->_tile_id / tiles_per_row);
+      tile_animation._frame_origins_px.push_back(atlasTileOrigin(frame->_tile_id));
       tile_animation._duration_ms += static_cast<float>(frame->_duration_ms);
       tile_animation._frame_ends_ms.push_back(tile_animation._duration_ms);
    }
@@ -90,43 +99,31 @@ size_t TileMap::tileAnimationIndex(const std::shared_ptr<TmxAnimation>& animatio
    return _tile_animations.size() - 1;
 }
 
-void TileMap::storeAnimation(const std::array<sf::Vertex, 4>& quad, int32_t tx, int32_t ty, const std::shared_ptr<TmxAnimation>& animation)
+sf::Vector2i TileMap::blockForPosition(sf::Vector2f position_px) const
 {
-   AnimatedTile animated_tile;
-   animated_tile._x_tl = tx;
-   animated_tile._y_tl = ty;
-   animated_tile._animation_index = tileAnimationIndex(animation);
-   animated_tile._vertices = quad;
-   _animated_tiles.push_back(animated_tile);
+   const auto block_width_px = static_cast<float>(_tile_size_px.x * tile_count_per_block) * _parallax_scale;
+   const auto block_height_px = static_cast<float>(_tile_size_px.y * tile_count_per_block) * _parallax_scale;
+   return {
+      static_cast<int32_t>(std::floor(position_px.x / block_width_px)),
+      static_cast<int32_t>(std::floor(position_px.y / block_height_px)),
+   };
 }
 
-void TileMap::storeStaticVertices(const std::array<sf::Vertex, 4>& quad, float parallax_scale)
+void TileMap::storeAnimation(const std::array<sf::Vertex, 4>& quad, int32_t gid, const std::shared_ptr<TmxAnimation>& animation)
 {
-   // if no animation is available, just store the tile in the static buffer
-   const auto bx = static_cast<int32_t>((quad[0].position.x / static_cast<float>(_tile_size_px.x) / parallax_scale) / tile_count_per_block);
-   const auto by = static_cast<int32_t>((quad[0].position.y / static_cast<float>(_tile_size_px.y) / parallax_scale) / tile_count_per_block);
+   const auto block = blockForPosition(quad.front().position);
+   _animated_blocks[block.y][block.x].push_back({tileAnimationIndex(animation), gid, quad});
+}
 
-   auto y_it = _vertices_static_blocks.find(by);
-   if (y_it == _vertices_static_blocks.end())
+void TileMap::storeStaticVertices(const std::array<sf::Vertex, 4>& quad)
+{
+   const auto block = blockForPosition(quad.front().position);
+   auto& vertices = _vertices_static_blocks[block.y][block.x];
+   vertices.setPrimitiveType(sf::PrimitiveType::Triangles);
+   for (const auto corner : quad_triangles)
    {
-      std::map<int32_t, sf::VertexArray> map;
-      _vertices_static_blocks.insert(std::make_pair(by, map));
+      vertices.append(quad[corner]);
    }
-
-   const auto x_it = _vertices_static_blocks[by].find(bx);
-   if (x_it == _vertices_static_blocks[by].end())
-   {
-      _vertices_static_blocks[by][bx].setPrimitiveType(sf::PrimitiveType::Triangles);
-   }
-
-   sf::VertexArray& vertex_array = _vertices_static_blocks[by][bx];
-   vertex_array.append(quad[0]);
-   vertex_array.append(quad[1]);
-   vertex_array.append(quad[2]);
-
-   vertex_array.append(quad[0]);
-   vertex_array.append(quad[2]);
-   vertex_array.append(quad[3]);
 }
 
 bool TileMap::load(
@@ -135,7 +132,7 @@ bool TileMap::load(
    const std::filesystem::path& base_path
 )
 {
-   if (!tileset)
+   if (!tileset || !tileset->_image)
    {
       return false;
    }
@@ -143,9 +140,34 @@ bool TileMap::load(
    _layer_name = layer->_name;
    _tileset_name = tileset->_name;
 
-   auto path = (base_path / tileset->_image->_source);
+   const auto path = tileset->getImagePath(base_path);
 
    _texture_map = TexturePool::getInstance().get(path);
+   if (!_texture_map || tileset->_tile_width_px <= 0 || tileset->_tile_height_px <= 0 || tileset->_margin_px < 0 ||
+       tileset->_spacing_px < 0 || tileset->_columns < 0)
+   {
+      Log::Error() << "Invalid atlas for TMX layer '" << _layer_name << "': " << path;
+      _visible = false;
+      return false;
+   }
+
+   const auto texture_size = _texture_map->getSize();
+   const auto margin = static_cast<int64_t>(tileset->_margin_px);
+   const auto spacing = static_cast<int64_t>(tileset->_spacing_px);
+   const auto stride_x = tileset->_tile_width_px + spacing;
+   const auto stride_y = tileset->_tile_height_px + spacing;
+   const auto columns = (texture_size.x - 2 * margin + spacing) / stride_x;
+   const auto rows = (texture_size.y - 2 * margin + spacing) / stride_y;
+   if (columns <= 0 || rows <= 0 || tileset->_columns > columns)
+   {
+      Log::Error() << "TMX tile grid does not fit the atlas for layer '" << _layer_name << "': " << path;
+      _visible = false;
+      return false;
+   }
+   _atlas_margin_px = static_cast<uint32_t>(margin);
+   _atlas_stride_px = {static_cast<uint32_t>(stride_x), static_cast<uint32_t>(stride_y)};
+   _atlas_columns = static_cast<uint32_t>(tileset->_columns > 0 ? tileset->_columns : columns);
+   const auto tile_count = std::min<int64_t>(tileset->_tile_count, _atlas_columns * rows);
 
    // check if we have a bumpmap and, if so, load it
    const auto normal_map_filename = (path.stem().string() + "_normals" + path.extension().string());
@@ -156,7 +178,8 @@ bool TileMap::load(
       _normal_map = TexturePool::getInstance().get(normal_map_path);
    }
 
-   auto parallax_scale = 1.0f;
+   _layer_position_px = {layer->_position_x_px, layer->_position_y_px};
+   _parallax_scale = 1.0f;
    if (layer->_properties)
    {
       const auto& map = layer->_properties->_map;
@@ -164,7 +187,11 @@ bool TileMap::load(
       const auto it_parallax_value = map.find("parallax");
       if (it_parallax_value != map.end())
       {
-         parallax_scale = it_parallax_value->second->_value_float.value();
+         const auto parallax_scale = it_parallax_value->second->_value_float.value_or(1.0f);
+         if (std::isfinite(parallax_scale) && parallax_scale > 0.0f)
+         {
+            _parallax_scale = parallax_scale;
+         }
       }
 
       _blend_mode = BlendModeDeserializer::readBlendMode(map);
@@ -182,8 +209,6 @@ bool TileMap::load(
    _visible = layer->_visible;
    _z_index = layer->_z;
 
-   _vertices_animated.setPrimitiveType(sf::PrimitiveType::Triangles);
-
    auto& tile_map = tileset->_tile_map;
 
    // populate the vertex array, with one quad per tile
@@ -192,18 +217,17 @@ bool TileMap::load(
       for (auto pos_y = 0u; pos_y < layer->_height_tl; ++pos_y)
       {
          // get the current tile number
-         const auto tile_number = layer->_data[pos_x + pos_y * layer->_width_tl];
+         const auto gid = layer->_data[pos_x + pos_y * layer->_width_tl];
+         const auto tile_number = TmxTools::tileId(gid);
 
-         if (tile_number == 0)
+         const auto local_id = tile_number - tileset->_first_gid;
+         if (tile_number == 0 || local_id < 0 || local_id >= tile_count)
          {
             continue;
          }
 
-         // find its position in the tileset texture
-         const auto tu = (tile_number - tileset->_first_gid) % (_texture_map->getSize().x / _tile_size_px.x);
-         const auto tv = (tile_number - tileset->_first_gid) / (_texture_map->getSize().x / _tile_size_px.x);
-         const auto tx = static_cast<int32_t>(pos_x);
-         const auto ty = static_cast<int32_t>(pos_y);
+         const auto tx = static_cast<int32_t>(pos_x) + layer->_offset_x_px;
+         const auto ty = static_cast<int32_t>(pos_y) + layer->_offset_y_px;
          const auto tile_x_px = tx * static_cast<int32_t>(_tile_size_px.x) + layer->_position_x_px;
          const auto tile_y_px = ty * static_cast<int32_t>(_tile_size_px.y) + layer->_position_y_px;
 
@@ -221,10 +245,7 @@ bool TileMap::load(
          quad[2].position = sf::Vector2f(static_cast<float>(tile_x_px + static_cast<int32_t>(_tile_size_px.x) * size), static_cast<float>(tile_y_px + static_cast<int32_t>(_tile_size_px.y) * size));
          quad[3].position = sf::Vector2f(static_cast<float>(tile_x_px), static_cast<float>(tile_y_px + static_cast<int32_t>(_tile_size_px.y) * size));
          
-         quad[0].texCoords = sf::Vector2f(static_cast<float>(tu * _tile_size_px.x) + tile_eps_x, static_cast<float>(tv * _tile_size_px.y) + tile_eps_y);
-         quad[1].texCoords = sf::Vector2f(static_cast<float>((tu + 1) * _tile_size_px.x) - tile_eps_x, static_cast<float>(tv * _tile_size_px.y) + tile_eps_y);
-         quad[2].texCoords = sf::Vector2f(static_cast<float>((tu + 1) * _tile_size_px.x) - tile_eps_x, static_cast<float>((tv + 1) * _tile_size_px.y) - tile_eps_y);
-         quad[3].texCoords = sf::Vector2f(static_cast<float>(tu * _tile_size_px.x) + tile_eps_x, static_cast<float>((tv + 1) * _tile_size_px.y) - tile_eps_y);
+         setTextureCoordinates(quad, atlasTileOrigin(local_id), _tile_size_px, gid, {tile_eps_x, tile_eps_y});
 
          const auto alpha = std::clamp(static_cast<int32_t>(layer->_opacity * 255.0f), 0, 255);
          quad[0].color = sf::Color(255, 255, 255, alpha);
@@ -233,14 +254,18 @@ bool TileMap::load(
          quad[3].color = sf::Color(255, 255, 255, alpha);
          // clang-format on
 
-         auto it = tile_map.find(tile_number - tileset->_first_gid);
-         if (it != tile_map.end() && it->second->_animation && !it->second->_animation->_frames.empty())
+         auto it = tile_map.find(local_id);
+         if (it != tile_map.end() && it->second->_animation && !it->second->_animation->_frames.empty() &&
+             std::ranges::all_of(
+                it->second->_animation->_frames,
+                [tile_count](const auto& frame) { return frame->_tile_id >= 0 && frame->_tile_id < tile_count; }
+             ))
          {
-            storeAnimation(quad, tx, ty, it->second->_animation);
+            storeAnimation(quad, gid, it->second->_animation);
          }
          else
          {
-            storeStaticVertices(quad, parallax_scale);
+            storeStaticVertices(quad);
          }
       }
    }
@@ -248,9 +273,8 @@ bool TileMap::load(
    return true;
 }
 
-bool TileMap::advanceTileAnimations(const sf::Time& dt)
+void TileMap::update(const sf::Time& dt)
 {
-   auto frame_changed = false;
    for (auto& animation : _tile_animations)
    {
       if (animation._duration_ms <= 0.0f)
@@ -262,72 +286,25 @@ bool TileMap::advanceTileAnimations(const sf::Time& dt)
 
       // the current frame is the first one that has not ended yet
       const auto frame_end = std::ranges::upper_bound(animation._frame_ends_ms, animation._elapsed_ms);
-      const auto frame =
+      animation._current_frame =
          std::min(static_cast<size_t>(std::distance(animation._frame_ends_ms.begin(), frame_end)), animation._frame_ends_ms.size() - 1);
-
-      if (frame != animation._current_frame)
-      {
-         animation._current_frame = frame;
-         frame_changed = true;
-      }
-   }
-
-   return frame_changed;
-}
-
-void TileMap::rebuildAnimatedVertices(const std::array<int32_t, 2>& player_block)
-{
-   _vertices_animated.clear();
-
-   for (auto& tile : _animated_tiles)
-   {
-      if (!tile._visible)
-      {
-         continue;
-      }
-
-      // only add those that are close enough to the player
-      const auto bx = static_cast<int32_t>(tile._x_tl / tile_count_per_block);
-      const auto by = static_cast<int32_t>(tile._y_tl / tile_count_per_block);
-      if (std::abs(player_block[0] - bx) > block_range_half_x || std::abs(player_block[1] - by) > block_range_half_y)
-      {
-         continue;
-      }
-
-      const auto& animation = _tile_animations[tile._animation_index];
-      const auto tu = animation._frame_tiles[animation._current_frame].x;
-      const auto tv = animation._frame_tiles[animation._current_frame].y;
-
-      // re-define its 4 texture coordinates
-      tile._vertices[0].texCoords = sf::Vector2f(static_cast<float>(tu * _tile_size_px.x), static_cast<float>(tv * _tile_size_px.y));
-      tile._vertices[1].texCoords = sf::Vector2f(static_cast<float>((tu + 1) * _tile_size_px.x), static_cast<float>(tv * _tile_size_px.y));
-      tile._vertices[2].texCoords =
-         sf::Vector2f(static_cast<float>((tu + 1) * _tile_size_px.x), static_cast<float>((tv + 1) * _tile_size_px.y));
-      tile._vertices[3].texCoords = sf::Vector2f(static_cast<float>(tu * _tile_size_px.x), static_cast<float>((tv + 1) * _tile_size_px.y));
-
-      _vertices_animated.append(tile._vertices[0]);
-      _vertices_animated.append(tile._vertices[1]);
-      _vertices_animated.append(tile._vertices[2]);
-
-      _vertices_animated.append(tile._vertices[0]);
-      _vertices_animated.append(tile._vertices[2]);
-      _vertices_animated.append(tile._vertices[3]);
    }
 }
 
-void TileMap::update(const sf::Time& dt)
+void TileMap::appendAnimatedTile(const AnimatedTile& tile, std::vector<sf::Vertex>& vertices) const
 {
-   const auto frame_changed = advanceTileAnimations(dt);
-   const auto player_block = getPlayerBlock();
-
-   if (!frame_changed && !_animated_vertices_outdated && (_animated_vertices_block == player_block))
+   if (!tile._visible)
    {
       return;
    }
 
-   rebuildAnimatedVertices(player_block);
-   _animated_vertices_block = player_block;
-   _animated_vertices_outdated = false;
+   const auto& animation = _tile_animations[tile._animation_index];
+   auto quad = tile._vertices;
+   setTextureCoordinates(quad, animation._frame_origins_px[animation._current_frame], _tile_size_px, tile._gid, {});
+   for (const auto corner : quad_triangles)
+   {
+      vertices.push_back(quad[corner]);
+   }
 }
 
 void TileMap::drawVertices(sf::RenderTarget& target, sf::RenderStates states, const std::vector<sf::FloatRect>& clip_rects_px) const
@@ -482,12 +459,22 @@ void TileMap::drawVertices(sf::RenderTarget& target, sf::RenderStates states, co
       }
    }
 
-   // the animated tiles carry the same texture and blend mode as the static blocks, so they join
-   // the same batch rather than paying for a call of their own
-   const auto animated_vertex_count = _vertices_animated.getVertexCount();
-   if (animated_vertex_count > 0)
+   // animated tiles share the static tiles' view bounds and draw after the static blocks.
+#ifdef DEVELOPMENT_MODE
+   const auto animated_start = _batched_vertices.size();
+#endif
+   const auto animated_end = _animated_blocks.upper_bound(last_block_y);
+   for (auto row_it = _animated_blocks.lower_bound(first_block_y); row_it != animated_end; ++row_it)
    {
-      _batched_vertices.insert(_batched_vertices.end(), &_vertices_animated[0], &_vertices_animated[0] + animated_vertex_count);
+      const auto& row = row_it->second;
+      const auto column_end = row.upper_bound(last_block_x);
+      for (auto column_it = row.lower_bound(first_block_x); column_it != column_end; ++column_it)
+      {
+         for (const auto& tile : column_it->second)
+         {
+            appendAnimatedTile(tile, _batched_vertices);
+         }
+      }
    }
 
    if (_batched_vertices.empty())
@@ -503,9 +490,10 @@ void TileMap::drawVertices(sf::RenderTarget& target, sf::RenderStates states, co
 
 #ifdef DEVELOPMENT_MODE
    DrawCallCounter::tilemap_draw_calls++;
+   const auto animated_vertex_count = _batched_vertices.size() - animated_start;
    if (animated_vertex_count > 0)
    {
-      DrawCallCounter::countAnimatedTilePixels(target, view, &_vertices_animated[0], animated_vertex_count);
+      DrawCallCounter::countAnimatedTilePixels(target, view, _batched_vertices.data() + animated_start, animated_vertex_count);
    }
 #endif
 }
@@ -539,15 +527,44 @@ void TileMap::draw(sf::RenderTarget& target, sf::RenderStates states) const
 
 bool TileMap::dumpToPng(const std::filesystem::path& output_path) const
 {
-   if (!_texture_map || _vertices_static_blocks.empty())
+   if (!_texture_map)
    {
-      std::cerr << "TileMap::dumpToPng - no texture or vertex data.\n";
+      std::cerr << "TileMap::dumpToPng - no texture.\n";
       return false;
+   }
+
+   // include all animation frames currently visible on the layer, independent of any camera.
+   std::vector<sf::Vertex> animated_vertices;
+   for (const auto& [block_y, row] : _animated_blocks)
+   {
+      for (const auto& [block_x, tiles] : row)
+      {
+         for (const auto& tile : tiles)
+         {
+            appendAnimatedTile(tile, animated_vertices);
+         }
+      }
    }
 
    // determine bounds in pixels
    sf::FloatRect bounds;
    bool first = true;
+   const auto extend_bounds = [&bounds, &first](const sf::Vertex& vertex)
+   {
+      const auto& pos = vertex.position;
+      if (first)
+      {
+         bounds.position = pos;
+         bounds.size = pos;
+         first = false;
+         return;
+      }
+
+      bounds.position.x = std::min(bounds.position.x, pos.x);
+      bounds.position.y = std::min(bounds.position.y, pos.y);
+      bounds.size.x = std::max(bounds.size.x, pos.x);
+      bounds.size.y = std::max(bounds.size.y, pos.y);
+   };
 
    for (const auto& [by, row] : _vertices_static_blocks)
    {
@@ -555,23 +572,11 @@ bool TileMap::dumpToPng(const std::filesystem::path& output_path) const
       {
          for (std::size_t i = 0; i < vertex_array.getVertexCount(); ++i)
          {
-            const auto& pos = vertex_array[i].position;
-            if (first)
-            {
-               bounds.position = pos;
-               bounds.size = {pos.x, pos.y};
-               first = false;
-            }
-            else
-            {
-               bounds.position.x = std::min(bounds.position.x, pos.x);
-               bounds.position.y = std::min(bounds.position.y, pos.y);
-               bounds.size.x = std::max(bounds.size.x, pos.x);
-               bounds.size.y = std::max(bounds.size.y, pos.y);
-            }
+            extend_bounds(vertex_array[i]);
          }
       }
    }
+   std::ranges::for_each(animated_vertices, extend_bounds);
 
    if (first)
    {
@@ -605,9 +610,9 @@ bool TileMap::dumpToPng(const std::filesystem::path& output_path) const
    }
 
    // draw animated tiles
-   if (_vertices_animated.getVertexCount() > 0)
+   if (!animated_vertices.empty())
    {
-      render_texture.draw(_vertices_animated, states);
+      render_texture.draw(animated_vertices.data(), animated_vertices.size(), sf::PrimitiveType::Triangles, states);
    }
 
    render_texture.display();
@@ -706,37 +711,45 @@ void TileMap::setZ(int32_t z)
 
 void TileMap::hideTile(int32_t x, int32_t y)
 {
-   const auto& it = std::find_if(
-      std::begin(_animated_tiles), std::end(_animated_tiles), [x, y](const auto& tile) { return (tile._x_tl == x && tile._y_tl == y); }
-   );
-
-   if (it != _animated_tiles.end())
+   if (_tile_size_px.x == 0 || _tile_size_px.y == 0)
    {
-      it->_visible = false;
-      _animated_vertices_outdated = true;
+      return;
    }
-   else
-   {
-      const auto bx = static_cast<int32_t>(x / tile_count_per_block);
-      const auto by = static_cast<int32_t>(y / tile_count_per_block);
 
-      const auto& y_it = _vertices_static_blocks.find(by);
-      if (y_it != _vertices_static_blocks.end())
+   const sf::Vector2f position{
+      static_cast<float>(x) * _tile_size_px.x + _layer_position_px.x,
+      static_cast<float>(y) * _tile_size_px.y + _layer_position_px.y,
+   };
+   const auto block = blockForPosition(position);
+   if (const auto row = _animated_blocks.find(block.y); row != _animated_blocks.end())
+   {
+      if (const auto column = row->second.find(block.x); column != row->second.end())
       {
-         const auto& x_it = _vertices_static_blocks[by].find(bx);
-         if (x_it != _vertices_static_blocks[by].end())
+         const auto tile = std::ranges::find_if(
+            column->second, [&position](const auto& candidate) { return candidate._vertices.front().position == position; }
+         );
+         if (tile != column->second.end())
          {
-            auto& vertices = x_it->second;
-            for (auto i = 0u; i < vertices.getVertexCount(); i += 4)
+            tile->_visible = false;
+            return;
+         }
+      }
+   }
+
+   if (const auto row = _vertices_static_blocks.find(block.y); row != _vertices_static_blocks.end())
+   {
+      if (const auto column = row->second.find(block.x); column != row->second.end())
+      {
+         auto& vertices = column->second;
+         for (size_t i = 0; i + quad_triangles.size() <= vertices.getVertexCount(); i += quad_triangles.size())
+         {
+            if (vertices[i].position == position)
             {
-               if (static_cast<int32_t>(vertices[i].position.x) / PIXELS_PER_TILE == x &&
-                   static_cast<int32_t>(vertices[i].position.y) / PIXELS_PER_TILE == y)
+               for (size_t vertex = 0; vertex < quad_triangles.size(); ++vertex)
                {
-                  vertices[i].color.a = 0;
-                  vertices[i + 1].color.a = 0;
-                  vertices[i + 2].color.a = 0;
-                  vertices[i + 3].color.a = 0;
+                  vertices[i + vertex].color.a = 0;
                }
+               return;
             }
          }
       }
@@ -762,17 +775,11 @@ std::vector<TileMap::RemovedTile> TileMap::removeTiles(const sf::FloatRect& rect
 
             if (rect_px.contains(top_left.position))
             {
-               const auto tile_column = static_cast<int32_t>(top_left.texCoords.x) / static_cast<int32_t>(_tile_size_px.x);
-               const auto tile_row = static_cast<int32_t>(top_left.texCoords.y) / static_cast<int32_t>(_tile_size_px.y);
-               const auto texture_size = bottom_right.texCoords - top_left.texCoords;
-
-               removed_tiles.push_back(
-                  {top_left.position,
-                   sf::IntRect{
-                      {tile_column * static_cast<int32_t>(_tile_size_px.x), tile_row * static_cast<int32_t>(_tile_size_px.y)},
-                      {static_cast<int32_t>(std::lround(texture_size.x)), static_cast<int32_t>(std::lround(texture_size.y))}
-                   }}
-               );
+               const sf::Vector2i texture_origin{
+                  static_cast<int32_t>(std::min(top_left.texCoords.x, bottom_right.texCoords.x)),
+                  static_cast<int32_t>(std::min(top_left.texCoords.y, bottom_right.texCoords.y))
+               };
+               removed_tiles.push_back({top_left.position, {texture_origin, sf::Vector2i(_tile_size_px)}});
 
                continue;
             }

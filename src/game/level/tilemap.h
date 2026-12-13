@@ -82,8 +82,8 @@ public:
    bool isPostLighting() const;
 
    /// \brief hides one tile at tile-grid coordinates.
-   /// \param x x coordinate in pixels.
-   /// \param y y coordinate in pixels.
+   /// \param x tile grid column.
+   /// \param y tile grid row.
    void hideTile(int32_t x, int32_t y);
 
    /// \brief a static tile that was taken out of the layer.
@@ -111,10 +111,6 @@ public:
    const std::string& getLayerName() const;
 
 protected:
-   /// \brief draws static and animated vertex buffers near the player.
-   /// \param target render target.
-   /// \param states render states forwarded to draw calls.
-   ///
    /// \brief submits the visible blocks of this layer as one batch.
    /// \param target render target.
    /// \param states render states for the batch.
@@ -123,38 +119,29 @@ protected:
    void drawVertices(sf::RenderTarget& target, sf::RenderStates states, const std::vector<sf::FloatRect>& clip_rects_px = {}) const;
 
 private:
-   /// \brief stores one tile quad as an animated tile entry.
-   /// \param quad tile quad geometry and initial uv data.
-   /// \param tx tile x index in tile coordinates.
-   /// \param ty tile y index in tile coordinates.
-   /// \param animation TMX animation description for this tile.
-   void storeAnimation(const std::array<sf::Vertex, 4>& quad, int32_t tx, int32_t ty, const std::shared_ptr<TmxAnimation>& animation);
+   /// \brief stores a tile's quad and animation clock in its spatial block.
+   void storeAnimation(const std::array<sf::Vertex, 4>& quad, int32_t gid, const std::shared_ptr<TmxAnimation>& animation);
 
-   /// \brief stores one tile quad inside the static block vertex cache.
-   /// \param quad tile quad geometry and uv data.
-   /// \param parallax_scale layer parallax factor used for block lookup.
-   void storeStaticVertices(const std::array<sf::Vertex, 4>& quad, float parallax_scale);
+   /// \brief stores a static tile's vertices in its spatial block.
+   void storeStaticVertices(const std::array<sf::Vertex, 4>& quad);
+
+   /// \brief finds the block for a layer-local pixel position.
+   [[nodiscard]] sf::Vector2i blockForPosition(sf::Vector2f position_px) const;
 
    /// \brief returns the index of the tile animation playing a TMX animation, adding it on first use.
    /// \param animation TMX animation description.
    /// \return index into _tile_animations.
    size_t tileAnimationIndex(const std::shared_ptr<TmxAnimation>& animation);
 
-   /// \brief advances every tile animation by one update.
-   /// \param dt elapsed frame time.
-   /// \return true when at least one animation moved to another frame.
-   bool advanceTileAnimations(const sf::Time& dt);
-
-   /// \brief rebuilds the animated vertices from the tiles within range of a block.
-   /// \param player_block block the player is in.
-   void rebuildAnimatedVertices(const std::array<int32_t, 2>& player_block);
+   /// \brief returns the atlas pixel origin for a validated local tile ID.
+   [[nodiscard]] sf::Vector2u atlasTileOrigin(uint32_t local_id) const;
 
    /// \brief one TMX animation of this layer. every tile that plays it shares its clock, so the frame is found
    /// once per update rather than once per tile, and all those tiles stay in phase.
    struct TileAnimation
    {
-      std::vector<sf::Vector2u> _frame_tiles;  //!< column and row of each frame's tile in the tileset
-      std::vector<float> _frame_ends_ms;       //!< time at which each frame ends, counted from the first frame's start
+      std::vector<sf::Vector2u> _frame_origins_px;  //!< atlas pixel origin of each frame
+      std::vector<float> _frame_ends_ms;            //!< time at which each frame ends, counted from the first frame's start
       float _duration_ms = 0.0f;
       float _elapsed_ms = 0.0f;
       size_t _current_frame = 0;
@@ -163,17 +150,24 @@ private:
    /// \brief one tile of the layer that plays a tile animation.
    struct AnimatedTile
    {
-      int32_t _x_tl = 0;
-      int32_t _y_tl = 0;
       size_t _animation_index = 0;
+      int32_t _gid = 0;
       std::array<sf::Vertex, 4> _vertices;
       bool _visible = true;
    };
 
-   sf::Vector2u _tile_size_px;
+   /// \brief appends the visible tile's current animation frame as two triangles.
+   void appendAnimatedTile(const AnimatedTile& tile, std::vector<sf::Vertex>& vertices) const;
 
-   mutable std::map<int32_t, std::map<int32_t, sf::VertexArray>> _vertices_static_blocks;
-   sf::VertexArray _vertices_animated;
+   sf::Vector2u _tile_size_px;
+   sf::Vector2i _layer_position_px;
+   float _parallax_scale = 1.0f;
+   sf::Vector2u _atlas_stride_px;
+   uint32_t _atlas_margin_px = 0;
+   uint32_t _atlas_columns = 0;
+
+   std::map<int32_t, std::map<int32_t, sf::VertexArray>> _vertices_static_blocks;
+   std::map<int32_t, std::map<int32_t, std::vector<AnimatedTile>>> _animated_blocks;
 
    //!< every visible block plus the animated tiles of one draw, gathered so the lot goes out as a
    //!< single call. all of it shares one texture and one blend mode, and concatenating in draw
@@ -185,13 +179,6 @@ private:
 
    std::vector<TileAnimation> _tile_animations;
    std::map<const TmxAnimation*, size_t> _tile_animation_indices;
-   std::vector<AnimatedTile> _animated_tiles;
-
-   //!< the animated vertices only need rebuilding when a frame changes, the player enters another block or a
-   //!< tile gets hidden
-   std::optional<std::array<int32_t, 2>> _animated_vertices_block;
-   bool _animated_vertices_outdated = true;
-
    int32_t _z_index = 0;
    bool _visible = true;
    bool _post_lighting = false;  //!< when true, layer is rendered after the lighting pass

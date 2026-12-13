@@ -6,6 +6,7 @@
 
 #include "framework/tmxparser/tmxlayer.h"
 #include "framework/tmxparser/tmxtileset.h"
+#include "framework/tmxparser/tmxtools.h"
 #include "framework/tools/log.h"
 
 Atmosphere::~Atmosphere()
@@ -40,7 +41,7 @@ void Atmosphere::parse(const std::shared_ptr<TmxLayer>& layer, const std::shared
       for (auto x_tl = 0u; x_tl < width_tl; x_tl++)
       {
          // get the current tile number
-         const auto tile_number = tiles[y_tl * width_tl + x_tl];
+         const auto tile_number = TmxTools::tileId(tiles[y_tl * width_tl + x_tl]);
          auto tile_relative = static_cast<int32_t>(AtmosphereTileInvalid);
          if (tile_number != 0)
          {

@@ -2,11 +2,26 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace TmxTools
 {
+/// Parses a comma-separated tile grid in row order, regardless of line wrapping.
+/// Returns an empty optional if any tile ID or the total number of entries is invalid.
+[[nodiscard]] std::optional<std::vector<int32_t>> parseTileCsv(std::string_view csv, uint32_t width, uint32_t height);
+
+/// Returns the tile ID with the TMX transform bits removed.
+[[nodiscard]] int32_t tileId(int32_t gid);
+
+/// Transforms an orthogonal tile-local point in a rectangle of the given size.
+[[nodiscard]] std::array<float, 2> transformTilePoint(int32_t gid, float x, float y, float width = 1.0f, float height = 1.0f);
+
+/// Reports whether the orthogonal tile transform reverses polygon winding.
+[[nodiscard]] bool reversesTileWinding(int32_t gid);
+
 ///
 /// \brief Splits a string on a delimiter and returns all tokens.
 /// \param points Input text to split.

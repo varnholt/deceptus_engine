@@ -1,5 +1,6 @@
 #include "physics.h"
 
+#include <algorithm>
 #include <array>
 #include <iostream>
 #include <map>
@@ -15,6 +16,7 @@
 #include "framework/tmxparser/tmxpolyline.h"
 #include "framework/tmxparser/tmxtile.h"
 #include "framework/tmxparser/tmxtileset.h"
+#include "framework/tmxparser/tmxtools.h"
 #include "framework/tools/assetsource.h"
 #include "framework/tools/log.h"
 #include "game/io/meshtools.h"
@@ -146,7 +148,7 @@ void Physics::parse(
 
 bool Physics::dumpObj(const std::shared_ptr<TmxLayer>& layer, const std::shared_ptr<TmxTileSet>& tileset, const std::filesystem::path& path)
 {
-   if (!tileset)
+   if (!tileset || tileset->_tile_width_px <= 0 || tileset->_tile_height_px <= 0)
    {
       // Log::Error() << "tileset is a nullptr";
       return false;
@@ -157,8 +159,10 @@ bool Physics::dumpObj(const std::shared_ptr<TmxLayer>& layer, const std::shared_
    const auto& tiles = layer->_data;
    const auto width_tl = layer->_width_tl;
    const auto height_tl = layer->_height_tl;
-   const auto offset_x_px = layer->_offset_x_px;
-   const auto offset_y_px = layer->_offset_y_px;
+   const auto origin_x_tl = layer->_offset_x_px;
+   const auto origin_y_tl = layer->_offset_y_px;
+   const auto tile_width_px = static_cast<float>(tileset->_tile_width_px);
+   const auto tile_height_px = static_cast<float>(tileset->_tile_height_px);
    const auto& tile_map = tileset->_tile_map;
 
    std::vector<b2Vec2> vertices;
@@ -166,12 +170,13 @@ bool Physics::dumpObj(const std::shared_ptr<TmxLayer>& layer, const std::shared_
 
    for (auto y_tl = 0u; y_tl < height_tl; y_tl++)
    {
-      const auto tile_offset_y_px = (offset_y_px + static_cast<int32_t>(y_tl)) * PIXELS_PER_TILE;
+      const auto tile_offset_y_px = (origin_y_tl + static_cast<float>(y_tl)) * tile_height_px;
 
       for (auto x_tl = 0u; x_tl < width_tl; x_tl++)
       {
-         const auto tile_offset_x_px = (offset_x_px + static_cast<int32_t>(x_tl)) * PIXELS_PER_TILE;
-         const auto tile_number = tiles[y_tl * width_tl + x_tl];
+         const auto tile_offset_x_px = (origin_x_tl + static_cast<float>(x_tl)) * tile_width_px;
+         const auto gid = tiles[y_tl * width_tl + x_tl];
+         const auto tile_number = TmxTools::tileId(gid);
 
          if (tile_number == 0)
          {
@@ -210,16 +215,14 @@ bool Physics::dumpObj(const std::shared_ptr<TmxLayer>& layer, const std::shared_
                }
                else
                {
-                  const auto x_px = object->_x_px;
-                  const auto y_px = object->_y_px;
                   const auto w_px = object->_width_px;
                   const auto h_px = object->_height_px;
 
                   points = {
-                     {x_px, y_px},
-                     {x_px, y_px + h_px},
-                     {x_px + w_px, y_px + h_px},
-                     {x_px + w_px, y_px},
+                     {0.0f, 0.0f},
+                     {0.0f, h_px},
+                     {w_px, h_px},
+                     {w_px, 0.0f},
                   };
                }
 
@@ -231,8 +234,10 @@ bool Physics::dumpObj(const std::shared_ptr<TmxLayer>& layer, const std::shared_
                std::vector<uint32_t> face;
                for (const auto& p : points)
                {
-                  const auto px = tile_offset_x_px + p.x;
-                  const auto py = tile_offset_y_px + p.y;
+                  const auto [x_px, y_px] =
+                     TmxTools::transformTilePoint(gid, object->_x_px + p.x, object->_y_px + p.y, tile_width_px, tile_height_px);
+                  const auto px = tile_offset_x_px + x_px;
+                  const auto py = tile_offset_y_px + y_px;
                   const auto v = b2Vec2(px, py);
                   const auto hash = computeHash(px, py);  // assume the TMX positions are actually all int or low precision
                   const auto face_it = face_indices.find(hash);
@@ -252,6 +257,10 @@ bool Physics::dumpObj(const std::shared_ptr<TmxLayer>& layer, const std::shared_
                   face.push_back(vertex_id + 1);  // wavefront obj starts indexing at 1
                }
 
+               if (TmxTools::reversesTileWinding(gid))
+               {
+                  std::ranges::reverse(face);
+               }
                faces.push_back(face);
             }
          }

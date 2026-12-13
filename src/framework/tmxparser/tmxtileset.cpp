@@ -12,12 +12,19 @@ TmxTileSet::TmxTileSet()
    _type = TmxElement::Type::TypeTileSet;
 }
 
+std::filesystem::path TmxTileSet::getImagePath(const std::filesystem::path& map_directory) const
+{
+   return (map_directory / std::filesystem::path(_source).parent_path() / _image->_source).lexically_normal();
+}
+
 void TmxTileSet::parseTileSet(tinyxml2::XMLElement* element, const std::shared_ptr<TmxParseData>& parse_data)
 {
    TmxElement::deserialize(element, parse_data);
 
    _tile_width_px = element->IntAttribute("tilewidth");
    _tile_height_px = element->IntAttribute("tileheight");
+   _spacing_px = element->IntAttribute("spacing", 0);
+   _margin_px = element->IntAttribute("margin", 0);
    _tile_count = element->IntAttribute("tilecount");
    _columns = element->IntAttribute("columns");
    _rows = _columns > 0 ? (_tile_count / _columns) : 0;
@@ -76,7 +83,7 @@ void TmxTileSet::deserialize(tinyxml2::XMLElement* element, const std::shared_pt
    {
       tinyxml2::XMLDocument doc;
 
-      std::string filename = _path.append(_source).string();
+      const auto filename = (_path / _source).lexically_normal();
       const auto file_contents = AssetSource::readFile(filename);
       if (file_contents.has_value() && doc.Parse(file_contents->c_str(), file_contents->size()) == tinyxml2::XML_SUCCESS)
       {

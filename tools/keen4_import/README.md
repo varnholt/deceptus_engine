@@ -16,6 +16,11 @@ by default. The exported levels are appended to `data/config/levels.json`.
 `player.py` reads those sprites and builds `sprites/player_keen.png` plus
 `sprites/animations-keen.json`, the opt-in player animation set.
 
+`extract.py` also turns the item tiles of a level into engine `Extra` pickups
+(point items, 1UPs and key gems) and adds a `HudText` showing score and lives.
+The misc property table is the source for that mapping; see
+`data/keen4/README.md` for the tile values.
+
 ## Format notes for this build
 
 These are the values verified against the shipped Keen 4 v1.4 data:
@@ -30,6 +35,9 @@ These are the values verified against the shipped Keen 4 v1.4 data:
 `KEEN4E.EXE` ships packed with LZEXE 0.91; `lzexe.py` unpacks it in memory.
 The Keen graphics chunks read their bits least-significant first inside each
 byte, and 16x16 tiles are individual chunks without a 4-byte length prefix.
+Masked graphics (sprites, foreground tiles, masked pictures) keep their
+transparency plane first, followed by the four colour planes; `decode_planar`
+therefore reads the mask from plane 0 and the colours from planes 1 to 4.
 
 Chunk layout used by the exporter:
 

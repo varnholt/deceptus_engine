@@ -31,6 +31,7 @@ GameMechanismRegistry::GameMechanismRegistry()
       &_mechanism_fireflies,
       &_mechanism_footstep_surfaces,
       &_mechanism_gateways,
+      &_mechanism_hud_texts,
       &_mechanism_info_overlay,
       &_mechanism_interaction_help,
       &_mechanism_lasers,
@@ -84,6 +85,7 @@ GameMechanismRegistry::GameMechanismRegistry()
    _mechanisms_map[std::string{layer_name_fireflies}] = &_mechanism_fireflies;
    _mechanisms_map[std::string{layer_name_footstep_surfaces}] = &_mechanism_footstep_surfaces;
    _mechanisms_map[std::string{layer_name_gateways}] = &_mechanism_gateways;
+   _mechanisms_map[std::string{layer_name_hud_texts}] = &_mechanism_hud_texts;
    _mechanisms_map[std::string{layer_name_info_overlays}] = &_mechanism_info_overlay;
    _mechanisms_map[std::string{layer_name_interaction_help}] = &_mechanism_interaction_help;
    _mechanisms_map[std::string{layer_name_interval_spikes}] = &_mechanism_spikes;

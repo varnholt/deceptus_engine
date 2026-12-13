@@ -107,6 +107,7 @@ private:
    MechanismVector _mechanism_fireflies;
    MechanismVector _mechanism_footstep_surfaces;
    MechanismVector _mechanism_gateways;
+   MechanismVector _mechanism_hud_texts;
    MechanismVector _mechanism_info_overlay;
    MechanismVector _mechanism_interaction_help;
    MechanismVector _mechanism_lasers;

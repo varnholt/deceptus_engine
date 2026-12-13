@@ -32,8 +32,8 @@ struct TmxLayer : TmxElement
    std::shared_ptr<TmxProperties> _properties = nullptr;
    int32_t _z = 0;
 
-   int32_t _offset_x_px = 0;
-   int32_t _offset_y_px = 0;
+   int32_t _offset_x_px = 0;  //!< legacy field name for the chunk origin x, measured in tiles.
+   int32_t _offset_y_px = 0;  //!< legacy field name for the chunk origin y, measured in tiles.
 
    int32_t _position_x_px = 0;  //!< layer position x read from the TMX offsetx attribute, in pixels.
    int32_t _position_y_px = 0;  //!< layer position y read from the TMX offsety attribute, in pixels.

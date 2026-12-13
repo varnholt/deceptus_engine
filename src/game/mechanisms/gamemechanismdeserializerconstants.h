@@ -66,6 +66,9 @@ constexpr std::string_view layer_name_footstep_surfaces{"footstep_surfaces"};
 /// \brief tmx layer name for gateway mechanisms.
 constexpr std::string_view layer_name_gateways{"gateways"};
 
+/// \brief tmx layer name for screen-space HUD texts.
+constexpr std::string_view layer_name_hud_texts{"hud_texts"};
+
 /// \brief tmx layer name for interaction help overlays.
 constexpr std::string_view layer_name_interaction_help{"interaction_help"};
 
@@ -247,6 +250,9 @@ constexpr std::string_view type_name_footstep_surface{"FootstepSurface"};
 
 /// \brief object template type name for gateways.
 constexpr std::string_view type_name_gateway{"Gateway"};
+
+/// \brief object template type name for HUD texts.
+constexpr std::string_view type_name_hud_text{"HudText"};
 
 /// \brief object template type name for interaction help.
 constexpr std::string_view type_name_interaction_help{"InteractionHelp"};

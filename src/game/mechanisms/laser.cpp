@@ -330,7 +330,7 @@ std::vector<std::shared_ptr<GameMechanism>> Laser::load(GameNode* parent, const 
          laser->_rect_px.size.x = PIXELS_PER_TILE;
          laser->_rect_px.size.y = PIXELS_PER_TILE;
 
-         laser->_texture = TexturePool::getInstance().get(data._base_path / data._tmx_tileset->_image->_source);
+         laser->_texture = TexturePool::getInstance().get(data._tmx_tileset->getImagePath(data._base_path));
 
          laser->_tu = (tile_number - first_id) % (laser->_texture->getSize().x / tilesize.x);
          laser->_tv = (tile_number - first_id) / (laser->_texture->getSize().x / tilesize.x);

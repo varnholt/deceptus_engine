@@ -2,6 +2,9 @@
 <template>
  <object type="GrabRope" width="24" height="96">
   <properties>
+   <property name="damping" type="float" value="0.1"/>
+   <property name="slide_friction" type="float" value="4"/>
+   <property name="weight" type="float" value="0.0015"/>
    <property name="z" type="int" value="20"/>
   </properties>
  </object>

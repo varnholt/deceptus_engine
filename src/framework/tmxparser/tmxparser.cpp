@@ -10,8 +10,9 @@
 #include "tmxproperties.h"
 #include "tmxproperty.h"
 #include "tmxtileset.h"
+#include "tmxtools.h"
 
-#include <iostream>
+#include <algorithm>
 
 void TmxParser::parse(const std::string& filename)
 {
@@ -53,13 +54,10 @@ void TmxParser::parse(const std::string& filename)
 
 void TmxParser::parseGroup(tinyxml2::XMLElement* sub_element, int32_t& z)
 {
-   auto* nested_child = sub_element->FirstChild();
-   while (nested_child)
+   for (auto* child = sub_element->FirstChildElement(); child; child = child->NextSiblingElement())
    {
-      // std::cout << "parse " << nested_child->ToElement()->Name() << std::endl;
-      parseSubElement(nested_child->ToElement(), z);
-      nested_child = nested_child->NextSibling();
-   };
+      parseSubElement(child, z);
+   }
 }
 
 void TmxParser::parseSubElement(tinyxml2::XMLElement* sub_element, int32_t& z)
@@ -90,6 +88,7 @@ void TmxParser::parseSubElement(tinyxml2::XMLElement* sub_element, int32_t& z)
    else if (sub_element->Name() == std::string("group"))
    {
       parseGroup(sub_element, z);
+      return;
    }
 
    if (!sub_element_parsed)
@@ -100,15 +99,17 @@ void TmxParser::parseSubElement(tinyxml2::XMLElement* sub_element, int32_t& z)
 
    sub_element_parsed->deserialize(sub_element, _parse_data);
 
-   if (layer && layer->_properties)
+   if (layer)
    {
-      const auto& map = layer->_properties->_map;
-      auto it = map.find("z");
-      if (it != map.end())
+      if (layer->_properties)
       {
-         z = it->second->_value_int.value();
+         const auto& properties = layer->_properties->_map;
+         if (const auto it = properties.find("z"); it != properties.end() && it->second->_value_int)
+         {
+            z = *it->second->_value_int;
+         }
       }
-      std::dynamic_pointer_cast<TmxLayer>(sub_element_parsed)->_z = z;
+      layer->_z = z;
    }
 
    _elements.push_back(sub_element_parsed);
@@ -137,16 +138,9 @@ std::shared_ptr<TmxTileSet> TmxParser::getTileSet(const std::shared_ptr<TmxLayer
 {
    // get maximum tile id per layer
    int32_t tile_id = 0;
-   int32_t tmp_id = 0;
-
-   for (auto i = 0u; i < (layer->_height_tl * layer->_width_tl); i++)
+   for (const auto gid : layer->_data)
    {
-      tmp_id = layer->_data[i];
-
-      if (tmp_id > tile_id)
-      {
-         tile_id = tmp_id;
-      }
+      tile_id = std::max(tile_id, TmxTools::tileId(gid));
    }
 
    std::shared_ptr<TmxTileSet> tileset;

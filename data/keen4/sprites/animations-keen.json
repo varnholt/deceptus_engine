@@ -27,12 +27,12 @@
          0
       ],
       "frame_size": [
-         120,
-         72
+         160,
+         96
       ],
       "origin": [
-         67,
-         72
+         89,
+         96
       ],
       "sprite_count": 20,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -62,15 +62,15 @@
       ],
       "frame_offset": [
          0,
-         72
+         96
       ],
       "frame_size": [
-         120,
-         72
+         160,
+         96
       ],
       "origin": [
-         53,
-         72
+         71,
+         96
       ],
       "sprite_count": 20,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -104,15 +104,15 @@
       ],
       "frame_offset": [
          0,
-         144
+         192
       ],
       "frame_size": [
-         120,
-         72
+         160,
+         96
       ],
       "origin": [
-         67.0,
-         72.0
+         89,
+         96
       ],
       "sprite_count": 24,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -146,15 +146,15 @@
       ],
       "frame_offset": [
          0,
-         216
+         288
       ],
       "frame_size": [
-         120,
-         72
+         160,
+         96
       ],
       "origin": [
-         53.0,
-         72.0
+         71,
+         96
       ],
       "sprite_count": 24,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -173,15 +173,15 @@
       ],
       "frame_offset": [
          0,
-         288
+         384
       ],
       "frame_size": [
-         96,
-         48
+         128,
+         64
       ],
       "origin": [
-         59.0,
-         48.0
+         79,
+         64
       ],
       "sprite_count": 9,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -200,15 +200,15 @@
       ],
       "frame_offset": [
          0,
-         336
+         448
       ],
       "frame_size": [
-         96,
-         48
+         128,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 9,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -227,15 +227,15 @@
       ],
       "frame_offset": [
          0,
-         384
+         512
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 9,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -254,15 +254,15 @@
       ],
       "frame_offset": [
          0,
-         432
+         576
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 9,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -276,15 +276,15 @@
       ],
       "frame_offset": [
          0,
-         480
+         640
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 4,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -298,15 +298,15 @@
       ],
       "frame_offset": [
          0,
-         528
+         704
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 4,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -320,15 +320,15 @@
       ],
       "frame_offset": [
          0,
-         576
+         768
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 4,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -342,15 +342,15 @@
       ],
       "frame_offset": [
          0,
-         624
+         832
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 4,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -361,15 +361,15 @@
       ],
       "frame_offset": [
          0,
-         672
+         896
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -380,15 +380,15 @@
       ],
       "frame_offset": [
          0,
-         720
+         960
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -399,15 +399,15 @@
       ],
       "frame_offset": [
          0,
-         768
+         1024
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -418,15 +418,15 @@
       ],
       "frame_offset": [
          0,
-         816
+         1088
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -443,15 +443,15 @@
       ],
       "frame_offset": [
          0,
-         864
+         1152
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 7,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -468,15 +468,15 @@
       ],
       "frame_offset": [
          0,
-         912
+         1216
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 7,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -493,15 +493,15 @@
       ],
       "frame_offset": [
          0,
-         960
+         1280
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 7,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -518,15 +518,15 @@
       ],
       "frame_offset": [
          0,
-         1008
+         1344
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 7,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -537,15 +537,15 @@
       ],
       "frame_offset": [
          0,
-         1056
+         1408
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -556,15 +556,15 @@
       ],
       "frame_offset": [
          0,
-         1104
+         1472
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -575,15 +575,15 @@
       ],
       "frame_offset": [
          0,
-         1152
+         1536
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -594,15 +594,15 @@
       ],
       "frame_offset": [
          0,
-         1200
+         1600
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -613,15 +613,15 @@
       ],
       "frame_offset": [
          0,
-         1248
+         1664
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -632,15 +632,15 @@
       ],
       "frame_offset": [
          0,
-         1296
+         1728
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -651,15 +651,15 @@
       ],
       "frame_offset": [
          0,
-         1344
+         1792
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -670,15 +670,15 @@
       ],
       "frame_offset": [
          0,
-         1392
+         1856
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -708,15 +708,15 @@
       ],
       "frame_offset": [
          0,
-         1440
+         1920
       ],
       "frame_size": [
-         72,
-         72
+         96,
+         96
       ],
       "origin": [
-         36.0,
-         72.0
+         48,
+         96
       ],
       "sprite_count": 20,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -746,15 +746,15 @@
       ],
       "frame_offset": [
          0,
-         1512
+         2016
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 18,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -784,15 +784,15 @@
       ],
       "frame_offset": [
          0,
-         1560
+         2080
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 18,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -818,15 +818,15 @@
       ],
       "frame_offset": [
          0,
-         1608
+         2144
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 16,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -852,15 +852,15 @@
       ],
       "frame_offset": [
          0,
-         1656
+         2208
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 16,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -886,15 +886,15 @@
       ],
       "frame_offset": [
          0,
-         1704
+         2272
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 16,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -920,15 +920,15 @@
       ],
       "frame_offset": [
          0,
-         1752
+         2336
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 16,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -946,15 +946,15 @@
       ],
       "frame_offset": [
          0,
-         1800
+         2400
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -972,15 +972,15 @@
       ],
       "frame_offset": [
          0,
-         1848
+         2464
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -998,15 +998,15 @@
       ],
       "frame_offset": [
          0,
-         1896
+         2528
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1024,15 +1024,15 @@
       ],
       "frame_offset": [
          0,
-         1944
+         2592
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1050,15 +1050,15 @@
       ],
       "frame_offset": [
          0,
-         1992
+         2656
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1076,15 +1076,15 @@
       ],
       "frame_offset": [
          0,
-         2040
+         2720
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1102,15 +1102,15 @@
       ],
       "frame_offset": [
          0,
-         2088
+         2784
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1128,15 +1128,15 @@
       ],
       "frame_offset": [
          0,
-         2136
+         2848
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1148,15 +1148,15 @@
       ],
       "frame_offset": [
          0,
-         2184
+         2912
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1168,15 +1168,15 @@
       ],
       "frame_offset": [
          0,
-         2232
+         2976
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1198,15 +1198,15 @@
       ],
       "frame_offset": [
          0,
-         2280
+         3040
       ],
       "frame_size": [
-         96,
-         48
+         128,
+         64
       ],
       "origin": [
-         60.0,
-         48.0
+         80,
+         64
       ],
       "sprite_count": 12,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1228,15 +1228,15 @@
       ],
       "frame_offset": [
          0,
-         2328
+         3104
       ],
       "frame_size": [
-         96,
-         48
+         128,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 12,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1248,15 +1248,15 @@
       ],
       "frame_offset": [
          0,
-         2376
+         3168
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1268,15 +1268,15 @@
       ],
       "frame_offset": [
          0,
-         2424
+         3232
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1288,15 +1288,15 @@
       ],
       "frame_offset": [
          0,
-         2472
+         3296
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1308,15 +1308,15 @@
       ],
       "frame_offset": [
          0,
-         2520
+         3360
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1328,15 +1328,15 @@
       ],
       "frame_offset": [
          0,
-         2568
+         3424
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1348,15 +1348,15 @@
       ],
       "frame_offset": [
          0,
-         2616
+         3488
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1462,15 +1462,15 @@
       ],
       "frame_offset": [
          0,
-         2664
+         3552
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1482,15 +1482,15 @@
       ],
       "frame_offset": [
          0,
-         2712
+         3616
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1502,15 +1502,15 @@
       ],
       "frame_offset": [
          0,
-         2760
+         3680
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1522,15 +1522,15 @@
       ],
       "frame_offset": [
          0,
-         2808
+         3744
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1542,15 +1542,15 @@
       ],
       "frame_offset": [
          0,
-         2856
+         3808
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1562,15 +1562,15 @@
       ],
       "frame_offset": [
          0,
-         2904
+         3872
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1583,15 +1583,15 @@
       ],
       "frame_offset": [
          0,
-         2952
+         3936
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 3,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1604,15 +1604,15 @@
       ],
       "frame_offset": [
          0,
-         3000
+         4000
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 3,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1633,15 +1633,15 @@
       ],
       "frame_offset": [
          0,
-         3048
+         4064
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 11,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1662,15 +1662,15 @@
       ],
       "frame_offset": [
          0,
-         3096
+         4128
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 11,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1691,15 +1691,15 @@
       ],
       "frame_offset": [
          0,
-         3144
+         4192
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 11,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1720,15 +1720,15 @@
       ],
       "frame_offset": [
          0,
-         3192
+         4256
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 11,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1739,15 +1739,15 @@
       ],
       "frame_offset": [
          0,
-         3240
+         4320
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1758,15 +1758,15 @@
       ],
       "frame_offset": [
          0,
-         3288
+         4384
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1779,15 +1779,15 @@
       ],
       "frame_offset": [
          0,
-         3336
+         4448
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 3,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1800,15 +1800,15 @@
       ],
       "frame_offset": [
          0,
-         3384
+         4512
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 3,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1821,15 +1821,15 @@
       ],
       "frame_offset": [
          0,
-         3432
+         4576
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 3,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1842,15 +1842,15 @@
       ],
       "frame_offset": [
          0,
-         3480
+         4640
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 3,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1862,15 +1862,15 @@
       ],
       "frame_offset": [
          0,
-         3528
+         4704
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1882,15 +1882,15 @@
       ],
       "frame_offset": [
          0,
-         3576
+         4768
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1902,15 +1902,15 @@
       ],
       "frame_offset": [
          0,
-         3624
+         4832
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1922,15 +1922,15 @@
       ],
       "frame_offset": [
          0,
-         3672
+         4896
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1942,15 +1942,15 @@
       ],
       "frame_offset": [
          0,
-         3720
+         4960
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1962,15 +1962,15 @@
       ],
       "frame_offset": [
          0,
-         3768
+         5024
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -1982,15 +1982,15 @@
       ],
       "frame_offset": [
          0,
-         3816
+         5088
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2002,15 +2002,15 @@
       ],
       "frame_offset": [
          0,
-         3864
+         5152
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2045,15 +2045,15 @@
       ],
       "frame_offset": [
          0,
-         3912
+         5216
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2088,15 +2088,15 @@
       ],
       "frame_offset": [
          0,
-         3960
+         5280
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2118,15 +2118,15 @@
       ],
       "frame_offset": [
          0,
-         4008
+         5344
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 12,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2148,15 +2148,15 @@
       ],
       "frame_offset": [
          0,
-         4056
+         5408
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 12,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2176,15 +2176,15 @@
       ],
       "frame_offset": [
          0,
-         4104
+         5472
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 10,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2204,15 +2204,15 @@
       ],
       "frame_offset": [
          0,
-         4152
+         5536
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 10,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2223,15 +2223,15 @@
       ],
       "frame_offset": [
          0,
-         4200
+         5600
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2242,15 +2242,15 @@
       ],
       "frame_offset": [
          0,
-         4248
+         5664
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2272,15 +2272,15 @@
       ],
       "frame_offset": [
          0,
-         4296
+         5728
       ],
       "frame_size": [
-         144,
-         72
+         192,
+         96
       ],
       "origin": [
-         100.0,
-         72.0
+         133,
+         96
       ],
       "sprite_count": 12,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2302,15 +2302,15 @@
       ],
       "frame_offset": [
          0,
-         4368
+         5824
       ],
       "frame_size": [
-         144,
-         72
+         192,
+         96
       ],
       "origin": [
-         46.0,
-         72.0
+         61,
+         96
       ],
       "sprite_count": 12,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2332,15 +2332,15 @@
       ],
       "frame_offset": [
          0,
-         4440
+         5920
       ],
       "frame_size": [
-         144,
-         72
+         192,
+         96
       ],
       "origin": [
-         74.0,
-         72.0
+         99,
+         96
       ],
       "sprite_count": 12,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2362,15 +2362,15 @@
       ],
       "frame_offset": [
          0,
-         4512
+         6016
       ],
       "frame_size": [
-         144,
-         72
+         192,
+         96
       ],
       "origin": [
-         46.0,
-         72.0
+         61,
+         96
       ],
       "sprite_count": 12,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2393,15 +2393,15 @@
       ],
       "frame_offset": [
          0,
-         4584
+         6112
       ],
       "frame_size": [
-         120,
-         48
+         160,
+         64
       ],
       "origin": [
-         48.0,
-         48.0
+         64,
+         64
       ],
       "sprite_count": 13,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2424,15 +2424,15 @@
       ],
       "frame_offset": [
          0,
-         4632
+         6176
       ],
       "frame_size": [
-         120,
-         48
+         160,
+         64
       ],
       "origin": [
-         48.0,
-         48.0
+         64,
+         64
       ],
       "sprite_count": 13,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2452,15 +2452,15 @@
       ],
       "frame_offset": [
          0,
-         4680
+         6240
       ],
       "frame_size": [
-         120,
-         48
+         160,
+         64
       ],
       "origin": [
-         48.0,
-         48.0
+         64,
+         64
       ],
       "sprite_count": 10,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2480,15 +2480,15 @@
       ],
       "frame_offset": [
          0,
-         4728
+         6304
       ],
       "frame_size": [
-         120,
-         48
+         160,
+         64
       ],
       "origin": [
-         48.0,
-         48.0
+         64,
+         64
       ],
       "sprite_count": 10,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2503,15 +2503,15 @@
       ],
       "frame_offset": [
          0,
-         4776
+         6368
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 5,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2526,15 +2526,15 @@
       ],
       "frame_offset": [
          0,
-         4824
+         6432
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 5,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2549,15 +2549,15 @@
       ],
       "frame_offset": [
          0,
-         4872
+         6496
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 5,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2572,15 +2572,15 @@
       ],
       "frame_offset": [
          0,
-         4920
+         6560
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 5,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2598,15 +2598,15 @@
       ],
       "frame_offset": [
          0,
-         4968
+         6624
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2624,15 +2624,15 @@
       ],
       "frame_offset": [
          0,
-         5016
+         6688
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2650,15 +2650,15 @@
       ],
       "frame_offset": [
          0,
-         5064
+         6752
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2676,15 +2676,15 @@
       ],
       "frame_offset": [
          0,
-         5112
+         6816
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 8,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2695,15 +2695,15 @@
       ],
       "frame_offset": [
          0,
-         5160
+         6880
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2714,15 +2714,15 @@
       ],
       "frame_offset": [
          0,
-         5208
+         6944
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2733,15 +2733,15 @@
       ],
       "frame_offset": [
          0,
-         5256
+         7008
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2752,15 +2752,15 @@
       ],
       "frame_offset": [
          0,
-         5304
+         7072
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2849,15 +2849,15 @@
       ],
       "frame_offset": [
          0,
-         5352
+         7136
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2868,15 +2868,15 @@
       ],
       "frame_offset": [
          0,
-         5400
+         7200
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2887,15 +2887,15 @@
       ],
       "frame_offset": [
          0,
-         5448
+         7264
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2906,15 +2906,15 @@
       ],
       "frame_offset": [
          0,
-         5496
+         7328
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 1,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2926,15 +2926,15 @@
       ],
       "frame_offset": [
          0,
-         5544
+         7392
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2946,15 +2946,15 @@
       ],
       "frame_offset": [
          0,
-         5592
+         7456
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2966,15 +2966,15 @@
       ],
       "frame_offset": [
          0,
-         5640
+         7520
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"
@@ -2986,15 +2986,15 @@
       ],
       "frame_offset": [
          0,
-         5688
+         7584
       ],
       "frame_size": [
-         72,
-         48
+         96,
+         64
       ],
       "origin": [
-         36.0,
-         48.0
+         48,
+         64
       ],
       "sprite_count": 2,
       "texture": "data/keen4/sprites/player_keen.png"

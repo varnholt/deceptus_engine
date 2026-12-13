@@ -2132,7 +2132,8 @@ void Level::parseObj(const std::shared_ptr<TmxLayer>& layer, ObjectType behavior
       for (auto index : face)
       {
          const auto& p = points[index];
-         const auto v = b2Vec2{(p.x + layer->_offset_x_px) / PPM, (p.y + layer->_offset_y_px) / PPM};
+         // collision export already includes the chunk origin in pixel coordinates.
+         const auto v = b2Vec2{(p.x + layer->_position_x_px) / PPM, (p.y + layer->_position_y_px) / PPM};
 
          if (_winding == Winding::Clockwise)
          {

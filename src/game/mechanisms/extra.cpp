@@ -3,6 +3,7 @@
 #include "framework/tmxparser/tmxobject.h"
 #include "framework/tmxparser/tmxproperties.h"
 #include "framework/tmxparser/tmxproperty.h"
+#include "framework/tools/log.h"
 #include "framework/tools/sfmlcompat.h"
 #include "game/audio/audio.h"
 #include "game/io/gamedeserializedata.h"
@@ -31,11 +32,15 @@ static constexpr std::array extra_properties{
    PropertyInfo{.name = "active", .type = "bool", .default_value = true},
    PropertyInfo{.name = "spawn_required", .type = "bool", .default_value = false},
    PropertyInfo{.name = "is_treasure", .type = "bool", .default_value = false},
+   PropertyInfo{.name = "collect_item", .type = "bool", .default_value = true},
+   PropertyInfo{.name = "item", .type = "string", .default_value = std::string_view{""}},
    PropertyInfo{.name = "requires_button_press", .type = "bool", .default_value = false},
    PropertyInfo{.name = "sine_amplitude_px", .type = "float", .default_value = 0.0f},
    PropertyInfo{.name = "sine_frequency", .type = "float", .default_value = 0.0f},
    PropertyInfo{.name = "pickup_event", .type = "string", .default_value = std::string_view{""}},
    PropertyInfo{.name = "health_max_add", .type = "int", .default_value = int32_t{0}},
+   PropertyInfo{.name = "points", .type = "int", .default_value = int32_t{0}},
+   PropertyInfo{.name = "life_add", .type = "int", .default_value = int32_t{0}},
 };
 static constexpr MechanismSchema extra_schema{
    .type_name = "Extra",
@@ -162,8 +167,15 @@ bool Extra::deserialize(const GameDeserializeData& data)
       }
 
       _is_treasure = ValueReader::readValue<bool>("is_treasure", map).value_or(false);
+      _collect_item = ValueReader::readValue<bool>("collect_item", map).value_or(true);
+      if (const auto item = ValueReader::readValue<std::string>("item", map); item.has_value() && !item->empty())
+      {
+         _item = item.value();
+      }
       _pickup_event = ValueReader::readValue<std::string>("pickup_event", map).value_or("");
       _health_max_add = ValueReader::readValue<int32_t>("health_max_add", map).value_or(0);
+      _points = ValueReader::readValue<int32_t>("points", map).value_or(0);
+      _life_add = ValueReader::readValue<int32_t>("life_add", map).value_or(0);
 
       _sine_amplitude_px = ValueReader::readValue<float>("sine_amplitude_px", map).value_or(0.0f);
       _sine_frequency = ValueReader::readValue<float>("sine_frequency", map).value_or(0.0f);
@@ -366,6 +378,7 @@ void Extra::update(const sf::Time& delta_time)
    if (sfcompat::findIntersection(player_rect_px, _rect).has_value())
    {
       _active = false;
+      Log::Info() << "extra collected: " << _name;
 
       for (auto& callback : _callbacks)
       {
@@ -394,10 +407,13 @@ void Extra::update(const sf::Time& delta_time)
       {
          SaveState::getPlayerInfo()._treasures.add(_name);
       }
-      else
+      else if (_collect_item)
       {
-         SaveState::getPlayerInfo()._inventory.add(_name);
+         SaveState::getPlayerInfo()._inventory.add(_item.value_or(_name));
       }
+
+      SaveState::getPlayerInfo()._stats._points += _points;
+      SaveState::getPlayerInfo()._extra_table._health._life_count += _life_add;
 
       // an extra can announce a named event on pickup, whoever implements that feature listens
       // for it. that keeps the collectible itself free of any knowledge about what it unlocks.
@@ -497,7 +513,10 @@ void Extra::configureInspectorProperties(MechanismPropertyBindings& properties)
    properties.bind("spawn_required", _spawn_required);
    properties.bind("pickup_event", _pickup_event);
    properties.bind("is_treasure", _is_treasure);
+   properties.bind("collect_item", _collect_item);
    properties.bind("health_max_add", _health_max_add);
+   properties.bind("points", _points);
+   properties.bind("life_add", _life_add);
    properties.bind("requires_button_press", _requires_button_press);
 }
 #endif

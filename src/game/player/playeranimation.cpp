@@ -961,6 +961,14 @@ std::optional<std::shared_ptr<Animation>> PlayerAnimation::processJumpAnimation(
       {
          return data._points_right ? _jump_down_r : _jump_down_l;
       }
+
+      // dropping into a level starts in the air before any jump ran, so there is
+      // no phase to tell apart yet; show the fall instead of nothing
+      if (_jump_animation_reference == JumpReference::Ignition)
+      {
+         _jump_animation_reference = JumpReference::Down;
+         return data._points_right ? _jump_down_r : _jump_down_l;
+      }
    }
 
    // hard landing

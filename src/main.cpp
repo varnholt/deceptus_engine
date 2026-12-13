@@ -1,6 +1,6 @@
 #include "game/game.h"
 
-#ifdef _WIN32 && !defined(DEBUG)
+#ifdef _WIN32
 #include <windows.h>
 #endif
 
@@ -90,6 +90,12 @@ int WINAPI WinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstance*/, LPSTR /
 int main(int /*argc*/, char** /*argv*/)
 #endif
 {
+#ifdef _WIN32
+   // without dpi awareness windows shrinks the game window with a smooth filter on
+   // displays that use a scale factor, which blurs the pixel art. the window is a
+   // whole multiple of the 640x360 view, so it must stay in physical pixels.
+   SetProcessDPIAware();
+#endif
 #ifdef __SWITCH__
    // the assets are baked into the .nro as romfs. mount it and make it the working
    // directory so the engine's relative "data/..." paths resolve, before anything tries

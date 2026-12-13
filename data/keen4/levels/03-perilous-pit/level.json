@@ -2,7 +2,7 @@
   "filename": "data/keen4/levels/03-perilous-pit/level.tmx",
   "startposition": [
     46,
-    14
+    13
   ],
   "pogo": true,
   "player_animations": "data/keen4/sprites/animations-keen.json"

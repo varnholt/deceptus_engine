@@ -47,7 +47,7 @@ def save(image: Image.Image, path: Path) -> None:
 def export_sprites(graph: EgaGraph, output: Path) -> list[dict]:
     """Write one PNG per sprite plus the manifest the engine reads.
 
-    Sprite chunks are masked: five bit planes, the fifth one marks the pixels
+    Sprite chunks are masked: five bit planes, the first one marks the pixels
     that belong to the background. The art is pixel doubled so it keeps its
     proportions on the engine's 24px tile grid.
     """

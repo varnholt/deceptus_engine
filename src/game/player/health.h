@@ -44,8 +44,8 @@ struct Health
 
    int32_t _life_count = 1;
 
-   int32_t _health = 4;
-   int32_t _health_max = 12;
+   int32_t _health = 1;
+   int32_t _health_max = 1;
 
    float _stamina{1.0f};
    int32_t _stamina_drains{0};

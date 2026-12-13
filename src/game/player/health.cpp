@@ -6,7 +6,8 @@ using json = nlohmann::json;
 
 void Health::reset()
 {
-   _health = 4;
+   // Keen has a single hit point: any hit costs a life
+   _health = _health_max;
    _stamina = 1.0f;
 }
 

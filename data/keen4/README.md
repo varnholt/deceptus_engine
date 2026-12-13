@@ -1,10 +1,26 @@
 # Commander Keen 4 content
 
-The content here is converted from the data files of Commander Keen 4
-("Goodbye Galaxy"), using the original `EGAGRAPH.CK4` and `GAMEMAPS.CK4`
-together with the tables embedded in `KEEN4E.EXE`. The Keen 4 game content is
-not covered by the engine license; keep using your own copy of the game data
-and keep the generated files private.
+This folder holds Commander Keen 4 ("Goodbye Galaxy") converted for Deceptus.
+The data comes from the original `EGAGRAPH.CK4` and `GAMEMAPS.CK4` plus the
+tables in `KEEN4E.EXE`.
+
+The Keen 4 game content is not covered by the engine license. Use your own copy
+of the game and keep the generated files private.
+
+## Progress in short
+
+1. **Levels.** All 19 levels are converted: tile art, background, collision
+   mesh, deadly floor, camera room and start position.
+2. **Pixel art.** Tiles are drawn at 32 pixels per tile, exactly two times the
+   original 16 pixel art, so every source pixel becomes a clean 2x2 block.
+3. **Keen.** Keen's own sprite set replaces the engine player art. He walks,
+   jumps and pogos with the original frame sizes and offsets.
+4. **Items.** Point items, 1UPs and key gems are real pickups. They vanish when
+   Keen touches them and add to score, lives or inventory.
+5. **HUD.** Every level draws score and lives with a text object.
+6. **Enemies.** Slugs, licks and bounders run in Lua and patrol their row.
+7. **Not done yet.** Doors, the world map, ledge grabbing, switches, water and
+   tile animations. See "Mechanics that still need porting" below.
 
 ## Building and running
 
@@ -15,7 +31,7 @@ Keen level with:
 ./run-keen4.bat
 ```
 
-which launches `build/deceptus.exe` with `data/keen4/launch.json`
+This launches `build/deceptus.exe` with `data/keen4/launch.json`
 (`border-village`). Every imported level is also listed in
 `data/config/levels.json`, so the normal level selection works too.
 
@@ -28,77 +44,118 @@ GAME_LAUNCH_CONFIGURATION="$PWD/data/keen4/launch.json" ./build/deceptus.exe
 
 ## Regenerating the content
 
-Both scripts read the original game files and are run from the repository root:
+All conversion tools are plain Python scripts in `tools/keen4_import`. They are
+run from the repository root:
 
 ```bash
-python tools/keen4_import/extract.py --source ../keen/DOSBOX_KEEN4.ZIP   # levels
 python tools/keen4_import/assets.py  --source ../keen/DOSBOX_KEEN4.ZIP   # graphics
 python tools/keen4_import/player.py                                       # Keen player art
+python tools/keen4_import/enemies.py                                      # slug, lick, bounder
+python tools/keen4_import/extract.py --source ../keen/DOSBOX_KEEN4.ZIP   # levels
 ```
 
-`--source` accepts either the DOSBox zip or a directory containing the unpacked
+`--source` accepts either the DOSBox zip or a directory with the unpacked
 `KEEN4E.EXE`, `EGAGRAPH.CK4` and `GAMEMAPS.CK4`. Run `assets.py` before
-`player.py`, which reads the exported sprites.
+`player.py` and `enemies.py`, because both read the exported sprites.
+
+Do not run the importer while the game is running. The development build
+watches the data folder and deletes the cached collision meshes; a level that
+loses its mesh has no floor.
+
+`tools/keen4_import/README.md` explains the file formats and the offsets that
+were verified against the shipped v1.4 data.
 
 ## What is converted
 
 | Keen 4 input | Output |
 |-|-|
-| 16x16 background tiles (1296) | `tilesets/keen4-background.png`, 24px cells |
-| 16x16 foreground tiles (2916) | `tilesets/keen4-foreground.png`, 24px cells |
+| 16x16 background tiles (1296) | `tilesets/keen4-background.png`, 32px cells |
+| 16x16 foreground tiles (2916) | `tilesets/keen4-foreground.png`, 32px cells |
 | background plane | Tiled layer `bg` (z=3) |
-| foreground plane | Tiled layer `level` (z=24), also the solid layer |
+| foreground plane | Tiled layer `level` (z=19), also the solid layer |
+| tiles drawn in front of sprites | Tiled layer `level_front` (z=24) |
 | masked tileinfo (solid flags) | `layer_level_solid.obj` collision mesh |
 | masked tileinfo (deadly flag) | Tiled layer `level_deadly` and `layer_level_deadly_solid.obj` |
+| point items (100 to 5000), 1UP | `Extra` pickups in the `extras` layer |
+| key gems (red, yellow, blue) | `Extra` pickups that add `key_red`, `key_yellow` or `key_blue` to the inventory |
+| sprite plane enemies (slug, lick, bounder) | Lua nodes in the `enemies` layer with a patrol path |
 | level names and dimensions | one directory per level, with `level.json` |
+| playable area | a camera room in the `rooms` object group |
 | 397 sprites | `sprites/sprite-NNN.png` and `sprites/sprites.json` |
+| Keen's own frames | `sprites/player_keen.png`, `sprites/animations-keen.json` |
+| enemy frames | `sprites/enemy_keen_slug.png`, `enemy_keen_lick.png`, `enemy_keen_bounder.png` |
 | 115 pictures, 3 masked pictures | `pictures/picture-NNN.png`, `pictures/masked-picture-NNN.png` |
 | 8x8 tiles (104 + 20 masked) | `tiles/keen4-tile8.png`, `tiles/keen4-tile8-masked.png` |
-| Keen's own frames | `sprites/player_keen.png`, `sprites/animations-keen.json` |
 
 Sprites keep their native size plus the game's own offsets in `sprites.json`
-(`width`, `height`, `x_offset`, `y_offset` and the four `clip` values). The
-level tilesets are the only graphics scaled up, from 16 to 24 pixels, because
-the engine's `PIXELS_PER_TILE` is 24. That keeps collision, camera and player
-physics on the same grid as the rest of the engine without changing the engine
-constant.
+(`width`, `height`, `x_offset`, `y_offset` and the four `clip` values).
+
+The level tilesets are scaled from 16 to 32 pixels. 32 is an exact two times the
+source art, so each source pixel becomes one 2x2 block and nothing is blurred.
+The player and enemy frames are also scaled by 4/3 on top of that, so their
+frame sizes match the engine's 32 pixel grid.
+
+Masked graphics (sprites, foreground tiles, masked pictures) store their
+transparency plane first and the four colour planes after it, so the items and
+characters come out without the EGA background.
 
 The world map (map 0 in `GAMEMAPS.CK4`) is not converted.
+
+Every level keeps its original size. Keen 4 pads each one with a frame of
+placeholder tiles the game never draws: 972 shows "BLOCK" and 973 shows "EDGE
+OF MAP". The importer leaves them out of the tile layers but keeps them in the
+collision meshes, so the room stays bounded by the solid edge of the map without
+showing the placeholders.
 
 The collision `.obj` files and the `.tmx.crc` cache marker are generated by the
 importer. Re-run the importer instead of editing a level's tmx by hand; a tmx
 whose crc does not match makes the development build discard the cached meshes.
 
-## Keen's player animation set
+## Items and score
 
-`player.py` keeps every animation name, frame size and origin from
-`data/sprites/animations.json` and only replaces the drawn character with the
-matching Keen 4 frame, so movement, hitboxes and weapon anchors are unchanged.
+Every level generated by `extract.py` turns Keen's item tiles into engine
+pickups:
 
-The engine's default art stays the default: a level opts in with
+| tile property | pickup |
+|-|-|
+| 21 to 26 (100, 200, 500, 1000, 2000, 5000 points) | `Extra` with that `points` value, art from the tile |
+| 27 (1UP) | `Extra` with `life_add: 1` |
+| 7, 8, 9 (red, yellow, blue key gem holder) | `Extra` that adds the matching `key_*` inventory item |
 
-```json
-"player_animations": "data/keen4/sprites/animations-keen.json"
-```
+The pickup art is the original tile art, so the items look like they do in the
+original game. The tile is removed from the `level` layer so it is not drawn
+twice, and the pickup disappears when Keen takes it. The points and extra lives
+are stored in the save state. Each level also gets a `HudText` object
+(`hud_texts` layer) that draws `SCORE {score}  LIVES {lives}` in the top left
+corner of the screen.
 
-in its `level.json`, next to the existing `"pogo": true`. Every level generated
-by `extract.py` sets both.
+## Enemies in Lua
 
-The animation set does not use Keen's pogo stick or pole-climbing sprites yet,
-because the engine has no separate pogo or pole state to draw them in; those
-frames are still exported in `sprites/`.
+`extract.py` places one Lua node per enemy in the sprite plane. The node carries
+the script name, its damage and the row it patrols (in tiles). The scripts live
+in `data/scripts/enemies`:
+
+| script | enemy |
+|-|-|
+| `slug.lua` | walks its row, turns at the ends |
+| `lick.lua` | walks and hops |
+| `bounder.lua` | the red ball; bounces while it moves |
+
+All three use `keen4_walker.lua`, which handles the frames, the turn-around and
+the drawn hop. The collision box is a sensor, so Keen cannot stand on an enemy,
+but touching one costs a life.
+
+Keen has a single hit point. Any hit kills him, like in the original game.
 
 ## Mechanics that still need porting
 
 The tileinfo misc flag is preserved in the source data and the importer knows
 where it lives. These are not implemented yet:
 
-- point items (misc flags 6-10)
-- doors and keygems (2-5, 18-21)
-- switches and bridges (25/26)
-- exits, messages, light switches and teleporters (17, 22-24)
-- the ankh, bullets and pogo pickup (16, 27, 28)
-- enemies from the sprite plane
+- passage doors (2) and the gem doors that need a key
+- switches and bridges (5, 6, 15)
+- water entrances (11-14), exits, messages and teleporters
+- the remaining sprite plane objects: raygun, mines and Miragia tiles
 - tile animations (animation plane and next tile plane)
 - the world map and level transitions
 - Keen's bitmap fonts: their chunks in `EGAGRAPH.CK4` are not laid out like the

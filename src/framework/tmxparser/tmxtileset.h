@@ -35,10 +35,15 @@ struct TmxTileSet : TmxElement
    ///
    void parseTileSet(tinyxml2::XMLElement* element, const std::shared_ptr<TmxParseData>&);
 
+   /// Resolves the atlas relative to the file that declares it. Requires an atlas image.
+   [[nodiscard]] std::filesystem::path getImagePath(const std::filesystem::path& map_directory) const;
+
    std::string _source;
    int32_t _first_gid = 0;
    int32_t _tile_width_px = 0;
    int32_t _tile_height_px = 0;
+   int32_t _spacing_px = 0;
+   int32_t _margin_px = 0;
    int32_t _tile_count = 0;
    int32_t _columns = 0;
    int32_t _rows = 0;

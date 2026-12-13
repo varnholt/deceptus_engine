@@ -1,13 +1,6 @@
 #include "tmxchunk.h"
 
-#include <iostream>
-#include <sstream>
 #include "tmxtools.h"
-
-TmxChunk::~TmxChunk()
-{
-   delete _data;
-}
 
 void TmxChunk::deserialize(tinyxml2::XMLElement* element, const std::shared_ptr<TmxParseData>& parse_data)
 {
@@ -17,35 +10,14 @@ void TmxChunk::deserialize(tinyxml2::XMLElement* element, const std::shared_ptr<
    _y_px = element->IntAttribute("y");
    _width_px = element->IntAttribute("width");
    _height_px = element->IntAttribute("height");
+   _data.clear();
 
-   _data = new int32_t[_width_px * _height_px];
-
-   std::string data = element->FirstChild()->Value();
-
-   // parse csv data and store it in mData array
-   std::stringstream stream(data);
-   std::string line;
-
-   auto y = 0;
-   while (std::getline(stream, line, '\n'))
+   const auto* csv = element->GetText();
+   if (csv && _width_px > 0 && _height_px > 0)
    {
-      TmxTools::trim(line);
-
-      if (line.empty())
+      if (auto tiles = TmxTools::parseTileCsv(csv, _width_px, _height_px))
       {
-         continue;
+         _data = std::move(*tiles);
       }
-
-      auto x = 0;
-      const auto row_content = TmxTools::split(line, ',');
-
-      for (const auto& val_string : row_content)
-      {
-         auto val = std::stoi(val_string);
-         _data[y * _width_px + x] = val;
-         x++;
-      }
-
-      y++;
    }
 }

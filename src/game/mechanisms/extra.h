@@ -105,8 +105,12 @@ public:
    std::vector<ExtraCallback> _callbacks;
    bool _requires_button_press{false};
    bool _is_treasure{false};   //!< when true, pickup is routed to treasures instead of inventory
+   bool _collect_item{true};   //!< when false the pickup only scores, nothing is put into the inventory
+   std::optional<std::string> _item;  //!< inventory item to add when it differs from the object name
    std::string _pickup_event;  //!< optional event name announced on pickup, empty when the extra just collects
    int32_t _health_max_add{0};  //!< quarter hearts a health upgrade adds to the maximum, 0 for every other extra
+   int32_t _points{0};          //!< score added on pickup, 0 for every non-scoring extra
+   int32_t _life_add{0};        //!< extra lives granted on pickup, 0 for every other extra
 
    std::vector<std::shared_ptr<Animation>> _animations_main;
    std::shared_ptr<Animation> _animation_spawn;

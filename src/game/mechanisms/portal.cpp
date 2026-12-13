@@ -317,7 +317,7 @@ std::vector<std::shared_ptr<GameMechanism>> Portal::load(GameNode* parent, const
                portals.push_back(portal);
                portal->_positions_tl.x = static_cast<float>(i);
                portal->_positions_tl.y = static_cast<float>(j);
-               portal->_texture = TexturePool::getInstance().get((data._base_path / data._tmx_tileset->_image->_source).string());
+               portal->_texture = TexturePool::getInstance().get(data._tmx_tileset->getImagePath(data._base_path));
                portal->_rect = sf::FloatRect{{static_cast<float>(i), static_cast<float>(j)}, {PIXELS_PER_TILE, PIXELS_PER_TILE * 2}};
 
                if (data._tmx_layer->_properties)

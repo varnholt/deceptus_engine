@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+ <object type="HudText" width="192" height="24">
+  <properties>
+   <property name="font" value="data/fonts/3x5px.ttf"/>
+   <property name="font_color" type="color" value="#ffffffff"/>
+   <property name="font_size" type="int" value="24"/>
+   <property name="format" value="SCORE {score}  LIVES {lives}"/>
+   <property name="z" type="int" value="100"/>
+  </properties>
+ </object>
+</template>

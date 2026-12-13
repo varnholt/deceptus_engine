@@ -1,8 +1,8 @@
 {
   "filename": "data/keen4/levels/15-isle-of-tar/level.tmx",
   "startposition": [
-    107,
-    5
+    105,
+    6
   ],
   "pogo": true,
   "player_animations": "data/keen4/sprites/animations-keen.json"
