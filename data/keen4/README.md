@@ -24,8 +24,12 @@ of the game and keep the generated files private.
    shot kills an enemy.
 8. **Doors.** Doors that lead inside a level work: stand in the doorway and press
    up to move to the door on the other end.
-9. **Not done yet.** The world map, ledge grabbing, switches, water and tile
-   animations. See "Mechanics that still need porting" below.
+9. **Exits.** Walking out through the opening in the map frame, or reaching
+   the elder, loads the next level.
+10. **Poles, ledges, looking.** Keen climbs poles, grabs wall corners and looks
+   up and down with the up and down keys.
+11. **Not done yet.** The world map, switches, water and tile animations. See
+   "Mechanics that still need porting" below.
 
 ## Building and running
 
@@ -136,6 +140,7 @@ pickups:
 |-|-|
 | 21 to 26 (100, 200, 500, 1000, 2000, 5000 points) | `Extra` with that `points` value, art from the tile |
 | 27 (1UP) | `Extra` with `life_add: 1` |
+| 28 (neural stunner clip) | `Extra` with `ammo_add: 5` |
 | 4 (rain drop) | `Extra` with `points: 100`, art from the tile |
 | 7, 8, 9 (red, yellow, blue key gem holder) | `Extra` that adds the matching `key_*` inventory item |
 
@@ -189,8 +194,12 @@ in `data/scripts/enemies`:
 | `bounder.lua` | the red ball; bounces while it moves |
 
 All three use `keen4_walker.lua`, which handles the frames, the turn-around and
-the drawn hop. The collision box is a sensor, so Keen cannot stand on an enemy,
-but touching one costs a life.
+the drawn hop. A slug or a lick kills Keen on any touch, from above as well: Keen 4
+has no stomping. Their collision box is a sensor.
+
+The bounder, the red ball, never hurts Keen. It is `rideable`: its box is solid and
+moves as a kinematic body, so Keen lands on it and rides its bounce, as in the
+original. One shot still removes it; the original only stuns it.
 
 Each level starts where the original starts it: Keen 4 puts one sprite in the
 sprite plane of a level for the start. Its value is 1 in most levels and 2 in
@@ -230,14 +239,15 @@ The settings are `player_falls_out_of_level_on_death` and
 
 ## Wall ledges
 
-Keen grabs the corner of a wall in the air when the ledge sits between 24 and 70
-pixels over his feet. He then hangs there with the hang frames. Press up to pull
-himself onto the ledge, or down to let go.
+Keen grabs a wall corner the way the original does: only while he falls, only
+while he pushes towards the wall, and only when the corner passes his hands
+(54 to 74 pixels over his feet). He then hangs there with the hang frames. Up or
+towards the wall pulls him onto the ledge, down or away from it lets go.
 
-The grab casts short horizontal rays at hand height against the collision mesh.
-The highest ray that still hits a wall is where the wall ends, so the ledge sits
-just over it. A wall that still reaches the topmost ray is too tall: Keen can only
-grab a corner he can reach, not climb a wall.
+Three rays against the level decide it: one finds the wall face in front of him,
+one finds the floor on top of the corner, and two more make sure the space over
+the corner is empty. Enemies, platforms and other moving bodies never count as a
+ledge.
 
 Pogo, swimming and climbing do not grab. Border Village has no wall corners at
 hand height, so there is nothing to grab there. The pyramids do.
@@ -262,14 +272,14 @@ from sprite 42). Its numbers are in `data/weapons/gun.json`:
   "projectile": "data/keen4/sprites/player_shot.png",
   "use_interval_ms": 220,
   "speed_px_per_s": 1600.0,
-  "ammo": 99
+  "ammo": 5
 }
 ```
 
-`ammo` is the number of shots Keen starts with. Every shot uses one, the count
-shows in the top left corner, and at 0 the raygun no longer fires. Leave the key
-out for a gun without a limit. In the original game the raygun never runs out;
-the limit is a choice for this port.
+`ammo` is the number of shots Keen starts with: 5, as in the original. Every shot
+uses one, the count shows in the top left corner, and at 0 the raygun no longer
+fires. The stunner clips in the levels add 5 shots each. Leave the key out for a
+gun without a limit.
 
 `speed_px_per_s` sets the speed directly. The engine's old shot used a fixed
 impulse, which made the small star leave at several thousand pixels per second,
@@ -294,11 +304,34 @@ both ends as `KeenDoor` objects in the `keen_doors` layer, and the door
 mechanism moves Keen to the partner door when he stands in the doorway and
 presses up. One press moves him once, so he cannot bounce between two doors.
 
-A door that ends the level uses the same block, but its destination has no door
-tiles there. `extract.py` marks such a door with `level_exit`, and pressing up
-inside it loads the next level. Border Village has one, the door below its EXIT
-sign. The levels whose exit has no door block at all (Slug Village, HillVille,
-Miragia, Isle of Fire, Well of Wishes) do not end yet.
+## Exits
+
+Keen 4 completes a level when Keen walks into the second column of the map frame,
+on the left or on the right. The frame is solid except at the level's exit, so
+`extract.py` writes every open run of cells there as a checkpoint named `end`.
+Reaching an `end` checkpoint loads the next level. A door that leads out of the
+level, like the one under Border Village's EXIT sign, simply moves Keen into such
+an opening.
+
+Levels with an elder end when Keen touches him (sprite value 4; the janitor in
+Pyramid of the Forbidden sits there as well). The elder is not drawn yet, so the
+spot is invisible. Miragia has no opening in its frame: its exit depends on the
+appearing and disappearing tiles, which are not ported yet.
+
+## Poles
+
+Keen 4 marks pole tiles with tile property 1. `extract.py` writes every vertical
+run of them as a `ClimbPole` in the `climb_poles` layer. Up grabs a pole at his
+hands, down grabs one that goes on below his feet. On the pole up climbs and down
+slides three times as fast; he passes through floors on the way. Jump leaves the
+pole, so does sliding past its lower end or stepping left or right onto a floor.
+After a jump he cannot grab a pole for a quarter second, as in the original.
+
+## Looking up and down
+
+With `look_with_up_down` in `launch.json`, holding up or down while Keen stands
+still moves the camera, as in the original: up to 54 pixels up and 214 pixels
+down. Keen shows his look-up and look-down poses meanwhile.
 
 ## Mechanics that still need porting
 
@@ -308,7 +341,7 @@ where it lives. These are not implemented yet:
 - gem doors that need a key
 - switches and bridges (5, 6, 15)
 - water entrances (11-14), messages and teleporters
-- the exits of the levels that have no door block for them
+- Miragia's exit and the elder art
 - the remaining sprite plane objects: raygun, mines and Miragia tiles
 - tile animations (animation plane and next tile plane)
 - the world map and level transitions

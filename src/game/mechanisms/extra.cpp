@@ -20,6 +20,7 @@
 #include "game/player/playercontrols.h"
 #include "game/player/playerinfo.h"
 #include "game/state/savestate.h"
+#include "game/weapons/gun.h"
 
 // #define DRAW_DEBUG 1
 #ifdef DRAW_DEBUG
@@ -42,6 +43,7 @@ static constexpr std::array extra_properties{
    PropertyInfo{.name = "health_max_add", .type = "int", .default_value = int32_t{0}},
    PropertyInfo{.name = "points", .type = "int", .default_value = int32_t{0}},
    PropertyInfo{.name = "life_add", .type = "int", .default_value = int32_t{0}},
+   PropertyInfo{.name = "ammo_add", .type = "int", .default_value = int32_t{0}},
 };
 static constexpr MechanismSchema extra_schema{
    .type_name = "Extra",
@@ -177,6 +179,7 @@ bool Extra::deserialize(const GameDeserializeData& data)
       _health_max_add = ValueReader::readValue<int32_t>("health_max_add", map).value_or(0);
       _points = ValueReader::readValue<int32_t>("points", map).value_or(0);
       _life_add = ValueReader::readValue<int32_t>("life_add", map).value_or(0);
+      _ammo_add = ValueReader::readValue<int32_t>("ammo_add", map).value_or(0);
 
       _sine_amplitude_px = ValueReader::readValue<float>("sine_amplitude_px", map).value_or(0.0f);
       _sine_frequency = ValueReader::readValue<float>("sine_frequency", map).value_or(0.0f);
@@ -422,6 +425,11 @@ void Extra::update(const sf::Time& delta_time)
       SaveState::getPlayerInfo()._stats._points += _points;
       SaveState::getPlayerInfo()._extra_table._health._life_count += _life_add;
 
+      if (const auto gun = std::dynamic_pointer_cast<Gun>(SaveState::getPlayerInfo()._weapons._selected); gun)
+      {
+         gun->addAmmo(_ammo_add);
+      }
+
       // an extra can announce a named event on pickup, whoever implements that feature listens
       // for it. that keeps the collectible itself free of any knowledge about what it unlocks.
       if (!_pickup_event.empty())
@@ -524,6 +532,7 @@ void Extra::configureInspectorProperties(MechanismPropertyBindings& properties)
    properties.bind("health_max_add", _health_max_add);
    properties.bind("points", _points);
    properties.bind("life_add", _life_add);
+   properties.bind("ammo_add", _ammo_add);
    properties.bind("requires_button_press", _requires_button_press);
 }
 #endif

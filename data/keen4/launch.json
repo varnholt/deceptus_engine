@@ -5,6 +5,7 @@
     "level": "border-village"
   },
   "GameConfiguration": {
-    "hud_show_status_panel": false
+    "hud_show_status_panel": false,
+    "look_with_up_down": true
   }
 }

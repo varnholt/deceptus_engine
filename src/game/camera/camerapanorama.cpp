@@ -9,6 +9,8 @@
 #include "game/player/playerregistry.h"
 #include "game/state/displaymode.h"
 
+#include <algorithm>
+
 CameraPanorama& CameraPanorama::getInstance()
 {
    static CameraPanorama __instance;
@@ -91,6 +93,26 @@ void CameraPanorama::update()
          DisplayMode::getInstance().enqueueUnset(Display::CameraPanorama);
       }
       _look_vector *= tweaks._cpan_snap_back_factor;
+      return;
+   }
+
+   // Keen looks up or down while he stands still and holds the button, as far as the original
+   // lets him: a little up, more than half the screen down
+   if (const auto standing_look = PlayerRegistry::getFirst()->getStandingLook(); standing_look != 0)
+   {
+      constexpr auto look_up_px = 54.0f;
+      constexpr auto look_down_px = 214.0f;
+      constexpr auto look_step_px = 2.4f;
+
+      const auto locked = (standing_look < 0) ? locked_up : locked_down;
+      const auto target_y = (standing_look < 0) ? -look_up_px : look_down_px;
+      if (!locked || tweaks._cpan_unlimited)
+      {
+         const auto step_px = std::clamp(target_y - _look_vector.y, -look_step_px, look_step_px);
+         _look_vector.y += step_px;
+      }
+
+      _look_vector.x *= tweaks._cpan_snap_back_factor;
       return;
    }
 

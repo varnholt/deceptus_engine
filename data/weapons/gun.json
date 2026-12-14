@@ -2,5 +2,5 @@
   "projectile": "data/keen4/sprites/player_shot.png",
   "use_interval_ms": 220,
   "speed_px_per_s": 1600.0,
-  "ammo": 99
+  "ammo": 5
 }

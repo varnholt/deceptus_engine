@@ -97,6 +97,10 @@ public:
    /// \return true when the gun is unlimited or still has shots left.
    bool hasAmmo() const;
 
+   /// \brief adds shots to a gun with limited ammo; a gun without a limit stays unlimited.
+   /// \param count shots to add.
+   void addAmmo(int32_t count);
+
    /// \brief returns the minimum delay between two allowed shots.
    /// \return cooldown interval in milliseconds.
    int32_t getUseIntervalMs() const;
@@ -147,8 +151,7 @@ protected:
    void readConfiguration();
 
    int32_t _use_interval_ms{100};
-   int32_t _max_ammo{-1};  //!< start value from the config; -1 means unlimited
-   int32_t _ammo{0};       //!< shots left, -1 when unlimited
+   int32_t _ammo{-1};  //!< shots left, -1 when unlimited
    int32_t _damage{100};
    float _speed_px_per_s{0.0f};  //!< zero keeps the impulse the caller passes
    float _gravity_scale{0.0f};

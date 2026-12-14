@@ -38,6 +38,10 @@ public:
    const MechanismVector& getDoors() const;
    const MechanismVector& getKeenDoors() const;
 
+   /// \brief returns the poles the player can climb.
+   /// \return vector containing pole mechanisms.
+   const MechanismVector& getClimbPoles() const;
+
    /// \brief returns the bouncer mechanism group.
    /// \return vector containing bouncer mechanisms.
    const MechanismVector& getBouncers() const;
@@ -102,6 +106,7 @@ private:
    MechanismVector _mechanism_dialogues;
    MechanismVector _mechanism_doors;
    MechanismVector _mechanism_keen_doors;
+   MechanismVector _mechanism_climb_poles;
    MechanismVector _mechanism_dust;
    MechanismVector _mechanism_enemy_walls;
    MechanismVector _mechanism_extras;

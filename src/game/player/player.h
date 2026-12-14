@@ -23,6 +23,7 @@
 #include "game/player/playerharpoon.h"
 #include "game/player/playerjump.h"
 #include "game/player/playerledge.h"
+#include "game/player/playerpole.h"
 #include "game/player/playerjumptrace.h"
 #include "game/player/playerplatform.h"
 #include "game/player/playerrope.h"
@@ -217,6 +218,7 @@ public:
    /// \brief reports whether the player has no foot contacts and is not swimming.
    /// \return true when airborne.
    bool isInAir() const override;
+   int32_t getStandingLook() const override;
 
    /// \brief reports whether the player is currently inside a water atmosphere tile.
    /// \return true when in water.
@@ -398,6 +400,14 @@ private:
    /// \brief grabs a wall ledge the player falls past and climbs onto it when up is pressed.
    void updateLedge();
 
+   /// \brief grabs a pole on up or down, moves the player on it and lets go again.
+   void updatePole(const sf::Time& dt);
+
+
+   /// \brief lets the player pass through the level's floors and walls while he is on a pole.
+   /// \param enabled false while he is on a pole, true to collide with the level again.
+   void setLevelCollision(bool enabled);
+
    /// \brief tells whether the player's body centre sits inside a deadly shape.
    /// \details a player standing inside a closed chain loop, as in a water pool, never crosses
    ///          the outline, so no contact starts and the deadly contact count stays at zero.
@@ -416,6 +426,7 @@ private:
    bool _death_falling = false;
    float _death_fall_speed_px_s = 0.0f;
    std::vector<uint16_t> _death_fall_mask_bits;
+   bool _level_collision_disabled = false;  //!< true while he passes through the level on a pole
 
    /// \brief refreshes wall-slide dust animation positioning and playback.
    /// \param dt elapsed frame time.
@@ -576,6 +587,7 @@ private:
    PlayerJump _jump;
    PlayerJumpTrace _jump_trace;
    PlayerLedge _ledge;
+   PlayerPole _pole;
    PlayerPlatform _platform;
    PlayerDive _dive;
    WaterBubbles _water_bubbles;

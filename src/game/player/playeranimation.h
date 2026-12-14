@@ -10,6 +10,7 @@
 #include "game/animation/animation.h"
 #include "game/animation/animationpool.h"
 #include "game/constants.h"
+#include "game/player/playerpole.h"
 
 /// \brief selects and advances active player animation cycles from movement, combat, and state data.
 class PlayerAnimation
@@ -46,6 +47,8 @@ public:
       bool _jumping_through_one_way_wall = false;
       bool _attacking = false;
       bool _pogo_active = false;  //!< true while the pogo stick button is held
+      bool _looking_up = false;   //!< true while he stands still and looks up
+      PlayerPole::Motion _pole_motion = PlayerPole::Motion::None;  //!< what he does on a pole, if he is on one
       DeathReason _death_reason = DeathReason::Invalid;
       WeaponType _weapon_type = WeaponType::None;
       std::optional<Dash> _dash_dir;
@@ -189,6 +192,8 @@ private:
    /// \param data current animation context.
    /// \return mid-air animation while hanging without another candidate, otherwise empty.
    std::optional<std::shared_ptr<Animation>> processRopeHangAnimation(const PlayerAnimationData& data);
+   std::optional<std::shared_ptr<Animation>> processPoleAnimation(const PlayerAnimationData& data);
+   std::optional<std::shared_ptr<Animation>> processLookUpAnimation(const PlayerAnimationData& data);
 
    /// \brief forces idle/swim animation during screen transition mode.
    /// \param data current animation context.
@@ -278,6 +283,17 @@ private:
    //! the pogo stick frames: 'up' is the extended stick, 'down' the compressed one
    std::shared_ptr<Animation> _pogo_up_r;
    std::shared_ptr<Animation> _pogo_up_l;
+
+   //! the pole frames: holding on, climbing up and sliding down
+   std::shared_ptr<Animation> _pole_idle_r;
+   std::shared_ptr<Animation> _pole_idle_l;
+   std::shared_ptr<Animation> _pole_climb_r;
+   std::shared_ptr<Animation> _pole_climb_l;
+   std::shared_ptr<Animation> _pole_slide_r;
+   std::shared_ptr<Animation> _pole_slide_l;
+
+   std::shared_ptr<Animation> _look_up_r;
+   std::shared_ptr<Animation> _look_up_l;
    std::shared_ptr<Animation> _pogo_down_r;
    std::shared_ptr<Animation> _pogo_down_l;
 

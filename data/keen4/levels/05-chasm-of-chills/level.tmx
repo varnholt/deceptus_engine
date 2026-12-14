@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="120" height="102" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="276">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="120" height="102" tilewidth="32" tileheight="32" infinite="0" nextlayerid="12" nextobjectid="286">
  <tileset firstgid="1" source="keen4-background.tsx"/>
  <tileset firstgid="1297" source="keen4-foreground.tsx"/>
  <layer id="1" name="bg" width="120" height="102">
@@ -124,7 +124,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,2956,0,0,0,2956,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,2419,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2167,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2419,0,0,0,0,0,0,0,
@@ -145,7 +145,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,0,1858,1859,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1858,1859,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1858,1859,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,2956,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,1858,1859,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1858,1859,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1858,1859,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,1839,1839,1839,1839,1839,1839,1839,1839,1839,1839,1843,0,0,0,0,0,1838,1840,1841,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,1840,1841,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1838,0,0,1839,0,
@@ -680,7 +680,33 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="3" name="keen_points_100_98_21" type="Extra" x="3136" y="672" width="32" height="32">
+  <object id="3" name="keen_ammo_5_8" type="Extra" x="160" y="256" width="32" height="32">
+   <properties>
+    <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
+    <property name="texture_rect_x" type="int" value="1248"/>
+    <property name="texture_rect_y" type="int" value="960"/>
+    <property name="texture_rect_width" type="int" value="32"/>
+    <property name="texture_rect_height" type="int" value="32"/>
+    <property name="sample" value="extra_02.ogg"/>
+    <property name="z" type="int" value="19"/>
+    <property name="ammo_add" type="int" value="5"/>
+    <property name="collect_item" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="4" name="keen_ammo_9_8" type="Extra" x="288" y="256" width="32" height="32">
+   <properties>
+    <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
+    <property name="texture_rect_x" type="int" value="1248"/>
+    <property name="texture_rect_y" type="int" value="960"/>
+    <property name="texture_rect_width" type="int" value="32"/>
+    <property name="texture_rect_height" type="int" value="32"/>
+    <property name="sample" value="extra_02.ogg"/>
+    <property name="z" type="int" value="19"/>
+    <property name="ammo_add" type="int" value="5"/>
+    <property name="collect_item" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="5" name="keen_points_100_98_21" type="Extra" x="3136" y="672" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -693,7 +719,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="4" name="keen_points_100_100_21" type="Extra" x="3200" y="672" width="32" height="32">
+  <object id="6" name="keen_points_100_100_21" type="Extra" x="3200" y="672" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -706,7 +732,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="5" name="keen_points_100_89_23" type="Extra" x="2848" y="736" width="32" height="32">
+  <object id="7" name="keen_points_100_89_23" type="Extra" x="2848" y="736" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -719,7 +745,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="6" name="keen_points_100_99_23" type="Extra" x="3168" y="736" width="32" height="32">
+  <object id="8" name="keen_points_100_99_23" type="Extra" x="3168" y="736" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -732,7 +758,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="7" name="keen_points_100_73_24" type="Extra" x="2336" y="768" width="32" height="32">
+  <object id="9" name="keen_points_100_73_24" type="Extra" x="2336" y="768" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -745,7 +771,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="8" name="keen_points_100_88_24" type="Extra" x="2816" y="768" width="32" height="32">
+  <object id="10" name="keen_points_100_88_24" type="Extra" x="2816" y="768" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -758,7 +784,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="9" name="keen_points_100_90_24" type="Extra" x="2880" y="768" width="32" height="32">
+  <object id="11" name="keen_points_100_90_24" type="Extra" x="2880" y="768" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -771,7 +797,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="10" name="keen_points_100_72_25" type="Extra" x="2304" y="800" width="32" height="32">
+  <object id="12" name="keen_points_100_72_25" type="Extra" x="2304" y="800" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -784,7 +810,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="11" name="keen_points_100_74_25" type="Extra" x="2368" y="800" width="32" height="32">
+  <object id="13" name="keen_points_100_74_25" type="Extra" x="2368" y="800" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -797,7 +823,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="12" name="keen_points_100_60_26" type="Extra" x="1920" y="832" width="32" height="32">
+  <object id="14" name="keen_points_100_60_26" type="Extra" x="1920" y="832" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -810,7 +836,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="13" name="keen_points_100_112_26" type="Extra" x="3584" y="832" width="32" height="32">
+  <object id="15" name="keen_points_100_112_26" type="Extra" x="3584" y="832" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -823,7 +849,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="14" name="keen_points_100_51_27" type="Extra" x="1632" y="864" width="32" height="32">
+  <object id="16" name="keen_points_100_51_27" type="Extra" x="1632" y="864" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -836,7 +862,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="15" name="keen_points_100_59_27" type="Extra" x="1888" y="864" width="32" height="32">
+  <object id="17" name="keen_points_100_59_27" type="Extra" x="1888" y="864" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -849,7 +875,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="16" name="keen_points_100_61_27" type="Extra" x="1952" y="864" width="32" height="32">
+  <object id="18" name="keen_points_100_61_27" type="Extra" x="1952" y="864" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -862,7 +888,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="17" name="keen_points_100_81_27" type="Extra" x="2592" y="864" width="32" height="32">
+  <object id="19" name="keen_points_100_81_27" type="Extra" x="2592" y="864" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -875,7 +901,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="18" name="keen_points_100_7_28" type="Extra" x="224" y="896" width="32" height="32">
+  <object id="20" name="keen_points_100_7_28" type="Extra" x="224" y="896" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -888,7 +914,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="19" name="keen_points_100_50_28" type="Extra" x="1600" y="896" width="32" height="32">
+  <object id="21" name="keen_points_100_50_28" type="Extra" x="1600" y="896" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -901,7 +927,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="20" name="keen_points_100_52_28" type="Extra" x="1664" y="896" width="32" height="32">
+  <object id="22" name="keen_points_100_52_28" type="Extra" x="1664" y="896" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -914,7 +940,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="21" name="keen_points_100_80_28" type="Extra" x="2560" y="896" width="32" height="32">
+  <object id="23" name="keen_points_100_80_28" type="Extra" x="2560" y="896" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -927,7 +953,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="22" name="keen_points_100_82_28" type="Extra" x="2624" y="896" width="32" height="32">
+  <object id="24" name="keen_points_100_82_28" type="Extra" x="2624" y="896" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -940,7 +966,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="23" name="keen_points_100_112_28" type="Extra" x="3584" y="896" width="32" height="32">
+  <object id="25" name="keen_points_100_112_28" type="Extra" x="3584" y="896" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -953,7 +979,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="24" name="keen_points_100_6_29" type="Extra" x="192" y="928" width="32" height="32">
+  <object id="26" name="keen_points_100_6_29" type="Extra" x="192" y="928" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -966,7 +992,20 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="25" name="keen_points_100_8_29" type="Extra" x="256" y="928" width="32" height="32">
+  <object id="27" name="keen_ammo_7_29" type="Extra" x="224" y="928" width="32" height="32">
+   <properties>
+    <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
+    <property name="texture_rect_x" type="int" value="1248"/>
+    <property name="texture_rect_y" type="int" value="960"/>
+    <property name="texture_rect_width" type="int" value="32"/>
+    <property name="texture_rect_height" type="int" value="32"/>
+    <property name="sample" value="extra_02.ogg"/>
+    <property name="z" type="int" value="19"/>
+    <property name="ammo_add" type="int" value="5"/>
+    <property name="collect_item" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="28" name="keen_points_100_8_29" type="Extra" x="256" y="928" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -979,7 +1018,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="26" name="keen_points_100_25_30" type="Extra" x="800" y="960" width="32" height="32">
+  <object id="29" name="keen_points_100_25_30" type="Extra" x="800" y="960" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -992,7 +1031,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="27" name="keen_points_100_42_30" type="Extra" x="1344" y="960" width="32" height="32">
+  <object id="30" name="keen_points_100_42_30" type="Extra" x="1344" y="960" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1005,7 +1044,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="28" name="keen_points_100_112_30" type="Extra" x="3584" y="960" width="32" height="32">
+  <object id="31" name="keen_points_100_112_30" type="Extra" x="3584" y="960" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1018,7 +1057,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="29" name="keen_points_100_33_32" type="Extra" x="1056" y="1024" width="32" height="32">
+  <object id="32" name="keen_points_100_33_32" type="Extra" x="1056" y="1024" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1031,7 +1070,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="30" name="keen_drop_97_33" type="Extra" x="3104" y="1056" width="32" height="32">
+  <object id="33" name="keen_drop_97_33" type="Extra" x="3104" y="1056" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1044,7 +1083,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="31" name="keen_drop_98_33" type="Extra" x="3136" y="1056" width="32" height="32">
+  <object id="34" name="keen_drop_98_33" type="Extra" x="3136" y="1056" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1057,7 +1096,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="32" name="keen_drop_96_34" type="Extra" x="3072" y="1088" width="32" height="32">
+  <object id="35" name="keen_drop_96_34" type="Extra" x="3072" y="1088" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1070,7 +1109,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="33" name="keen_drop_97_34" type="Extra" x="3104" y="1088" width="32" height="32">
+  <object id="36" name="keen_drop_97_34" type="Extra" x="3104" y="1088" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -1083,7 +1122,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="34" name="keen_drop_98_34" type="Extra" x="3136" y="1088" width="32" height="32">
+  <object id="37" name="keen_drop_98_34" type="Extra" x="3136" y="1088" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1096,7 +1135,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="35" name="keen_drop_99_34" type="Extra" x="3168" y="1088" width="32" height="32">
+  <object id="38" name="keen_drop_99_34" type="Extra" x="3168" y="1088" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1109,7 +1148,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="36" name="keen_drop_15_35" type="Extra" x="480" y="1120" width="32" height="32">
+  <object id="39" name="keen_drop_15_35" type="Extra" x="480" y="1120" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1122,7 +1161,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="37" name="keen_drop_97_35" type="Extra" x="3104" y="1120" width="32" height="32">
+  <object id="40" name="keen_drop_97_35" type="Extra" x="3104" y="1120" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1135,7 +1174,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="38" name="keen_drop_98_35" type="Extra" x="3136" y="1120" width="32" height="32">
+  <object id="41" name="keen_drop_98_35" type="Extra" x="3136" y="1120" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -1148,7 +1187,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="39" name="keen_drop_15_37" type="Extra" x="480" y="1184" width="32" height="32">
+  <object id="42" name="keen_drop_15_37" type="Extra" x="480" y="1184" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1161,7 +1200,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="40" name="keen_points_100_113_37" type="Extra" x="3616" y="1184" width="32" height="32">
+  <object id="43" name="keen_points_100_113_37" type="Extra" x="3616" y="1184" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1174,7 +1213,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="41" name="keen_drop_6_39" type="Extra" x="192" y="1248" width="32" height="32">
+  <object id="44" name="keen_drop_6_39" type="Extra" x="192" y="1248" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1187,7 +1226,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="42" name="keen_drop_7_39" type="Extra" x="224" y="1248" width="32" height="32">
+  <object id="45" name="keen_drop_7_39" type="Extra" x="224" y="1248" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1200,7 +1239,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="43" name="keen_drop_15_39" type="Extra" x="480" y="1248" width="32" height="32">
+  <object id="46" name="keen_drop_15_39" type="Extra" x="480" y="1248" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1213,7 +1252,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="44" name="keen_points_100_91_39" type="Extra" x="2912" y="1248" width="32" height="32">
+  <object id="47" name="keen_points_100_91_39" type="Extra" x="2912" y="1248" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1226,7 +1265,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="45" name="keen_drop_6_40" type="Extra" x="192" y="1280" width="32" height="32">
+  <object id="48" name="keen_drop_6_40" type="Extra" x="192" y="1280" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1239,7 +1278,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="46" name="keen_drop_7_40" type="Extra" x="224" y="1280" width="32" height="32">
+  <object id="49" name="keen_drop_7_40" type="Extra" x="224" y="1280" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1252,7 +1291,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="47" name="keen_drop_6_41" type="Extra" x="192" y="1312" width="32" height="32">
+  <object id="50" name="keen_drop_6_41" type="Extra" x="192" y="1312" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1265,7 +1304,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="48" name="keen_drop_7_41" type="Extra" x="224" y="1312" width="32" height="32">
+  <object id="51" name="keen_drop_7_41" type="Extra" x="224" y="1312" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1278,7 +1317,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="49" name="keen_drop_15_41" type="Extra" x="480" y="1312" width="32" height="32">
+  <object id="52" name="keen_drop_15_41" type="Extra" x="480" y="1312" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -1291,7 +1330,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="50" name="keen_points_100_76_41" type="Extra" x="2432" y="1312" width="32" height="32">
+  <object id="53" name="keen_points_100_76_41" type="Extra" x="2432" y="1312" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1304,7 +1343,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="51" name="keen_points_100_108_41" type="Extra" x="3456" y="1312" width="32" height="32">
+  <object id="54" name="keen_points_100_108_41" type="Extra" x="3456" y="1312" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1317,7 +1356,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="52" name="keen_drop_6_42" type="Extra" x="192" y="1344" width="32" height="32">
+  <object id="55" name="keen_drop_6_42" type="Extra" x="192" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -1330,7 +1369,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="53" name="keen_drop_7_42" type="Extra" x="224" y="1344" width="32" height="32">
+  <object id="56" name="keen_drop_7_42" type="Extra" x="224" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1343,7 +1382,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="54" name="keen_points_100_38_42" type="Extra" x="1216" y="1344" width="32" height="32">
+  <object id="57" name="keen_points_100_38_42" type="Extra" x="1216" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1356,7 +1395,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="55" name="keen_points_100_44_42" type="Extra" x="1408" y="1344" width="32" height="32">
+  <object id="58" name="keen_points_100_44_42" type="Extra" x="1408" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1369,7 +1408,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="56" name="keen_points_100_51_42" type="Extra" x="1632" y="1344" width="32" height="32">
+  <object id="59" name="keen_points_100_51_42" type="Extra" x="1632" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1382,7 +1421,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="57" name="keen_points_100_59_42" type="Extra" x="1888" y="1344" width="32" height="32">
+  <object id="60" name="keen_points_100_59_42" type="Extra" x="1888" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1395,7 +1434,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="58" name="keen_points_100_76_42" type="Extra" x="2432" y="1344" width="32" height="32">
+  <object id="61" name="keen_points_100_76_42" type="Extra" x="2432" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1408,7 +1447,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="59" name="keen_drop_90_42" type="Extra" x="2880" y="1344" width="32" height="32">
+  <object id="62" name="keen_drop_90_42" type="Extra" x="2880" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1421,7 +1460,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="60" name="keen_drop_93_42" type="Extra" x="2976" y="1344" width="32" height="32">
+  <object id="63" name="keen_drop_93_42" type="Extra" x="2976" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1434,7 +1473,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="61" name="keen_drop_103_42" type="Extra" x="3296" y="1344" width="32" height="32">
+  <object id="64" name="keen_drop_103_42" type="Extra" x="3296" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1447,7 +1486,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="62" name="keen_drop_104_42" type="Extra" x="3328" y="1344" width="32" height="32">
+  <object id="65" name="keen_drop_104_42" type="Extra" x="3328" y="1344" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1460,7 +1499,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="63" name="keen_drop_6_43" type="Extra" x="192" y="1376" width="32" height="32">
+  <object id="66" name="keen_drop_6_43" type="Extra" x="192" y="1376" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1473,7 +1512,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="64" name="keen_drop_7_43" type="Extra" x="224" y="1376" width="32" height="32">
+  <object id="67" name="keen_drop_7_43" type="Extra" x="224" y="1376" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1486,7 +1525,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="65" name="keen_drop_15_43" type="Extra" x="480" y="1376" width="32" height="32">
+  <object id="68" name="keen_drop_15_43" type="Extra" x="480" y="1376" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1499,7 +1538,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="66" name="keen_points_100_76_43" type="Extra" x="2432" y="1376" width="32" height="32">
+  <object id="69" name="keen_points_100_76_43" type="Extra" x="2432" y="1376" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1512,7 +1551,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="67" name="keen_drop_102_43" type="Extra" x="3264" y="1376" width="32" height="32">
+  <object id="70" name="keen_drop_102_43" type="Extra" x="3264" y="1376" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1525,7 +1564,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="68" name="keen_drop_103_43" type="Extra" x="3296" y="1376" width="32" height="32">
+  <object id="71" name="keen_drop_103_43" type="Extra" x="3296" y="1376" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -1538,7 +1577,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="69" name="keen_drop_104_43" type="Extra" x="3328" y="1376" width="32" height="32">
+  <object id="72" name="keen_drop_104_43" type="Extra" x="3328" y="1376" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1551,7 +1590,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="70" name="keen_drop_105_43" type="Extra" x="3360" y="1376" width="32" height="32">
+  <object id="73" name="keen_drop_105_43" type="Extra" x="3360" y="1376" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1564,7 +1603,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="71" name="keen_drop_6_44" type="Extra" x="192" y="1408" width="32" height="32">
+  <object id="74" name="keen_drop_6_44" type="Extra" x="192" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -1577,7 +1616,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="72" name="keen_drop_7_44" type="Extra" x="224" y="1408" width="32" height="32">
+  <object id="75" name="keen_drop_7_44" type="Extra" x="224" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -1590,7 +1629,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="73" name="keen_points_100_25_44" type="Extra" x="800" y="1408" width="32" height="32">
+  <object id="76" name="keen_points_100_25_44" type="Extra" x="800" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1603,7 +1642,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="74" name="keen_points_100_69_44" type="Extra" x="2208" y="1408" width="32" height="32">
+  <object id="77" name="keen_points_100_69_44" type="Extra" x="2208" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1616,7 +1655,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="75" name="keen_points_100_83_44" type="Extra" x="2656" y="1408" width="32" height="32">
+  <object id="78" name="keen_points_100_83_44" type="Extra" x="2656" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1629,7 +1668,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="76" name="keen_points_100_84_44" type="Extra" x="2688" y="1408" width="32" height="32">
+  <object id="79" name="keen_points_100_84_44" type="Extra" x="2688" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1642,7 +1681,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="77" name="keen_points_100_100_44" type="Extra" x="3200" y="1408" width="32" height="32">
+  <object id="80" name="keen_points_100_100_44" type="Extra" x="3200" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1655,7 +1694,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="78" name="keen_drop_103_44" type="Extra" x="3296" y="1408" width="32" height="32">
+  <object id="81" name="keen_drop_103_44" type="Extra" x="3296" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1668,7 +1707,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="79" name="keen_drop_104_44" type="Extra" x="3328" y="1408" width="32" height="32">
+  <object id="82" name="keen_drop_104_44" type="Extra" x="3328" y="1408" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -1681,7 +1720,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="80" name="keen_drop_15_45" type="Extra" x="480" y="1440" width="32" height="32">
+  <object id="83" name="keen_drop_15_45" type="Extra" x="480" y="1440" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1694,7 +1733,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="81" name="keen_points_100_22_45" type="Extra" x="704" y="1440" width="32" height="32">
+  <object id="84" name="keen_points_100_22_45" type="Extra" x="704" y="1440" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1707,7 +1746,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="82" name="keen_points_100_28_45" type="Extra" x="896" y="1440" width="32" height="32">
+  <object id="85" name="keen_points_100_28_45" type="Extra" x="896" y="1440" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1720,7 +1759,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="83" name="keen_points_100_66_46" type="Extra" x="2112" y="1472" width="32" height="32">
+  <object id="86" name="keen_points_100_66_46" type="Extra" x="2112" y="1472" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1733,7 +1772,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="84" name="keen_points_100_71_46" type="Extra" x="2272" y="1472" width="32" height="32">
+  <object id="87" name="keen_points_100_71_46" type="Extra" x="2272" y="1472" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1746,7 +1785,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="85" name="keen_points_100_81_46" type="Extra" x="2592" y="1472" width="32" height="32">
+  <object id="88" name="keen_points_100_81_46" type="Extra" x="2592" y="1472" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1759,7 +1798,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="86" name="keen_points_100_86_46" type="Extra" x="2752" y="1472" width="32" height="32">
+  <object id="89" name="keen_points_100_86_46" type="Extra" x="2752" y="1472" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1772,7 +1811,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="87" name="keen_points_100_10_47" type="Extra" x="320" y="1504" width="32" height="32">
+  <object id="90" name="keen_points_100_10_47" type="Extra" x="320" y="1504" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1785,7 +1824,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="88" name="keen_points_100_9_48" type="Extra" x="288" y="1536" width="32" height="32">
+  <object id="91" name="keen_points_100_9_48" type="Extra" x="288" y="1536" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1798,7 +1837,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="89" name="keen_points_100_10_48" type="Extra" x="320" y="1536" width="32" height="32">
+  <object id="92" name="keen_points_100_10_48" type="Extra" x="320" y="1536" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1811,7 +1850,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="90" name="keen_points_100_11_48" type="Extra" x="352" y="1536" width="32" height="32">
+  <object id="93" name="keen_points_100_11_48" type="Extra" x="352" y="1536" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1824,7 +1863,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="91" name="keen_points_100_94_48" type="Extra" x="3008" y="1536" width="32" height="32">
+  <object id="94" name="keen_points_100_94_48" type="Extra" x="3008" y="1536" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1837,7 +1876,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="92" name="keen_points_100_112_48" type="Extra" x="3584" y="1536" width="32" height="32">
+  <object id="95" name="keen_points_100_112_48" type="Extra" x="3584" y="1536" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1850,7 +1889,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="93" name="keen_points_100_10_49" type="Extra" x="320" y="1568" width="32" height="32">
+  <object id="96" name="keen_points_100_10_49" type="Extra" x="320" y="1568" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1863,7 +1902,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="94" name="keen_points_100_93_50" type="Extra" x="2976" y="1600" width="32" height="32">
+  <object id="97" name="keen_points_100_93_50" type="Extra" x="2976" y="1600" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1876,7 +1915,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="95" name="keen_points_100_95_50" type="Extra" x="3040" y="1600" width="32" height="32">
+  <object id="98" name="keen_points_100_95_50" type="Extra" x="3040" y="1600" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1889,7 +1928,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="96" name="keen_points_100_109_51" type="Extra" x="3488" y="1632" width="32" height="32">
+  <object id="99" name="keen_points_100_109_51" type="Extra" x="3488" y="1632" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1902,7 +1941,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="97" name="keen_points_500_27_55" type="Extra" x="864" y="1760" width="32" height="32">
+  <object id="100" name="keen_points_500_27_55" type="Extra" x="864" y="1760" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="64"/>
@@ -1915,7 +1954,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="98" name="keen_points_500_26_56" type="Extra" x="832" y="1792" width="32" height="32">
+  <object id="101" name="keen_points_500_26_56" type="Extra" x="832" y="1792" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="64"/>
@@ -1928,7 +1967,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="99" name="keen_points_500_28_56" type="Extra" x="896" y="1792" width="32" height="32">
+  <object id="102" name="keen_points_500_28_56" type="Extra" x="896" y="1792" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="64"/>
@@ -1941,7 +1980,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="100" name="keen_drop_7_59" type="Extra" x="224" y="1888" width="32" height="32">
+  <object id="103" name="keen_drop_7_59" type="Extra" x="224" y="1888" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -1954,7 +1993,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="101" name="keen_points_100_96_59" type="Extra" x="3072" y="1888" width="32" height="32">
+  <object id="104" name="keen_points_100_96_59" type="Extra" x="3072" y="1888" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -1967,7 +2006,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="102" name="keen_drop_6_60" type="Extra" x="192" y="1920" width="32" height="32">
+  <object id="105" name="keen_drop_6_60" type="Extra" x="192" y="1920" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1980,7 +2019,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="103" name="keen_drop_8_60" type="Extra" x="256" y="1920" width="32" height="32">
+  <object id="106" name="keen_drop_8_60" type="Extra" x="256" y="1920" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -1993,7 +2032,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="104" name="keen_drop_7_61" type="Extra" x="224" y="1952" width="32" height="32">
+  <object id="107" name="keen_drop_7_61" type="Extra" x="224" y="1952" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2006,7 +2045,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="105" name="keen_points_100_96_61" type="Extra" x="3072" y="1952" width="32" height="32">
+  <object id="108" name="keen_points_100_96_61" type="Extra" x="3072" y="1952" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2019,7 +2058,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="106" name="keen_drop_6_62" type="Extra" x="192" y="1984" width="32" height="32">
+  <object id="109" name="keen_drop_6_62" type="Extra" x="192" y="1984" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2032,7 +2071,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="107" name="keen_drop_8_62" type="Extra" x="256" y="1984" width="32" height="32">
+  <object id="110" name="keen_drop_8_62" type="Extra" x="256" y="1984" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2045,7 +2084,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="108" name="keen_points_100_9_63" type="Extra" x="288" y="2016" width="32" height="32">
+  <object id="111" name="keen_points_100_9_63" type="Extra" x="288" y="2016" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2058,7 +2097,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="109" name="keen_points_100_17_63" type="Extra" x="544" y="2016" width="32" height="32">
+  <object id="112" name="keen_points_100_17_63" type="Extra" x="544" y="2016" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2071,7 +2110,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="110" name="keen_points_100_75_63" type="Extra" x="2400" y="2016" width="32" height="32">
+  <object id="113" name="keen_points_100_75_63" type="Extra" x="2400" y="2016" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2084,7 +2123,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="111" name="keen_points_100_81_63" type="Extra" x="2592" y="2016" width="32" height="32">
+  <object id="114" name="keen_points_100_81_63" type="Extra" x="2592" y="2016" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2097,7 +2136,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="112" name="keen_points_100_86_63" type="Extra" x="2752" y="2016" width="32" height="32">
+  <object id="115" name="keen_points_100_86_63" type="Extra" x="2752" y="2016" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2110,7 +2149,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="113" name="keen_points_100_93_64" type="Extra" x="2976" y="2048" width="32" height="32">
+  <object id="116" name="keen_points_100_93_64" type="Extra" x="2976" y="2048" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2123,7 +2162,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="114" name="keen_points_100_109_64" type="Extra" x="3488" y="2048" width="32" height="32">
+  <object id="117" name="keen_points_100_109_64" type="Extra" x="3488" y="2048" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2136,7 +2175,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="115" name="keen_points_100_13_65" type="Extra" x="416" y="2080" width="32" height="32">
+  <object id="118" name="keen_points_100_13_65" type="Extra" x="416" y="2080" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2149,7 +2188,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="116" name="keen_points_100_21_65" type="Extra" x="672" y="2080" width="32" height="32">
+  <object id="119" name="keen_points_100_21_65" type="Extra" x="672" y="2080" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2162,7 +2201,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="117" name="keen_points_100_34_65" type="Extra" x="1088" y="2080" width="32" height="32">
+  <object id="120" name="keen_points_100_34_65" type="Extra" x="1088" y="2080" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2175,7 +2214,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="118" name="keen_points_100_40_65" type="Extra" x="1280" y="2080" width="32" height="32">
+  <object id="121" name="keen_points_100_40_65" type="Extra" x="1280" y="2080" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2188,7 +2227,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="119" name="keen_points_100_114_65" type="Extra" x="3648" y="2080" width="32" height="32">
+  <object id="122" name="keen_points_100_114_65" type="Extra" x="3648" y="2080" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2201,7 +2240,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="120" name="keen_drop_82_70" type="Extra" x="2624" y="2240" width="32" height="32">
+  <object id="123" name="keen_drop_82_70" type="Extra" x="2624" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2214,7 +2253,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="121" name="keen_drop_83_70" type="Extra" x="2656" y="2240" width="32" height="32">
+  <object id="124" name="keen_drop_83_70" type="Extra" x="2656" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2227,7 +2266,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="122" name="keen_drop_84_70" type="Extra" x="2688" y="2240" width="32" height="32">
+  <object id="125" name="keen_drop_84_70" type="Extra" x="2688" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2240,7 +2279,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="123" name="keen_drop_85_70" type="Extra" x="2720" y="2240" width="32" height="32">
+  <object id="126" name="keen_drop_85_70" type="Extra" x="2720" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2253,7 +2292,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="124" name="keen_drop_86_70" type="Extra" x="2752" y="2240" width="32" height="32">
+  <object id="127" name="keen_drop_86_70" type="Extra" x="2752" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2266,7 +2305,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="125" name="keen_drop_87_70" type="Extra" x="2784" y="2240" width="32" height="32">
+  <object id="128" name="keen_drop_87_70" type="Extra" x="2784" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2279,7 +2318,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="126" name="keen_drop_88_70" type="Extra" x="2816" y="2240" width="32" height="32">
+  <object id="129" name="keen_drop_88_70" type="Extra" x="2816" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2292,7 +2331,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="127" name="keen_drop_89_70" type="Extra" x="2848" y="2240" width="32" height="32">
+  <object id="130" name="keen_drop_89_70" type="Extra" x="2848" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2305,7 +2344,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="128" name="keen_drop_90_70" type="Extra" x="2880" y="2240" width="32" height="32">
+  <object id="131" name="keen_drop_90_70" type="Extra" x="2880" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2318,7 +2357,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="129" name="keen_drop_91_70" type="Extra" x="2912" y="2240" width="32" height="32">
+  <object id="132" name="keen_drop_91_70" type="Extra" x="2912" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2331,7 +2370,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="130" name="keen_drop_92_70" type="Extra" x="2944" y="2240" width="32" height="32">
+  <object id="133" name="keen_drop_92_70" type="Extra" x="2944" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2344,7 +2383,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="131" name="keen_drop_93_70" type="Extra" x="2976" y="2240" width="32" height="32">
+  <object id="134" name="keen_drop_93_70" type="Extra" x="2976" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2357,7 +2396,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="132" name="keen_drop_94_70" type="Extra" x="3008" y="2240" width="32" height="32">
+  <object id="135" name="keen_drop_94_70" type="Extra" x="3008" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2370,7 +2409,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="133" name="keen_drop_95_70" type="Extra" x="3040" y="2240" width="32" height="32">
+  <object id="136" name="keen_drop_95_70" type="Extra" x="3040" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2383,7 +2422,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="134" name="keen_drop_96_70" type="Extra" x="3072" y="2240" width="32" height="32">
+  <object id="137" name="keen_drop_96_70" type="Extra" x="3072" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2396,7 +2435,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="135" name="keen_drop_97_70" type="Extra" x="3104" y="2240" width="32" height="32">
+  <object id="138" name="keen_drop_97_70" type="Extra" x="3104" y="2240" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2409,7 +2448,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="136" name="keen_points_100_99_71" type="Extra" x="3168" y="2272" width="32" height="32">
+  <object id="139" name="keen_points_100_99_71" type="Extra" x="3168" y="2272" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2422,7 +2461,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="137" name="keen_drop_21_75" type="Extra" x="672" y="2400" width="32" height="32">
+  <object id="140" name="keen_drop_21_75" type="Extra" x="672" y="2400" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2435,7 +2474,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="138" name="keen_drop_22_75" type="Extra" x="704" y="2400" width="32" height="32">
+  <object id="141" name="keen_drop_22_75" type="Extra" x="704" y="2400" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2448,7 +2487,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="139" name="keen_drop_23_75" type="Extra" x="736" y="2400" width="32" height="32">
+  <object id="142" name="keen_drop_23_75" type="Extra" x="736" y="2400" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2461,7 +2500,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="140" name="keen_drop_24_75" type="Extra" x="768" y="2400" width="32" height="32">
+  <object id="143" name="keen_drop_24_75" type="Extra" x="768" y="2400" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2474,7 +2513,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="141" name="keen_drop_25_75" type="Extra" x="800" y="2400" width="32" height="32">
+  <object id="144" name="keen_drop_25_75" type="Extra" x="800" y="2400" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2487,7 +2526,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="142" name="keen_points_5000_57_75" type="Extra" x="1824" y="2400" width="32" height="32">
+  <object id="145" name="keen_points_5000_57_75" type="Extra" x="1824" y="2400" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="1184"/>
@@ -2500,7 +2539,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="143" name="keen_points_5000_60_75" type="Extra" x="1920" y="2400" width="32" height="32">
+  <object id="146" name="keen_points_5000_60_75" type="Extra" x="1920" y="2400" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="1184"/>
@@ -2513,7 +2552,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="144" name="keen_drop_19_76" type="Extra" x="608" y="2432" width="32" height="32">
+  <object id="147" name="keen_drop_19_76" type="Extra" x="608" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2526,7 +2565,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="145" name="keen_drop_20_76" type="Extra" x="640" y="2432" width="32" height="32">
+  <object id="148" name="keen_drop_20_76" type="Extra" x="640" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2539,7 +2578,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="146" name="keen_points_100_23_76" type="Extra" x="736" y="2432" width="32" height="32">
+  <object id="149" name="keen_points_100_23_76" type="Extra" x="736" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2552,7 +2591,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="147" name="keen_drop_26_76" type="Extra" x="832" y="2432" width="32" height="32">
+  <object id="150" name="keen_drop_26_76" type="Extra" x="832" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2565,7 +2604,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="148" name="keen_drop_27_76" type="Extra" x="864" y="2432" width="32" height="32">
+  <object id="151" name="keen_drop_27_76" type="Extra" x="864" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2578,7 +2617,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="149" name="keen_points_5000_57_76" type="Extra" x="1824" y="2432" width="32" height="32">
+  <object id="152" name="keen_points_5000_57_76" type="Extra" x="1824" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="1184"/>
@@ -2591,7 +2630,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="150" name="keen_points_5000_60_76" type="Extra" x="1920" y="2432" width="32" height="32">
+  <object id="153" name="keen_points_5000_60_76" type="Extra" x="1920" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="1184"/>
@@ -2604,7 +2643,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="151" name="keen_points_100_87_76" type="Extra" x="2784" y="2432" width="32" height="32">
+  <object id="154" name="keen_points_100_87_76" type="Extra" x="2784" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2617,7 +2656,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="152" name="keen_points_100_88_76" type="Extra" x="2816" y="2432" width="32" height="32">
+  <object id="155" name="keen_points_100_88_76" type="Extra" x="2816" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2630,7 +2669,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="153" name="keen_drop_94_76" type="Extra" x="3008" y="2432" width="32" height="32">
+  <object id="156" name="keen_drop_94_76" type="Extra" x="3008" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2643,7 +2682,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="154" name="keen_drop_95_76" type="Extra" x="3040" y="2432" width="32" height="32">
+  <object id="157" name="keen_drop_95_76" type="Extra" x="3040" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2656,7 +2695,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="155" name="keen_drop_104_76" type="Extra" x="3328" y="2432" width="32" height="32">
+  <object id="158" name="keen_drop_104_76" type="Extra" x="3328" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2669,7 +2708,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="156" name="keen_drop_105_76" type="Extra" x="3360" y="2432" width="32" height="32">
+  <object id="159" name="keen_drop_105_76" type="Extra" x="3360" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2682,7 +2721,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="157" name="keen_points_100_111_76" type="Extra" x="3552" y="2432" width="32" height="32">
+  <object id="160" name="keen_points_100_111_76" type="Extra" x="3552" y="2432" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2695,7 +2734,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="158" name="keen_drop_18_77" type="Extra" x="576" y="2464" width="32" height="32">
+  <object id="161" name="keen_drop_18_77" type="Extra" x="576" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2708,7 +2747,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="159" name="keen_points_100_23_77" type="Extra" x="736" y="2464" width="32" height="32">
+  <object id="162" name="keen_points_100_23_77" type="Extra" x="736" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2721,7 +2760,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="160" name="keen_drop_28_77" type="Extra" x="896" y="2464" width="32" height="32">
+  <object id="163" name="keen_drop_28_77" type="Extra" x="896" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2734,7 +2773,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="161" name="keen_drop_78_77" type="Extra" x="2496" y="2464" width="32" height="32">
+  <object id="164" name="keen_drop_78_77" type="Extra" x="2496" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2747,7 +2786,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="162" name="keen_drop_79_77" type="Extra" x="2528" y="2464" width="32" height="32">
+  <object id="165" name="keen_drop_79_77" type="Extra" x="2528" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2760,7 +2799,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="163" name="keen_points_100_86_77" type="Extra" x="2752" y="2464" width="32" height="32">
+  <object id="166" name="keen_points_100_86_77" type="Extra" x="2752" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2773,7 +2812,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="164" name="keen_points_100_89_77" type="Extra" x="2848" y="2464" width="32" height="32">
+  <object id="167" name="keen_points_100_89_77" type="Extra" x="2848" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2786,7 +2825,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="165" name="keen_drop_93_77" type="Extra" x="2976" y="2464" width="32" height="32">
+  <object id="168" name="keen_drop_93_77" type="Extra" x="2976" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2799,7 +2838,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="166" name="keen_drop_94_77" type="Extra" x="3008" y="2464" width="32" height="32">
+  <object id="169" name="keen_drop_94_77" type="Extra" x="3008" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2812,7 +2851,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="167" name="keen_drop_95_77" type="Extra" x="3040" y="2464" width="32" height="32">
+  <object id="170" name="keen_drop_95_77" type="Extra" x="3040" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2825,7 +2864,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="168" name="keen_drop_96_77" type="Extra" x="3072" y="2464" width="32" height="32">
+  <object id="171" name="keen_drop_96_77" type="Extra" x="3072" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2838,7 +2877,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="169" name="keen_drop_103_77" type="Extra" x="3296" y="2464" width="32" height="32">
+  <object id="172" name="keen_drop_103_77" type="Extra" x="3296" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2851,7 +2890,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="170" name="keen_drop_104_77" type="Extra" x="3328" y="2464" width="32" height="32">
+  <object id="173" name="keen_drop_104_77" type="Extra" x="3328" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2864,7 +2903,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="171" name="keen_drop_105_77" type="Extra" x="3360" y="2464" width="32" height="32">
+  <object id="174" name="keen_drop_105_77" type="Extra" x="3360" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2877,7 +2916,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="172" name="keen_drop_106_77" type="Extra" x="3392" y="2464" width="32" height="32">
+  <object id="175" name="keen_drop_106_77" type="Extra" x="3392" y="2464" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2890,7 +2929,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="173" name="keen_drop_77_78" type="Extra" x="2464" y="2496" width="32" height="32">
+  <object id="176" name="keen_drop_77_78" type="Extra" x="2464" y="2496" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2903,7 +2942,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="174" name="keen_drop_78_78" type="Extra" x="2496" y="2496" width="32" height="32">
+  <object id="177" name="keen_drop_78_78" type="Extra" x="2496" y="2496" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2916,7 +2955,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="175" name="keen_drop_79_78" type="Extra" x="2528" y="2496" width="32" height="32">
+  <object id="178" name="keen_drop_79_78" type="Extra" x="2528" y="2496" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -2929,7 +2968,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="176" name="keen_drop_80_78" type="Extra" x="2560" y="2496" width="32" height="32">
+  <object id="179" name="keen_drop_80_78" type="Extra" x="2560" y="2496" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -2942,7 +2981,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="177" name="keen_drop_94_78" type="Extra" x="3008" y="2496" width="32" height="32">
+  <object id="180" name="keen_drop_94_78" type="Extra" x="3008" y="2496" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2955,7 +2994,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="178" name="keen_drop_95_78" type="Extra" x="3040" y="2496" width="32" height="32">
+  <object id="181" name="keen_drop_95_78" type="Extra" x="3040" y="2496" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2968,7 +3007,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="179" name="keen_drop_104_78" type="Extra" x="3328" y="2496" width="32" height="32">
+  <object id="182" name="keen_drop_104_78" type="Extra" x="3328" y="2496" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -2981,7 +3020,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="180" name="keen_drop_105_78" type="Extra" x="3360" y="2496" width="32" height="32">
+  <object id="183" name="keen_drop_105_78" type="Extra" x="3360" y="2496" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -2994,7 +3033,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="181" name="keen_drop_16_79" type="Extra" x="512" y="2528" width="32" height="32">
+  <object id="184" name="keen_drop_16_79" type="Extra" x="512" y="2528" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -3007,7 +3046,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="182" name="keen_drop_30_79" type="Extra" x="960" y="2528" width="32" height="32">
+  <object id="185" name="keen_drop_30_79" type="Extra" x="960" y="2528" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3020,7 +3059,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="183" name="keen_drop_78_79" type="Extra" x="2496" y="2528" width="32" height="32">
+  <object id="186" name="keen_drop_78_79" type="Extra" x="2496" y="2528" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3033,7 +3072,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="184" name="keen_drop_79_79" type="Extra" x="2528" y="2528" width="32" height="32">
+  <object id="187" name="keen_drop_79_79" type="Extra" x="2528" y="2528" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -3046,7 +3085,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="185" name="keen_points_100_70_80" type="Extra" x="2240" y="2560" width="32" height="32">
+  <object id="188" name="keen_points_100_70_80" type="Extra" x="2240" y="2560" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3059,7 +3098,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="186" name="keen_points_100_71_80" type="Extra" x="2272" y="2560" width="32" height="32">
+  <object id="189" name="keen_points_100_71_80" type="Extra" x="2272" y="2560" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3072,7 +3111,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="187" name="keen_drop_15_81" type="Extra" x="480" y="2592" width="32" height="32">
+  <object id="190" name="keen_drop_15_81" type="Extra" x="480" y="2592" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -3085,7 +3124,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="188" name="keen_drop_31_81" type="Extra" x="992" y="2592" width="32" height="32">
+  <object id="191" name="keen_drop_31_81" type="Extra" x="992" y="2592" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -3098,7 +3137,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="189" name="keen_points_100_69_81" type="Extra" x="2208" y="2592" width="32" height="32">
+  <object id="192" name="keen_points_100_69_81" type="Extra" x="2208" y="2592" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3111,7 +3150,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="190" name="keen_points_100_72_81" type="Extra" x="2304" y="2592" width="32" height="32">
+  <object id="193" name="keen_points_100_72_81" type="Extra" x="2304" y="2592" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3124,7 +3163,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="191" name="keen_drop_54_82" type="Extra" x="1728" y="2624" width="32" height="32">
+  <object id="194" name="keen_drop_54_82" type="Extra" x="1728" y="2624" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -3137,7 +3176,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="192" name="keen_points_100_98_82" type="Extra" x="3136" y="2624" width="32" height="32">
+  <object id="195" name="keen_points_100_98_82" type="Extra" x="3136" y="2624" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3150,7 +3189,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="193" name="keen_drop_53_83" type="Extra" x="1696" y="2656" width="32" height="32">
+  <object id="196" name="keen_drop_53_83" type="Extra" x="1696" y="2656" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -3163,7 +3202,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="194" name="keen_drop_55_83" type="Extra" x="1760" y="2656" width="32" height="32">
+  <object id="197" name="keen_drop_55_83" type="Extra" x="1760" y="2656" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -3176,7 +3215,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="195" name="keen_points_100_78_83" type="Extra" x="2496" y="2656" width="32" height="32">
+  <object id="198" name="keen_points_100_78_83" type="Extra" x="2496" y="2656" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3189,7 +3228,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="196" name="keen_points_100_33_84" type="Extra" x="1056" y="2688" width="32" height="32">
+  <object id="199" name="keen_points_100_33_84" type="Extra" x="1056" y="2688" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3202,7 +3241,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="197" name="keen_points_100_61_84" type="Extra" x="1952" y="2688" width="32" height="32">
+  <object id="200" name="keen_points_100_61_84" type="Extra" x="1952" y="2688" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3215,7 +3254,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="198" name="keen_points_100_78_84" type="Extra" x="2496" y="2688" width="32" height="32">
+  <object id="201" name="keen_points_100_78_84" type="Extra" x="2496" y="2688" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3228,7 +3267,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="199" name="keen_points_100_98_84" type="Extra" x="3136" y="2688" width="32" height="32">
+  <object id="202" name="keen_points_100_98_84" type="Extra" x="3136" y="2688" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3241,7 +3280,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="200" name="keen_points_100_36_85" type="Extra" x="1152" y="2720" width="32" height="32">
+  <object id="203" name="keen_points_100_36_85" type="Extra" x="1152" y="2720" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3254,7 +3293,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="201" name="keen_points_100_50_85" type="Extra" x="1600" y="2720" width="32" height="32">
+  <object id="204" name="keen_points_100_50_85" type="Extra" x="1600" y="2720" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3267,7 +3306,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="202" name="keen_points_100_9_86" type="Extra" x="288" y="2752" width="32" height="32">
+  <object id="205" name="keen_points_100_9_86" type="Extra" x="288" y="2752" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3280,7 +3319,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="203" name="keen_points_100_23_86" type="Extra" x="736" y="2752" width="32" height="32">
+  <object id="206" name="keen_points_100_23_86" type="Extra" x="736" y="2752" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3293,7 +3332,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="204" name="keen_points_100_26_86" type="Extra" x="832" y="2752" width="32" height="32">
+  <object id="207" name="keen_points_100_26_86" type="Extra" x="832" y="2752" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3306,7 +3345,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="205" name="keen_points_100_48_86" type="Extra" x="1536" y="2752" width="32" height="32">
+  <object id="208" name="keen_points_100_48_86" type="Extra" x="1536" y="2752" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3319,7 +3358,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="206" name="keen_points_100_61_86" type="Extra" x="1952" y="2752" width="32" height="32">
+  <object id="209" name="keen_points_100_61_86" type="Extra" x="1952" y="2752" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3332,7 +3371,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="207" name="keen_points_100_98_86" type="Extra" x="3136" y="2752" width="32" height="32">
+  <object id="210" name="keen_points_100_98_86" type="Extra" x="3136" y="2752" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3345,7 +3384,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="208" name="keen_points_100_38_87" type="Extra" x="1216" y="2784" width="32" height="32">
+  <object id="211" name="keen_points_100_38_87" type="Extra" x="1216" y="2784" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3358,7 +3397,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="209" name="keen_points_100_7_88" type="Extra" x="224" y="2816" width="32" height="32">
+  <object id="212" name="keen_points_100_7_88" type="Extra" x="224" y="2816" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3371,7 +3410,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="210" name="keen_drop_18_88" type="Extra" x="576" y="2816" width="32" height="32">
+  <object id="213" name="keen_drop_18_88" type="Extra" x="576" y="2816" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -3384,7 +3423,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="211" name="keen_drop_19_88" type="Extra" x="608" y="2816" width="32" height="32">
+  <object id="214" name="keen_drop_19_88" type="Extra" x="608" y="2816" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -3397,7 +3436,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="212" name="keen_points_100_22_88" type="Extra" x="704" y="2816" width="32" height="32">
+  <object id="215" name="keen_points_100_22_88" type="Extra" x="704" y="2816" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3410,7 +3449,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="213" name="keen_drop_42_88" type="Extra" x="1344" y="2816" width="32" height="32">
+  <object id="216" name="keen_drop_42_88" type="Extra" x="1344" y="2816" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -3423,7 +3462,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="214" name="keen_drop_43_88" type="Extra" x="1376" y="2816" width="32" height="32">
+  <object id="217" name="keen_drop_43_88" type="Extra" x="1376" y="2816" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -3436,7 +3475,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="215" name="keen_points_100_46_88" type="Extra" x="1472" y="2816" width="32" height="32">
+  <object id="218" name="keen_points_100_46_88" type="Extra" x="1472" y="2816" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3449,7 +3488,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="216" name="keen_points_100_61_88" type="Extra" x="1952" y="2816" width="32" height="32">
+  <object id="219" name="keen_points_100_61_88" type="Extra" x="1952" y="2816" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3462,7 +3501,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="217" name="keen_points_100_9_89" type="Extra" x="288" y="2848" width="32" height="32">
+  <object id="220" name="keen_points_100_9_89" type="Extra" x="288" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3475,7 +3514,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="218" name="keen_drop_17_89" type="Extra" x="544" y="2848" width="32" height="32">
+  <object id="221" name="keen_drop_17_89" type="Extra" x="544" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3488,7 +3527,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="219" name="keen_drop_18_89" type="Extra" x="576" y="2848" width="32" height="32">
+  <object id="222" name="keen_drop_18_89" type="Extra" x="576" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -3501,7 +3540,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="220" name="keen_drop_19_89" type="Extra" x="608" y="2848" width="32" height="32">
+  <object id="223" name="keen_drop_19_89" type="Extra" x="608" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -3514,7 +3553,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="221" name="keen_drop_20_89" type="Extra" x="640" y="2848" width="32" height="32">
+  <object id="224" name="keen_drop_20_89" type="Extra" x="640" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -3527,7 +3566,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="222" name="keen_drop_41_89" type="Extra" x="1312" y="2848" width="32" height="32">
+  <object id="225" name="keen_drop_41_89" type="Extra" x="1312" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3540,7 +3579,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="223" name="keen_drop_42_89" type="Extra" x="1344" y="2848" width="32" height="32">
+  <object id="226" name="keen_drop_42_89" type="Extra" x="1344" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -3553,7 +3592,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="224" name="keen_drop_43_89" type="Extra" x="1376" y="2848" width="32" height="32">
+  <object id="227" name="keen_drop_43_89" type="Extra" x="1376" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="640"/>
@@ -3566,7 +3605,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="225" name="keen_drop_44_89" type="Extra" x="1408" y="2848" width="32" height="32">
+  <object id="228" name="keen_drop_44_89" type="Extra" x="1408" y="2848" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="672"/>
@@ -3579,7 +3618,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="226" name="keen_points_100_11_90" type="Extra" x="352" y="2880" width="32" height="32">
+  <object id="229" name="keen_points_100_11_90" type="Extra" x="352" y="2880" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3592,7 +3631,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="227" name="keen_drop_18_90" type="Extra" x="576" y="2880" width="32" height="32">
+  <object id="230" name="keen_drop_18_90" type="Extra" x="576" y="2880" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3605,7 +3644,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="228" name="keen_drop_19_90" type="Extra" x="608" y="2880" width="32" height="32">
+  <object id="231" name="keen_drop_19_90" type="Extra" x="608" y="2880" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -3618,7 +3657,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="229" name="keen_drop_42_90" type="Extra" x="1344" y="2880" width="32" height="32">
+  <object id="232" name="keen_drop_42_90" type="Extra" x="1344" y="2880" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3631,7 +3670,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="230" name="keen_drop_43_90" type="Extra" x="1376" y="2880" width="32" height="32">
+  <object id="233" name="keen_drop_43_90" type="Extra" x="1376" y="2880" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="608"/>
@@ -3644,7 +3683,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="231" name="keen_points_100_21_91" type="Extra" x="672" y="2912" width="32" height="32">
+  <object id="234" name="keen_points_100_21_91" type="Extra" x="672" y="2912" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="576"/>
@@ -3657,7 +3696,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="232" name="keen_points_2000_3_12" type="Extra" x="96" y="384" width="32" height="32">
+  <object id="235" name="keen_points_2000_3_12" type="Extra" x="96" y="384" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="1152"/>
@@ -3670,7 +3709,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="233" name="keen_points_500_42_27" type="Extra" x="1344" y="864" width="32" height="32">
+  <object id="236" name="keen_points_500_42_27" type="Extra" x="1344" y="864" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="64"/>
@@ -3683,7 +3722,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="234" name="keen_points_500_28_28" type="Extra" x="896" y="896" width="32" height="32">
+  <object id="237" name="keen_points_500_28_28" type="Extra" x="896" y="896" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="64"/>
@@ -3696,7 +3735,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="235" name="keen_points_500_19_30" type="Extra" x="608" y="960" width="32" height="32">
+  <object id="238" name="keen_points_500_19_30" type="Extra" x="608" y="960" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="64"/>
@@ -3709,7 +3748,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="236" name="keen_points_500_52_33" type="Extra" x="1664" y="1056" width="32" height="32">
+  <object id="239" name="keen_points_500_52_33" type="Extra" x="1664" y="1056" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="64"/>
@@ -3722,7 +3761,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="237" name="keen_points_5000_15_59" type="Extra" x="480" y="1888" width="32" height="32">
+  <object id="240" name="keen_points_5000_15_59" type="Extra" x="480" y="1888" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="1184"/>
@@ -3735,7 +3774,46 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="238" name="keen_points_5000_68_64" type="Extra" x="2176" y="2048" width="32" height="32">
+  <object id="241" name="keen_ammo_7_60" type="Extra" x="224" y="1920" width="32" height="32">
+   <properties>
+    <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
+    <property name="texture_rect_x" type="int" value="1248"/>
+    <property name="texture_rect_y" type="int" value="960"/>
+    <property name="texture_rect_width" type="int" value="32"/>
+    <property name="texture_rect_height" type="int" value="32"/>
+    <property name="sample" value="extra_02.ogg"/>
+    <property name="z" type="int" value="19"/>
+    <property name="ammo_add" type="int" value="5"/>
+    <property name="collect_item" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="242" name="keen_ammo_68_63" type="Extra" x="2176" y="2016" width="32" height="32">
+   <properties>
+    <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
+    <property name="texture_rect_x" type="int" value="1248"/>
+    <property name="texture_rect_y" type="int" value="960"/>
+    <property name="texture_rect_width" type="int" value="32"/>
+    <property name="texture_rect_height" type="int" value="32"/>
+    <property name="sample" value="extra_02.ogg"/>
+    <property name="z" type="int" value="19"/>
+    <property name="ammo_add" type="int" value="5"/>
+    <property name="collect_item" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="243" name="keen_ammo_69_63" type="Extra" x="2208" y="2016" width="32" height="32">
+   <properties>
+    <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
+    <property name="texture_rect_x" type="int" value="1248"/>
+    <property name="texture_rect_y" type="int" value="960"/>
+    <property name="texture_rect_width" type="int" value="32"/>
+    <property name="texture_rect_height" type="int" value="32"/>
+    <property name="sample" value="extra_02.ogg"/>
+    <property name="z" type="int" value="19"/>
+    <property name="ammo_add" type="int" value="5"/>
+    <property name="collect_item" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="244" name="keen_points_5000_68_64" type="Extra" x="2176" y="2048" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="1184"/>
@@ -3748,7 +3826,7 @@
     <property name="collect_item" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="239" name="keen_points_2000_31_73" type="Extra" x="992" y="2336" width="32" height="32">
+  <object id="245" name="keen_points_2000_31_73" type="Extra" x="992" y="2336" width="32" height="32">
    <properties>
     <property name="texture" value="data/keen4/tilesets/keen4-foreground.png"/>
     <property name="texture_rect_x" type="int" value="1152"/>
@@ -3763,7 +3841,7 @@
   </object>
  </objectgroup>
  <objectgroup id="7" name="hud_texts">
-  <object id="268" name="hud_ammo" type="HudText" x="8" y="8" width="192" height="24">
+  <object id="274" name="hud_ammo" type="HudText" x="8" y="8" width="192" height="24">
    <properties>
     <property name="format" value="{ammo}"/>
     <property name="font" value="data/fonts/3x5px.ttf"/>
@@ -3772,7 +3850,7 @@
     <property name="align" value="left"/>
    </properties>
   </object>
-  <object id="269" name="hud_lives" type="HudText" x="632" y="8" width="192" height="24">
+  <object id="275" name="hud_lives" type="HudText" x="632" y="8" width="192" height="24">
    <properties>
     <property name="format" value="{lives}"/>
     <property name="font" value="data/fonts/3x5px.ttf"/>
@@ -3783,199 +3861,199 @@
   </object>
  </objectgroup>
  <objectgroup id="8" name="rooms">
-  <object id="270" name="room" x="64" y="64" width="3744" height="3136"/>
+  <object id="276" name="room" x="64" y="64" width="3744" height="3136"/>
  </objectgroup>
  <objectgroup id="11" name="enemies" visible="0">
-  <object id="240" name="keen_lick_5_19" x="176" y="640">
+  <object id="246" name="keen_lick_5_19" x="176" y="640">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="5, 20, 5, 20"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="241" name="keen_lick_21_19" x="688" y="640">
+  <object id="247" name="keen_lick_21_19" x="688" y="640">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="21, 20, 21, 20"/>
     <property name="damage" type="int" value="3"/>
    </properties>
   </object>
-  <object id="242" name="keen_lick_32_19" x="1040" y="640">
+  <object id="248" name="keen_lick_32_19" x="1040" y="640">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="32, 20, 32, 20"/>
     <property name="damage" type="int" value="3"/>
    </properties>
   </object>
-  <object id="243" name="keen_lick_38_19" x="1232" y="640">
+  <object id="249" name="keen_lick_38_19" x="1232" y="640">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="38, 20, 38, 20"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="244" name="keen_lick_46_19" x="1488" y="640">
+  <object id="250" name="keen_lick_46_19" x="1488" y="640">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="46, 20, 46, 20"/>
     <property name="damage" type="int" value="2"/>
    </properties>
   </object>
-  <object id="245" name="keen_lick_91_19" x="2928" y="640">
+  <object id="251" name="keen_lick_91_19" x="2928" y="640">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="91, 20, 91, 20"/>
     <property name="damage" type="int" value="3"/>
    </properties>
   </object>
-  <object id="246" name="keen_lick_99_19" x="3184" y="640">
+  <object id="252" name="keen_lick_99_19" x="3184" y="640">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="99, 20, 99, 20"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="247" name="keen_slug_107_37" x="3440" y="1216">
+  <object id="253" name="keen_slug_107_37" x="3440" y="1216">
    <properties>
     <property name="script" value="slug.lua"/>
-    <property name="path" value="106, 38, 107, 38"/>
+    <property name="path" value="106, 38, 108, 38"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="248" name="keen_slug_44_46" x="1424" y="1504">
+  <object id="254" name="keen_slug_44_46" x="1424" y="1504">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="43, 47, 46, 47"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="249" name="keen_slug_58_46" x="1872" y="1504">
+  <object id="255" name="keen_slug_58_46" x="1872" y="1504">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="57, 47, 60, 47"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="250" name="keen_bounder_112_50" x="3600" y="1632">
+  <object id="256" name="keen_bounder_112_50" x="3600" y="1632">
    <properties>
     <property name="script" value="bounder.lua"/>
     <property name="path" value="111, 51, 113, 51"/>
-    <property name="damage" type="int" value="2"/>
+    <property name="damage" type="int" value="0"/>
    </properties>
   </object>
-  <object id="251" name="keen_slug_41_51" x="1328" y="1664">
+  <object id="257" name="keen_slug_41_51" x="1328" y="1664">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="40, 52, 42, 52"/>
     <property name="damage" type="int" value="2"/>
    </properties>
   </object>
-  <object id="252" name="keen_slug_48_51" x="1552" y="1664">
+  <object id="258" name="keen_slug_48_51" x="1552" y="1664">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="47, 52, 49, 52"/>
     <property name="damage" type="int" value="3"/>
    </properties>
   </object>
-  <object id="253" name="keen_slug_55_51" x="1776" y="1664">
+  <object id="259" name="keen_slug_55_51" x="1776" y="1664">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="54, 52, 56, 52"/>
     <property name="damage" type="int" value="3"/>
    </properties>
   </object>
-  <object id="254" name="keen_lick_100_53" x="3216" y="1728">
+  <object id="260" name="keen_lick_100_53" x="3216" y="1728">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="95, 54, 105, 54"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="255" name="keen_lick_106_53" x="3408" y="1728">
+  <object id="261" name="keen_lick_106_53" x="3408" y="1728">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="101, 54, 110, 54"/>
     <property name="damage" type="int" value="2"/>
    </properties>
   </object>
-  <object id="256" name="keen_bounder_109_53" x="3504" y="1728">
+  <object id="262" name="keen_bounder_109_53" x="3504" y="1728">
    <properties>
     <property name="script" value="bounder.lua"/>
     <property name="path" value="104, 54, 110, 54"/>
-    <property name="damage" type="int" value="2"/>
+    <property name="damage" type="int" value="0"/>
    </properties>
   </object>
-  <object id="257" name="keen_lick_17_66" x="560" y="2144">
+  <object id="263" name="keen_lick_17_66" x="560" y="2144">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="12, 67, 22, 67"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="258" name="keen_slug_31_66" x="1008" y="2144">
+  <object id="264" name="keen_slug_31_66" x="1008" y="2144">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="26, 67, 36, 67"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="259" name="keen_slug_36_66" x="1168" y="2144">
+  <object id="265" name="keen_slug_36_66" x="1168" y="2144">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="31, 67, 41, 67"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="260" name="keen_lick_71_66" x="2288" y="2144">
+  <object id="266" name="keen_lick_71_66" x="2288" y="2144">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="67, 67, 76, 67"/>
     <property name="damage" type="int" value="2"/>
    </properties>
   </object>
-  <object id="261" name="keen_slug_74_66" x="2384" y="2144">
+  <object id="267" name="keen_slug_74_66" x="2384" y="2144">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="69, 67, 78, 67"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="262" name="keen_slug_87_66" x="2800" y="2144">
+  <object id="268" name="keen_slug_87_66" x="2800" y="2144">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="82, 67, 92, 67"/>
     <property name="damage" type="int" value="3"/>
    </properties>
   </object>
-  <object id="263" name="keen_slug_93_66" x="2992" y="2144">
+  <object id="269" name="keen_slug_93_66" x="2992" y="2144">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="88, 67, 97, 67"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="264" name="keen_slug_110_66" x="3536" y="2144">
+  <object id="270" name="keen_slug_110_66" x="3536" y="2144">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="105, 67, 115, 67"/>
     <property name="damage" type="int" value="4"/>
    </properties>
   </object>
-  <object id="265" name="keen_slug_88_82" x="2832" y="2656">
+  <object id="271" name="keen_slug_88_82" x="2832" y="2656">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="87, 83, 88, 83"/>
     <property name="damage" type="int" value="3"/>
    </properties>
   </object>
-  <object id="266" name="keen_slug_77_90" x="2480" y="2912">
+  <object id="272" name="keen_slug_77_90" x="2480" y="2912">
    <properties>
     <property name="script" value="slug.lua"/>
     <property name="path" value="77, 91, 78, 91"/>
     <property name="damage" type="int" value="2"/>
    </properties>
   </object>
-  <object id="267" name="keen_lick_60_93" x="1936" y="3008">
+  <object id="273" name="keen_lick_60_93" x="1936" y="3008">
    <properties>
     <property name="script" value="lick.lua"/>
     <property name="path" value="60, 94, 61, 94"/>
@@ -3984,31 +4062,31 @@
   </object>
  </objectgroup>
  <objectgroup id="13" name="keen_doors" visible="0">
-  <object id="271" name="keen_door_51_65" type="KeenDoor" x="1632" y="2080" width="64" height="128">
+  <object id="277" name="keen_door_51_65" type="KeenDoor" x="1632" y="2080" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="141"/>
     <property name="destination_y_px" type="int" value="2644"/>
    </properties>
   </object>
-  <object id="272" name="keen_door_103_65" type="KeenDoor" x="3296" y="2080" width="64" height="128">
+  <object id="278" name="keen_door_103_65" type="KeenDoor" x="3296" y="2080" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="205"/>
     <property name="destination_y_px" type="int" value="1236"/>
    </properties>
   </object>
-  <object id="273" name="keen_door_80_71" type="KeenDoor" x="2560" y="2272" width="64" height="128">
+  <object id="279" name="keen_door_80_71" type="KeenDoor" x="2560" y="2272" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1869"/>
     <property name="destination_y_px" type="int" value="2484"/>
    </properties>
   </object>
-  <object id="274" name="keen_door_58_77" type="KeenDoor" x="1856" y="2464" width="64" height="128">
+  <object id="280" name="keen_door_58_77" type="KeenDoor" x="1856" y="2464" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="1645"/>
     <property name="destination_y_px" type="int" value="2100"/>
    </properties>
   </object>
-  <object id="275" name="keen_door_87_95" type="KeenDoor" x="2784" y="3040" width="64" height="128">
+  <object id="281" name="keen_door_87_95" type="KeenDoor" x="2784" y="3040" width="64" height="128">
    <properties>
     <property name="destination_x_px" type="int" value="205"/>
     <property name="destination_y_px" type="int" value="1236"/>
@@ -4016,12 +4094,22 @@
   </object>
  </objectgroup>
  <objectgroup id="12" name="checkpoints" visible="0">
-  <object id="276" name="checkpoint_start" x="93.5" y="1054" width="32" height="32">
+  <object id="282" name="checkpoint_start" x="93.5" y="1054" width="32" height="32">
    <properties>
     <property name="index" type="int" value="0"/>
     <property name="visible" type="bool" value="false"/>
     <property name="z" type="int" value="19"/>
    </properties>
   </object>
+  <object id="283" name="end" x="3776" y="896" width="32" height="160">
+   <properties>
+    <property name="index" type="int" value="1"/>
+    <property name="visible" type="bool" value="false"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="14" name="climb_poles" visible="0">
+  <object id="284" name="pole_27_57" type="ClimbPole" x="864" y="1824" width="32" height="256"/>
+  <object id="285" name="pole_113_76" type="ClimbPole" x="3616" y="2432" width="32" height="576"/>
  </objectgroup>
 </map>

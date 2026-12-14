@@ -59,6 +59,10 @@ LANDING_FRAME_DURATIONS_MS = [40, 40, 40]
 # the engine's attack animations run for well over a second, which would hold him in the pose
 SHOOT_FRAME_DURATIONS_MS = [70, 60]
 
+# Keen climbs a pole with three poses and slides down it with four
+POLE_CLIMB_FRAME_DURATIONS_MS = [110, 110, 110]
+POLE_SLIDE_FRAME_DURATIONS_MS = [60, 60, 60, 60]
+
 # shape groups from the reconstructed Keen 4 source (sprite index = chunk - 124)
 STAND_R = [6]
 STAND_L = [14]
@@ -66,6 +70,7 @@ RUN_R = [7, 8, 9, 10]
 RUN_L = [15, 16, 17, 18]
 JUMP_R = [11, 12, 13]
 JUMP_L = [19, 20, 21]
+LOOK_UP = [22]
 WAIT_R = [23, 24, 25]
 LOOK_DOWN = [36, 37]
 DIE = [38, 39]
@@ -100,6 +105,15 @@ def keen_frames(name: str) -> list[int]:
     def pick(right: list[int], left: list[int]) -> list[int]:
         return right if direction == "r" else left
 
+    # the pole and look checks come first: "pole_idle" would otherwise match the idle frames
+    if "pole_idle" in name:
+        return pick(POLE_R[:1], POLE_L[:1])
+    if "pole_climb" in name:
+        return pick(POLE_R, POLE_L)
+    if "pole_slide" in name:
+        return POLE_SLIDE
+    if "look_up" in name:
+        return LOOK_UP
     if "pogo_up" in name:
         return pick(POGO_R[:1], POGO_L[:1])
     if "pogo_down" in name:
@@ -186,6 +200,20 @@ def shorten_animation(name: str, entry: dict) -> dict:
             **entry,
             "sprite_count": LANDING_FRAME_COUNT,
             "frame_durations": list(LANDING_FRAME_DURATIONS_MS),
+        }
+
+    if "pole_climb" in name:
+        return {
+            **entry,
+            "sprite_count": len(POLE_CLIMB_FRAME_DURATIONS_MS),
+            "frame_durations": list(POLE_CLIMB_FRAME_DURATIONS_MS),
+        }
+
+    if "pole_slide" in name:
+        return {
+            **entry,
+            "sprite_count": len(POLE_SLIDE_FRAME_DURATIONS_MS),
+            "frame_durations": list(POLE_SLIDE_FRAME_DURATIONS_MS),
         }
 
     if ("attack_sword" in name) or ("standing_attack" in name):

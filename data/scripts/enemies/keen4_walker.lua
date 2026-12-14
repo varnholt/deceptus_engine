@@ -33,6 +33,11 @@ local left_px = 0.0
 local right_px = 0.0
 
 local position_px = {x = 0.0, y = 0.0}
+local rideable = false
+local pixels_per_meter = 64.0
+
+-- where the body was put last frame, so a rideable enemy can hand its speed to the physics
+local body_px = nil
 local path_ready = false
 local walking_right = true
 local elapsed_s = 0.0
@@ -42,7 +47,7 @@ local dead = false
 ------------------------------------------------------------------------------------------
 -- the sprite frames are drawn centered on the node position, so the sprite is lifted
 -- until its feet rest on the node position: that position is the ground line
-local function place_sprite()
+local function place_sprite(dt)
    local index = 0
 
    if walking_right then
@@ -63,6 +68,19 @@ local function place_sprite()
 
    -- setTransform takes a pixel position and an angle; it ignores calls without the angle
    setTransform(position_px.x, position_px.y - hop_px, 0.0)
+
+   -- a body the player stands on needs a speed as well: the physics pushes him up with it, a
+   -- body that only jumps from place to place would sink into him instead
+   if rideable then
+      local next_body_px = {x = position_px.x, y = position_px.y - hop_px}
+      if body_px and dt and dt > 0.0 then
+         setLinearVelocity(
+            (next_body_px.x - body_px.x) / dt / pixels_per_meter,
+            (next_body_px.y - body_px.y) / dt / pixels_per_meter
+         )
+      end
+      body_px = next_body_px
+   end
 end
 
 
@@ -107,18 +125,36 @@ function walker.setup(config)
    speed_px_per_s = config.speed_px_per_s or speed_px_per_s
    hop_height_px = config.hop_height_px or hop_height_px
    hop_period_s = config.hop_period_s or hop_period_s
+   rideable = config.rideable or false
 
-   -- the collision box only notices the player, it must not carry him: a sensor reports
-   -- the touch without blocking, so Keen cannot stand on an enemy
-   _G.properties = {
-      sprite = config.sprite,
-      static_body = true,
-      damage = config.damage,
-      sensor = true
-   }
+   -- the collision box of a harmful enemy only notices the player, it must not carry him: a
+   -- sensor reports the touch without blocking, so Keen cannot stand on it. a rideable enemy
+   -- is solid instead and moves its body itself, so Keen stands on it and rides along
+   if rideable then
+      _G.properties = {
+         sprite = config.sprite,
+         kinematic_body = true,
+         walk_through = false,
+         damage = config.damage
+      }
+   else
+      _G.properties = {
+         sprite = config.sprite,
+         static_body = true,
+         damage = config.damage,
+         sensor = true
+      }
+   end
 
    _G.initialize = function()
-      addShapeRect(0.4, 0.4, 0.0, 0.0)
+      if rideable then
+         -- the box sits on the ground line and is as big as the drawn ball, so Keen stands on its top
+         local half_width_m = cell_width_px / 2 / pixels_per_meter
+         local half_height_m = cell_height_px / 2 / pixels_per_meter
+         addShapeRect(half_width_m, half_height_m, 0.0, -half_height_m)
+      else
+         addShapeRect(0.4, 0.4, 0.0, 0.0)
+      end
       addHitbox(-cell_width_px / 2, -cell_height_px, cell_width_px, cell_height_px)
       setZ(19)
       place_sprite()
@@ -151,7 +187,7 @@ function walker.setup(config)
 
       elapsed_s = elapsed_s + dt
       walk(dt)
-      place_sprite()
+      place_sprite(dt)
    end
 
    -- one raygun shot is enough, as in the original game

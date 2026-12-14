@@ -111,6 +111,7 @@ public:
    int32_t _health_max_add{0};  //!< quarter hearts a health upgrade adds to the maximum, 0 for every other extra
    int32_t _points{0};          //!< score added on pickup, 0 for every non-scoring extra
    int32_t _life_add{0};        //!< extra lives granted on pickup, 0 for every other extra
+   int32_t _ammo_add{0};        //!< shots added to the selected gun on pickup, 0 for every other extra
 
    std::vector<std::shared_ptr<Animation>> _animations_main;
    std::shared_ptr<Animation> _animation_spawn;

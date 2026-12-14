@@ -7,8 +7,8 @@
 
 /// \brief lets the player grab the corner of a wall he falls past and pull himself up.
 /// \details Keen 4 has this move: he hangs on the ledge with his hands and climbs up when
-///          the up button is pressed. The grab only happens while he is in the air and the
-///          ledge sits within reach of his hands.
+///          the up button is pressed. The grab only happens while he falls, pushes towards the
+///          wall and the wall corner passes his hands.
 class PlayerLedge
 {
 public:
@@ -21,23 +21,30 @@ public:
       Release  //!< he lets go and falls
    };
 
+   /// \brief the buttons the ledge reacts to.
+   struct Input
+   {
+      bool _up_pressed{false};     //!< up pulls him onto the ledge
+      bool _down_pressed{false};   //!< down lets go
+      bool _left_pressed{false};   //!< left grabs a ledge on the left, or lets go of one on the right
+      bool _right_pressed{false};  //!< right grabs a ledge on the right, or lets go of one on the left
+   };
+
    /// \brief looks for a ledge in front of the player and decides what he does with it.
    /// \param world the physics world the rays are cast in.
    /// \param player_rect_px the player's body rect in pixels.
    /// \param player_centre_px the player's body centre in pixels.
    /// \param points_left true when the player faces left.
-   /// \param in_air true when the player does not touch the ground.
-   /// \param up_pressed true when the up button is held.
-   /// \param down_pressed true when the down button is held.
+   /// \param falling true when the player is in the air and on his way down.
+   /// \param input the buttons held this frame.
    /// \return what the player does with the ledge this frame.
    Action update(
       const std::shared_ptr<b2World>& world,
       const sf::FloatRect& player_rect_px,
       const sf::Vector2f& player_centre_px,
       bool points_left,
-      bool in_air,
-      bool up_pressed,
-      bool down_pressed
+      bool falling,
+      const Input& input
    );
 
    /// \brief tells whether the player hangs on a ledge right now.

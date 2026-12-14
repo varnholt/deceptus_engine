@@ -376,6 +376,70 @@
       "sprite_count": 2,
       "texture": "data/sprites/player.png"
    },
+   "player_pole_idle_l": {
+      "frame_durations": [100],
+      "frame_offset": [1152, 48],
+      "frame_size": [72, 60],
+      "origin": [36.0, 60.0],
+      "sprite_count": 1,
+      "texture": "data/sprites/player.png"
+   },
+   "player_pole_climb_l": {
+      "frame_durations": [110, 110],
+      "frame_offset": [1152, 48],
+      "frame_size": [72, 60],
+      "origin": [36.0, 60.0],
+      "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_pole_slide_l": {
+      "frame_durations": [60, 60],
+      "frame_offset": [1152, 48],
+      "frame_size": [72, 60],
+      "origin": [36.0, 60.0],
+      "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_look_up_l": {
+      "frame_durations": [120],
+      "frame_offset": [0, 48],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 1,
+      "texture": "data/sprites/player.png"
+   },
+   "player_pole_idle_r": {
+      "frame_durations": [100],
+      "frame_offset": [1152, 0],
+      "frame_size": [72, 60],
+      "origin": [36.0, 60.0],
+      "sprite_count": 1,
+      "texture": "data/sprites/player.png"
+   },
+   "player_pole_climb_r": {
+      "frame_durations": [110, 110],
+      "frame_offset": [1152, 0],
+      "frame_size": [72, 60],
+      "origin": [36.0, 60.0],
+      "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_pole_slide_r": {
+      "frame_durations": [60, 60],
+      "frame_offset": [1152, 0],
+      "frame_size": [72, 60],
+      "origin": [36.0, 60.0],
+      "sprite_count": 2,
+      "texture": "data/sprites/player.png"
+   },
+   "player_look_up_r": {
+      "frame_durations": [120],
+      "frame_offset": [0, 0],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 1,
+      "texture": "data/sprites/player.png"
+   },
    "player_pogo_up_l": {
       "frame_durations": [90],
       "frame_offset": [0, 336],

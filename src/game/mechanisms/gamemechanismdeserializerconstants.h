@@ -48,6 +48,9 @@ constexpr std::string_view layer_name_doors{"doors"};
 /// \brief doors that move the player inside the level when he presses up.
 constexpr std::string_view layer_name_keen_doors{"keen_doors"};
 
+/// \brief poles the player can climb.
+constexpr std::string_view layer_name_climb_poles{"climb_poles"};
+
 /// \brief tmx layer name for dust effects.
 constexpr std::string_view layer_name_dust{"dust"};
 

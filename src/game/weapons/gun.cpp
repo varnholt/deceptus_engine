@@ -75,8 +75,7 @@ void Gun::readConfiguration()
 
    if (const auto it = config.find("ammo"); (it != config.end()) && it->is_number_integer())
    {
-      _max_ammo = it->get<int32_t>();
-      _ammo = _max_ammo;
+      _ammo = it->get<int32_t>();
    }
 }
 
@@ -194,6 +193,16 @@ int32_t Gun::getAmmo() const
 bool Gun::hasAmmo() const
 {
    return _ammo != 0;
+}
+
+void Gun::addAmmo(int32_t count)
+{
+   if (_ammo < 0)
+   {
+      return;
+   }
+
+   _ammo += count;
 }
 
 void Gun::useHoming(const std::shared_ptr<b2World>& world, const b2Vec2& pos, const b2Vec2& dir, const ProjectileHoming& homing)

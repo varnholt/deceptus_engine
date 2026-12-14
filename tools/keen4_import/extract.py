@@ -86,8 +86,8 @@ SPRITE_VALUE_OFFSET_MAX = 256
 # spawn list entries whose enemies have a lua script. the number is the damage
 # they deal on contact
 ENEMY_SCRIPTS = {
-    11: ("bounder", 2),
-    12: ("bounder", 2),  # an egg, which hatches into a bounder
+    11: ("bounder", 0),
+    12: ("bounder", 0),  # an egg, which hatches into a bounder
     13: ("lick", 2),
     21: ("slug", 2),
     42: ("slug", 3),
@@ -100,6 +100,11 @@ ENEMY_SCRIPTS = {
 SPRITE_POINTS = {60: 100, 61: 200, 62: 500, 63: 1000, 64: 2000, 65: 5000}
 SPRITE_LIFE = 66
 
+# the council member, an elder that ends the level when Keen reaches him. Pyramid of the
+# Forbidden puts the janitor at the same place, who ends the level as well
+SPRITE_ELDER = 3
+SPRITE_AMMO = 67
+
 # how far an enemy walks from its spawn point in either direction, in tiles
 ENEMY_WALK_RANGE_TL = 5
 
@@ -107,6 +112,10 @@ ENEMY_WALK_RANGE_TL = 5
 # is the engine's generic extra pickup sound
 POINT_ITEM_MISC = {21: 100, 22: 200, 23: 500, 24: 1000, 25: 2000, 26: 5000}
 LIFE_MISC = 27
+
+# the neural stunner clip adds five shots on the normal and hard difficulty
+AMMO_MISC = 28
+AMMO_ADD = 5
 
 # the cyan raindrop is its own property in Keen 4. it is worth 100 points, and
 # every 100th drop adds an extra life in the original game
@@ -209,7 +218,9 @@ class TileInfo:
         right = self._data[self.right + tile_index] == 1
         top = self._data[self.top + tile_index] != 0
         bottom = self._data[self.bottom + tile_index] != 0
-        return left and right and (top or bottom)
+        # the game leaves a side open where the ground continues, so the first tile of a
+        # platform's body blocks above, below and on its outer side only
+        return (left and right and (top or bottom)) or (top and bottom)
 
     def misc(self, tile_index: int) -> int:
         # the lower seven bits carry the misc property, the high bit only
@@ -284,6 +295,9 @@ def find_items(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
             elif misc == LIFE_MISC:
                 properties = [("life_add", "int", 1), ("collect_item", "bool", "false")]
                 name = f"keen_1up_{x}_{y}"
+            elif misc == AMMO_MISC:
+                properties = [("ammo_add", "int", AMMO_ADD), ("collect_item", "bool", "false")]
+                name = f"keen_ammo_{x}_{y}"
             elif misc in KEYGEM_MISC:
                 properties = [("item", None, KEYGEM_MISC[misc])]
                 name = f"keen_gem_{misc}_{x}_{y}"
@@ -328,6 +342,10 @@ def find_sprite_items(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
                 tile = find_art_tile(keen_map, tile_info, LIFE_MISC)
                 properties = [("life_add", "int", 1), ("collect_item", "bool", "false")]
                 name = f"keen_1up_{x}_{y}"
+            elif entry == SPRITE_AMMO:
+                tile = find_art_tile(keen_map, tile_info, AMMO_MISC)
+                properties = [("ammo_add", "int", AMMO_ADD), ("collect_item", "bool", "false")]
+                name = f"keen_ammo_{x}_{y}"
             else:
                 continue
 
@@ -339,16 +357,13 @@ def find_sprite_items(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
     return items
 
 
-def find_doors(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
+def find_doors(keen_map: KeenMap) -> list[dict]:
     """Describe the doors that move the player inside the level.
 
     Keen 4 marks a door with a 2x2 block of one value in the sprite plane. The
     value holds the destination: x in the high byte, y in the low byte, one row
-    below the destination's top row. Doors always come in pairs, one block at
-    each end.
-
-    The level exit is a door too, but its destination has no door tiles. Keen
-    leaves the level instead of moving inside it.
+    below the destination's top row. A door that leads out of the level has
+    its destination in the map frame, where an exit ends the level.
     """
     sprites = keen_map.sprites
     width, height = keen_map.width, keen_map.height
@@ -376,24 +391,50 @@ def find_doors(keen_map: KeenMap, tile_info: TileInfo) -> list[dict]:
                     "y": y,
                     "destination_x": destination_x,
                     "destination_y": destination_y,
-                    "is_exit": not has_door_tiles(keen_map, tile_info, destination_x, destination_y),
                 }
             )
 
     return doors
 
 
-def has_door_tiles(keen_map: KeenMap, tile_info: TileInfo, x: int, y: int) -> bool:
-    """Return true when the destination holds the door tiles Keen walks out of."""
-    for offset_x in (0, 1):
-        for offset_y in (-1, 0, 1, 2):
-            check_x = x + offset_x
-            check_y = y + offset_y
-            if 0 <= check_x < keen_map.width and 0 <= check_y < keen_map.height:
-                tile = keen_map.foreground[check_y * keen_map.width + check_x]
-                if tile != 0 and tile_info.misc(tile) == 2:
-                    return True
-    return False
+# the tile property of a pole Keen can climb
+POLE_MISC = 1
+
+
+def find_poles(keen_map: KeenMap, tile_info: TileInfo) -> list[tuple[int, int, int]]:
+    """Describe the poles as vertical runs of pole tiles: (column, top row, row count)."""
+    width, height = keen_map.width, keen_map.height
+    poles = []
+
+    for x in range(width):
+        run_start = None
+        for y in range(height + 1):
+            tile = keen_map.foreground[y * width + x] if y < height else 0
+            is_pole = tile != 0 and tile_info.misc(tile) == POLE_MISC
+            if is_pole and run_start is None:
+                run_start = y
+            elif not is_pole and run_start is not None:
+                poles.append((x, run_start, y - run_start))
+                run_start = None
+
+    return poles
+
+
+def write_poles(poles: list[tuple[int, int, int]], first_object_id: int) -> str:
+    """Write the poles as invisible rectangles the player can climb."""
+    if not poles:
+        return ""
+
+    lines = [' <objectgroup id="14" name="climb_poles" visible="0">']
+    for offset, (x, y, rows) in enumerate(poles):
+        lines.append(
+            f'  <object id="{first_object_id + offset}" name="pole_{x}_{y}" type="ClimbPole" '
+            f'x="{x * ENGINE_TILE_SIZE}" y="{y * ENGINE_TILE_SIZE}" '
+            f'width="{ENGINE_TILE_SIZE}" height="{rows * ENGINE_TILE_SIZE}"/>'
+        )
+    lines.append(" </objectgroup>")
+
+    return "\n".join(lines) + "\n"
 
 
 def write_doors(doors: list[dict], first_object_id: int) -> str:
@@ -414,11 +455,8 @@ def write_doors(doors: list[dict], first_object_id: int) -> str:
             f'height="{4 * ENGINE_TILE_SIZE}">'
         )
         lines.append("   <properties>")
-        if door["is_exit"]:
-            lines.append('    <property name="level_exit" type="bool" value="true"/>')
-        else:
-            lines.append(f'    <property name="destination_x_px" type="int" value="{destination_x}"/>')
-            lines.append(f'    <property name="destination_y_px" type="int" value="{destination_y}"/>')
+        lines.append(f'    <property name="destination_x_px" type="int" value="{destination_x}"/>')
+        lines.append(f'    <property name="destination_y_px" type="int" value="{destination_y}"/>')
         lines.append("   </properties>")
         lines.append("  </object>")
     lines.append(" </objectgroup>")
@@ -606,16 +644,60 @@ def write_hud(object_id: int) -> str:
     )
 
 
-def write_checkpoint(start: tuple[int, int], object_id: int) -> str:
+def find_exits(keen_map: KeenMap, tile_info: TileInfo) -> list[tuple[int, int, int, int]]:
+    """Describe the places that end the level, as rectangles in tiles (x, y, width, height).
+
+    Keen 4 completes a level when Keen walks into the second column of the map
+    frame on the left or right side. The frame is solid except where a level has
+    its exit, so every open run of cells in those two columns is an exit. Doors
+    that lead out of the level put Keen into such a run as well.
+
+    A level with an elder ends when Keen touches him.
+    """
+    width, height = keen_map.width, keen_map.height
+    exits = []
+
+    for column in (1, width - 2):
+        run_start = None
+        for y in range(height + 1):
+            is_open = y < height and not tile_info.is_solid(keen_map.foreground[y * width + column])
+            if is_open and run_start is None:
+                run_start = y
+            elif not is_open and run_start is not None:
+                exits.append((column, run_start, 1, y - run_start))
+                run_start = None
+
+    for y in range(height):
+        for x in range(width):
+            if keen_map.sprites[y * width + x] - SPRITE_VALUE_OFFSET == SPRITE_ELDER:
+                exits.append((x, y - 1, 2, 3))
+
+    return exits
+
+
+def write_checkpoint(start: tuple[int, int], exits: list[tuple[int, int, int, int]], object_id: int) -> str:
     """Write the invisible start checkpoint.
 
     The engine respawns at the last checkpoint after a death, so every level
     needs one at its own start. Its spawn point is the rect's bottom edge minus
     a tile and the player's tile-to-physics offset, which is why the rect sits
     below and slightly left of the start tile.
+
+    Every exit becomes a checkpoint named "end": reaching one loads the next level.
     """
     start_x_px = start[0] * ENGINE_TILE_SIZE - 2.5
     start_y_px = start[1] * ENGINE_TILE_SIZE + 30
+
+    end_checkpoints = "".join(
+        f'  <object id="{object_id + 1 + offset}" name="end" x="{x * ENGINE_TILE_SIZE}" y="{y * ENGINE_TILE_SIZE}" '
+        f'width="{exit_width * ENGINE_TILE_SIZE}" height="{exit_height * ENGINE_TILE_SIZE}">\n'
+        "   <properties>\n"
+        '    <property name="index" type="int" value="1"/>\n'
+        '    <property name="visible" type="bool" value="false"/>\n'
+        "   </properties>\n"
+        "  </object>\n"
+        for offset, (x, y, exit_width, exit_height) in enumerate(exits)
+    )
 
     return (
         ' <objectgroup id="12" name="checkpoints" visible="0">\n'
@@ -627,7 +709,8 @@ def write_checkpoint(start: tuple[int, int], object_id: int) -> str:
         '    <property name="z" type="int" value="19"/>\n'
         "   </properties>\n"
         "  </object>\n"
-        " </objectgroup>\n"
+        + end_checkpoints
+        + " </objectgroup>\n"
     )
 
 
@@ -643,8 +726,10 @@ def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo, start: tuple[i
     # tile plane holds, and removing that tile would leave a hole in the level
     item_cells = {(item["x"], item["y"]) for item in tile_items}
     enemies = find_enemies(keen_map, tile_info)
-    doors = find_doors(keen_map, tile_info)
-    next_object_id = len(items) + len(enemies) + len(doors) + 4
+    doors = find_doors(keen_map)
+    exits = find_exits(keen_map, tile_info)
+    poles = find_poles(keen_map, tile_info)
+    next_object_id = len(items) + len(enemies) + len(doors) + len(exits) + len(poles) + 5
 
     # map words are tile indices, not one-based numbers: background words are
     # unmasked tile indices including 0, foreground words are masked tile
@@ -747,7 +832,8 @@ def write_map(path: Path, keen_map: KeenMap, tile_info: TileInfo, start: tuple[i
         + write_rooms(keen_map, len(items) + len(enemies) + 3)
         + write_enemies(enemies, len(items) + 1)
         + write_doors(doors, len(items) + len(enemies) + 4)
-        + write_checkpoint(start, len(items) + len(enemies) + len(doors) + 4)
+        + write_checkpoint(start, exits, len(items) + len(enemies) + len(doors) + 4)
+        + write_poles(poles, len(items) + len(enemies) + len(doors) + len(exits) + 5)
         + "</map>\n",
         encoding="utf-8",
     )

@@ -1168,6 +1168,7 @@ int64_t LuaNode::getPropertyInt64(const std::string& key, int64_t default_value)
 void LuaNode::setupBody()
 {
    const auto static_body = getPropertyBool("static_body");
+   const auto kinematic_body = getPropertyBool("kinematic_body");
    const auto restitution = static_cast<float>(getPropertyDouble("restitution", 0.0f));
    const auto density = static_cast<float>(getPropertyDouble("density", 1.0f));
    const auto friction = static_cast<float>(getPropertyDouble("friction", 0.0f));
@@ -1179,7 +1180,15 @@ void LuaNode::setupBody()
 
    _body->SetTransform(b2Vec2{_start_position_px.x * MPP, _start_position_px.y * MPP}, 0.0f);
    _body->SetFixedRotation(true);
-   _body->SetType(static_body ? b2_staticBody : b2_dynamicBody);
+   // a kinematic body is moved by the script and carries what stands on it, a static one never moves by itself
+   if (kinematic_body)
+   {
+      _body->SetType(b2_kinematicBody);
+   }
+   else
+   {
+      _body->SetType(static_body ? b2_staticBody : b2_dynamicBody);
+   }
 
    for (auto shape : _shapes_m)
    {

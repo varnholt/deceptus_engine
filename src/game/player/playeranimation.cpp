@@ -147,6 +147,16 @@ void PlayerAnimation::loadAnimations(AnimationPool& pool)
    _pogo_down_r = pool.create("player_pogo_down_r", 0.0f, 0.0f, true, false);
    _pogo_down_l = pool.create("player_pogo_down_l", 0.0f, 0.0f, true, false);
 
+   _pole_idle_r = pool.create("player_pole_idle_r", 0.0f, 0.0f, true, false);
+   _pole_idle_l = pool.create("player_pole_idle_l", 0.0f, 0.0f, true, false);
+   _pole_climb_r = pool.create("player_pole_climb_r", 0.0f, 0.0f, true, false);
+   _pole_climb_l = pool.create("player_pole_climb_l", 0.0f, 0.0f, true, false);
+   _pole_slide_r = pool.create("player_pole_slide_r", 0.0f, 0.0f, true, false);
+   _pole_slide_l = pool.create("player_pole_slide_l", 0.0f, 0.0f, true, false);
+
+   _look_up_r = pool.create("player_look_up_r", 0.0f, 0.0f, true, false);
+   _look_up_l = pool.create("player_look_up_l", 0.0f, 0.0f, true, false);
+
    _jump_init_r = pool.create("player_jump_init_r", 0.0f, 0.0f, true, false);
    _jump_init_l = pool.create("player_jump_init_l", 0.0f, 0.0f, true, false);
    _jump_up_r = pool.create("player_jump_up_r", 0.0f, 0.0f, true, false);
@@ -1064,6 +1074,41 @@ std::optional<std::shared_ptr<Animation>> PlayerAnimation::processRopeHangAnimat
    return data._points_right ? _rope_hang_r : _rope_hang_l;
 }
 
+std::optional<std::shared_ptr<Animation>> PlayerAnimation::processPoleAnimation(const PlayerAnimationData& data)
+{
+   switch (data._pole_motion)
+   {
+      case PlayerPole::Motion::Hold:
+      {
+         return data._points_right ? _pole_idle_r : _pole_idle_l;
+      }
+      case PlayerPole::Motion::Climb:
+      {
+         return data._points_right ? _pole_climb_r : _pole_climb_l;
+      }
+      case PlayerPole::Motion::Slide:
+      {
+         return data._points_right ? _pole_slide_r : _pole_slide_l;
+      }
+      case PlayerPole::Motion::None:
+      {
+         break;
+      }
+   }
+
+   return std::nullopt;
+}
+
+std::optional<std::shared_ptr<Animation>> PlayerAnimation::processLookUpAnimation(const PlayerAnimationData& data)
+{
+   if (!data._looking_up)
+   {
+      return std::nullopt;
+   }
+
+   return data._points_right ? _look_up_r : _look_up_l;
+}
+
 std::optional<std::shared_ptr<Animation>> PlayerAnimation::processAppearAnimation(const PlayerAnimationData& data)
 {
    // if player didn't die earlier and is also located at the start position, don't play the appear animation
@@ -1125,12 +1170,14 @@ void PlayerAnimation::update(const sf::Time& dt, const PlayerAnimationData& data
    next_cycle = processBendDownAnimation(data).value_or(next_cycle);
    next_cycle = processBendUpAnimation(data).value_or(next_cycle);
    next_cycle = processIdleAnimation(data).value_or(next_cycle);
+   next_cycle = processLookUpAnimation(data).value_or(next_cycle);
    next_cycle = processJumpAnimation(data).value_or(next_cycle);
    next_cycle = processSwimAnimation(data).value_or(next_cycle);
    next_cycle = processWallSlideAnimation(data).value_or(next_cycle);
    next_cycle = processDoubleJumpAnimation(data).value_or(next_cycle);
    next_cycle = processWallJumpAnimation(data).value_or(next_cycle);
    next_cycle = processRopeHangAnimation(data).value_or(next_cycle);
+   next_cycle = processPoleAnimation(data).value_or(next_cycle);
    next_cycle = processScreenTransitionIdleAnimation(data).value_or(next_cycle);
    next_cycle = processAppearAnimation(data).value_or(next_cycle);
    next_cycle = processDeathAnimation(data).value_or(next_cycle);

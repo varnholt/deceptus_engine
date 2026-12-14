@@ -37,6 +37,10 @@ struct GameConfiguration
    //!< frames and the carried item. a game that shows plain numbers instead, like Keen, turns it off
    bool _hud_show_status_panel = true;
 
+   //!< true lets the player look up or down by holding up or down while he stands still, as in
+   //!< Keen. false keeps the look on the look button
+   bool _look_with_up_down = false;
+
    //!< sizes the level's render targets by group, see RenderTargetProfile. "full" keeps every
    //!< target at the size of the window image; "reduced" renders lighting, normals and the
    //!< atmosphere at half size and stretches them back, which costs a quarter of the fragments

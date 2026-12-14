@@ -25,6 +25,7 @@ GameMechanismRegistry::GameMechanismRegistry()
       &_mechanism_dialogues,
       &_mechanism_doors,
       &_mechanism_keen_doors,
+      &_mechanism_climb_poles,
       &_mechanism_dust,
       &_mechanism_enemy_walls,
       &_mechanism_extras,
@@ -80,6 +81,7 @@ GameMechanismRegistry::GameMechanismRegistry()
    _mechanisms_map[std::string{layer_name_dialogues}] = &_mechanism_dialogues;
    _mechanisms_map[std::string{layer_name_doors}] = &_mechanism_doors;
    _mechanisms_map[std::string{layer_name_keen_doors}] = &_mechanism_keen_doors;
+   _mechanisms_map[std::string{layer_name_climb_poles}] = &_mechanism_climb_poles;
    _mechanisms_map[std::string{layer_name_dust}] = &_mechanism_dust;
    _mechanisms_map[std::string{layer_name_enemy_walls}] = &_mechanism_enemy_walls;
    _mechanisms_map[std::string{layer_name_extras}] = &_mechanism_extras;
@@ -155,6 +157,11 @@ const GameMechanismRegistry::MechanismVectorMap& GameMechanismRegistry::getMap()
 const GameMechanismRegistry::MechanismVector& GameMechanismRegistry::getKeenDoors() const
 {
    return _mechanism_keen_doors;
+}
+
+const GameMechanismRegistry::MechanismVector& GameMechanismRegistry::getClimbPoles() const
+{
+   return _mechanism_climb_poles;
 }
 
 const GameMechanismRegistry::MechanismVector& GameMechanismRegistry::getDoors() const

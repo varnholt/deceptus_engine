@@ -399,6 +399,8 @@ set(GAME_FILES
     src/game/mechanisms/checkpoint.h
     src/game/mechanisms/keendoor.cpp
     src/game/mechanisms/keendoor.h
+    src/game/mechanisms/climbpole.cpp
+    src/game/mechanisms/climbpole.h
     src/game/mechanisms/collapsingplatform.cpp
     src/game/mechanisms/collapsingplatform.h
     src/game/mechanisms/controllerhelp.cpp
@@ -592,6 +594,8 @@ set(GAME_FILES
     src/game/player/playerjump.cpp
     src/game/player/playerjump.h
     src/game/player/playerledge.cpp
+    src/game/player/playerpole.cpp
+    src/game/player/playerpole.h
     src/game/player/playerledge.h
     src/game/player/playerjumptrace.h
     src/game/player/playerplatform.cpp

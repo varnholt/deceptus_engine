@@ -702,6 +702,8 @@ void Player::resetWorld()
    _harpoon.reset();
    _rope.reset();
    _ledge.reset();
+   _pole.reset();
+   setLevelCollision(true);
 
    _world.reset();
 }
@@ -932,6 +934,8 @@ void Player::updateAnimation(const sf::Time& dt)
    data._wall_jump_points_right = _jump._walljump_points_right;
    data._jumping_through_one_way_wall = isJumpingThroughOneWayWall();
    data._pogo_active = _jump.isPogoActive();
+   data._pole_motion = _pole.getMotion();
+   data._looking_up = (getStandingLook() < 0);
    data._timepoint_doublejump = _jump._timepoint_doublejump;
    data._timepoint_wallslide = _jump._timepoint_wallslide;
    data._timepoint_walljump = _jump._timepoint_walljump;
@@ -1680,7 +1684,7 @@ void Player::updateJump()
    info._in_water = isInWater();
    info._water_entered_timepoint = _water_entered_time;
    info._crouching = _bend.isCrouching();
-   info._climbing = _climb.isClimbing();
+   info._climbing = _climb.isClimbing() || _pole.isAttached();
    info._dashing = _dash.hasMoreFrames();
 
    _jump.update(info);
@@ -1690,15 +1694,15 @@ void Player::updateLedge()
 {
    const auto& physics = PhysicsConfiguration::getInstance();
 
-   const auto action = _ledge.update(
-      _world,
-      getPixelRectFloat(),
-      _position_px_f,
-      _points_to_left,
-      isInAir() && !_jump.isPogoActive(),
-      _controls->isUpButtonPressed(),
-      _controls->isBendDownActive()
-   );
+   const auto falling = isInAir() && !_jump.isPogoActive() && (_body->GetLinearVelocity().y > 0.0f);
+   const PlayerLedge::Input input{
+      ._up_pressed = _controls->isUpButtonPressed(),
+      ._down_pressed = _controls->isBendDownActive(),
+      ._left_pressed = _controls->isMovingLeft(),
+      ._right_pressed = _controls->isMovingRight(),
+   };
+
+   const auto action = _ledge.update(_world, getPixelRectFloat(), _position_px_f, _points_to_left, falling, input);
 
    switch (action)
    {
@@ -1726,6 +1730,89 @@ void Player::updateLedge()
       case PlayerLedge::Action::None:
       default:
          break;
+   }
+}
+
+void Player::updatePole(const sf::Time& dt)
+{
+   const auto was_attached = _pole.isAttached();
+   const PlayerPole::Input input{
+      ._up_pressed = _controls->isUpButtonPressed(),
+      ._down_pressed = _controls->isDownButtonPressed(),
+      ._left_pressed = _controls->isMovingLeft(),
+      ._right_pressed = _controls->isMovingRight(),
+   };
+
+   const auto jumping = _jump.isJumping();
+   _pole.update(_world, getPixelRectFloat(), !isInAir() && !_jump.isPogoActive(), jumping, input, dt.asSeconds());
+
+   if (_pole.isAttached())
+   {
+      if (!was_attached)
+      {
+         setLevelCollision(false);
+      }
+
+      _body->SetGravityScale(0.0f);
+      _body->SetLinearVelocity(b2Vec2{0.0f, 0.0f});
+      setBodyViaPixelPosition(_pole.getCentrePx().x, _pole.getCentrePx().y);
+      return;
+   }
+
+   if (was_attached)
+   {
+      // a jump keeps its own speed and position, every other way off the pole starts where the pole left him
+      if (!jumping)
+      {
+         setBodyViaPixelPosition(_pole.getCentrePx().x, _pole.getCentrePx().y);
+      }
+
+      _body->SetGravityScale(PhysicsConfiguration::getInstance()._gravity_scale_default);
+      setLevelCollision(true);
+   }
+}
+
+int32_t Player::getStandingLook() const
+{
+   if (!GameConfiguration::getInstance()._look_with_up_down || isInAir() || _pole.isAttached() || _controls->isMovingHorizontally())
+   {
+      return 0;
+   }
+
+   if (_controls->isUpButtonPressed())
+   {
+      return -1;
+   }
+
+   if (_controls->isDownButtonPressed())
+   {
+      return 1;
+   }
+
+   return 0;
+}
+
+void Player::setLevelCollision(bool enabled)
+{
+   if (!_body || (_level_collision_disabled == !enabled))
+   {
+      return;
+   }
+
+   _level_collision_disabled = !enabled;
+
+   for (auto* fixture = _body->GetFixtureList(); fixture != nullptr; fixture = fixture->GetNext())
+   {
+      auto filter = fixture->GetFilterData();
+      if (enabled)
+      {
+         filter.maskBits |= CategoryBoundary;
+      }
+      else
+      {
+         filter.maskBits &= ~CategoryBoundary;
+      }
+      fixture->SetFilterData(filter);
    }
 }
 
@@ -1822,6 +1909,7 @@ void Player::update(const sf::Time& dt)
    updateOneWayWallDrop();
    updateJump();
    updateLedge();
+   updatePole(dt);
    updateDash();
    _climb.update(_body, isInAir());
    _dive.update(dt, isInWater());

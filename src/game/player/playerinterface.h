@@ -62,6 +62,11 @@ public:
    /// \return true when airborne.
    virtual bool isInAir() const = 0;
 
+   /// \brief tells where the player looks while he stands still and holds up or down.
+   /// \details only with the look_with_up_down setting; on a pole up and down climb instead.
+   /// \return -1 when he looks up, 1 when he looks down, 0 otherwise.
+   virtual int32_t getStandingLook() const = 0;
+
    /// \brief reports whether the player is currently inside a water atmosphere tile.
    /// \return true when in water.
    virtual bool isInWater() const = 0;
