@@ -511,8 +511,11 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param rings optional ring setup provided by script.
    void playDetonationAnimationFromScript(float x, float y, const std::vector<DetonationAnimation::DetonationRing>& rings);
 
-   /// \brief marks this node dead and destroys its physics body.
+   /// \brief marks this node dead; its body stays until destroyBody() runs outside the physics step.
    void die();
+
+   /// \brief destroys the physics body; must not be called while the world steps.
+   void destroyBody();
 
    /// \brief turns a sprite about its origin (see setSpriteOrigin), clockwise on screen.
    /// \param id sprite id.
