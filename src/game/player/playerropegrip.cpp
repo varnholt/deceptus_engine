@@ -15,10 +15,14 @@ namespace
 constexpr auto hand_anchor_name = "hand";  // the anchor in the rope frames where the hand holds the rope
 constexpr auto feet_anchor_name = "feet";  // the anchor in the rope frames where the feet clamp the rope
 
-// every rope frame animation and the layer that has only its hands
-constexpr std::array<std::pair<const char*, const char*>, 2> hands_layers{
-   {{"player_rope_hang_r", "player_rope_hang_hands_r"}, {"player_rope_hang_l", "player_rope_hang_hands_l"}}
-};
+// every rope frame animation and the layer drawn over the rope (his hands and near leg); with or without the
+// sword on his back he holds the rope the same way, so both share one layer
+constexpr std::array<std::pair<const char*, const char*>, 4> hands_layers{{
+   {"player_rope_hang_r", "player_rope_hang_hands_r"},
+   {"player_rope_hang_l", "player_rope_hang_hands_l"},
+   {"player_rope_hang_sword_r", "player_rope_hang_hands_r"},
+   {"player_rope_hang_sword_l", "player_rope_hang_hands_l"},
+}};
 }  // namespace
 
 PlayerRopeGrip::PlayerRopeGrip(PlayerRope& rope, PlayerHarpoon& harpoon) : _rope(rope), _harpoon(harpoon)

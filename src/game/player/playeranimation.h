@@ -287,6 +287,8 @@ private:
 
    std::shared_ptr<Animation> _rope_hang_r;
    std::shared_ptr<Animation> _rope_hang_l;
+   std::shared_ptr<Animation> _sword_rope_hang_r;
+   std::shared_ptr<Animation> _sword_rope_hang_l;
 
    std::shared_ptr<Animation> _sword_jump_init_r;
    std::shared_ptr<Animation> _sword_jump_up_r;

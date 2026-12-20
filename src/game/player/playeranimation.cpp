@@ -155,6 +155,8 @@ void PlayerAnimation::loadAnimations(AnimationPool& pool)
 
    _rope_hang_r = pool.create("player_rope_hang_r", 0.0f, 0.0f, true, false);
    _rope_hang_l = pool.create("player_rope_hang_l", 0.0f, 0.0f, true, false);
+   _sword_rope_hang_r = pool.create("player_rope_hang_sword_r", 0.0f, 0.0f, true, false);
+   _sword_rope_hang_l = pool.create("player_rope_hang_sword_l", 0.0f, 0.0f, true, false);
 
    _sword_jump_init_r = pool.create("player_jump_init_sword_r", 0.0f, 0.0f, true, false);
    _sword_jump_init_l = pool.create("player_jump_init_sword_l", 0.0f, 0.0f, true, false);
@@ -320,6 +322,8 @@ void PlayerAnimation::loadAnimations(AnimationPool& pool)
    _sword_lut[_wallslide_impact_r] = _sword_wallslide_impact_r;
    _sword_lut[_wallslide_l] = _sword_wallslide_l;
    _sword_lut[_wallslide_r] = _sword_wallslide_r;
+   _sword_lut[_rope_hang_l] = _sword_rope_hang_l;
+   _sword_lut[_rope_hang_r] = _sword_rope_hang_r;
 
    // map cycles for in-air attack with sword
    _sword_attack_lut[_jump_init_r] = _sword_attack_jump_legs_init_r;

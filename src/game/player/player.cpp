@@ -883,7 +883,8 @@ void Player::updateAnimation(const sf::Time& dt)
    data._points_right = !_points_to_left;
    data._climb_joint_present = _climb._climb_joint;
    data._hanging_on_rope = _harpoon.isAttached() || _rope.isAttached();
-   data._travelled_distance_m = _rope.isAttached() ? _rope.readDistanceAlongRope() : 0.0f;
+   // counted upwards, so the climb frames play forwards while he climbs up
+   data._travelled_distance_m = _rope.isAttached() ? -_rope.readDistanceAlongRope() : 0.0f;
    data._jump_frame_count = _jump._jump_frame_count;
    data._dash_frame_count = _dash._frame_count;
    data._moving_left = _controls->isMovingLeft();
