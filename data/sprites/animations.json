@@ -425,7 +425,7 @@
       "texture": "data/sprites/player.png"
    },
    "player_rope_hang_l": {
-      "anchors": {"hand": [[39.5, 16.0]], "feet": [[37.5, 45.0], [37.5, 46.0], [37.5, 47.0], [37.5, 47.0], [37.5, 47.0], [37.5, 47.0], [37.5, 46.0], [37.5, 45.0]]},
+      "anchors": {"hand": [[39.5, 16.0]], "feet": [[38.5, 45.0], [38.5, 45.0], [38.5, 44.0], [38.5, 43.0], [38.5, 42.0], [38.5, 43.0], [38.5, 44.0], [38.5, 45.0]]},
       "distance_per_frame": 0.0208,
       "frame_durations": [60, 60, 60, 60, 60, 60, 60, 60],
       "frame_offset": [0, 912],
@@ -434,11 +434,31 @@
       "sprite_count": 8,
       "texture": "data/sprites/player.png"
    },
+   "player_rope_hang_sword_l": {
+      "anchors": {"hand": [[39.5, 16.0]], "feet": [[38.5, 45.0], [38.5, 45.0], [38.5, 44.0], [38.5, 43.0], [38.5, 42.0], [38.5, 43.0], [38.5, 44.0], [38.5, 45.0]]},
+      "distance_per_frame": 0.0208,
+      "frame_durations": [60, 60, 60, 60, 60, 60, 60, 60],
+      "frame_offset": [576, 912],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 8,
+      "texture": "data/sprites/player.png"
+   },
    "player_rope_hang_r": {
-      "anchors": {"hand": [[32.5, 16.0]], "feet": [[34.5, 45.0], [34.5, 46.0], [34.5, 47.0], [34.5, 47.0], [34.5, 47.0], [34.5, 47.0], [34.5, 46.0], [34.5, 45.0]]},
+      "anchors": {"hand": [[32.5, 16.0]], "feet": [[33.5, 45.0], [33.5, 45.0], [33.5, 44.0], [33.5, 43.0], [33.5, 42.0], [33.5, 43.0], [33.5, 44.0], [33.5, 45.0]]},
       "distance_per_frame": 0.0208,
       "frame_durations": [60, 60, 60, 60, 60, 60, 60, 60],
       "frame_offset": [0, 864],
+      "frame_size": [72, 48],
+      "origin": [36.0, 48.0],
+      "sprite_count": 8,
+      "texture": "data/sprites/player.png"
+   },
+   "player_rope_hang_sword_r": {
+      "anchors": {"hand": [[32.5, 16.0]], "feet": [[33.5, 45.0], [33.5, 45.0], [33.5, 44.0], [33.5, 43.0], [33.5, 42.0], [33.5, 43.0], [33.5, 44.0], [33.5, 45.0]]},
+      "distance_per_frame": 0.0208,
+      "frame_durations": [60, 60, 60, 60, 60, 60, 60, 60],
+      "frame_offset": [576, 864],
       "frame_size": [72, 48],
       "origin": [36.0, 48.0],
       "sprite_count": 8,
