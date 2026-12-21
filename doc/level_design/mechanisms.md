@@ -1361,7 +1361,7 @@ that has lost its power stops beating and stops answering the player.
 
 ## Ropes
 
-The Deceptus Engine is able to connect other objects to ropes attached to mounts. So far this is only used for visual effects, later on - if there is any demand - the Engine can be extended to allow the player to hold on to the rope or attach other objects to it.
+The Deceptus Engine is able to connect other objects to ropes attached to mounts. Plain ropes are visual effects; to let the player hold on to a rope, use a grab rope (see 'Grab Ropes' below).
 
 Moreover, ropes have a number of properties to simulate 'wind behavior'. So you can also place them next to open windows out outside areas.
 
@@ -1401,6 +1401,17 @@ Grab ropes take the same properties as ropes. 20 segments for a rope of about 10
 |-|-|-|
 |weight|float|How much a metre of rope weighs in kilograms; a heavier rope is harder for the player to fling around (the default is `0.5`).|
 |slide_friction|float|How hard the rope brakes a player sliding down it after catching it, in metres per second squared; higher values stop him sooner (the default is `4.0`).|
+
+#### Climbing Speed and Climbing Animation
+
+The climbing speed and the speed of the climbing animation are two separate settings:
+
+- **Climbing speed** is how fast the player moves along the rope: `0.3` metres per second, both up and down. It is the same for every grab rope and is set in code (`climb_speed_up_mps` and `climb_speed_down_mps` in `src/game/player/playerrope.cpp`), not in the level.
+- **Animation speed** follows the climbing, not a clock. The climbing animations `player_rope_hang_l` and `player_rope_hang_r` in `data/sprites/animations.json` have a `distance_per_frame` entry: the player shows the next frame each time he has moved that many metres along the rope. When he stops, the animation stops; when he climbs down, it plays backwards. This keeps his hands on the rope instead of sliding along it.
+
+To make the hands and feet move faster or slower, change `distance_per_frame`: a smaller value plays more frames for the same climb. One full cycle covers `distance_per_frame` times the number of frames; with 8 frames at `0.0208` that is about `0.17` metres of rope, which at the climbing speed above is roughly 14 frames per second.
+
+The `frame_durations` of these two animations are ignored because `distance_per_frame` replaces them. They still have to be in the file, since every animation entry needs them, but changing them has no effect. The same applies to any animation given a `distance_per_frame`.
 
 ---
 
