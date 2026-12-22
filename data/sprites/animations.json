@@ -426,7 +426,7 @@
    },
    "player_rope_hang_l": {
       "anchors": {"hand": [[39.5, 16.0]], "feet": [[38.5, 45.0], [38.5, 45.0], [38.5, 44.0], [38.5, 43.0], [38.5, 42.0], [38.5, 43.0], [38.5, 44.0], [38.5, 45.0]]},
-      "distance_per_frame": 0.0208,
+      "distance_per_frame": 0.0408,
       "frame_durations": [60, 60, 60, 60, 60, 60, 60, 60],
       "frame_offset": [0, 912],
       "frame_size": [72, 48],
@@ -436,7 +436,7 @@
    },
    "player_rope_hang_sword_l": {
       "anchors": {"hand": [[39.5, 16.0]], "feet": [[38.5, 45.0], [38.5, 45.0], [38.5, 44.0], [38.5, 43.0], [38.5, 42.0], [38.5, 43.0], [38.5, 44.0], [38.5, 45.0]]},
-      "distance_per_frame": 0.0208,
+      "distance_per_frame": 0.0408,
       "frame_durations": [60, 60, 60, 60, 60, 60, 60, 60],
       "frame_offset": [576, 912],
       "frame_size": [72, 48],
@@ -446,7 +446,7 @@
    },
    "player_rope_hang_r": {
       "anchors": {"hand": [[32.5, 16.0]], "feet": [[33.5, 45.0], [33.5, 45.0], [33.5, 44.0], [33.5, 43.0], [33.5, 42.0], [33.5, 43.0], [33.5, 44.0], [33.5, 45.0]]},
-      "distance_per_frame": 0.0208,
+      "distance_per_frame": 0.0408,
       "frame_durations": [60, 60, 60, 60, 60, 60, 60, 60],
       "frame_offset": [0, 864],
       "frame_size": [72, 48],
@@ -456,7 +456,7 @@
    },
    "player_rope_hang_sword_r": {
       "anchors": {"hand": [[32.5, 16.0]], "feet": [[33.5, 45.0], [33.5, 45.0], [33.5, 44.0], [33.5, 43.0], [33.5, 42.0], [33.5, 43.0], [33.5, 44.0], [33.5, 45.0]]},
-      "distance_per_frame": 0.0208,
+      "distance_per_frame": 0.0408,
       "frame_durations": [60, 60, 60, 60, 60, 60, 60, 60],
       "frame_offset": [576, 864],
       "frame_size": [72, 48],
