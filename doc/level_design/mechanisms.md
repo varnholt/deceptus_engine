@@ -1407,9 +1407,9 @@ Grab ropes take the same properties as ropes. 20 segments for a rope of about 10
 The climbing speed and the speed of the climbing animation are two separate settings:
 
 - **Climbing speed** is how fast the player moves along the rope: `0.3` metres per second, both up and down. It is the same for every grab rope and is set in code (`climb_speed_up_mps` and `climb_speed_down_mps` in `src/game/player/playerrope.cpp`), not in the level.
-- **Animation speed** follows the climbing, not a clock. The climbing animations `player_rope_hang_l` and `player_rope_hang_r` in `data/sprites/animations.json` have a `distance_per_frame` entry: the player shows the next frame each time he has moved that many metres along the rope. When he stops, the animation stops; when he climbs down, it plays backwards. This keeps his hands on the rope instead of sliding along it.
+- **Animation speed** follows the climbing, not a clock. The climbing animations `player_rope_hang_l` and `player_rope_hang_r` in `data/sprites/animations.json` have a `distance_per_frame` entry: the player shows the next frame each time he has moved that many metres along the rope. When he stops, the animation stops; when he climbs down, it plays backwards. His hands and feet only move while he does.
 
-To make the hands and feet move faster or slower, change `distance_per_frame`: a smaller value plays more frames for the same climb. One full cycle covers `distance_per_frame` times the number of frames; with 8 frames at `0.0208` that is about `0.17` metres of rope, which at the climbing speed above is roughly 14 frames per second.
+To make the hands and feet move faster or slower, change `distance_per_frame`: a smaller value plays more frames for the same climb. One full cycle covers `distance_per_frame` times the number of frames; with 8 frames at `0.0408` that is about `0.33` metres of rope, which at the climbing speed above is roughly 7 frames per second.
 
 The `frame_durations` of these two animations are ignored because `distance_per_frame` replaces them. They still have to be in the file, since every animation entry needs them, but changing them has no effect. The same applies to any animation given a `distance_per_frame`.
 
