@@ -39,6 +39,7 @@ static constexpr std::array dialogue_properties{
    PropertyInfo{.name = "00_avatar_offset_y_px", .type = "int", .default_value = int32_t{0}},
    PropertyInfo{.name = "00_speaker_name", .type = "string", .default_value = std::string_view{""}},
    PropertyInfo{.name = "00_speaker_name_color", .type = "color", .default_value = std::string_view{"#ffffffff"}},
+   PropertyInfo{.name = "00_speaker_plate_color", .type = "color", .default_value = std::string_view{"#ff626262"}},
 };
 
 static constexpr MechanismSchema dialogue_schema{
@@ -112,6 +113,7 @@ std::shared_ptr<Dialogue> Dialogue::deserialize(GameNode* parent, const GameDese
    sf::Vector2f avatar_offset_px;
    std::string speaker_name;
    std::optional<sf::Color> speaker_name_color;
+   std::optional<sf::Color> speaker_plate_color;
    constexpr auto message_box_count_max = 99;
    for (auto i = 0u; i < message_box_count_max; i++)
    {
@@ -171,7 +173,7 @@ std::shared_ptr<Dialogue> Dialogue::deserialize(GameNode* parent, const GameDese
          avatar_offset_px.y = static_cast<float>(avatar_offset_y_it->second->_value_int.value());
       }
 
-      // read speaker name and the color of its plate
+      // read speaker name and the colors of the name and its plate
       auto speaker_name_it = map.find(item_id + "_speaker_name");
       if (speaker_name_it != map.end())
       {
@@ -183,6 +185,13 @@ std::shared_ptr<Dialogue> Dialogue::deserialize(GameNode* parent, const GameDese
       {
          const auto rgba = TmxTools::color(speaker_name_color_it->second->_value_string.value());
          speaker_name_color = {rgba[0], rgba[1], rgba[2]};
+      }
+
+      auto speaker_plate_color_it = map.find(item_id + "_speaker_plate_color");
+      if (speaker_plate_color_it != map.end())
+      {
+         const auto rgba = TmxTools::color(speaker_plate_color_it->second->_value_string.value());
+         speaker_plate_color = {rgba[0], rgba[1], rgba[2]};
       }
 
       if (it_dialogue_items != properties->_map.end())
@@ -197,6 +206,7 @@ std::shared_ptr<Dialogue> Dialogue::deserialize(GameNode* parent, const GameDese
          item._avatar_offset_px = avatar_offset_px;
          item._speaker_name = speaker_name;
          item._speaker_name_color = speaker_name_color;
+         item._speaker_plate_color = speaker_plate_color;
          dialogue->_dialogue_items.push_back(item);
       }
    }
@@ -390,7 +400,8 @@ void Dialogue::showNext()
          item._avatar_side,
          item._avatar_offset_px,
          speaker_name,
-         item._speaker_name_color
+         item._speaker_name_color,
+         item._speaker_plate_color
       }
    );
 

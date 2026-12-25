@@ -449,6 +449,11 @@
                     "value": "#ffffffff"
                 },
                 {
+                    "name": "00_speaker_plate_color",
+                    "type": "color",
+                    "value": "#ff626262"
+                },
+                {
                     "name": "00_text_color",
                     "type": "color",
                     "value": "#ffffffff"
