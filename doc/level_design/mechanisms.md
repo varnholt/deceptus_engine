@@ -460,7 +460,8 @@ These are the settings that match the design of the speaker avatars:
 
 |Avatar|Speaker Name Color|Speaker Plate Color|Avatar Offset|
 |-|-|-|-|
-|`data/avatars/prisoner.png`|`#ff30d54b`|`#ff02740e`|none|
+|`data/avatars/prisoner05.png`|`#ff30d54b`|`#ff02740e`|none|
+|`data/avatars/prisoner64.png`|`#ff30d54b`|`#ff02740e`|none|
 |`data/avatars/shadow.png`|`#ffb7cfff`|`#ff143296`|`nn_avatar_offset_x_px` = `12` on the right side, `-12` on the left side, so that the sword sticks out of the box|
 
 Moreover, you can use the tags below inside your dialogue strings and speaker names:
