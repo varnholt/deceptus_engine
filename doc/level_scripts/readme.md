@@ -802,7 +802,7 @@ showDialogue("npc_intro")
 |`avatar_side`|string|`"left"`|Which edge of the box the avatar is overlaid on. Either `"left"` or `"right"`.|
 |`avatar_offset_x_px`|number|`0`|Horizontal shift of the avatar from its default spot in the box's top corner, positive moves it right.|
 |`avatar_offset_y_px`|number|`0`|Vertical shift of the avatar from its default spot in the box's top corner, positive moves it down.|
-|`speaker_name`|string|—|Name of the speaker, shown on a plate below the box on the avatar's side.|
+|`speaker_name`|string|—|Name of the speaker, shown on a plate below the box on the avatar's side. Supports `<player>` for the player name.|
 |`speaker_name_color`|string|text color|Color of the name as `#AARRGGBB` hex. The upper half of the letters is drawn in a paler tone of it.|
 |`speaker_plate_color`|string|`"#ff626262"`|Color of the plate behind the name as `#AARRGGBB` hex. The plate appears darker than this color.|
 
@@ -835,5 +835,7 @@ showDialogue({message = "Trust me.", avatar = "data/avatars/adam.png", avatar_si
 -- page with the speaker's name on a green plate
 showDialogue({message = "Psst!", avatar = "data/avatars/adam.png", speaker_name = "Adam", speaker_name_color = "#ff30d54b", speaker_plate_color = "#ff02740e"})
 ```
+
+The name and plate colors that match each speaker avatar are listed with the [dialogue mechanism](../level_design/mechanisms.md).
 
 

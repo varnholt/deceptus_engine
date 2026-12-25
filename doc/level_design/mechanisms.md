@@ -456,7 +456,14 @@ In order to introduce a message box, you create a rectangle object that defines 
 |pause_game|bool|Whether or not to pause the game when the dialogue is shown. Default is `true`.|
 |open_on_intersect|bool|You can make a dialogue only open from a lua script by setting `open_on_intersect` to `false`. Default is `true`.|
 
-Moreover, you can use the tags below inside your dialogue strings:
+These are the settings that match the design of the speaker avatars:
+
+|Avatar|Speaker Name Color|Speaker Plate Color|Avatar Offset|
+|-|-|-|-|
+|`data/avatars/prisoner.png`|`#ff30d54b`|`#ff02740e`|none|
+|`data/avatars/shadow.png`|`#ffb7cfff`|`#ff143296`|`nn_avatar_offset_x_px` = `12` on the right side, `-12` on the left side, so that the sword sticks out of the box|
+
+Moreover, you can use the tags below inside your dialogue strings and speaker names:
 
 |Keyword|Description|
 |-|-|
