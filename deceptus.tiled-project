@@ -439,6 +439,16 @@
                     "value": "#000000ff"
                 },
                 {
+                    "name": "00_speaker_name",
+                    "type": "string",
+                    "value": ""
+                },
+                {
+                    "name": "00_speaker_name_color",
+                    "type": "color",
+                    "value": "#ffffffff"
+                },
+                {
                     "name": "00_text_color",
                     "type": "color",
                     "value": "#ffffffff"

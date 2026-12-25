@@ -451,6 +451,21 @@ int32_t showDialogue(lua_State* state)
       }
       lua_pop(state, 1);
 
+      lua_getfield(state, argument_index, "speaker_name");
+      if (lua_isstring(state, -1))
+      {
+         item._speaker_name = lua_tostring(state, -1);
+      }
+      lua_pop(state, 1);
+
+      lua_getfield(state, argument_index, "speaker_name_color");
+      if (lua_isstring(state, -1))
+      {
+         const auto rgba = TmxTools::color(lua_tostring(state, -1));
+         item._speaker_name_color = sf::Color{rgba[0], rgba[1], rgba[2]};
+      }
+      lua_pop(state, 1);
+
       lua_getfield(state, argument_index, "x_px");
       const auto has_x = lua_isnumber(state, -1);
       const auto x_px = has_x ? static_cast<float>(lua_tonumber(state, -1)) : 0.0f;

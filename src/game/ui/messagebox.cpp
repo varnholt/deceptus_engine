@@ -42,6 +42,13 @@ constexpr auto avatar_overhang_x_px = 6.0f;
 constexpr auto avatar_overhang_y_px = 10.0f;
 constexpr auto avatar_text_gap_px = 6.0f;
 
+// the plate hangs below the box, inset from its outer edge. its top covers the box's drop shadow so that no gap shows
+constexpr auto name_plate_texture_path = "data/avatars/name_plate.png";
+constexpr auto name_plate_inset_x_px = 6.0f;
+constexpr auto name_plate_offset_y_px = 75.0f;
+constexpr auto name_plate_cap_width_px = 6;
+constexpr auto name_plate_text_padding_px = 6;
+
 static const auto animation_scale_time_show = sf::seconds(0.7f);
 static const auto animation_fade_time_show = sf::seconds(0.7f);
 static const auto animation_fade_time_hide = sf::seconds(0.5f);
@@ -236,6 +243,7 @@ MessageBox::MessageBox(
 {
    initializeLayers();
    initializeAvatar();
+   initializeNamePlate();
    initializeControllerCallbacks();
    _show_time = GlobalClock::getInstance().getElapsedTime();
 
@@ -440,6 +448,60 @@ void MessageBox::initializeAvatar()
    const auto encroachment_px = std::max(0.0f, avatar_width_px - avatar_overhang_x_px - outward_offset_px);
    _avatar_reserved_width_px = encroachment_px + avatar_text_gap_px;
    _avatar_text_offset_x_px = (_properties._avatar_side == MessageBoxAvatarSide::Left) ? _avatar_reserved_width_px : 0.0f;
+}
+
+void MessageBox::initializeNamePlate()
+{
+   if (_properties._speaker_name.empty())
+   {
+      return;
+   }
+
+   const auto texture = TexturePool::getInstance().get(name_plate_texture_path);
+   if (!texture)
+   {
+      return;
+   }
+
+   _name_plate_layer = std::make_shared<Layer>();
+   _name_plate_layer->_texture = texture;
+   _name_plate_layer->_sprite = sfcompat::createSprite(*texture);
+
+   // the plate keeps the size it was drawn at until a name needs more room
+   const auto plate_size = sf::Vector2i{static_cast<int32_t>(texture->getSize().x), static_cast<int32_t>(texture->getSize().y)};
+   const auto text_width_px = MenuLabel::measureWidth(_properties._speaker_name, text_character_size);
+   const auto width_px = std::max(plate_size.x, text_width_px + 2 * name_plate_text_padding_px);
+
+   // the name is drawn white, so that tinting the layer colors the name and its plate alike
+   MenuLabel::compose(
+      *_name_plate_layer,
+      {width_px, plate_size.y},
+      MenuLabel::stretchedPlate(sf::IntRect{{0, 0}, plate_size}, 0, width_px, name_plate_cap_width_px),
+      {MenuLabel::Label{
+         ._text = _properties._speaker_name, ._box = sf::IntRect{{0, 0}, {width_px, plate_size.y}}, ._character_size = text_character_size
+      }}
+   );
+
+   const auto window_width_px = static_cast<float>(_layers["window"]->_texture->getSize().x);
+   const auto offset_x_px = (_properties._avatar_side == MessageBoxAvatarSide::Left)
+                               ? name_plate_inset_x_px
+                               : window_width_px - name_plate_inset_x_px - static_cast<float>(width_px);
+   const auto box_position_px = _window_position_px + _properties._pos.value_or(sf::Vector2f{0.0f, 0.0f});
+   sfcompat::setPosition(*_name_plate_layer->_sprite, box_position_px + sf::Vector2f{offset_x_px, name_plate_offset_y_px});
+
+   _layer_stack.push_back(_name_plate_layer);
+}
+
+void MessageBox::updateNamePlateColor(uint8_t alpha)
+{
+   if (!_name_plate_layer)
+   {
+      return;
+   }
+
+   auto color = _properties._speaker_name_color.value_or(_properties._text_color);
+   color.a = alpha;
+   sfcompat::setColor(*_name_plate_layer->_sprite, color);
 }
 
 void MessageBox::updateButtonLabels()
@@ -890,6 +952,8 @@ void MessageBox::updateTextAndButtonColor(float contents_alpha)
 #endif
    }
 
+   updateNamePlateColor(alpha);
+
    // the button under the pointer stands out because the other one dims, as the artwork has no lit state
    if (_highlighted_button == Button::Invalid)
    {
@@ -1030,6 +1094,8 @@ void MessageBox::hideAnimation()
          layer->_sprite->setColor(window_color);
 #endif
       }
+
+      updateNamePlateColor(contents_alpha_scaled);
 
       for (auto& segment : _segments)
       {

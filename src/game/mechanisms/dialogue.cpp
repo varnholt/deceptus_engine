@@ -37,6 +37,8 @@ static constexpr std::array dialogue_properties{
    PropertyInfo{.name = "00_avatar_side", .type = "string", .default_value = std::string_view{"left"}},
    PropertyInfo{.name = "00_avatar_offset_x_px", .type = "int", .default_value = int32_t{0}},
    PropertyInfo{.name = "00_avatar_offset_y_px", .type = "int", .default_value = int32_t{0}},
+   PropertyInfo{.name = "00_speaker_name", .type = "string", .default_value = std::string_view{""}},
+   PropertyInfo{.name = "00_speaker_name_color", .type = "color", .default_value = std::string_view{"#ffffffff"}},
 };
 
 static constexpr MechanismSchema dialogue_schema{
@@ -108,6 +110,8 @@ std::shared_ptr<Dialogue> Dialogue::deserialize(GameNode* parent, const GameDese
    std::optional<std::string> avatar_path;
    MessageBoxAvatarSide avatar_side = MessageBoxAvatarSide::Left;
    sf::Vector2f avatar_offset_px;
+   std::string speaker_name;
+   std::optional<sf::Color> speaker_name_color;
    constexpr auto message_box_count_max = 99;
    for (auto i = 0u; i < message_box_count_max; i++)
    {
@@ -167,6 +171,20 @@ std::shared_ptr<Dialogue> Dialogue::deserialize(GameNode* parent, const GameDese
          avatar_offset_px.y = static_cast<float>(avatar_offset_y_it->second->_value_int.value());
       }
 
+      // read speaker name and the color of its plate
+      auto speaker_name_it = map.find(item_id + "_speaker_name");
+      if (speaker_name_it != map.end())
+      {
+         speaker_name = speaker_name_it->second->_value_string.value();
+      }
+
+      auto speaker_name_color_it = map.find(item_id + "_speaker_name_color");
+      if (speaker_name_color_it != map.end())
+      {
+         const auto rgba = TmxTools::color(speaker_name_color_it->second->_value_string.value());
+         speaker_name_color = {rgba[0], rgba[1], rgba[2]};
+      }
+
       if (it_dialogue_items != properties->_map.end())
       {
          DialogueItem item;
@@ -177,6 +195,8 @@ std::shared_ptr<Dialogue> Dialogue::deserialize(GameNode* parent, const GameDese
          item._avatar_path = avatar_path;
          item._avatar_side = avatar_side;
          item._avatar_offset_px = avatar_offset_px;
+         item._speaker_name = speaker_name;
+         item._speaker_name_color = speaker_name_color;
          dialogue->_dialogue_items.push_back(item);
       }
    }
@@ -349,6 +369,9 @@ void Dialogue::showNext()
 
    replaceTags(message_text);
 
+   auto speaker_name = item._speaker_name;
+   replaceTags(speaker_name);
+
    MessageBox::info(
       message_text,
       [this](MessageBox::Button /*b*/) { showNext(); },
@@ -365,7 +388,9 @@ void Dialogue::showNext()
          _index < _dialogue_items.size() - 1,     // whether to show 'show next' arrow
          item._avatar_path,
          item._avatar_side,
-         item._avatar_offset_px
+         item._avatar_offset_px,
+         speaker_name,
+         item._speaker_name_color
       }
    );
 

@@ -59,6 +59,8 @@ struct MessageBox
       std::optional<std::string> _avatar_texture_path;                 //!< speaker image kept outside the box, e.g. "data/avatars/adam.png"
       MessageBoxAvatarSide _avatar_side = MessageBoxAvatarSide::Left;  //!< which edge of the box the avatar is overlaid on
       sf::Vector2f _avatar_offset_px;                                  //!< shift of the avatar from its default corner placement
+      std::string _speaker_name;                     //!< name on the plate below the box, on the avatar's side; empty hides it
+      std::optional<sf::Color> _speaker_name_color;  //!< tints the name and its plate; unset uses the text color
    };
 
    using MessageBoxCallback = std::function<void(Button)>;
@@ -154,6 +156,13 @@ struct MessageBox
    /// \brief loads the optional avatar image and places it outside the box on the configured side.
    void initializeAvatar();
 
+   /// \brief builds the optional name plate and hangs it below the box on the avatar's side.
+   void initializeNamePlate();
+
+   /// \brief tints the name plate in the speaker's color.
+   /// \param alpha opacity of the plate.
+   void updateNamePlateColor(uint8_t alpha);
+
    /// \brief draws the yes and no button labels from the translation table and places them again.
    void updateButtonLabels();
 
@@ -225,6 +234,7 @@ struct MessageBox
    std::vector<std::shared_ptr<Layer>> _layer_stack;
    std::map<std::string, std::shared_ptr<Layer>> _layers;
    std::vector<std::shared_ptr<Layer>> _box_content_layers;
+   std::shared_ptr<Layer> _name_plate_layer;  //!< plate with the speaker's name, or nullptr when the speaker has none
 
    static LayoutProperties __default_properties;
 };

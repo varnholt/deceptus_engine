@@ -802,6 +802,8 @@ showDialogue("npc_intro")
 |`avatar_side`|string|`"left"`|Which edge of the box the avatar is overlaid on. Either `"left"` or `"right"`.|
 |`avatar_offset_x_px`|number|`0`|Horizontal shift of the avatar from its default spot in the box's top corner, positive moves it right.|
 |`avatar_offset_y_px`|number|`0`|Vertical shift of the avatar from its default spot in the box's top corner, positive moves it down.|
+|`speaker_name`|string|—|Name of the speaker, shown on a plate below the box on the avatar's side.|
+|`speaker_name_color`|string|text color|Color of the name and its plate as `#AARRGGBB` hex.|
 
 ```lua
 -- single page
@@ -828,6 +830,9 @@ showDialogue({message = "Over here!", avatar = "data/avatars/adam.png", avatar_s
 
 -- tall avatar that stands on the box's bottom edge and sticks out past its right edge
 showDialogue({message = "Trust me.", avatar = "data/avatars/adam.png", avatar_side = "right", avatar_offset_x_px = 24, avatar_offset_y_px = -64})
+
+-- page with the speaker's name on a green plate
+showDialogue({message = "Psst!", avatar = "data/avatars/adam.png", speaker_name = "Adam", speaker_name_color = "#ff30d54b"})
 ```
 
 

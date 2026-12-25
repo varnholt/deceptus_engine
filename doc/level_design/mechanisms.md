@@ -448,6 +448,8 @@ In order to introduce a message box, you create a rectangle object that defines 
 |nn_avatar_side|string|Which edge of the message box the avatar is overlaid on, either `left` or `right`; if not set, the previously set side will be reused. Default is `left`. `nn` is the number of the message the avatar side refers to.|
 |nn_avatar_offset_x_px|int|Horizontal shift of the avatar from its default spot in the box's top corner, positive moves it right; if not set, the previously set offset will be reused. Default is `0`. `nn` is the number of the message the offset refers to.|
 |nn_avatar_offset_y_px|int|Vertical shift of the avatar from its default spot in the box's top corner, positive moves it down; if not set, the previously set offset will be reused. Default is `0`. `nn` is the number of the message the offset refers to.|
+|nn_speaker_name|string|Name of the speaker, shown on a plate below the message box on the avatar's side; if not set, the previously set name will be reused, an empty string removes it. `nn` is the number of the message the name refers to.|
+|nn_speaker_name_color|color|The color of the name and its plate; if not set, the previously set color will be reused. Default is the text color. `nn` is the number of the message the color refers to.|
 |open_automatically|bool|The dialogue open just on collision with the player, no button needs to be pressed. Default is `false`.|
 |show_delay_ms|int|An optional activation delay for the message box a (in milliseconds, undefined by default).|
 |pause_game|bool|Whether or not to pause the game when the dialogue is shown. Default is `true`.|
