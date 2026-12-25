@@ -32,6 +32,9 @@ public:
       std::optional<std::string> _avatar_path;
       MessageBoxAvatarSide _avatar_side = MessageBoxAvatarSide::Left;
       sf::Vector2f _avatar_offset_px;
+      std::string _speaker_name;
+      std::optional<sf::Color> _speaker_name_color;
+      std::optional<sf::Color> _speaker_plate_color;
    };
 
    /// \brief creates a dialogue mechanism with no configured pages.
