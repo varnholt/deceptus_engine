@@ -1,0 +1,79 @@
+{
+   "idle": {
+      "frame_durations": [
+         25
+      ],
+      "frame_offset": [
+         0,
+         0
+      ],
+      "frame_size": [
+         72,
+         72
+      ],
+      "origin": [
+         0.0,
+         0.0
+      ],
+      "sprite_count": 1,
+      "texture": "data/level-graveyard/falling_grass.png"
+   },
+   "fall": {
+      "frame_durations": [
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25,
+         25
+      ],
+      "frame_offset": [
+         0,
+         0
+      ],
+      "frame_size": [
+         72,
+         72
+      ],
+      "origin": [
+         0.0,
+         0.0
+      ],
+      "sprite_count": 40,
+      "texture": "data/level-graveyard/falling_grass.png"
+   }
+}

@@ -1,7 +1,7 @@
 properties = {
    static_body = true,
    sensor = true,
-   sprite = "data/sprites/insect.png",
+   sprite = "data/sprites/insect-brown.png",
    damage = 0
 }
 
