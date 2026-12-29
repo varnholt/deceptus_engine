@@ -112,6 +112,9 @@ function springTrap()
    _trap_open_delay_s = _trap_open_delay_default_s
    setSpriteAnimation("trap_grass", "fall", false)
    playSound(_trap_sample)
+
+   -- the quake holds its strength for the first half and dies down over the rest
+   boom(0.5, 1.0, 0.15, 1.0, 0.5)
 end
 
 
