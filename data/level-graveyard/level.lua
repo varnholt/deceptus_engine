@@ -12,32 +12,18 @@ _pickup_message_delay_s = nil
 -- long enough for the strike to land and start decaying before the message slides in
 _pickup_message_delay_default_s = 1.5
 
--- the graves in front of the mausoleum: their ground is the "sinkhole_ground" blocking rect, the crypt is beneath it.
--- once the storm is up the next step onto them brings the ground down, the collision rect is what notices that step
-_sinkhole_rect_id = nil
-_sinkhole_armed = false
-_sinkhole_open = false
+-- the trap in front of the mound: the grass gives way under the first step and drops the player into the tomb.
+-- "trap_trigger" (sensor_rects) notices the step, "trap_ground" (blocking_rects) is the ground that disappears.
+-- the grass itself is dstar's animation, the script draws it over the gap in the level's grass
+_trap_grass_animation = "data/level-graveyard/falling_grass.json"
+_trap_grass_x_px = 112 * 24
+_trap_grass_y_px = 71 * 24
+_trap_sample = "mechanism_collapsing_platform_crumble.ogg"
+_trap_sprung = false
 
--- the ground does not give way at once: it shakes under the player for a moment first, so there is time to see it
--- coming. seconds left until it breaks, nil while it is not shaking
-_sinkhole_tremble_s = nil
-_sinkhole_tremble_duration_s = 1.5
-
--- the quake holds its strength for the first half and dies down over the rest
-_sinkhole_shake_fade_out_share = 0.5
-
--- a thin strip on the crypt floor beneath the graves. the drop is not always deep enough for a hard landing on its
--- own, so the stun is guaranteed shortly after the player hits the floor. it waits a moment because the strip is
--- touched just before the feet are, and a stun that starts in the air is cancelled right away
-_crypt_floor_rect_id = nil
-_falling_into_crypt = false
-_crypt_stun_delay_s = nil
-_crypt_stun_delay_default_s = 0.05
-
--- the top of the shaft out of the crypt. the camera rooms of the crypt and the graveyard meet inside that shaft and
--- crossing between them mid jump resets the player, so reaching the top plank moves the player onto the planks above
-_crypt_exit_rect_id = nil
-_crypt_exit_cooldown_s = 0.0
+-- the grass is about half gone by then, so the player sees it break before falling
+_trap_open_delay_default_s = 0.35
+_trap_open_delay_s = nil
 
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -48,6 +34,7 @@ function initialize()
       end
    end
    setInfoLayerVisible(true)
+   addSample(_trap_sample)
 end
 
 
@@ -93,21 +80,52 @@ function initShrine()
    setOwlEyesPresent(not owl_eyes_taken)
    setStormActive(owl_eyes_taken)
 
-   -- the ground stays down for good, coming back with the rubies finds the hole already there
    if (owl_eyes_taken) then
       progress.complete(_owl_eyes_taken_progress)
-      openSinkhole()
+      wakeGhosts()
    end
 end
 
 
 ------------------------------------------------------------------------------------------------------------------------
-function openSinkhole()
-   setMechanismEnabled("sinkhole_ground", false, "blocking_rects")
-   _sinkhole_open = true
-
-   -- falling into the crypt is what wakes the dead in the graves along the way back to the tower
+-- taking the rubies is what wakes the dead in the graves along the way back to the tower
+function wakeGhosts()
    writeLuaNodeProperty("ghost_.*", "wake", "true")
+end
+
+
+------------------------------------------------------------------------------------------------------------------------
+function initTrap()
+   createSprite("trap_grass", _trap_grass_animation, "idle", _trap_grass_x_px, _trap_grass_y_px, false)
+   addSensorRectCallback("trap_trigger")
+end
+
+
+------------------------------------------------------------------------------------------------------------------------
+function springTrap()
+   if (_trap_sprung) then
+      return
+   end
+
+   log("graveyard trap sprung")
+   _trap_sprung = true
+   _trap_open_delay_s = _trap_open_delay_default_s
+   setSpriteAnimation("trap_grass", "fall", false)
+   playSound(_trap_sample)
+end
+
+
+------------------------------------------------------------------------------------------------------------------------
+function updateTrap(dt)
+   if (_trap_open_delay_s == nil) then
+      return
+   end
+
+   _trap_open_delay_s = _trap_open_delay_s - dt
+   if (_trap_open_delay_s <= 0.0) then
+      _trap_open_delay_s = nil
+      setMechanismEnabled("trap_ground", false, "blocking_rects")
+   end
 end
 
 
@@ -128,7 +146,7 @@ function takeOwlEyes()
    -- so it looks and sounds like the storm that follows it
    setStormActive(true)
    strikeThunderMechanism("thunderstorm", "weather_thunder_02.ogg", 1.0, "weather")
-   _sinkhole_armed = true
+   wakeGhosts()
 
    -- the pickup message is the same one every item shows, it just waits for the thunder
    _pickup_message_delay_s = _pickup_message_delay_default_s
@@ -141,33 +159,10 @@ function update(dt)
    if (not _initialized) then
       _initialized = true
       initShrine()
-
-      -- a thin strip on the ground itself: only feet on the graves bring them down. it covers only the middle of the
-      -- hole, because the quake locks the player where they stand, and from the edge of the hole they would watch it
-      -- open beside them instead of falling in
-      _sinkhole_rect_id = addCollisionRect(132 * 24 + 12, 72 * 24 - 12, 3 * 24, 12)
-      _crypt_exit_rect_id = addCollisionRect(100 * 24, 74 * 24, 4 * 24, 3 * 24)
-      _crypt_floor_rect_id = addCollisionRect(129 * 24, 85 * 24 - 12, 10 * 24, 12)
+      initTrap()
    end
 
-   if (_sinkhole_tremble_s ~= nil) then
-      _sinkhole_tremble_s = _sinkhole_tremble_s - dt
-      if (_sinkhole_tremble_s <= 0.0) then
-         _sinkhole_tremble_s = nil
-         _falling_into_crypt = true
-         openSinkhole()
-      end
-   end
-
-   if (_crypt_stun_delay_s ~= nil) then
-      _crypt_stun_delay_s = _crypt_stun_delay_s - dt
-      if (_crypt_stun_delay_s <= 0.0) then
-         _crypt_stun_delay_s = nil
-         startPlayerHardLanding()
-      end
-   end
-
-   _crypt_exit_cooldown_s = math.max(0.0, _crypt_exit_cooldown_s - dt)
+   updateTrap(dt)
 
    if (_pickup_message_delay_s ~= nil) then
       _pickup_message_delay_s = _pickup_message_delay_s - dt
@@ -191,26 +186,12 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 function playerCollidesWithRect(rect_id)
-   if (rect_id == _sinkhole_rect_id and _sinkhole_armed and not _sinkhole_open and _sinkhole_tremble_s == nil) then
-      log("sinkhole trembling")
-      strikeThunderMechanism("thunderstorm", "weather_thunder_05.ogg", 1.0, "weather")
-      _sinkhole_tremble_s = _sinkhole_tremble_duration_s
-      lockPlayerControls(math.floor(_sinkhole_tremble_duration_s * 1000))
-      boom(0.5, 1.0, 0.15, _sinkhole_tremble_duration_s, _sinkhole_shake_fade_out_share)
-   end
-
-   if (rect_id == _crypt_floor_rect_id and _falling_into_crypt) then
-      _falling_into_crypt = false
-      _crypt_stun_delay_s = _crypt_stun_delay_default_s
-   end
-
-   if (rect_id == _crypt_exit_rect_id and _crypt_exit_cooldown_s <= 0.0) then
-      _crypt_exit_cooldown_s = 3.0
-      transitionPlayerTo(101.5 * 24, 70.5 * 24)
-   end
 end
 
 
 ------------------------------------------------------------------------------------------------------------------------
 function playerCollidesWithSensorRect(rect_id)
+   if (rect_id == "trap_trigger") then
+      springTrap()
+   end
 end
