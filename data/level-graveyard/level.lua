@@ -14,6 +14,8 @@ _pickup_message_delay_default_s = 1.5
 
 -- the trap in front of the mound: the grass gives way under the first step and drops the player into the tomb.
 -- "trap_trigger" (sensor_rects) notices the step, "trap_ground" (blocking_rects) is the ground that disappears.
+-- the story needs the fall: "trap_bypass" (blocking_rects) closes the top of the mound until the ground has given
+-- way, so nobody swings over from the rope. it is open for the way back.
 -- the grass itself is dstar's animation, the script draws it over the gap in the level's grass
 _trap_grass_animation = "data/level-graveyard/falling_grass.json"
 _trap_grass_x_px = 112 * 24
@@ -82,6 +84,7 @@ function initShrine()
 
    if (owl_eyes_taken) then
       progress.complete(_owl_eyes_taken_progress)
+      setMechanismEnabled("trap_bypass", false, "blocking_rects")
       wakeGhosts()
    end
 end
@@ -128,6 +131,7 @@ function updateTrap(dt)
    if (_trap_open_delay_s <= 0.0) then
       _trap_open_delay_s = nil
       setMechanismEnabled("trap_ground", false, "blocking_rects")
+      setMechanismEnabled("trap_bypass", false, "blocking_rects")
    end
 end
 

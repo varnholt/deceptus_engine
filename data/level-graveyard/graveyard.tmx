@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="768" height="100" tilewidth="24" tileheight="24" infinite="0" nextlayerid="213" nextobjectid="155">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="768" height="100" tilewidth="24" tileheight="24" infinite="0" nextlayerid="213" nextobjectid="156">
  <tileset firstgid="1" source="graveyard-background-diffuse.tsx"/>
  <tileset firstgid="4097" source="graveyard-level-diffuse.tsx"/>
  <imagelayer id="25" name="gv-bg-sky" offsetx="576" offsety="1320">
@@ -3030,9 +3030,14 @@
  </objectgroup>
  <objectgroup id="207" name="blocking_rects">
   <object id="136" name="trap_ground" x="2688" y="1728" width="72" height="72"/>
+  <object id="155" name="trap_bypass" x="2760" y="1344" width="24" height="168">
+   <properties>
+    <property name="casts_shadow" type="bool" value="false"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup name="sensor_rects" id="208">
-  <object id="137" name="trap_trigger" x="2700" y="1716" width="48" height="12"/>
+  <object id="137" name="trap_trigger" x="2688" y="1716" width="72" height="12"/>
  </objectgroup>
  <objectgroup id="211" name="box_colliders">
   <object id="138" x="2376" y="1656" width="48" height="72"/>
