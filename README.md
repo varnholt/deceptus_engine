@@ -186,6 +186,9 @@ differ. Their cross compilers are not something you install next to a system com
 builds wrap a container and there is nothing to set up locally.
 
 ## Windows
+Without a compiler installed, use the **Build** button of the bench (`tools/bench/bench.exe`): it
+offers to install Visual Studio's Build Tools and Git with winget, and then builds. With a compiler:
+
 ```bat
 cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --parallel

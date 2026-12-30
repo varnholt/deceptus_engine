@@ -31,8 +31,3 @@ NativeBuildLayout nativeBuildLayout()
       ._game_in_build_directory = executableFileName(game_target_name),
    };
 }
-
-std::filesystem::path findCmake()
-{
-   return "cmake";
-}

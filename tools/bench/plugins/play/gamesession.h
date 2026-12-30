@@ -3,12 +3,14 @@
 #include <cstdint>
 #include <expected>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "backgroundtask.h"
+#include "buildtools.h"
 #include "commandsequence.h"
 #include "deployment.h"
 #include "launchsetup.h"
@@ -28,6 +30,14 @@ struct LaunchChoices
    int _window_width = 1280;
    int _window_height = 720;
    bool _is_splash_screen_skipped = true;  //!< a start from the tool is about the level, not the intro
+};
+
+/// \brief tools a build or start needs and this system lacks, waiting for the user to install or decline them
+struct BuildToolsOffer
+{
+   Platform _platform = nativePlatform();
+   ToolPurpose _purpose = ToolPurpose::Build;
+   std::vector<MissingBuildTool> _tools;
 };
 
 /// \brief told what a game started with GameSession::startObserved() does, so a page can follow the
@@ -62,6 +72,7 @@ public:
       Start,
       PackageRelease,      //!< builds the shipping native game and collects it in the release folder
       InstallOnSteamDeck,  //!< installs the latest linux build on the steam deck and adds it to steam
+      InstallBuildTools,   //!< installs what a build or start lacks, then runs what needed it
    };
 
    explicit GameSession(OutputLog& output);
@@ -98,9 +109,18 @@ public:
    /// \brief the map of the level selected in the toolbar, nothing for the main menu or a level json without a map
    [[nodiscard]] std::optional<std::filesystem::path> selectedLevelMap() const;
 
+   /// \brief builds the game; when tools for that are missing, it offers to install them instead
    void build(Platform platform);
 
-   /// \brief starts the game with the launch setup the choices describe; a failure shows in the status
+   /// \brief the tools the last build or start was missing, nothing once the user installed or declined them
+   [[nodiscard]] const std::optional<BuildToolsOffer>& buildToolsOffer() const;
+
+   /// \brief installs the offered tools and then runs what needed them, unless a tool has to be set up by hand first
+   void installBuildTools();
+   void declineBuildTools();
+
+   /// \brief starts the game with the launch setup the choices describe; a failure shows in the status, and missing
+   ///        tools are offered like for a build
    void start(Platform platform);
 
    /// \brief starts the game with a launch setup of the caller's own, such as a recording's fixed
@@ -145,8 +165,16 @@ public:
    [[nodiscard]] const StatusMessage& status() const;
 
 private:
-   [[nodiscard]] std::expected<void, std::string> startGame(Platform platform, const LaunchSetup& launch_setup);
+   /// \brief what starting the game runs, or why it cannot be started
+   [[nodiscard]] std::expected<std::vector<PlatformCommand>, std::string> prepareStart(Platform platform, const LaunchSetup& launch_setup)
+      const;
+   void runStart(Platform platform, std::vector<PlatformCommand> commands);
    void runCommands(Platform platform, Action action, std::vector<PlatformCommand> commands);
+
+   /// \brief runs what needs tools, or offers the ones that are missing
+   /// \param run_action starts the commands; it is kept and called again once the offered tools are installed
+   void runWithTools(Platform platform, ToolPurpose purpose, std::function<void()> run_action);
+   void finishBuildToolsInstall(const CommandSequence::Ending& ending);
    void collectDeployment();
    void reportCopy(const CopyReport& report, std::string_view action);
    void finishCommands(const CommandSequence::Ending& ending);
@@ -171,7 +199,10 @@ private:
    CommandSequence _commands;
    Platform _running_platform = nativePlatform();  //!< the platform of the last commands run
    Action _running_action = Action::Build;         //!< what the last commands run did
-   bool _is_browser_opened = false;                //!< whether the served web assembly build has been opened yet
+   std::optional<BuildToolsOffer> _build_tools_offer;
+   BuildToolsOffer _installing_tools;             //!< the accepted offer whose tools are being installed
+   std::function<void()> _action_awaiting_tools;  //!< the build or start that runs once the tools are there
+   bool _is_browser_opened = false;               //!< whether the served web assembly build has been opened yet
    StatusMessage _status;
    GameObserver* _observer = nullptr;  //!< told about the running game, when a page started it with startObserved()
 };

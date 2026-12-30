@@ -31,6 +31,7 @@ struct PlatformCommand
 {
    ChildProcess::StartParameters _start;
    std::optional<std::string> _container_name;  //!< the docker container the command runs, removed when it is stopped
+   std::string _failure_reason;                 //!< what it means when this command fails, empty when only its output tells
 };
 
 /// \brief what starting a platform needs besides the repository
@@ -48,9 +49,9 @@ struct StartContext
 /// \brief the commands that build the game for a platform from the repository, run one after another
 [[nodiscard]] std::vector<PlatformCommand> buildCommands(Platform platform, const std::filesystem::path& repository_directory);
 
-/// \brief the command that starts the platform's build
-/// \return the command, or why the platform cannot be started yet, e.g. because it is not built
-[[nodiscard]] std::expected<PlatformCommand, std::string> startCommand(Platform platform, const StartContext& context);
+/// \brief the commands that start the platform's build, the game last
+/// \return the commands, or why the platform cannot be started yet, e.g. because it is not built
+[[nodiscard]] std::expected<std::vector<PlatformCommand>, std::string> startCommands(Platform platform, const StartContext& context);
 
 /// \brief the native build's executable in the repository, where buildCommands() puts it
 [[nodiscard]] std::filesystem::path nativeBuildExecutable(const std::filesystem::path& repository_directory);

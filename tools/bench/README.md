@@ -374,6 +374,23 @@ build or game runs at a time, and **Stop** ends it at once, together with everyt
 | WebAssembly | `emscripten/emsdk` builds `build_wasm` | `lab/wasm_browser_test/serve.py` serves it and the browser opens the page |
 | Switch | `devkitpro/devkita64` (the tag `.github/workflows/switch.yml` pins) builds `build_switch_engine` | Ryujinx runs `deceptus.nro` |
 
+On Windows, **Build**, **Play** and **Package Release** check first whether the programs they need
+are there. When some are missing, one dialog lists them for every platform, with their size, place
+and license terms, and **Accept and Install** installs them with winget and then goes on with the
+build or start:
+
+| Needed for | Program | Goes into |
+|---|---|---|
+| Building Windows | the newest Visual Studio Build Tools (compiler and CMake, several gigabytes) | `build_tools/msvc`; the Windows SDK and the installer always into `Program Files` |
+| Building Windows | Git, which fetches the libraries | `build_tools/git` |
+| Building Linux, WebAssembly and Switch, starting Linux | Docker Desktop | `Program Files`; it has to be started and set up once by hand |
+| Starting WebAssembly | uv | `build_tools/uv` |
+
+`build_tools` is in the repository and ignored by git. What is already installed is used as it is,
+wherever it is. Remove the Build Tools in Windows' list of installed apps rather than by deleting the
+folder. When Docker is installed but not running, the build says so. Ryujinx, which starts the
+Switch game, is set in Settings. Linux and macOS use the programs of the system.
+
 Each system offers its own game and the containers; the Linux container needs WSLg, so it is
 offered only on Windows, and a Linux host builds the Linux game natively instead (in
 `build_linux_native`, since `build_linux` holds the container's CMake cache). Building and
@@ -598,7 +615,8 @@ sections), so their sources are compiled and the pages registered only there. Th
 differs per system sits behind one interface each: `core/process_windows.cpp` and
 `core/process_posix.cpp` start programs (`childprocess`, `detachedprocess`), and
 `plugins/play/nativebuild_<system>.cpp` say which platforms the system builds and how its own
-game is built. Smaller differences (the settings folder, the running executable's path, the
+game is built, and `plugins/play/buildtools_windows.cpp` and `buildtools_posix.cpp` find the tools
+that build and start the game on every platform. Smaller differences (the settings folder, the running executable's path, the
 browser, the window icon) are `#ifdef`s in their one source file.
 
 It still builds on its own, without the game. On Windows, use a CMake that knows your Visual

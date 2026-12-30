@@ -20,6 +20,3 @@ struct NativeBuildLayout
 inline constexpr std::string_view game_target_name = "deceptus";
 
 [[nodiscard]] NativeBuildLayout nativeBuildLayout();
-
-/// \brief the cmake that builds the native game
-[[nodiscard]] std::filesystem::path findCmake();
