@@ -25,6 +25,9 @@ Read by: `SaveState::deserializeFromFile` and `SaveState::deserialize` / `from_j
   and when a slot is deleted (`src/menus/menuscreenfileselect.cpp`).
 - On player death `SaveState::writePlayerStatsToFile` re-reads the file and replaces only
   `playerinfo.stats` of the current slot (`src/game/player/player.cpp`).
+- Every write goes to `savestate.json.tmp` first and replaces the save file only when it is complete.
+  The version it replaces is kept as `savestate.json.bak`, unless that version is damaged.
+- When the save file cannot be parsed, the backup is loaded instead and the log says so.
 - Nothing is written while demo mode is active.
 
 ## Structure
@@ -33,8 +36,8 @@ The top level is a json array with one object per save slot. The game has three 
 are ignored and missing entries leave the slot unchanged. A slot whose `playerinfo.name` is empty
 counts as empty in the file select menu.
 
-If any slot fails to parse (missing required key, wrong type), the exception is logged and that slot
-and all later slots are not loaded.
+If any slot fails to parse (missing required key, wrong type), the exception is logged and the backup
+is loaded. Without a usable backup, that slot and all later slots are not loaded.
 
 ## Slot object
 
