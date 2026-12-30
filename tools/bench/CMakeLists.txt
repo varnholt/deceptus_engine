@@ -106,6 +106,24 @@ set_property(
     APPEND
     PROPERTY CMAKE_CONFIGURE_DEPENDS plugins/play/steamdeckinstall.sh plugins/play/steamshortcut.py)
 
+# the level checks know which map properties the engine reads from the engine's own sources
+file(
+    GLOB_RECURSE
+    ENGINE_NAME_SOURCES
+    CONFIGURE_DEPENDS
+    ${GAME_SOURCE_DIRECTORY}/game/*.cpp
+    ${GAME_SOURCE_DIRECTORY}/game/*.h
+    ${GAME_SOURCE_DIRECTORY}/framework/tmxparser/*.cpp
+    ${GAME_SOURCE_DIRECTORY}/framework/tmxparser/*.h)
+add_custom_command(
+    OUTPUT ${GENERATED_DIRECTORY}/enginenames.h
+    COMMAND
+        ${CMAKE_COMMAND} -DSOURCE_DIRECTORY=${GAME_SOURCE_DIRECTORY}
+        -DOUTPUT_FILE=${GENERATED_DIRECTORY}/enginenames.h -P
+        ${CMAKE_CURRENT_SOURCE_DIR}/plugins/level_checks/collectenginenames.cmake
+    DEPENDS plugins/level_checks/collectenginenames.cmake ${ENGINE_NAME_SOURCES}
+    VERBATIM)
+
 add_executable(
     ${TOOL_NAME}
     ${IMGUI_DIRECTORY}/imgui.cpp
@@ -173,6 +191,7 @@ add_executable(
     core/tiledlauncher.cpp
     core/tiledlauncher.h
     core/toolname.h.in
+    ${GENERATED_DIRECTORY}/enginenames.h
     ${GENERATED_DIRECTORY}/toolname.h
     ${GENERATED_DIRECTORY}/steamdeckscripts.h
     core/toolwindow.cpp
@@ -272,6 +291,8 @@ add_executable(
     plugins/level_checks/levelchecks.h
     plugins/level_checks/levelchecksplugin.cpp
     plugins/level_checks/levelchecksplugin.h
+    plugins/level_checks/propertynamecheck.cpp
+    plugins/level_checks/propertynamecheck.h
     plugins/level_checks/scriptreferencecheck.cpp
     plugins/level_checks/scriptreferencecheck.h
     plugins/level_checks/xmlfile.cpp

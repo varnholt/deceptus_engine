@@ -390,6 +390,7 @@ void LevelChecksPlugin::printUsage() const
                 "  duplicate_names         object names used by more than one object of the map\n"
                 "  script_references       names the level script resolves that the map lacks\n"
                 "  file_references         files the map refers to that do not exist\n"
+                "  property_names          object properties that neither the engine nor the enemy's script reads\n"
                 "\n"
                 "options:\n"
                 "  -s, --script <file>     the level script for a single map, instead of the level.lua next to it\n"

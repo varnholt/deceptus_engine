@@ -8,6 +8,7 @@
 
 #include "duplicatenamecheck.h"
 #include "filereferencecheck.h"
+#include "propertynamecheck.h"
 #include "scriptreferencecheck.h"
 #include "xmlfile.h"
 
@@ -28,6 +29,8 @@ LevelCheckResult runCheck(LevelCheck check, const XmlFile& map_file, const Level
             return {._check = check, ._summary = "no level script"};
          }
          return checkScriptReferences(map_file, level_files._script_file);
+      case LevelCheck::PropertyNames:
+         return checkPropertyNames(map_file, level_files._game_directory);
       case LevelCheck::FileReferences:
          break;
    }
@@ -44,6 +47,8 @@ std::string_view levelCheckName(LevelCheck check)
          return "duplicate_names";
       case LevelCheck::ScriptReferences:
          return "script_references";
+      case LevelCheck::PropertyNames:
+         return "property_names";
       case LevelCheck::FileReferences:
          break;
    }
@@ -59,6 +64,8 @@ std::string_view levelCheckTitle(LevelCheck check)
          return "Duplicate Object Names";
       case LevelCheck::ScriptReferences:
          return "Script References";
+      case LevelCheck::PropertyNames:
+         return "Property Names";
       case LevelCheck::FileReferences:
          break;
    }
