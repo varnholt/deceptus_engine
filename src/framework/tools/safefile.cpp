@@ -1,7 +1,6 @@
 #include "safefile.h"
 
-#include "framework/tools/log.h"
-
+#include <format>
 #include <fstream>
 #include <iterator>
 #include <system_error>
@@ -34,7 +33,7 @@ std::optional<std::string> read(const std::filesystem::path& path)
    return std::string{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 
-bool replace(const std::filesystem::path& path, const std::string& contents)
+std::expected<void, std::string> replace(const std::filesystem::path& path, const std::string& contents)
 {
    const auto temporary_path = appendExtension(path, ".tmp");
 
@@ -43,8 +42,7 @@ bool replace(const std::filesystem::path& path, const std::string& contents)
    file.close();
    if (!file)
    {
-      Log::Error() << "could not write " << temporary_path.string();
-      return false;
+      return std::unexpected(std::format("could not write {}", temporary_path.string()));
    }
 
    std::error_code error;
@@ -61,11 +59,10 @@ bool replace(const std::filesystem::path& path, const std::string& contents)
 
    if (error)
    {
-      Log::Error() << "could not replace " << path.string() << ": " << error.message();
-      return false;
+      return std::unexpected(std::format("could not replace {}: {}", path.string(), error.message()));
    }
 
-   return true;
+   return {};
 }
 
 }  // namespace SafeFile

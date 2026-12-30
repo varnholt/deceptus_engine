@@ -1,5 +1,6 @@
 #pragma once
 
+#include <expected>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -27,8 +28,8 @@ std::optional<std::string> read(const std::filesystem::path& path);
 /// \brief Writes the contents to a temporary file next to the target and then moves it over the target.
 /// \param path File to replace; it stays as it is when writing fails.
 /// \param contents New contents.
-/// \return True when the target holds the new contents.
+/// \return Nothing when the target holds the new contents, otherwise why it could not be replaced.
 ///
-bool replace(const std::filesystem::path& path, const std::string& contents);
+[[nodiscard]] std::expected<void, std::string> replace(const std::filesystem::path& path, const std::string& contents);
 
 }  // namespace SafeFile

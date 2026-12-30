@@ -5,45 +5,54 @@
 #include "game/demo/demomode.h"
 #include "game/level/levelregistry.h"
 
+#include <algorithm>
+#include <expected>
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
-#include <optional>
+#include <ranges>
 #include <sstream>
 
 using json = nlohmann::json;
 
 namespace
 {
-std::optional<std::array<SaveState, 3>> parseSaveStates(const std::string& data)
+std::expected<std::array<SaveState, 3>, std::string> parseSaveStates(const std::string& data)
 {
    try
    {
       std::array<SaveState, 3> save_states;
       const auto save_states_json = json::parse(data);
-      const auto count = std::min(save_states_json.size(), save_states.size());
-      for (auto slot = 0u; slot < count; slot++)
-      {
-         save_states[slot] = save_states_json[slot].get<SaveState>();
-      }
+      std::ranges::transform(
+         save_states_json | std::views::take(save_states.size()),
+         save_states.begin(),
+         [](const json& save_state) { return save_state.get<SaveState>(); }
+      );
       return save_states;
    }
    catch (const std::exception& exception)
    {
-      Log::Error() << exception.what();
-      return std::nullopt;
+      return std::unexpected(exception.what());
+   }
+}
+
+void replaceOrLog(const std::filesystem::path& path, const std::string& data)
+{
+   if (const auto replaced = SafeFile::replace(path, data); !replaced)
+   {
+      Log::Error() << replaced.error();
    }
 }
 
 // keeps the file being replaced as the backup. a damaged file must not push out a good backup.
 void writeSaveFile(const std::string& filename, const std::string& data)
 {
-   const auto previous_data = SafeFile::read(filename);
-   if (previous_data.has_value() && parseSaveStates(*previous_data).has_value())
+   if (const auto previous_data = SafeFile::read(filename); previous_data && parseSaveStates(*previous_data))
    {
-      SafeFile::replace(SafeFile::getBackupPath(filename), *previous_data);
+      replaceOrLog(SafeFile::getBackupPath(filename), *previous_data);
    }
 
-   SafeFile::replace(filename, data);
+   replaceOrLog(filename, data);
    GamePaths::flushToPersistentStorage();
 }
 }  // namespace
@@ -165,12 +174,12 @@ void SaveState::deserializeFromFile(const std::string& filename)
 {
    const auto data = SafeFile::read(filename).value_or(std::string{});
 
-   if (!parseSaveStates(data).has_value())
+   if (const auto save_states = parseSaveStates(data); !save_states)
    {
       const auto backup_data = SafeFile::read(SafeFile::getBackupPath(filename));
-      if (backup_data.has_value() && parseSaveStates(*backup_data).has_value())
+      if (backup_data && parseSaveStates(*backup_data))
       {
-         Log::Warning() << filename << " is damaged, loading its backup";
+         Log::Warning() << filename << " is damaged, loading its backup: " << save_states.error();
          deserialize(*backup_data);
          return;
       }
@@ -246,7 +255,7 @@ void SaveState::writePlayerStatsToFile(const std::string& filename) const
 
    // open the file and read its current contents
    const auto data = SafeFile::read(filename);
-   if (!data.has_value())
+   if (!data)
    {
       Log::Error() << "could not open file for reading: " + filename;
       return;
