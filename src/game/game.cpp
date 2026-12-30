@@ -559,6 +559,8 @@ void Game::processPendingLevelLoad()
          // before synchronizing the camera with the player position, the camera needs to know its room limitations
          _level->syncRoom();
 
+         // a cutscene of the previous level may still hold the camera when the level is replaced
+         CameraSystem::getInstance().unlockCamera();
          CameraSystem::getInstance().syncNow();
          GameClock::getInstance().reset();
 
