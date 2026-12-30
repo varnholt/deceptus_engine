@@ -5,6 +5,7 @@
 #include <format>
 #include <utility>
 
+#include "buildtools.h"
 #include "icons.h"
 #include "launchsetup.h"
 #include "nativebuild.h"
@@ -44,6 +45,23 @@ localCommand(std::filesystem::path executable, std::vector<std::string> argument
    return {._start = {._executable = std::move(executable), ._arguments = std::move(arguments), ._working_directory = working_directory}};
 }
 
+/// \brief a command of docker or uv, which can be installed without being on the PATH
+PlatformCommand
+toolCommand(std::string_view tool_name, std::vector<std::string> arguments, const std::filesystem::path& repository_directory)
+{
+   auto command = localCommand(findBuildTool(tool_name, repository_directory), std::move(arguments), repository_directory);
+   command._start._additional_environment = buildToolsEnvironment(repository_directory);
+   return command;
+}
+
+/// \brief fails when docker is installed but not running, before a container command fails with docker's own message
+PlatformCommand checkDockerCommand(const std::filesystem::path& repository_directory)
+{
+   auto command = toolCommand("docker", {"version", "--format", "Docker {{.Server.Version}}"}, repository_directory);
+   command._failure_reason = "Docker is not running. Start Docker Desktop, then try again.";
+   return command;
+}
+
 /// \brief `docker run` with the repository mounted as the container's working directory
 PlatformCommand containerCommand(
    const std::filesystem::path& repository_directory,
@@ -67,7 +85,7 @@ PlatformCommand containerCommand(
    arguments.emplace_back(image);
    arguments.insert(arguments.end(), container_command.begin(), container_command.end());
 
-   auto command = localCommand("docker", std::move(arguments), repository_directory);
+   auto command = toolCommand("docker", std::move(arguments), repository_directory);
    command._container_name = container_name;
    return command;
 }
@@ -84,7 +102,9 @@ std::vector<PlatformCommand> nativeBuildCommands(
    configure_arguments.insert(configure_arguments.end(), layout._configure_options.begin(), layout._configure_options.end());
    configure_arguments.insert(configure_arguments.end(), configure_options.begin(), configure_options.end());
 
+   const auto environment = buildToolsEnvironment(repository_directory);
    auto configure = localCommand(cmake, std::move(configure_arguments), repository_directory);
+   configure._start._additional_environment = environment;
    auto build = localCommand(
       cmake,
       {"--build",
@@ -99,7 +119,8 @@ std::vector<PlatformCommand> nativeBuildCommands(
 
    // msbuild keeps worker nodes alive after a build, and they would hold the output pipe open
    // so the build would never be seen to end; other build tools ignore the variable
-   build._start._additional_environment = {{"MSBUILDDISABLENODEREUSE", "1"}};
+   build._start._additional_environment = environment;
+   build._start._additional_environment.insert_or_assign("MSBUILDDISABLENODEREUSE", "1");
    return {std::move(configure), std::move(build)};
 }
 
@@ -167,10 +188,10 @@ std::expected<PlatformCommand, std::string> nativeStartCommand(const StartContex
 std::vector<PlatformCommand> linuxContainerBuildCommands(const std::filesystem::path& repository_directory)
 {
    // cached by docker after the first run, so it costs nothing while the dockerfile is unchanged
-   auto image = localCommand("docker", {"build", "--tag", linux_image, "--file", "docker/Dockerfile.dev", "docker"}, repository_directory);
+   auto image = toolCommand("docker", {"build", "--tag", linux_image, "--file", "docker/Dockerfile.dev", "docker"}, repository_directory);
    auto build =
       containerCommand(repository_directory, containerName(Platform::Linux, "build"), {}, linux_image, {"bash", "docker/build.sh"});
-   return {std::move(image), std::move(build)};
+   return {checkDockerCommand(repository_directory), std::move(image), std::move(build)};
 }
 
 std::expected<PlatformCommand, std::string> linuxContainerStartCommand(const StartContext& context)
@@ -206,6 +227,7 @@ std::vector<PlatformCommand> webAssemblyBuildCommands(const std::filesystem::pat
    const auto script =
       std::format("emcmake cmake -S . -B {0} -DCMAKE_BUILD_TYPE=Release && cmake --build {0} -j$(nproc)", web_assembly_build_directory);
    return {
+      checkDockerCommand(repository_directory),
       containerCommand(repository_directory, containerName(Platform::WebAssembly, "build"), {}, web_assembly_image, {"bash", "-c", script})
    };
 }
@@ -219,24 +241,27 @@ std::expected<PlatformCommand, std::string> webAssemblyStartCommand(const StartC
    }
 
    const auto server_project = context._repository_directory / "lab" / "wasm_browser_test";
-   auto command = localCommand(
+   auto command = toolCommand(
       "uv", {"run", "--project", server_project.string(), "python", (server_project / "serve.py").string()}, context._repository_directory
    );
 
    // python buffers its output when it goes into a pipe, which would hold the server's lines back
-   command._start._additional_environment = {{"PYTHONUNBUFFERED", "1"}};
+   command._start._additional_environment.insert_or_assign("PYTHONUNBUFFERED", "1");
    return command;
 }
 
 std::vector<PlatformCommand> switchBuildCommands(const std::filesystem::path& repository_directory)
 {
-   return {containerCommand(
-      repository_directory,
-      containerName(Platform::Switch, "build"),
-      {},
-      switch_image,
-      {"bash", "docker/build_switch.sh", ".", switch_build_directory}
-   )};
+   return {
+      checkDockerCommand(repository_directory),
+      containerCommand(
+         repository_directory,
+         containerName(Platform::Switch, "build"),
+         {},
+         switch_image,
+         {"bash", "docker/build_switch.sh", ".", switch_build_directory}
+      )
+   };
 }
 
 std::expected<PlatformCommand, std::string> switchStartCommand(const StartContext& context)
@@ -317,21 +342,26 @@ std::vector<PlatformCommand> buildCommands(Platform platform, const std::filesys
    return {};
 }
 
-std::expected<PlatformCommand, std::string> startCommand(Platform platform, const StartContext& context)
+std::expected<std::vector<PlatformCommand>, std::string> startCommands(Platform platform, const StartContext& context)
 {
+   const auto single_command = [](PlatformCommand command) { return std::vector<PlatformCommand>{std::move(command)}; };
+
    if (platform == nativePlatform())
    {
-      return nativeStartCommand(context);
+      return nativeStartCommand(context).transform(single_command);
    }
 
    switch (platform)
    {
       case Platform::Linux:
-         return linuxContainerStartCommand(context);
+         return linuxContainerStartCommand(context).transform(
+            [&context](PlatformCommand command)
+            { return std::vector<PlatformCommand>{checkDockerCommand(context._repository_directory), std::move(command)}; }
+         );
       case Platform::WebAssembly:
-         return webAssemblyStartCommand(context);
+         return webAssemblyStartCommand(context).transform(single_command);
       case Platform::Switch:
-         return switchStartCommand(context);
+         return switchStartCommand(context).transform(single_command);
       case Platform::Windows:
       case Platform::MacOS:
          break;
@@ -373,7 +403,7 @@ std::string_view webAssemblyAddress()
 
 PlatformCommand removeContainerCommand(const std::string& container_name)
 {
-   return localCommand("docker", {"rm", "--force", container_name}, std::filesystem::current_path());
+   return toolCommand("docker", {"rm", "--force", container_name}, std::filesystem::current_path());
 }
 
 bool isRepositoryDirectory(const std::filesystem::path& directory)

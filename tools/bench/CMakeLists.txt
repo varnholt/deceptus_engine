@@ -303,6 +303,7 @@ add_executable(
     plugins/level_patcher/levelpatcherplugin.h
     plugins/level_patcher/patchfile.cpp
     plugins/level_patcher/patchfile.h
+    plugins/play/buildtools.h
     plugins/play/commandsequence.cpp
     plugins/play/commandsequence.h
     plugins/play/deployment.cpp
@@ -403,6 +404,7 @@ if(WIN32)
     target_sources(
         ${TOOL_NAME}
         PRIVATE core/process_windows.cpp
+                plugins/play/buildtools_windows.cpp
                 plugins/play/nativebuild_windows.cpp
                 plugins/recording/gamerecorder.cpp
                 plugins/recording/gamerecorder.h
@@ -459,7 +461,7 @@ if(WIN32)
                 winhttp)
 else()
     # the window icon is drawn from resources/applicationiconpng.h, which make_icon.py writes
-    target_sources(${TOOL_NAME} PRIVATE core/process_posix.cpp resources/applicationiconpng.h)
+    target_sources(${TOOL_NAME} PRIVATE core/process_posix.cpp plugins/play/buildtools_posix.cpp resources/applicationiconpng.h)
 
     find_package(Threads REQUIRED)
     target_link_libraries(${TOOL_NAME} PRIVATE Threads::Threads)

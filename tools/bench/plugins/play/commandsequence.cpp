@@ -70,7 +70,9 @@ void CommandSequence::update()
       return;
    }
 
-   finish({._last_command = *ending});
+   finish(
+      {._last_command = *ending, ._failure_reason = (ending->isSuccess() || ending->_was_stopped) ? std::string{} : _running_failure_reason}
+   );
 }
 
 bool CommandSequence::isRunning() const
@@ -108,6 +110,7 @@ void CommandSequence::startNextCommand()
    }
 
    _running_container_name = std::move(command._container_name);
+   _running_failure_reason = std::move(command._failure_reason);
 }
 
 void CommandSequence::finish(Ending ending)

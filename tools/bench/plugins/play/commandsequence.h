@@ -20,6 +20,7 @@ public:
    {
       ChildProcess::Ending _last_command;  //!< the command that ended the sequence
       std::string _start_error;            //!< why a command could not be started, empty when all could
+      std::string _failure_reason;         //!< what the last command's failure means, when the command says so
    };
 
    /// \brief starts the first command, unless a sequence is still running
@@ -48,6 +49,7 @@ private:
 
    std::deque<PlatformCommand> _pending_commands;
    std::optional<std::string> _running_container_name;
+   std::string _running_failure_reason;
    bool _is_running = false;
    ChildProcess _process;
    ChildProcess _container_removal;  //!< runs "docker rm" for a stopped command

@@ -1,6 +1,8 @@
 #include "gamesession.h"
 
+#include <algorithm>
 #include <format>
+#include <iterator>
 #include <utility>
 
 #include "browser.h"
@@ -77,6 +79,7 @@ StatusMessage describeEnding(GameSession::Action action, Platform platform, cons
          return describeSteamDeckEnding(ending);
       case GameSession::Action::Build:
       case GameSession::Action::PackageRelease:
+      case GameSession::Action::InstallBuildTools:
          break;
    }
 
@@ -282,25 +285,103 @@ void GameSession::readLevels()
 
 void GameSession::build(Platform platform)
 {
-   runCommands(platform, Action::Build, buildCommands(platform, _settings._repository_directory));
+   runWithTools(
+      platform,
+      ToolPurpose::Build,
+      [this, platform] { runCommands(platform, Action::Build, buildCommands(platform, _settings._repository_directory)); }
+   );
+}
+
+const std::optional<BuildToolsOffer>& GameSession::buildToolsOffer() const
+{
+   return _build_tools_offer;
+}
+
+void GameSession::installBuildTools()
+{
+   if (!_build_tools_offer.has_value())
+   {
+      return;
+   }
+
+   _installing_tools = *std::exchange(_build_tools_offer, std::nullopt);
+   std::vector<PlatformCommand> commands;
+   std::ranges::transform(_installing_tools._tools, std::back_inserter(commands), &MissingBuildTool::_install_command);
+   runCommands(_installing_tools._platform, Action::InstallBuildTools, std::move(commands));
+}
+
+void GameSession::declineBuildTools()
+{
+   _build_tools_offer.reset();
+   _action_awaiting_tools = nullptr;
+   _status = StatusMessage::information("Cancelled, because programs it needs are missing.");
+}
+
+void GameSession::runWithTools(Platform platform, ToolPurpose purpose, std::function<void()> run_action)
+{
+   if (isBusy())
+   {
+      return;
+   }
+
+   auto missing_tools = findMissingBuildTools(platform, purpose, _settings._repository_directory);
+   if (missing_tools.empty())
+   {
+      run_action();
+      return;
+   }
+
+   _build_tools_offer = BuildToolsOffer{._platform = platform, ._purpose = purpose, ._tools = std::move(missing_tools)};
+   _action_awaiting_tools = std::move(run_action);
 }
 
 void GameSession::start(Platform platform)
 {
-   if (const auto started = startGame(platform, launchSetup()); !started)
+   if (isBusy())
    {
-      reportFailure(StatusMessage::error(started.error()));
+      return;
    }
+
+   // what is not built yet cannot be started with any tool, so that is reported before tools are offered
+   if (const auto commands = prepareStart(platform, launchSetup()); !commands)
+   {
+      reportFailure(StatusMessage::error(commands.error()));
+      return;
+   }
+
+   // the commands are made again here, since they name the tools where they are by then
+   runWithTools(
+      platform,
+      ToolPurpose::Start,
+      [this, platform]
+      {
+         auto commands = prepareStart(platform, launchSetup());
+         if (!commands)
+         {
+            reportFailure(StatusMessage::error(commands.error()));
+            return;
+         }
+         runStart(platform, std::move(*commands));
+      }
+   );
 }
 
 std::expected<void, std::string> GameSession::startObserved(Platform platform, const LaunchSetup& launch_setup, GameObserver& observer)
 {
-   const auto started = startGame(platform, launch_setup);
-   if (started)
+   if (isBusy())
    {
-      _observer = &observer;
+      return std::unexpected(std::string{"a build or the game is already running"});
    }
-   return started;
+
+   auto commands = prepareStart(platform, launch_setup);
+   if (!commands)
+   {
+      return std::unexpected(commands.error());
+   }
+
+   runStart(platform, std::move(*commands));
+   _observer = &observer;
+   return {};
 }
 
 void GameSession::removeObserver(const GameObserver& observer)
@@ -311,20 +392,15 @@ void GameSession::removeObserver(const GameObserver& observer)
    }
 }
 
-std::expected<void, std::string> GameSession::startGame(Platform platform, const LaunchSetup& launch_setup)
+std::expected<std::vector<PlatformCommand>, std::string> GameSession::prepareStart(Platform platform, const LaunchSetup& launch_setup) const
 {
-   if (isBusy())
-   {
-      return std::unexpected(std::string{"a build or the game is already running"});
-   }
-
    const auto launch_configuration_file = writeLaunchConfigurationFile(launch_setup);
    if (!launch_configuration_file.has_value())
    {
       return std::unexpected(launch_configuration_file.error());
    }
 
-   const auto command = startCommand(
+   return startCommands(
       platform,
       {
          ._repository_directory = _settings._repository_directory,
@@ -333,15 +409,12 @@ std::expected<void, std::string> GameSession::startGame(Platform platform, const
          ._launch_configuration_file = *launch_configuration_file,
       }
    );
+}
 
-   if (!command.has_value())
-   {
-      return std::unexpected(command.error());
-   }
-
+void GameSession::runStart(Platform platform, std::vector<PlatformCommand> commands)
+{
    _is_browser_opened = false;
-   runCommands(platform, Action::Start, {*command});
-   return {};
+   runCommands(platform, Action::Start, std::move(commands));
 }
 
 void GameSession::stop()
@@ -392,7 +465,11 @@ void GameSession::copyNewerFilesToRepository()
 
 void GameSession::packageRelease()
 {
-   runCommands(nativePlatform(), Action::PackageRelease, releaseBuildCommands(_settings._repository_directory));
+   runWithTools(
+      nativePlatform(),
+      ToolPurpose::Build,
+      [this] { runCommands(nativePlatform(), Action::PackageRelease, releaseBuildCommands(_settings._repository_directory)); }
+   );
 }
 
 void GameSession::installOnSteamDeck(bool is_running_game_closed)
@@ -462,6 +539,9 @@ void GameSession::runCommands(Platform platform, Action action, std::vector<Plat
       case Action::InstallOnSteamDeck:
          _status = StatusMessage::information(std::format("Installing on the Steam Deck at {}...", _settings._steam_deck_host));
          break;
+      case Action::InstallBuildTools:
+         _status = StatusMessage::information(std::format("Installing what {} needs, this takes a while...", platformName(platform)));
+         break;
    }
 }
 
@@ -510,8 +590,53 @@ void GameSession::reportCopy(const CopyReport& report, std::string_view action)
    _status = StatusMessage::success(std::format("{} finished.", action));
 }
 
+void GameSession::finishBuildToolsInstall(const CommandSequence::Ending& ending)
+{
+   if (!ending._start_error.empty())
+   {
+      reportFailure(
+         StatusMessage::error(std::format("Could not run winget, which Microsoft's App Installer provides: {}", ending._start_error))
+      );
+      return;
+   }
+
+   if (ending._last_command._was_stopped)
+   {
+      _status = StatusMessage::information("Stopped; an installer window that is still open has to be closed by hand.");
+      return;
+   }
+
+   // an installer also reports a failure when it only wants windows restarted, so what counts is what is there now
+   const auto& offer = _installing_tools;
+   if (!findMissingBuildTools(offer._platform, offer._purpose, _settings._repository_directory).empty())
+   {
+      reportFailure(StatusMessage::error(std::format(
+         "The programs were not installed completely (exit code 0x{:08X}); the output shows why.", ending._last_command._exit_code
+      )));
+      return;
+   }
+
+   const auto next_step = std::ranges::find_if(offer._tools, [](const auto& tool) { return !tool._next_step.empty(); });
+   if (next_step != offer._tools.end())
+   {
+      _status = StatusMessage::success(std::format("{} is installed. {}, then try again.", next_step->_name, next_step->_next_step));
+      return;
+   }
+
+   if (const auto action = std::exchange(_action_awaiting_tools, nullptr); action)
+   {
+      action();
+   }
+}
+
 void GameSession::finishCommands(const CommandSequence::Ending& ending)
 {
+   if (_running_action == Action::InstallBuildTools)
+   {
+      finishBuildToolsInstall(ending);
+      return;
+   }
+
    if (!ending._start_error.empty())
    {
       reportFailure(
@@ -521,7 +646,8 @@ void GameSession::finishCommands(const CommandSequence::Ending& ending)
    }
 
    const auto is_success = ending._last_command.isSuccess();
-   const auto status = describeEnding(_running_action, _running_platform, ending._last_command);
+   const auto status = ending._failure_reason.empty() ? describeEnding(_running_action, _running_platform, ending._last_command)
+                                                      : StatusMessage::error(ending._failure_reason);
    if (is_success || ending._last_command._was_stopped)
    {
       _status = status;

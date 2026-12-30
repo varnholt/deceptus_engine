@@ -6,6 +6,7 @@
 
 #include "imgui.h"
 
+#include "browser.h"
 #include "icons.h"
 #include "levellist.h"
 #include "theme.h"
@@ -18,6 +19,7 @@ constexpr auto platform_combo_width = 170.0f;
 constexpr auto level_combo_width = 200.0f;
 constexpr auto checkpoint_width = 90.0f;
 constexpr auto group_spacing = 16.0f;
+constexpr auto build_tools_dialog_width = 560.0f;
 
 constexpr auto start_shortcut = ImGuiKey_F5;
 constexpr auto stop_shortcut = ImGuiMod_Shift | ImGuiKey_F5;
@@ -134,6 +136,72 @@ void drawRunButtons(GameSession& session)
    ImGui::EndDisabled();
 }
 
+/// \brief what the offered tools are needed for, e.g. "Building the Linux game"
+std::string describePurpose(const BuildToolsOffer& offer)
+{
+   const auto* verb = (offer._purpose == ToolPurpose::Build) ? "Building" : "Starting";
+   return std::format("{} the {} game", verb, platformName(offer._platform));
+}
+
+/// \brief asks before installing what a build or start lacks; it goes on by itself once that is installed
+void drawBuildToolsDialog(GameSession& session)
+{
+   constexpr auto popup_id = "Install Missing Programs";
+   const auto& offer = session.buildToolsOffer();
+   if (!offer.has_value())
+   {
+      return;
+   }
+
+   if (!ImGui::IsPopupOpen(popup_id))
+   {
+      ImGui::OpenPopup(popup_id);
+   }
+
+   if (!ImGui::BeginPopupModal(popup_id, nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+   {
+      return;
+   }
+
+   ImGui::PushTextWrapPos(build_tools_dialog_width);
+   ImGui::TextUnformatted(
+      std::format("{} needs programs this PC does not have. They can be installed now with winget:", describePurpose(*offer)).c_str()
+   );
+   for (const auto& tool : offer->_tools)
+   {
+      ImGui::PushID(tool._name.c_str());
+      ImGui::SeparatorText(tool._name.c_str());
+      drawHint(tool._hint);
+      if (!tool._next_step.empty())
+      {
+         drawHint(std::format("Afterwards: {}.", tool._next_step));
+      }
+      if (iconButton(Icon::globe, "License Terms"))
+      {
+         openInBrowser(tool._license_address);
+      }
+      ImGui::PopID();
+   }
+   ImGui::Separator();
+   ImGui::TextUnformatted("Installing them accepts these license terms.");
+   ImGui::PopTextWrapPos();
+
+   if (iconButton(Icon::download, "Accept and Install", ButtonRole::Primary))
+   {
+      session.installBuildTools();
+      ImGui::CloseCurrentPopup();
+   }
+
+   ImGui::SameLine();
+   if (iconButton(Icon::cancel, "Cancel"))
+   {
+      session.declineBuildTools();
+      ImGui::CloseCurrentPopup();
+   }
+
+   ImGui::EndPopup();
+}
+
 /// \return whether the status was clicked
 bool drawStatus(const GameSession& session)
 {
@@ -167,6 +235,7 @@ ToolbarRequest drawGameToolbar(GameSession& session)
    ImGui::SameLine(0.0f, group_spacing);
    ImGui::AlignTextToFramePadding();
    request._is_output_requested = drawStatus(session);
+   drawBuildToolsDialog(session);
 
    return request;
 }
