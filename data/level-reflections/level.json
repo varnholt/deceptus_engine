@@ -1,8 +1,8 @@
 {
-  "filename": "data/level-catacombs/reflection_test.tmx",
+  "filename": "data/level-reflections/reflections.tmx",
   "startposition": [
-    79,
-    91
+    19,
+    14
   ],
   "footstep_surface": "stone",
   "enemies": []
