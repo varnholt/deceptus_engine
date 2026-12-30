@@ -258,7 +258,7 @@ To apply it, copy the patch into `data/level-catacombs/`, pick it on the **Level
 
 A level that comes over from `deceptus_game` can break the engine side without any error: the
 engine finds mechanisms by their TMX object name, so a renamed or doubled name leaves a lever,
-dialogue or door silently doing nothing. The **Level Checks** page runs three checks on a level
+dialogue or door silently doing nothing. The **Level Checks** page runs four checks on a level
 from `levels.json`, or on a map and level script picked by hand, and lists the findings per
 check with the file, line and object, so they can be found in Tiled or the script.
 
@@ -267,6 +267,7 @@ check with the file, line and object, so they can be found in Tiled or the scrip
 | Duplicate Object Names | `duplicate_names` | names used by more than one object of the map, each with its id, layer and position; unnamed objects such as platform nodes are left out |
 | Script References | `script_references` | names `level.lua` resolves that the map does not have: `setMechanismEnabled` and `setMechanismVisible` in the layer they name (`imagelayers` for an image layer), `showDialogue` in `dialogues`, `object_id == "..."` in any layer; commented-out calls are skipped |
 | File References | `file_references` | files the map refers to that are missing, resolved the way the engine loads them: `script` under `data/scripts/enemies/`, `sample`, `sample_open`, `sample_locked` and `filename` under `data/sounds/`, `texture` on the `static_lights` and `lights` layers under `data/light/` and elsewhere relative to the game directory, like `flowfield_texture`, `normal_map` and `texture_normal`; tilesets and image layers relative to the map, images inside a tileset relative to the tileset |
+| Property Names | `property_names` | object properties nothing reads, such as `segmens` for `segments`: the engine ignores them and the object keeps its default. A name is known when the engine's sources quote it (collected when the bench is built), or when the object's enemy script or a script that one requires mentions it; a similar known name is suggested |
 
 The level script is the `level.lua` next to the map, as in the game. Some findings are old and
 known (the catacombs have three script references to objects that no longer exist, and both

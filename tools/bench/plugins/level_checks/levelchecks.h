@@ -12,7 +12,12 @@
 #include "levelcheckresult.h"
 
 /// \brief the checks a level sync from the artists' repository can break, in report order
-constexpr std::array all_level_checks{LevelCheck::DuplicateObjectNames, LevelCheck::ScriptReferences, LevelCheck::FileReferences};
+constexpr std::array all_level_checks{
+   LevelCheck::DuplicateObjectNames,
+   LevelCheck::ScriptReferences,
+   LevelCheck::FileReferences,
+   LevelCheck::PropertyNames
+};
 
 /// \brief the files of one level the checks read
 struct LevelFiles

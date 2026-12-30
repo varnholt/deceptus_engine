@@ -10,6 +10,7 @@ enum class LevelCheck
    DuplicateObjectNames,  //!< the engine finds objects by name, so a name used twice picks one of them
    ScriptReferences,      //!< level.lua names objects that the map has to contain
    FileReferences,        //!< files the map points to have to exist
+   PropertyNames,         //!< a property nobody reads, such as a mistyped one, is ignored without a word
 };
 
 /// \brief where a finding was made, so an artist can find it in tiled or in the script
