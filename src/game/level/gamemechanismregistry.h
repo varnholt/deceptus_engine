@@ -135,6 +135,7 @@ private:
    MechanismVector _mechanism_water_surface;
    MechanismVector _mechanism_weather;
    MechanismVector _mechanism_wind;
+   MechanismVector _mechanism_reflections;
    MechanismVector _mechanism_zoomrects;
 
    std::vector<std::shared_ptr<ImageLayer>> _image_layers;

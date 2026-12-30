@@ -60,6 +60,7 @@ GameMechanismRegistry::GameMechanismRegistry()
       &_mechanism_weather,
       &_mechanism_wind,
       &_mechanism_zoomrects,
+      &_mechanism_reflections,
    };
 
    _mechanisms_map[std::string{layer_name_blocking_rects}] = &_mechanism_blocking_rects;
@@ -113,6 +114,7 @@ GameMechanismRegistry::GameMechanismRegistry()
    _mechanisms_map[std::string{layer_name_weather}] = &_mechanism_weather;
    _mechanisms_map[std::string{layer_name_wind}] = &_mechanism_wind;
    _mechanisms_map[std::string{layer_name_zoom_rects}] = &_mechanism_zoomrects;
+   _mechanisms_map["reflections"] = &_mechanism_reflections;
 }
 
 void GameMechanismRegistry::resetDoors()

@@ -477,6 +477,8 @@ set(GAME_FILES
     src/game/mechanisms/grabropewrapper.cpp
     src/game/mechanisms/grabropewrapper.h
     src/game/mechanisms/rope.cpp
+    src/game/mechanisms/reflection.cpp
+    src/game/mechanisms/reflection.h
     src/game/mechanisms/rope.h
     src/game/mechanisms/ropewithlight.cpp
     src/game/mechanisms/ropewithlight.h
