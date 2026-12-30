@@ -126,6 +126,8 @@ set(GAME_FILES
     src/framework/tools/platformuser.cpp
     src/framework/tools/platformuser.h
     src/framework/tools/resourcepool.h
+    src/framework/tools/safefile.cpp
+    src/framework/tools/safefile.h
     src/framework/tools/scopeexit.cpp
     src/framework/tools/scopeexit.h
     src/framework/tools/stringutils.cpp

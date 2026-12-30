@@ -1,15 +1,52 @@
 #include "savestate.h"
 
 #include "framework/tools/log.h"
+#include "framework/tools/safefile.h"
 #include "game/demo/demomode.h"
 #include "game/level/levelregistry.h"
 
-#include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <optional>
 #include <sstream>
 
 using json = nlohmann::json;
+
+namespace
+{
+std::optional<std::array<SaveState, 3>> parseSaveStates(const std::string& data)
+{
+   try
+   {
+      std::array<SaveState, 3> save_states;
+      const auto save_states_json = json::parse(data);
+      const auto count = std::min(save_states_json.size(), save_states.size());
+      for (auto slot = 0u; slot < count; slot++)
+      {
+         save_states[slot] = save_states_json[slot].get<SaveState>();
+      }
+      return save_states;
+   }
+   catch (const std::exception& exception)
+   {
+      Log::Error() << exception.what();
+      return std::nullopt;
+   }
+}
+
+// keeps the file being replaced as the backup. a damaged file must not push out a good backup.
+void writeSaveFile(const std::string& filename, const std::string& data)
+{
+   const auto previous_data = SafeFile::read(filename);
+   if (previous_data.has_value() && parseSaveStates(*previous_data).has_value())
+   {
+      SafeFile::replace(SafeFile::getBackupPath(filename), *previous_data);
+   }
+
+   SafeFile::replace(filename, data);
+   GamePaths::flushToPersistentStorage();
+}
+}  // namespace
 
 std::array<SaveState, 3> SaveState::__save_states;
 uint32_t SaveState::__slot = 0;
@@ -126,18 +163,18 @@ void SaveState::deserialize(const std::string& data)
 
 void SaveState::deserializeFromFile(const std::string& filename)
 {
-   std::ifstream ifs(filename, std::ifstream::in);
+   const auto data = SafeFile::read(filename).value_or(std::string{});
 
-   auto c = ifs.get();
-   std::string data;
-
-   while (ifs.good())
+   if (!parseSaveStates(data).has_value())
    {
-      data.push_back(static_cast<char>(c));
-      c = ifs.get();
+      const auto backup_data = SafeFile::read(SafeFile::getBackupPath(filename));
+      if (backup_data.has_value() && parseSaveStates(*backup_data).has_value())
+      {
+         Log::Warning() << filename << " is damaged, loading its backup";
+         deserialize(*backup_data);
+         return;
+      }
    }
-
-   ifs.close();
 
    deserialize(data);
 }
@@ -153,12 +190,7 @@ void SaveState::serializeToFile(const std::string& filename)
 
    Log::Info() << "saving " << filename;
 
-   std::string data = serialize();
-   std::ofstream file(filename);
-   file << data;
-   file.close();
-
-   GamePaths::flushToPersistentStorage();
+   writeSaveFile(filename, serialize());
 }
 
 std::string SaveState::serialize()
@@ -213,30 +245,23 @@ void SaveState::writePlayerStatsToFile(const std::string& filename) const
    }
 
    // open the file and read its current contents
-   std::ifstream input_file(filename);
-   if (!input_file.is_open())
+   const auto data = SafeFile::read(filename);
+   if (!data.has_value())
    {
       Log::Error() << "could not open file for reading: " + filename;
       return;
    }
 
-   nlohmann::json save_states_json;
-   input_file >> save_states_json;
-   input_file.close();
+   auto save_states_json = json::parse(*data, nullptr, false);
+   if (save_states_json.is_discarded())
+   {
+      Log::Error() << "could not update the player stats, the save file is damaged: " + filename;
+      return;
+   }
 
    // update only the stats field in the current SaveState's playerinfo
    save_states_json[__slot]["playerinfo"]["stats"] = _player_info._stats;
 
    // write updated JSON back to file
-   std::ofstream output_file(filename);
-   if (!output_file.is_open())
-   {
-      Log::Error() << "could not open file for writing: " + filename;
-      return;
-   }
-
-   output_file << save_states_json.dump(4);
-   output_file.close();
-
-   GamePaths::flushToPersistentStorage();
+   writeSaveFile(filename, save_states_json.dump(4));
 }
