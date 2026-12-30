@@ -8,7 +8,10 @@
 #include "framework/tools/sfmlcompat.h"
 #include "game/animation/animation.h"
 #include "game/io/valuereader.h"
+#include "game/level/gamemechanismregistry.h"
+#include "game/level/levelregistry.h"
 #include "game/mechanisms/gamemechanismdeserializerregistry.h"
+#include "game/mechanisms/weather.h"
 #include "game/player/playeranimation.h"
 #include "game/player/playerregistry.h"
 
@@ -23,6 +26,10 @@ constexpr auto layer_name = "reflections";
 constexpr auto object_group_name = "Reflection";
 constexpr auto shader_path = "data/shaders/reflection.frag";
 
+constexpr auto max_ripple_count = 48;     // same as in the shader
+constexpr auto ripple_duration_s = 0.7f;  // same as in the shader
+constexpr auto step_distance_px = 16.0f;
+
 constexpr std::array reflection_properties{
    PropertyInfo{.name = "surface", .type = "string", .default_value = std::string_view{"ground"}},
    PropertyInfo{.name = "strength", .type = "float", .default_value = 0.5f},
@@ -31,6 +38,7 @@ constexpr std::array reflection_properties{
    PropertyInfo{.name = "squash", .type = "float", .default_value = 1.0f},
    PropertyInfo{.name = "offset_x_px", .type = "float", .default_value = 0.0f},
    PropertyInfo{.name = "offset_y_px", .type = "float", .default_value = 0.0f},
+   PropertyInfo{.name = "ripples", .type = "float", .default_value = 1.0f},
    PropertyInfo{.name = "sheen", .type = "float", .default_value = 0.0f},
 };
 constexpr MechanismSchema reflection_schema{
@@ -199,6 +207,7 @@ void Reflection::setup(const GameDeserializeData& data)
       _squash = ValueReader::readValue<float>("squash", map).value_or(_squash);
       _offset_px.x = ValueReader::readValue<float>("offset_x_px", map).value_or(_offset_px.x);
       _offset_px.y = ValueReader::readValue<float>("offset_y_px", map).value_or(_offset_px.y);
+      _ripple_strength = ValueReader::readValue<float>("ripples", map).value_or(_ripple_strength);
       _sheen = ValueReader::readValue<float>("sheen", map).value_or(_sheen);
    }
 
@@ -244,6 +253,21 @@ void Reflection::draw(sf::RenderTarget& target, sf::RenderTarget& /*normal*/)
    _shader.setUniform("u_in_front", (_surface == Surface::Front) ? 1.0f : 0.0f);
    _shader.setUniform("u_sheen", _sheen);
 
+   const auto ripples = collectRipples() |
+                        std::views::transform(
+                           [&](const auto& ripple)
+                           {
+                              const auto position = ripple._pos_px - view_top_left;
+                              return sf::Glsl::Vec4{position.x, position.y, ripple._age_s, ripple._strength * _ripple_strength};
+                           }
+                        ) |
+                        std::ranges::to<std::vector>();
+   _shader.setUniform("u_ripple_count", static_cast<int32_t>(ripples.size()));
+   if (!ripples.empty())
+   {
+      _shader.setUniformArray("u_ripples", ripples.data(), ripples.size());
+   }
+
    sf::RenderStates states;
    states.texture = &sources._picture;
    states.shader = &_shader.native();
@@ -253,6 +277,81 @@ void Reflection::draw(sf::RenderTarget& target, sf::RenderTarget& /*normal*/)
 void Reflection::update(const sf::Time& dt)
 {
    _elapsed += dt;
+
+   if (_surface == Surface::Ground)
+   {
+      updateSteps(dt);
+   }
+
+   if (!_weather.has_value())
+   {
+      const auto mechanisms = LevelRegistry::getCurrent()->getMechanismRegistry().searchMechanismsIf(
+         [](const auto& mechanism, auto) { return std::dynamic_pointer_cast<Weather>(mechanism) != nullptr; }
+      );
+      _weather = mechanisms |
+                 std::views::transform([](const auto& mechanism)
+                                       { return std::weak_ptr<Weather>{std::dynamic_pointer_cast<Weather>(mechanism)}; }) |
+                 std::ranges::to<std::vector>();
+   }
+}
+
+void Reflection::updateSteps(const sf::Time& dt)
+{
+   for (auto& step : _steps)
+   {
+      step._age_s += dt.asSeconds();
+   }
+   std::erase_if(_steps, [](const auto& step) { return step._age_s > ripple_duration_s; });
+
+   const auto player = PlayerRegistry::getFirst();
+   const auto& player_rect = player->getPixelRectFloat();
+   const sf::Vector2f feet_px{player_rect.position.x + (player_rect.size.x * 0.5f), player_rect.position.y + player_rect.size.y};
+   constexpr auto reach_px = 8.0f;
+   const auto stands_in_it = player->isOnGround() && (feet_px.x > _rect.position.x) && (feet_px.x < _rect.position.x + _rect.size.x) &&
+                             (std::abs(feet_px.y - _rect.position.y) < reach_px);
+   if (!stands_in_it)
+   {
+      _last_step_x_px.reset();
+      return;
+   }
+
+   // coming down into the water makes a bigger ring than walking through it
+   const auto lands = !_last_step_x_px.has_value();
+   if (lands || (std::abs(feet_px.x - _last_step_x_px.value()) > step_distance_px))
+   {
+      constexpr auto depth_px = 5.0f;
+      _steps.push_back({{feet_px.x, _rect.position.y + depth_px}, 0.0f, lands ? 2.0f : 1.4f});
+      _last_step_x_px = feet_px.x;
+   }
+}
+
+std::vector<Reflection::Ripple> Reflection::collectRipples() const
+{
+   auto ripples = _steps;
+   if ((_surface != Surface::Ground) || !_weather.has_value())
+   {
+      return ripples;
+   }
+
+   for (const auto& weather : _weather.value() | std::views::transform(&std::weak_ptr<Weather>::lock))
+   {
+      if (!weather)
+      {
+         continue;
+      }
+      for (const auto& landing : weather->getRainLandings())
+      {
+         if ((landing._age_s < ripple_duration_s) && _rect.contains(landing._pos_px))
+         {
+            ripples.push_back({landing._pos_px, landing._age_s, 1.0f});
+         }
+      }
+   }
+
+   // the newest ones are the strongest, so these are kept
+   std::ranges::sort(ripples, {}, &Ripple::_age_s);
+   ripples.resize(std::min(ripples.size(), static_cast<std::size_t>(max_ripple_count)));
+   return ripples;
 }
 
 std::optional<sf::FloatRect> Reflection::getBoundingBoxPx()

@@ -59,6 +59,13 @@ public:
       std::unique_ptr<sf::Sprite> _sprite;
    };
 
+   /// \brief where a drop landed and how long ago, for whatever reacts to rain, e.g. ripples in a puddle.
+   struct Landing
+   {
+      sf::Vector2f _pos_px;
+      float _age_s = 0.0f;
+   };
+
    /// \brief creates rain drop sprites and loads the rain texture atlas.
    RainOverlay();
 
@@ -87,6 +94,9 @@ public:
    /// \brief starts or stops the looped rain sample.
    /// \param audio_enabled true while the rain effect is active for the player.
    void setAudioEnabled(bool audio_enabled) override;
+
+   /// \brief returns the places where drops landed within the last second.
+   [[nodiscard]] std::vector<Landing> getLandings() const;
 
 private:
    /// \brief rebuilds collidable rain surface segments from nearby box2d chain shapes.

@@ -122,6 +122,15 @@ public:
 #endif
    }
 
+#ifndef DECEPTUS_VRSFML
+   /// \brief sets a uniform array.
+   template <typename Value>
+   void setUniformArray(std::string_view name, const Value* values, std::size_t count)
+   {
+      _shader.setUniformArray(std::string{name}, values, count);
+   }
+#endif
+
    /// \brief returns the underlying sf::Shader for binding into an sf::RenderStates.
    const sf::Shader& native() const
    {

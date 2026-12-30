@@ -6,8 +6,11 @@
 #include "game/mechanisms/gamemechanism.h"
 
 #include <SFML/Graphics.hpp>
+#include <memory>
 #include <optional>
 #include <vector>
+
+class Weather;
 
 /// \brief a flat reflecting surface of any outline, such as a puddle, a mirror or a glass pane.
 ///
@@ -33,6 +36,17 @@ public:
    [[nodiscard]] std::optional<sf::FloatRect> getBoundingBoxPx() override;
 
 private:
+   /// \brief a ring that runs outwards over the surface and bends the reflection
+   struct Ripple
+   {
+      sf::Vector2f _pos_px;
+      float _age_s = 0.0f;
+      float _strength = 1.0f;
+   };
+
+   void updateSteps(const sf::Time& dt);
+   [[nodiscard]] std::vector<Ripple> collectRipples() const;
+
    sfcompat::Shader _shader;
    std::vector<sf::Vector2f> _triangles_px;  //!< the outline cut into triangles, three points each
    sf::FloatRect _rect;
@@ -43,5 +57,9 @@ private:
    float _fade_px = 64.0f;
    float _squash = 1.0f;  //!< how much the mirrored picture is flattened, since a puddle is seen from the side
    float _sheen = 0.0f;
+   float _ripple_strength = 1.0f;
+   std::vector<Ripple> _steps;  //!< ripples made by the player
+   std::optional<float> _last_step_x_px;
+   std::optional<std::vector<std::weak_ptr<Weather>>> _weather;  //!< looked up once all mechanisms are loaded
    sf::Time _elapsed;
 };
