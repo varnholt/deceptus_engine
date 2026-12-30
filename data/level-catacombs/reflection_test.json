@@ -1,0 +1,9 @@
+{
+  "filename": "data/level-catacombs/reflection_test.tmx",
+  "startposition": [
+    79,
+    91
+  ],
+  "footstep_surface": "stone",
+  "enemies": []
+}
