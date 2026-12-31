@@ -1232,8 +1232,18 @@ void Level::drawReflections(sf::RenderTexture& target)
       return;
    }
 
-   const auto draw_characters = [](sf::RenderTarget& characters, const sf::RenderStates& states)
-   { std::static_pointer_cast<Player>(PlayerRegistry::getFirst())->drawFigure(characters, states); };
+   const auto draw_characters = [&player_chunk](sf::RenderTarget& characters, const sf::RenderStates& states)
+   {
+      for (const auto& enemy : LuaInterface::instance().getObjectList())
+      {
+         if (checkUpdateMechanism(player_chunk, enemy))
+         {
+            enemy->drawFigure(characters, states);
+         }
+      }
+
+      std::static_pointer_cast<Player>(PlayerRegistry::getFirst())->drawFigure(characters, states);
+   };
 
    const auto captured = _reflection_picture.capture(target, *_level_view, draw_characters);
    if (!captured.has_value())
