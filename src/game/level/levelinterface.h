@@ -3,7 +3,6 @@
 #include "game/effects/boomeffect.h"
 #include "game/effects/lightsystem.h"
 #include "game/effects/risingbubbles.h"
-#include "game/effects/waterdisturbances.h"
 #include "game/level/atmosphere.h"
 #include "game/level/gamemechanismregistry.h"
 #include "game/level/levelmap.h"
@@ -37,10 +36,6 @@ public:
    /// \brief gets the bubbles that scripts release under water, e.g. an underwater explosion.
    /// \return mutable reference to the level's rising bubbles.
    virtual RisingBubbles& getRisingBubbles() = 0;
-
-   /// \brief gets the place where rain and footfalls are reported, for the water surfaces they may hit.
-   /// \return mutable reference to the level's water disturbances.
-   virtual WaterDisturbances& getWaterDisturbances() = 0;
 
    /// \brief gets the light system for this level.
    /// \return shared pointer to the light system.

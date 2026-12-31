@@ -419,9 +419,9 @@ There are three kinds of reflecting surfaces, each with its own template and obj
 
 |Object Type|What it is for|What it shows|
 |-|-|-|
-|`Puddle`|Water lying on the ground.|Everything above its upper edge, upside down. Waves move it, and rain drops and the player's steps send rings over it.|
-|`Mirror`|A mirror or polished wall behind the characters.|Only the characters, shifted, on a faint surface with streaks of light.|
-|`GlassPane`|A window or shop front between the characters and the viewer.|The whole room, faint and shifted, with streaks of light.|
+|`ReflectionPuddle`|Water lying on the ground.|Everything above its upper edge, upside down. Waves move it, and rain drops and the player's steps send rings over it.|
+|`ReflectionMirror`|A mirror or polished wall behind the characters.|Only the characters, shifted, on a faint surface with streaks of light.|
+|`ReflectionGlassPane`|A window or shop front between the characters and the viewer.|The whole room, faint and shifted, with streaks of light.|
 
 Draw a rectangle, or a polygon for any other outline. The polygon must not have holes or edges that cross each other. The object type decides what the surface is, so the object group can have any name that no other mechanism uses, such as `reflections`.
 
@@ -429,12 +429,12 @@ Draw a rectangle, or a polygon for any other outline. The polygon must not have 
 |-|-|-|-|
 |enabled|bool|all|Whether the surface is initially visible (default is `true`).|
 |strength|float|all|How strong the reflection is, from `0.0` to `1.0`. The default is `0.75` for a puddle, `0.6` for a mirror and `0.4` for a glass pane.|
-|wave_px|float|`Puddle`|How far waves push the reflection sideways, in pixels. The default is `1.0`.|
-|fade_px|float|`Puddle`|The distance below the upper edge at which the reflection has faded out, in pixels. Use `0` for no fading. The default is `64`.|
-|squash|float|`Puddle`|How much the reflection is flattened, since a puddle is seen from the side. The default is `1.6`.|
-|ripples|float|`Puddle`|How strongly rain drops and steps bend the reflection. Use `0` for none. The default is `1.0`.|
-|offset_x_px, offset_y_px|float|`Mirror`, `GlassPane`|How far the reflection is shifted, in pixels. The default is `16` and `-5` for a mirror, `9` and `-3` for a glass pane.|
-|sheen|float|`Mirror`, `GlassPane`|How bright the streaks of light are, from `0.0` to `1.0`. The default is `0.12` for a mirror and `0.16` for a glass pane.|
+|wave_px|float|`ReflectionPuddle`|How far waves push the reflection sideways, in pixels. The default is `1.0`.|
+|fade_px|float|`ReflectionPuddle`|The distance below the upper edge at which the reflection has faded out, in pixels. Use `0` for no fading. The default is `64`.|
+|squash|float|`ReflectionPuddle`|How much the reflection is flattened, since a puddle is seen from the side. The default is `1.6`.|
+|ripples|float|`ReflectionPuddle`|How strongly rain drops and steps bend the reflection. Use `0` for none. The default is `1.0`.|
+|offset_x_px, offset_y_px|float|`ReflectionMirror`, `ReflectionGlassPane`|How far the reflection is shifted, in pixels. The default is `16` and `-5` for a mirror, `9` and `-3` for a glass pane.|
+|sheen|float|`ReflectionMirror`, `ReflectionGlassPane`|How bright the streaks of light are, from `0.0` to `1.0`. The default is `0.12` for a mirror and `0.16` for a glass pane.|
 
 Put the upper edge of a puddle on the ground or up to 8 pixels below it, otherwise steps do not ripple it. Rain only does when the weather object has `collide` set, and `randomize_range_px` spreads the drops over the depth of the puddle.
 

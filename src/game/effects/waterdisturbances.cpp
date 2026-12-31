@@ -1,19 +1,30 @@
 #include "waterdisturbances.h"
 
-#include <utility>
+#include <vector>
+
+namespace
+{
+std::vector<WaterDisturbances::Listener*>& getListeners()
+{
+   static std::vector<WaterDisturbances::Listener*> listeners;
+   return listeners;
+}
+}  // namespace
+
+WaterDisturbances::Listener::Listener()
+{
+   getListeners().push_back(this);
+}
+
+WaterDisturbances::Listener::~Listener()
+{
+   std::erase(getListeners(), this);
+}
 
 void WaterDisturbances::report(const Disturbance& disturbance)
 {
-   _reported.push_back(disturbance);
-}
-
-void WaterDisturbances::advance()
-{
-   std::swap(_current, _reported);
-   _reported.clear();
-}
-
-const std::vector<WaterDisturbances::Disturbance>& WaterDisturbances::getCurrent() const
-{
-   return _current;
+   for (auto* listener : getListeners())
+   {
+      listener->onWaterDisturbance(disturbance);
+   }
 }

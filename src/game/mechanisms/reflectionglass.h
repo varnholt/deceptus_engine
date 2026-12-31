@@ -5,7 +5,7 @@
 #include <string_view>
 
 /// \brief an upright surface that shows a shifted reflection and streaks of light: a mirror or a glass pane.
-class GlassSurface : public Reflection
+class ReflectionGlass : public Reflection
 {
 public:
    enum class Kind
@@ -25,7 +25,7 @@ public:
 
    /// \brief creates a surface from a tiled object.
    /// \param kind whether it is a mirror or a pane.
-   GlassSurface(GameNode* parent, const GameDeserializeData& data, Kind kind);
+   ReflectionGlass(GameNode* parent, const GameDeserializeData& data, Kind kind);
 
    [[nodiscard]] std::string_view objectName() const override;
 

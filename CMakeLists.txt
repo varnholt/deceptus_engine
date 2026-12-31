@@ -453,8 +453,6 @@ set(GAME_FILES
     src/game/mechanisms/gamemechanismobserver.h
     src/game/mechanisms/gateway.cpp
     src/game/mechanisms/gateway.h
-    src/game/mechanisms/glasssurface.cpp
-    src/game/mechanisms/glasssurface.h
     src/game/mechanisms/imagelayer.cpp
     src/game/mechanisms/imagelayer.h
     src/game/mechanisms/infooverlay.cpp
@@ -478,10 +476,12 @@ set(GAME_FILES
     src/game/mechanisms/onoffblock.h
     src/game/mechanisms/portal.cpp
     src/game/mechanisms/portal.h
-    src/game/mechanisms/puddle.cpp
-    src/game/mechanisms/puddle.h
     src/game/mechanisms/reflection.cpp
     src/game/mechanisms/reflection.h
+    src/game/mechanisms/reflectionglass.cpp
+    src/game/mechanisms/reflectionglass.h
+    src/game/mechanisms/reflectionpuddle.cpp
+    src/game/mechanisms/reflectionpuddle.h
     src/game/mechanisms/ringshaderlayer.cpp
     src/game/mechanisms/ringshaderlayer.h
     src/game/mechanisms/grabrope.cpp

@@ -175,11 +175,6 @@ const GameMechanismRegistry::MechanismVector& GameMechanismRegistry::getCheckpoi
    return _mechanism_checkpoints;
 }
 
-const GameMechanismRegistry::MechanismVector& GameMechanismRegistry::getReflections() const
-{
-   return _mechanism_reflections;
-}
-
 const GameMechanismRegistry::MechanismVector& GameMechanismRegistry::getRopes() const
 {
    return _mechanism_ropes;

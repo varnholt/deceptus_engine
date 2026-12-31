@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <template>
- <object type="Puddle" width="96" height="24">
+ <object type="ReflectionPuddle" width="96" height="24">
   <properties>
    <property name="enabled" type="bool" value="true"/>
    <property name="fade_px" type="float" value="64"/>

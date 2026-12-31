@@ -23,7 +23,6 @@
 #include "game/mechanisms/portal.h"
 #include "game/physics/physics.h"
 #include "game/physics/squaremarcher.h"
-#include "game/rendering/reflectionpicture.h"
 #include "game/rendering/rendertargets.h"
 #include "game/shaders/atmosphereshader.h"
 #ifdef GLOW_ENABLED
@@ -221,7 +220,6 @@ public:
    /// \return mutable boom effect instance.
    BoomEffect& getBoomEffect() override;
    RisingBubbles& getRisingBubbles() override;
-   WaterDisturbances& getWaterDisturbances() override;
 
    /// \brief returns the raycast light system used by deferred lighting.
    /// \return shared pointer reference to the light system.
@@ -372,10 +370,6 @@ protected:
    /// \param target render target (the deferred composite texture).
    void drawPostLightingLayers(sf::RenderTarget& target);
 
-   /// \brief draws the reflecting surfaces that are on the screen from a copy of the lit picture.
-   /// \param target target that holds the lit picture (the deferred composite texture).
-   void drawReflections(sf::RenderTexture& target);
-
    /// \brief draws all mechanisms flagged as overlay directly onto target after the post-lighting
    ///        pass so they appear on top of all other layers including post-lighting image layers.
    /// \param target render target (the deferred composite texture).
@@ -466,8 +460,6 @@ protected:
    // graphic effects
    BoomEffect _boom_effect;
    RisingBubbles _rising_bubbles;
-   WaterDisturbances _water_disturbances;
-   ReflectionPicture _reflection_picture;
    std::shared_ptr<LightSystem> _light_system;
    std::shared_ptr<LightSystem::LightInstance> _player_light;
    std::unique_ptr<AmbientOcclusion> _ambient_occlusion;

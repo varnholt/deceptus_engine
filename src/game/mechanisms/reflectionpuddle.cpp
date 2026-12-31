@@ -1,10 +1,8 @@
-#include "puddle.h"
+#include "reflectionpuddle.h"
 
 #include "framework/tmxparser/tmxobject.h"
 #include "framework/tmxparser/tmxproperties.h"
-#include "game/effects/waterdisturbances.h"
 #include "game/io/valuereader.h"
-#include "game/level/levelregistry.h"
 #include "game/mechanisms/gamemechanismdeserializerconstants.h"
 #include "game/mechanisms/gamemechanismdeserializerregistry.h"
 
@@ -32,7 +30,7 @@ constexpr std::array puddle_properties{
 };
 
 constexpr MechanismSchema puddle_schema{
-   .type_name = "Puddle",
+   .type_name = "ReflectionPuddle",
    .layer_name = layer_name_reflections,
    .default_width = 96,
    .default_height = 24,
@@ -46,15 +44,16 @@ const auto registered_puddle = []
    registry.registerObjectGroup(
       std::string{puddle_schema.type_name},
       [](GameNode* parent, const GameDeserializeData& data, auto& mechanisms)
-      { mechanisms[std::string{layer_name_reflections}]->push_back(std::make_shared<Puddle>(parent, data)); }
+      { mechanisms[std::string{layer_name_reflections}]->push_back(std::make_shared<ReflectionPuddle>(parent, data)); }
    );
    return true;
 }();
 }  // namespace
 
-Puddle::Puddle(GameNode* parent, const GameDeserializeData& data) : Reflection(parent, data, shader_path, water_tint, default_strength)
+ReflectionPuddle::ReflectionPuddle(GameNode* parent, const GameDeserializeData& data)
+    : Reflection(parent, data, shader_path, water_tint, default_strength)
 {
-   setClassName(typeid(Puddle).name());
+   setClassName(typeid(ReflectionPuddle).name());
 
    if (data._tmx_object->_properties)
    {
@@ -66,37 +65,33 @@ Puddle::Puddle(GameNode* parent, const GameDeserializeData& data) : Reflection(p
    }
 }
 
-std::string_view Puddle::objectName() const
+std::string_view ReflectionPuddle::objectName() const
 {
-   return "Puddle";
+   return "ReflectionPuddle";
 }
 
-void Puddle::update(const sf::Time& dt)
+void ReflectionPuddle::update(const sf::Time& dt)
 {
    _elapsed += dt;
    _ripples.update(dt);
-   collectRipples();
 }
 
-void Puddle::collectRipples()
+void ReflectionPuddle::onWaterDisturbance(const WaterDisturbances::Disturbance& disturbance)
 {
    const auto top_px = _rect.position.y;
-   for (const auto& disturbance : LevelRegistry::getCurrent()->getWaterDisturbances().getCurrent())
+   auto position_px = disturbance._pos_px;
+   if ((position_px.y < top_px) && (position_px.y > top_px - ground_reach_px))
    {
-      auto position_px = disturbance._pos_px;
-      if ((position_px.y < top_px) && (position_px.y > top_px - ground_reach_px))
-      {
-         position_px.y = top_px + ground_ripple_depth_px;
-      }
+      position_px.y = top_px + ground_ripple_depth_px;
+   }
 
-      if (_rect.contains(position_px))
-      {
-         _ripples.add(position_px, disturbance._strength);
-      }
+   if (_rect.contains(position_px))
+   {
+      _ripples.add(position_px, disturbance._strength);
    }
 }
 
-void Puddle::setSurfaceUniforms(sfcompat::Shader& shader, const sf::FloatRect& view_rect_px)
+void ReflectionPuddle::setSurfaceUniforms(sfcompat::Shader& shader, const sf::FloatRect& view_rect_px)
 {
    shader.setUniform("u_time", _elapsed.asSeconds());
    shader.setUniform("u_wave_px", _wave_px);

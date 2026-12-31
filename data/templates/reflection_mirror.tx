@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <template>
- <object type="Mirror" width="72" height="96">
+ <object type="ReflectionMirror" width="72" height="96">
   <properties>
    <property name="enabled" type="bool" value="true"/>
    <property name="offset_x_px" type="float" value="16"/>

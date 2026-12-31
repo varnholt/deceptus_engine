@@ -49,10 +49,6 @@ public:
    /// \return vector containing checkpoint mechanisms.
    const MechanismVector& getCheckpoints() const;
 
-   /// \brief returns the reflecting surfaces.
-   /// \return vector containing puddles, mirrors and glass panes, all of them Reflection.
-   const MechanismVector& getReflections() const;
-
    /// \brief returns the rope mechanism group, which holds every rope flavour.
    /// \return vector containing rope, rope-with-light and grab-rope mechanisms.
    const MechanismVector& getRopes() const;

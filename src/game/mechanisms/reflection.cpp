@@ -54,8 +54,11 @@ Reflection::Reflection(
    const sf::Color& tint,
    float default_strength
 )
-    : GameNode(parent), _color(tint)
+    : GameNode(parent), _picture(ReflectionPicture::getShared()), _color(tint)
 {
+   // the overlay pass comes after the lighting and hands over the finished picture
+   _is_overlay = true;
+
    const auto& object = *data._tmx_object;
    setObjectId(object._name);
 
@@ -79,15 +82,34 @@ Reflection::Reflection(
    }
 }
 
-void Reflection::drawReflection(sf::RenderTarget& target, const ReflectionPicture& picture, const sf::View& view)
+void Reflection::updateSpritePositions()
 {
-   if (!_shader.isLoaded())
+   _picture->startFrame();
+}
+
+void Reflection::draw(sf::RenderTarget& target, sf::RenderTarget& /*normal*/, const sf::RenderStates& level_states)
+{
+#ifdef DECEPTUS_VRSFML
+   const auto view = level_states.view;
+#else
+   const auto view = target.getView();
+#endif
+
+   const auto view_rect_px = toRect(view);
+   const auto on_screen = sfcompat::findIntersection(view_rect_px, _rect).has_value();
+   if (!isEnabled() || !_shader.isLoaded() || !on_screen)
    {
       return;
    }
 
+   const auto captured = _picture->capture(target, view);
+   if (!captured.has_value())
+   {
+      Log::Error() << captured.error();
+      return;
+   }
+
    // the texture coordinates are the place on the screen; where to look from there is up to the shader
-   const auto view_rect_px = toRect(view);
    const auto target_size = target.getSize();
    const sf::Vector2f scale{
       static_cast<float>(target_size.x) / view_rect_px.size.x, static_cast<float>(target_size.y) / view_rect_px.size.y
@@ -102,25 +124,19 @@ void Reflection::drawReflection(sf::RenderTarget& target, const ReflectionPictur
                          ) |
                          std::ranges::to<std::vector>();
 
-   _shader.setUniform("u_texture", picture.getPicture());
-   _shader.setUniform("u_characters", picture.getCharacters());
+   _shader.setUniform("u_texture", _picture->getPicture());
+   _shader.setUniform("u_characters", _picture->getCharacters());
    _shader.setUniform("u_view_size_px", view_rect_px.size);
    setSurfaceUniforms(_shader, view_rect_px);
 
-   sf::RenderStates states;
-   states.texture = &picture.getPicture();
+   auto states = level_states;
+   states.texture = &_picture->getPicture();
    states.shader = &_shader.native();
 #ifdef DECEPTUS_VRSFML
-   states.view = view;
    target.draw(vertices, sf::PrimitiveType::Triangles, states);
 #else
    target.draw(vertices.data(), vertices.size(), sf::PrimitiveType::Triangles, states);
 #endif
-}
-
-bool Reflection::isOnScreen(const sf::View& view) const
-{
-   return sfcompat::findIntersection(toRect(view), _rect).has_value();
 }
 
 std::optional<sf::FloatRect> Reflection::getBoundingBoxPx()

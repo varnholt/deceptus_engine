@@ -7,6 +7,7 @@
 
 #include <SFML/Graphics.hpp>
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -20,17 +21,14 @@ class ReflectionPicture;
 class Reflection : public GameMechanism, public GameNode
 {
 public:
-   /// \brief draws the surface onto the finished picture.
-   ///
-   /// not one of the mechanism's regular draw calls, as those happen while the picture is still being made.
+   /// \brief draws the surface onto the finished picture, in the overlay pass.
    /// \param target target that holds the lit picture.
-   /// \param picture copy of the picture to reflect.
-   /// \param view view the picture was drawn with.
-   void drawReflection(sf::RenderTarget& target, const ReflectionPicture& picture, const sf::View& view);
+   /// \param normal unused, there are no normals after the lighting.
+   /// \param states render states that carry the level view on the vrsfml targets.
+   void draw(sf::RenderTarget& target, sf::RenderTarget& normal, const sf::RenderStates& states) override;
 
-   /// \brief checks whether any part of the surface can be seen.
-   /// \param view view of the level.
-   [[nodiscard]] bool isOnScreen(const sf::View& view) const;
+   /// \brief announces a new frame to the picture all surfaces share.
+   void updateSpritePositions() override;
 
    [[nodiscard]] std::optional<sf::FloatRect> getBoundingBoxPx() override;
 
@@ -56,6 +54,7 @@ protected:
    sf::FloatRect _rect;
 
 private:
+   std::shared_ptr<ReflectionPicture> _picture;
    std::vector<sf::Vector2f> _triangles_px;  //!< the outline cut into triangles, three points each
    sfcompat::Shader _shader;
    sf::Color _color;  //!< tint, and the strength as its alpha

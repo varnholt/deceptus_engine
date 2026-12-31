@@ -11,7 +11,7 @@ constexpr auto step_strength = 1.4f;
 constexpr auto landing_strength = 2.0f;
 }  // namespace
 
-void PlayerFootfalls::update(const sf::FloatRect& player_rect_px, bool grounded, WaterDisturbances& disturbances)
+void PlayerFootfalls::update(const sf::FloatRect& player_rect_px, bool grounded)
 {
    if (!grounded)
    {
@@ -26,7 +26,7 @@ void PlayerFootfalls::update(const sf::FloatRect& player_rect_px, bool grounded,
    const auto lands = !_last_footfall_x_px.has_value();
    if (lands || (std::abs(feet_px.x - _last_footfall_x_px.value()) > footfall_distance_px))
    {
-      disturbances.report({feet_px, lands ? landing_strength : step_strength});
+      WaterDisturbances::report({feet_px, lands ? landing_strength : step_strength});
       _last_footfall_x_px = feet_px.x;
    }
 }

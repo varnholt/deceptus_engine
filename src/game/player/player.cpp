@@ -1476,7 +1476,7 @@ void Player::updateFootsteps()
       isInWater()
    );
 
-   _footfalls.update(getPixelRectFloat(), isOnGround(), LevelRegistry::getCurrent()->getWaterDisturbances());
+   _footfalls.update(getPixelRectFloat(), isOnGround());
 }
 
 int Player::getId() const

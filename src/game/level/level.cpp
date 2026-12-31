@@ -47,7 +47,6 @@
 #include "game/mechanisms/gamemechanismdeserializerconstants.h"
 #include "game/mechanisms/lever.h"
 #include "game/mechanisms/postprocessingmechanism.h"
-#include "game/mechanisms/reflection.h"
 #include "game/mechanisms/treasurechest.h"
 #include "game/physics/chainshapeanalyzer.h"
 #include "game/physics/gamecontactlistener.h"
@@ -506,11 +505,6 @@ BoomEffect& Level::getBoomEffect()
 RisingBubbles& Level::getRisingBubbles()
 {
    return _rising_bubbles;
-}
-
-WaterDisturbances& Level::getWaterDisturbances()
-{
-   return _water_disturbances;
 }
 
 bool Level::load()
@@ -1210,56 +1204,6 @@ void Level::drawPostLightingLayers(sf::RenderTarget& target)
             layer->draw(target, target, level_view_states);
          }
       }
-   }
-
-#ifndef DECEPTUS_VRSFML
-   target.setView(previous_view);
-#endif
-}
-
-void Level::drawReflections(sf::RenderTexture& target)
-{
-   const auto& player_chunk = PlayerRegistry::getFirst()->getChunk();
-   auto reflections =
-      _mechanism_registry.getReflections() |
-      std::views::transform([](const auto& mechanism) { return static_cast<Reflection*>(mechanism.get()); }) |
-      std::views::filter(
-         [this, &player_chunk](const auto* reflection)
-         { return reflection->isEnabled() && checkUpdateMechanism(player_chunk, reflection) && reflection->isOnScreen(*_level_view); }
-      );
-   if (reflections.empty())
-   {
-      return;
-   }
-
-   const auto draw_characters = [&player_chunk](sf::RenderTarget& characters, const sf::RenderStates& states)
-   {
-      for (const auto& enemy : LuaInterface::instance().getObjectList())
-      {
-         if (checkUpdateMechanism(player_chunk, enemy))
-         {
-            enemy->drawFigure(characters, states);
-         }
-      }
-
-      std::static_pointer_cast<Player>(PlayerRegistry::getFirst())->drawFigure(characters, states);
-   };
-
-   const auto captured = _reflection_picture.capture(target, *_level_view, draw_characters);
-   if (!captured.has_value())
-   {
-      Log::Error() << captured.error();
-      return;
-   }
-
-#ifndef DECEPTUS_VRSFML
-   const auto previous_view = target.getView();
-   target.setView(*_level_view);
-#endif
-
-   for (auto* reflection : reflections)
-   {
-      reflection->drawReflection(target, _reflection_picture, *_level_view);
    }
 
 #ifndef DECEPTUS_VRSFML
@@ -1974,9 +1918,6 @@ void Level::draw(const std::shared_ptr<sf::RenderTexture>& window, bool screensh
    drawPostLightingLayers(*_render_targets.deferred.get());
    markRenderSection("post lighting layers");
 
-   drawReflections(*_render_targets.deferred.get());
-   markRenderSection("reflections");
-
    drawOverlayLayers(*_render_targets.deferred.get());
 
    _render_targets.deferred->display();
@@ -2063,7 +2004,6 @@ void Level::update(const sf::Time& dt)
 
    AnimationPlayer::getInstance().update(dt);
    _rising_bubbles.update(dt);
-   _water_disturbances.advance();
 
    for (auto& tile_map : _tile_maps)
    {

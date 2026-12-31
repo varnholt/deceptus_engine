@@ -750,44 +750,6 @@
             "id": 27,
             "members": [
                 {
-                    "name": "enabled",
-                    "type": "bool",
-                    "value": true
-                },
-                {
-                    "name": "offset_x_px",
-                    "type": "float",
-                    "value": 9.0
-                },
-                {
-                    "name": "offset_y_px",
-                    "type": "float",
-                    "value": -3.0
-                },
-                {
-                    "name": "sheen",
-                    "type": "float",
-                    "value": 0.1599999964237213
-                },
-                {
-                    "name": "strength",
-                    "type": "float",
-                    "value": 0.4000000059604645
-                }
-            ],
-            "name": "GlassPane",
-            "type": "class",
-            "useAs": [
-                "property",
-                "object"
-            ]
-        },
-        {
-            "color": "#ffa0a0a4",
-            "drawFill": true,
-            "id": 28,
-            "members": [
-                {
                     "name": "z",
                     "type": "int",
                     "value": 20
@@ -803,7 +765,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 29,
+            "id": 28,
             "members": [
                 {
                     "name": "fade_in_duration",
@@ -851,7 +813,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 30,
+            "id": 29,
             "members": [
                 {
                     "name": "animation",
@@ -914,7 +876,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 31,
+            "id": 30,
             "members": [
                 {
                     "name": "easing_function",
@@ -971,7 +933,7 @@
             ]
         },
         {
-            "id": 32,
+            "id": 31,
             "name": "LaserEasingFunction",
             "storageType": "string",
             "type": "enum",
@@ -998,7 +960,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 33,
+            "id": 32,
             "members": [
                 {
                     "name": "level",
@@ -1026,7 +988,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 34,
+            "id": 33,
             "members": [
                 {
                     "name": "enabled",
@@ -1064,45 +1026,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 35,
-            "members": [
-                {
-                    "name": "enabled",
-                    "type": "bool",
-                    "value": true
-                },
-                {
-                    "name": "offset_x_px",
-                    "type": "float",
-                    "value": 16.0
-                },
-                {
-                    "name": "offset_y_px",
-                    "type": "float",
-                    "value": -5.0
-                },
-                {
-                    "name": "sheen",
-                    "type": "float",
-                    "value": 0.11999999731779099
-                },
-                {
-                    "name": "strength",
-                    "type": "float",
-                    "value": 0.6000000238418579
-                }
-            ],
-            "name": "Mirror",
-            "type": "class",
-            "useAs": [
-                "property",
-                "object"
-            ]
-        },
-        {
-            "color": "#ffa0a0a4",
-            "drawFill": true,
-            "id": 36,
+            "id": 34,
             "members": [
                 {
                     "name": "serialized",
@@ -1130,7 +1054,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 37,
+            "id": 35,
             "members": [
                 {
                     "name": "interpolation_time",
@@ -1158,7 +1082,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 38,
+            "id": 36,
             "members": [
                 {
                     "name": "enabled",
@@ -1200,7 +1124,7 @@
             ]
         },
         {
-            "id": 39,
+            "id": 37,
             "name": "OnOffBlockMode",
             "storageType": "string",
             "type": "enum",
@@ -1213,7 +1137,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 40,
+            "id": 38,
             "members": [
                 {
                     "name": "z",
@@ -1231,7 +1155,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 41,
+            "id": 39,
             "members": [
                 {
                     "name": "fragment_shader",
@@ -1263,7 +1187,7 @@
             ]
         },
         {
-            "id": 42,
+            "id": 40,
             "name": "PostProcessingScope",
             "storageType": "string",
             "type": "enum",
@@ -1272,6 +1196,82 @@
                 "level"
             ],
             "valuesAsFlags": false
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 41,
+            "members": [
+                {
+                    "name": "enabled",
+                    "type": "bool",
+                    "value": true
+                },
+                {
+                    "name": "offset_x_px",
+                    "type": "float",
+                    "value": 9.0
+                },
+                {
+                    "name": "offset_y_px",
+                    "type": "float",
+                    "value": -3.0
+                },
+                {
+                    "name": "sheen",
+                    "type": "float",
+                    "value": 0.1599999964237213
+                },
+                {
+                    "name": "strength",
+                    "type": "float",
+                    "value": 0.4000000059604645
+                }
+            ],
+            "name": "ReflectionGlassPane",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 42,
+            "members": [
+                {
+                    "name": "enabled",
+                    "type": "bool",
+                    "value": true
+                },
+                {
+                    "name": "offset_x_px",
+                    "type": "float",
+                    "value": 16.0
+                },
+                {
+                    "name": "offset_y_px",
+                    "type": "float",
+                    "value": -5.0
+                },
+                {
+                    "name": "sheen",
+                    "type": "float",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "name": "strength",
+                    "type": "float",
+                    "value": 0.6000000238418579
+                }
+            ],
+            "name": "ReflectionMirror",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object"
+            ]
         },
         {
             "color": "#ffa0a0a4",
@@ -1309,7 +1309,7 @@
                     "value": 1.0
                 }
             ],
-            "name": "Puddle",
+            "name": "ReflectionPuddle",
             "type": "class",
             "useAs": [
                 "property",

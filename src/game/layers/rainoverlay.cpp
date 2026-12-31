@@ -4,6 +4,7 @@
 #include "game/config/gameconfiguration.h"
 #include "game/debug/debugdraw.h"
 #include "game/io/texturepool.h"
+#include "game/effects/waterdisturbances.h"
 #include "game/level/levelregistry.h"
 #include "game/physics/landingsurfaces.h"
 #include "game/player/playerregistry.h"
@@ -241,7 +242,7 @@ void RainOverlay::update(const sf::Time& dt)
 #endif
                      hit._pos_px = hit_position;
                      _hits.push_back(std::move(hit));
-                     LevelRegistry::getCurrent()->getWaterDisturbances().report({hit_position});
+                     WaterDisturbances::report({hit_position});
 
                      p.reset(_clip_rect, _settings);
 
