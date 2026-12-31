@@ -186,16 +186,14 @@ differ. Their cross compilers are not something you install next to a system com
 builds wrap a container and there is nothing to set up locally.
 
 ## Windows
-The repository contains a ready-made bench, so there is nothing to build first: clone it, start
-`tools/bench/bench.exe` and press **Build**. If the compiler or Git is missing, the bench offers to
-install Visual Studio's Build Tools and Git with winget, and then builds.
-
-To build without the bench, with a compiler installed:
-
 ```bat
 cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --parallel
 ```
+
+The bench can build it too. It comes ready-made with the repository: start `tools/bench/bench.exe`
+and press **Build**. If the compiler or Git is missing, it offers to install Visual Studio's Build
+Tools and Git with winget first.
 
 ## Linux
 ```bash
