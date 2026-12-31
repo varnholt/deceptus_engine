@@ -41,6 +41,7 @@ GameMechanismRegistry::GameMechanismRegistry()
       &_mechanism_platforms,
       &_mechanism_portals,
       &_mechanism_post_processing,
+      &_mechanism_reflections,
       &_mechanism_ropes,
       &_mechanism_rotating_blades,
       &_mechanism_sensor_rects,
@@ -95,6 +96,7 @@ GameMechanismRegistry::GameMechanismRegistry()
    _mechanisms_map[std::string{layer_name_platforms}] = &_mechanism_platforms;
    _mechanisms_map[std::string{layer_name_portals}] = &_mechanism_portals;
    _mechanisms_map[std::string{layer_name_post_processing}] = &_mechanism_post_processing;
+   _mechanisms_map[std::string{layer_name_reflections}] = &_mechanism_reflections;
    _mechanisms_map[std::string{layer_name_ropes}] = &_mechanism_ropes;
    _mechanisms_map[std::string{layer_name_rotating_blades}] = &_mechanism_rotating_blades;
    _mechanisms_map[std::string{layer_name_sensor_rects}] = &_mechanism_sensor_rects;

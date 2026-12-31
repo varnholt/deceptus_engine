@@ -349,6 +349,24 @@ void Player::draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::R
    SaveState::getPlayerInfo()._items.draw(color, states);
 }
 
+void Player::drawFigure(sf::RenderTarget& target, const sf::RenderStates& states)
+{
+   if (!_visible || checkDamageDrawSkip())
+   {
+      return;
+   }
+
+   for (const auto& cycle : {_player_animation->getCurrentCycle(), _player_animation->getAuxiliaryCycle()})
+   {
+      if (cycle)
+      {
+         // the silhouette behind the foreground leaves the sprites almost transparent
+         cycle->setColor(sf::Color(255, 255, 255, static_cast<uint8_t>(_fade_out_alpha * 255)));
+         cycle->draw(target, states);
+      }
+   }
+}
+
 void Player::drawStencil(sf::RenderTarget& color, const sf::RenderStates& states)
 {
    // fades along with the sprite, otherwise the silhouette stays behind when a room transition fades the player out
@@ -1457,6 +1475,8 @@ void Player::updateFootsteps()
       GameContactListener::getInstance().getPlayerFootContactCount() > 0,
       isInWater()
    );
+
+   _footfalls.update(getPixelRectFloat(), isOnGround());
 }
 
 int Player::getId() const

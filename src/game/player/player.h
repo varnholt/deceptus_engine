@@ -19,6 +19,7 @@
 #include "game/player/playerdash.h"
 #include "game/player/playerdive.h"
 #include "game/player/playereyepositions.h"
+#include "game/player/playerfootfalls.h"
 #include "game/player/playerfootsteps.h"
 #include "game/player/playerharpoon.h"
 #include "game/player/playerjump.h"
@@ -79,6 +80,11 @@ public:
    /// \param color color render target.
    /// \param normal normal render target.
    void draw(sf::RenderTarget& color, sf::RenderTarget& normal, const sf::RenderStates& states = {});
+
+   /// \brief draws only the player's body, without weapons, effects and normals, for reflections.
+   /// \param target target to draw to.
+   /// \param states render states to use.
+   void drawFigure(sf::RenderTarget& target, const sf::RenderStates& states);
 
    /// \brief draws a translucent stencil version of current player animations.
    /// \param color color render target.
@@ -547,6 +553,7 @@ private:
    PlayerDash _dash;
    PlayerEyePositions _eye_positions;
    PlayerFootsteps _footsteps;
+   PlayerFootfalls _footfalls;
    PlayerHarpoon _harpoon;
    PlayerRope _rope;
    PlayerRopeGrip _rope_grip{_rope, _harpoon};

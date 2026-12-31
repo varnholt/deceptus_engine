@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+ <object type="ReflectionPuddle" width="96" height="24">
+  <properties>
+   <property name="enabled" type="bool" value="true"/>
+   <property name="fade_px" type="float" value="64"/>
+   <property name="ripples" type="float" value="1"/>
+   <property name="squash" type="float" value="1.6"/>
+   <property name="strength" type="float" value="0.75"/>
+   <property name="wave_px" type="float" value="1"/>
+  </properties>
+ </object>
+</template>

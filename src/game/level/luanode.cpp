@@ -1761,6 +1761,24 @@ void LuaNode::updatePartZIndices()
    collect(_weapon_z_indices);
 }
 
+void LuaNode::drawFigure(sf::RenderTarget& target, const sf::RenderStates& states) const
+{
+   if (!_visible)
+   {
+      return;
+   }
+
+   auto sprite_states = states;
+#ifdef DECEPTUS_VRSFML
+   sprite_states.texture = _texture.get();
+#endif
+
+   for (const auto& sprite : _sprites)
+   {
+      target.draw(*sprite, sprite_states);
+   }
+}
+
 void LuaNode::drawParts(
    sf::RenderTarget& target,
    sf::RenderTarget& normal,

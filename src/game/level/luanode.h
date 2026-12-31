@@ -57,6 +57,11 @@ struct LuaNode : public GameMechanism, public GameNode
    /// \param z_index z index currently being drawn.
    void drawAtZ(sf::RenderTarget& window, sf::RenderTarget& normal, const sf::RenderStates& states, int32_t z_index);
 
+   /// \brief draws only the enemy's sprites, without weapons, normals and debug overlays, for reflections.
+   /// \param target target to draw to.
+   /// \param states render states to use.
+   void drawFigure(sf::RenderTarget& target, const sf::RenderStates& states) const;
+
    /// \brief checks whether the node draws anything at a given z index.
    /// \param z_index z index to check.
    /// \return true when the node itself, one of its sprite layers or one of its weapons draws at that z index.
