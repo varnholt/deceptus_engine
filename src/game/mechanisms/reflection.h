@@ -14,7 +14,8 @@
 
 class ReflectionPicture;
 
-/// \brief a flat reflecting surface of any outline. what it looks like is up to its shader, see Puddle and GlassSurface.
+/// \brief a flat reflecting surface of any outline. what it looks like is up to its shader, see
+/// ReflectionPuddle and ReflectionGlass.
 ///
 /// it is drawn after the lighting from the finished picture, so everything on the screen can show up in it, lights
 /// included. what is outside the screen cannot be reflected, and nothing in the level can be drawn over it.
