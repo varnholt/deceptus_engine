@@ -49,6 +49,10 @@ public:
    /// \return vector containing checkpoint mechanisms.
    const MechanismVector& getCheckpoints() const;
 
+   /// \brief returns the reflecting surfaces.
+   /// \return vector containing puddles, mirrors and glass panes, all of them Reflection.
+   const MechanismVector& getReflections() const;
+
    /// \brief returns the rope mechanism group, which holds every rope flavour.
    /// \return vector containing rope, rope-with-light and grab-rope mechanisms.
    const MechanismVector& getRopes() const;
@@ -117,6 +121,7 @@ private:
    MechanismVector _mechanism_platforms;
    MechanismVector _mechanism_portals;
    MechanismVector _mechanism_post_processing;
+   MechanismVector _mechanism_reflections;
    MechanismVector _mechanism_ropes;
    MechanismVector _mechanism_rotating_blades;
    MechanismVector _mechanism_sensor_rects;
@@ -135,7 +140,6 @@ private:
    MechanismVector _mechanism_water_surface;
    MechanismVector _mechanism_weather;
    MechanismVector _mechanism_wind;
-   MechanismVector _mechanism_reflections;
    MechanismVector _mechanism_zoomrects;
 
    std::vector<std::shared_ptr<ImageLayer>> _image_layers;

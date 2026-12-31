@@ -12,7 +12,6 @@
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
-#include <ranges>
 
 namespace
 {
@@ -242,6 +241,7 @@ void RainOverlay::update(const sf::Time& dt)
 #endif
                      hit._pos_px = hit_position;
                      _hits.push_back(std::move(hit));
+                     LevelRegistry::getCurrent()->getWaterDisturbances().report({hit_position});
 
                      p.reset(_clip_rect, _settings);
 
@@ -314,12 +314,6 @@ void RainOverlay::RainDrop::randomizeHitOffsetY(const RainSettings& settings)
    }
 
    _hit_offset_y_px = static_cast<float>((std::rand() % randomize_range_px) + settings._randomize_offset_px.value_or(0));
-}
-
-std::vector<RainOverlay::Landing> RainOverlay::getLandings() const
-{
-   return _hits | std::views::transform([](const auto& hit) { return Landing{hit._pos_px, hit._age_s}; }) |
-          std::ranges::to<std::vector>();
 }
 
 void RainOverlay::determineRainSurfaces()

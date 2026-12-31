@@ -55,10 +55,6 @@ public:
    /// \param volume volume to play the thunder sample at, or std::nullopt for the configured one.
    void strikeThunder(const std::optional<std::string>& sample, const std::optional<float>& volume);
 
-   /// \brief returns where rain drops landed within the last second.
-   /// \return the landings, or nothing when it is not raining here right now.
-   [[nodiscard]] std::vector<RainOverlay::Landing> getRainLandings() const;
-
    /// \brief creates rain or thunderstorm weather from object name and properties.
    /// \param parent owning game node in the scene graph.
    /// \param data deserialization data with bounds and weather settings.
@@ -78,7 +74,6 @@ private:
    std::shared_ptr<WeatherOverlay> _overlay;
    sf::FloatRect _rect;
    bool _limit_effect_to_room{false};
-   bool _active{false};  //!< true while the effect runs for the player
    std::optional<bool> _draw_allowed_in_previous_frame;
 
    using FloatSeconds = std::chrono::duration<float>;

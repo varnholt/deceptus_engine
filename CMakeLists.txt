@@ -61,6 +61,8 @@ set(GAME_FILES
     src/framework/math/pathinterpolation.h
     src/framework/math/sfmlmath.cpp
     src/framework/math/sfmlmath.h
+    src/framework/math/triangulation.cpp
+    src/framework/math/triangulation.h
     src/framework/tmxparser/tmxanimation.cpp
     src/framework/tmxparser/tmxanimation.h
     src/framework/tmxparser/tmxchunk.cpp
@@ -272,6 +274,10 @@ set(GAME_FILES
     src/game/effects/texturecollapse.h
     src/game/effects/waterbubbles.cpp
     src/game/effects/waterbubbles.h
+    src/game/effects/waterdisturbances.cpp
+    src/game/effects/waterdisturbances.h
+    src/game/effects/waterripples.cpp
+    src/game/effects/waterripples.h
     src/game/effects/waterwhirls.cpp
     src/game/effects/waterwhirls.h
     src/game/event/eventdistributor.cpp
@@ -447,6 +453,8 @@ set(GAME_FILES
     src/game/mechanisms/gamemechanismobserver.h
     src/game/mechanisms/gateway.cpp
     src/game/mechanisms/gateway.h
+    src/game/mechanisms/glasssurface.cpp
+    src/game/mechanisms/glasssurface.h
     src/game/mechanisms/imagelayer.cpp
     src/game/mechanisms/imagelayer.h
     src/game/mechanisms/infooverlay.cpp
@@ -470,6 +478,10 @@ set(GAME_FILES
     src/game/mechanisms/onoffblock.h
     src/game/mechanisms/portal.cpp
     src/game/mechanisms/portal.h
+    src/game/mechanisms/puddle.cpp
+    src/game/mechanisms/puddle.h
+    src/game/mechanisms/reflection.cpp
+    src/game/mechanisms/reflection.h
     src/game/mechanisms/ringshaderlayer.cpp
     src/game/mechanisms/ringshaderlayer.h
     src/game/mechanisms/grabrope.cpp
@@ -477,8 +489,6 @@ set(GAME_FILES
     src/game/mechanisms/grabropewrapper.cpp
     src/game/mechanisms/grabropewrapper.h
     src/game/mechanisms/rope.cpp
-    src/game/mechanisms/reflection.cpp
-    src/game/mechanisms/reflection.h
     src/game/mechanisms/rope.h
     src/game/mechanisms/ropewithlight.cpp
     src/game/mechanisms/ropewithlight.h
@@ -560,6 +570,8 @@ set(GAME_FILES
     src/game/player/playerfirefly.cpp
     src/game/player/playerfirefly.h
     src/game/player/playerinterface.h
+    src/game/player/playerfootfalls.cpp
+    src/game/player/playerfootfalls.h
     src/game/player/playerregistry.cpp
     src/game/player/playerregistry.h
     src/game/player/playeranimation.cpp
@@ -613,6 +625,8 @@ set(GAME_FILES
     src/game/player/weaponsystem.h
     src/game/rendering/postprocessingpass.cpp
     src/game/rendering/postprocessingpass.h
+    src/game/rendering/reflectionpicture.cpp
+    src/game/rendering/reflectionpicture.h
     src/game/rendering/rendertargets.cpp
     src/game/rendering/rendertargets.h
     src/game/scenes/forestscene.cpp

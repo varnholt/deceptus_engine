@@ -136,7 +136,6 @@ void Weather::update(const sf::Time& dt)
 {
    if (!_enabled)
    {
-      _active = false;
       if (_overlay)
       {
          _overlay->setAudioEnabled(false);
@@ -149,13 +148,13 @@ void Weather::update(const sf::Time& dt)
    const auto intersects = sfcompat::findIntersection(_rect, player_rect).has_value();
    updateWaitDelay(dt, intersects);
 
-   _active = intersects && matchesRoom() && !_wait_until_start_delay_elapsed;
+   const auto active = intersects && matchesRoom() && !_wait_until_start_delay_elapsed;
 
    // driven every frame rather than from the overlay itself: update() below only runs while active,
    // so the overlay would never see the transition back to inactive
-   _overlay->setAudioEnabled(_active);
+   _overlay->setAudioEnabled(active);
 
-   if (_active)
+   if (active)
    {
       _overlay->update(dt);
    }
@@ -164,12 +163,6 @@ void Weather::update(const sf::Time& dt)
 std::optional<sf::FloatRect> Weather::getBoundingBoxPx()
 {
    return _rect;
-}
-
-std::vector<RainOverlay::Landing> Weather::getRainLandings() const
-{
-   const auto rain = std::dynamic_pointer_cast<RainOverlay>(_overlay);
-   return (_active && rain) ? rain->getLandings() : std::vector<RainOverlay::Landing>{};
 }
 
 void Weather::strikeThunder(const std::optional<std::string>& sample, const std::optional<float>& volume)

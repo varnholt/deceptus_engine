@@ -122,14 +122,26 @@ public:
 #endif
    }
 
-#ifndef DECEPTUS_VRSFML
-   /// \brief sets a uniform array.
+   /// \brief sets the first elements of a uniform array by name.
+   /// \param values elements to set, one of the sf::Glsl vector or matrix types.
+   /// \param count number of elements, at most as many as the shader declares.
    template <typename Value>
    void setUniformArray(std::string_view name, const Value* values, std::size_t count)
    {
+#ifdef DECEPTUS_VRSFML
+      if (!_shader.has_value())
+      {
+         return;
+      }
+      const auto location = uniformLocation(name);
+      if (location.has_value())
+      {
+         _shader->setUniformArray(*location, values, count);
+      }
+#else
       _shader.setUniformArray(std::string{name}, values, count);
-   }
 #endif
+   }
 
    /// \brief returns the underlying sf::Shader for binding into an sf::RenderStates.
    const sf::Shader& native() const

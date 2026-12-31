@@ -6282,9 +6282,8 @@
  </object>
 </objectgroup>
 <objectgroup id="900" name="reflections">
- <object id="90000" name="reflection_0" x="348" y="386">
+ <object id="90000" name="puddle" type="Puddle" x="348" y="386">
   <properties>
-   <property name="surface" value="ground"/>
    <property name="strength" type="float" value="0.75"/>
    <property name="wave_px" type="float" value="0.6"/>
    <property name="fade_px" type="float" value="64"/>
@@ -6292,21 +6291,17 @@
   </properties>
   <polygon points="0,5 16,0 70,0 150,0 230,0 286,0 306,4 316,11 300,20 262,25 240,33 180,38 110,36 76,29 30,24 8,15"/>
  </object>
-  <object id="90001" name="reflection_1" x="606" y="282" width="78" height="100">
+  <object id="90001" name="mirror" type="Mirror" x="606" y="282" width="78" height="100">
   <properties>
-   <property name="surface" value="behind"/>
    <property name="strength" type="float" value="0.6"/>
-   <property name="wave_px" type="float" value="0"/>
    <property name="offset_x_px" type="float" value="16"/>
    <property name="offset_y_px" type="float" value="-5"/>
    <property name="sheen" type="float" value="0.12"/>
   </properties>
  </object>
-  <object id="90002" name="reflection_2" x="220" y="282" width="76" height="102">
+  <object id="90002" name="glass_pane" type="GlassPane" x="220" y="282" width="76" height="102">
   <properties>
-   <property name="surface" value="front"/>
    <property name="strength" type="float" value="0.4"/>
-   <property name="wave_px" type="float" value="0"/>
    <property name="offset_x_px" type="float" value="9"/>
    <property name="offset_y_px" type="float" value="-3"/>
    <property name="sheen" type="float" value="0.16"/>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+ <object type="GlassPane" width="72" height="96">
+  <properties>
+   <property name="enabled" type="bool" value="true"/>
+   <property name="offset_x_px" type="float" value="9"/>
+   <property name="offset_y_px" type="float" value="-3"/>
+   <property name="sheen" type="float" value="0.16"/>
+   <property name="strength" type="float" value="0.4"/>
+  </properties>
+ </object>
+</template>

@@ -750,6 +750,44 @@
             "id": 27,
             "members": [
                 {
+                    "name": "enabled",
+                    "type": "bool",
+                    "value": true
+                },
+                {
+                    "name": "offset_x_px",
+                    "type": "float",
+                    "value": 9.0
+                },
+                {
+                    "name": "offset_y_px",
+                    "type": "float",
+                    "value": -3.0
+                },
+                {
+                    "name": "sheen",
+                    "type": "float",
+                    "value": 0.1599999964237213
+                },
+                {
+                    "name": "strength",
+                    "type": "float",
+                    "value": 0.4000000059604645
+                }
+            ],
+            "name": "GlassPane",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 28,
+            "members": [
+                {
                     "name": "z",
                     "type": "int",
                     "value": 20
@@ -765,7 +803,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 28,
+            "id": 29,
             "members": [
                 {
                     "name": "fade_in_duration",
@@ -813,7 +851,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 29,
+            "id": 30,
             "members": [
                 {
                     "name": "animation",
@@ -876,7 +914,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 30,
+            "id": 31,
             "members": [
                 {
                     "name": "easing_function",
@@ -933,7 +971,7 @@
             ]
         },
         {
-            "id": 31,
+            "id": 32,
             "name": "LaserEasingFunction",
             "storageType": "string",
             "type": "enum",
@@ -960,7 +998,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 32,
+            "id": 33,
             "members": [
                 {
                     "name": "level",
@@ -988,7 +1026,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 33,
+            "id": 34,
             "members": [
                 {
                     "name": "enabled",
@@ -1026,7 +1064,45 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 34,
+            "id": 35,
+            "members": [
+                {
+                    "name": "enabled",
+                    "type": "bool",
+                    "value": true
+                },
+                {
+                    "name": "offset_x_px",
+                    "type": "float",
+                    "value": 16.0
+                },
+                {
+                    "name": "offset_y_px",
+                    "type": "float",
+                    "value": -5.0
+                },
+                {
+                    "name": "sheen",
+                    "type": "float",
+                    "value": 0.11999999731779099
+                },
+                {
+                    "name": "strength",
+                    "type": "float",
+                    "value": 0.6000000238418579
+                }
+            ],
+            "name": "Mirror",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 36,
             "members": [
                 {
                     "name": "serialized",
@@ -1054,7 +1130,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 35,
+            "id": 37,
             "members": [
                 {
                     "name": "interpolation_time",
@@ -1082,7 +1158,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 36,
+            "id": 38,
             "members": [
                 {
                     "name": "enabled",
@@ -1124,7 +1200,7 @@
             ]
         },
         {
-            "id": 37,
+            "id": 39,
             "name": "OnOffBlockMode",
             "storageType": "string",
             "type": "enum",
@@ -1137,7 +1213,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 38,
+            "id": 40,
             "members": [
                 {
                     "name": "z",
@@ -1155,7 +1231,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 39,
+            "id": 41,
             "members": [
                 {
                     "name": "fragment_shader",
@@ -1187,7 +1263,7 @@
             ]
         },
         {
-            "id": 40,
+            "id": 42,
             "name": "PostProcessingScope",
             "storageType": "string",
             "type": "enum",
@@ -1200,7 +1276,50 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 41,
+            "id": 43,
+            "members": [
+                {
+                    "name": "enabled",
+                    "type": "bool",
+                    "value": true
+                },
+                {
+                    "name": "fade_px",
+                    "type": "float",
+                    "value": 64.0
+                },
+                {
+                    "name": "ripples",
+                    "type": "float",
+                    "value": 1.0
+                },
+                {
+                    "name": "squash",
+                    "type": "float",
+                    "value": 1.600000023841858
+                },
+                {
+                    "name": "strength",
+                    "type": "float",
+                    "value": 0.75
+                },
+                {
+                    "name": "wave_px",
+                    "type": "float",
+                    "value": 1.0
+                }
+            ],
+            "name": "Puddle",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 44,
             "members": [
                 {
                     "name": "customization",
@@ -1318,7 +1437,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 42,
+            "id": 45,
             "members": [
                 {
                     "name": "sprite",
@@ -1346,7 +1465,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 43,
+            "id": 46,
             "members": [
                 {
                     "name": "color",
@@ -1384,7 +1503,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 44,
+            "id": 47,
             "members": [
                 {
                     "name": "blade_acceleration",
@@ -1427,7 +1546,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 45,
+            "id": 48,
             "members": [
                 {
                     "name": "action",
@@ -1460,7 +1579,7 @@
             ]
         },
         {
-            "id": 46,
+            "id": 49,
             "name": "SensorRectAction",
             "storageType": "string",
             "type": "enum",
@@ -1472,7 +1591,7 @@
             "valuesAsFlags": false
         },
         {
-            "id": 47,
+            "id": 50,
             "name": "SensorRectEvent",
             "storageType": "string",
             "type": "enum",
@@ -1485,7 +1604,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 48,
+            "id": 51,
             "members": [
                 {
                     "name": "customization",
@@ -1543,7 +1662,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 49,
+            "id": 52,
             "members": [
                 {
                     "name": "enabled",
@@ -1590,7 +1709,7 @@
             ]
         },
         {
-            "id": 50,
+            "id": 53,
             "name": "SkillGateSkill",
             "storageType": "string",
             "type": "enum",
@@ -1609,7 +1728,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 51,
+            "id": 54,
             "members": [
                 {
                     "name": "blend_mode",
@@ -1682,7 +1801,7 @@
             ]
         },
         {
-            "id": 52,
+            "id": 55,
             "name": "SmokeBlendMode",
             "storageType": "string",
             "type": "enum",
@@ -1694,7 +1813,7 @@
             "valuesAsFlags": false
         },
         {
-            "id": 53,
+            "id": 56,
             "name": "SmokeMode",
             "storageType": "string",
             "type": "enum",
@@ -1707,7 +1826,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 54,
+            "id": 57,
             "members": [
                 {
                     "name": "fade_duration_s",
@@ -1755,7 +1874,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 55,
+            "id": 58,
             "members": [
                 {
                     "name": "push_factor",
@@ -1783,7 +1902,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 56,
+            "id": 59,
             "members": [
                 {
                     "name": "z",
@@ -1801,7 +1920,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 57,
+            "id": 60,
             "members": [
                 {
                     "name": "down_time_ms",
@@ -1864,7 +1983,7 @@
             ]
         },
         {
-            "id": 58,
+            "id": 61,
             "name": "SpikesMode",
             "storageType": "string",
             "type": "enum",
@@ -1876,7 +1995,7 @@
             "valuesAsFlags": false
         },
         {
-            "id": 59,
+            "id": 62,
             "name": "SpikesOrientation",
             "storageType": "string",
             "type": "enum",
@@ -1891,7 +2010,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 60,
+            "id": 63,
             "members": [
                 {
                     "name": "color",
@@ -1934,7 +2053,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 61,
+            "id": 64,
             "members": [
                 {
                     "name": "bitmap_font_map",
@@ -1982,7 +2101,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 62,
+            "id": 65,
             "members": [
                 {
                     "name": "animation_idle_closed",
@@ -2060,7 +2179,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 63,
+            "id": 66,
             "members": [
                 {
                     "name": "z",
@@ -2078,7 +2197,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 64,
+            "id": 67,
             "members": [
                 {
                     "name": "drop_count",
@@ -2151,7 +2270,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 65,
+            "id": 68,
             "members": [
                 {
                     "name": "clamp_segment_count",
@@ -2194,7 +2313,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 66,
+            "id": 69,
             "members": [
                 {
                     "name": "count",
@@ -2247,7 +2366,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 67,
+            "id": 70,
             "members": [
                 {
                     "name": "effect_start_delay_s",
@@ -2290,7 +2409,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 68,
+            "id": 71,
             "members": [
                 {
                     "name": "direction_x",
@@ -2403,7 +2522,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 69,
+            "id": 72,
             "members": [
                 {
                     "name": "values",
