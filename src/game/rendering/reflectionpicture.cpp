@@ -27,7 +27,7 @@ bool isNear(LuaNode& enemy, const sf::FloatRect& view_rect_px)
 
 void drawCharacters(sf::RenderTarget& target, const sf::View& view, const sf::RenderStates& states)
 {
-   const sf::FloatRect view_rect_px{sfcompat::getViewCenter(view) - (sfcompat::getViewSize(view) * 0.5f), sfcompat::getViewSize(view)};
+   const auto view_rect_px = sfcompat::getViewRect(view);
    for (const auto& enemy : LuaInterface::instance().getObjectList())
    {
       if (isNear(*enemy, view_rect_px))
@@ -60,11 +60,6 @@ void ReflectionPicture::startFrame()
 
 std::expected<void, std::string> ReflectionPicture::capture(sf::RenderTarget& target, const sf::View& view)
 {
-   if (_is_current)
-   {
-      return {};
-   }
-
    auto* picture = dynamic_cast<sf::RenderTexture*>(&target);
    if (picture == nullptr)
    {
@@ -72,6 +67,11 @@ std::expected<void, std::string> ReflectionPicture::capture(sf::RenderTarget& ta
    }
 
    resize(picture->getSize());
+   if (_is_current)
+   {
+      return {};
+   }
+
    if (!_picture || !_characters || !_characters_target)
    {
       return std::unexpected("the graphics device refused the textures for reflections");
@@ -110,6 +110,7 @@ void ReflectionPicture::resize(const sf::Vector2u& size)
       return;
    }
 
+   _is_current = false;
    _picture = sfcompat::createTexture(size);
    _characters = sfcompat::createTexture(size);
    _characters_target = sfcompat::createRenderTexture(size);

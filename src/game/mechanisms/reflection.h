@@ -18,7 +18,8 @@ class ReflectionPicture;
 /// ReflectionPuddle and ReflectionGlass.
 ///
 /// it is drawn after the lighting from the finished picture, so everything on the screen can show up in it, lights
-/// included. what is outside the screen cannot be reflected, and nothing in the level can be drawn over it.
+/// included. what is outside the screen cannot be reflected, and only overlays such as the interaction hints
+/// can be drawn over it.
 class Reflection : public GameMechanism, public GameNode
 {
 public:

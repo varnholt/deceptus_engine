@@ -113,6 +113,9 @@ constexpr std::string_view layer_name_post_processing{"post_processing"};
 /// \brief object template type name for post processing mechanisms.
 constexpr std::string_view type_name_post_processing{"PostProcessing"};
 
+/// \brief tmx layer name for reflecting surfaces: puddles, mirrors and glass panes.
+constexpr std::string_view layer_name_reflections{"reflections"};
+
 /// \brief tmx layer name for rope mechanisms.
 constexpr std::string_view layer_name_ropes{"ropes"};
 
@@ -163,9 +166,6 @@ constexpr std::string_view layer_name_trap_spikes{"trap_spikes"};
 
 /// \brief tmx layer name for water damage mechanisms.
 constexpr std::string_view layer_name_water_damage{"water_damage"};
-
-/// \brief tmx layer name for reflecting surfaces: puddles, mirrors and glass panes.
-constexpr std::string_view layer_name_reflections{"reflections"};
 
 /// \brief tmx layer name for water drip mechanisms.
 constexpr std::string_view layer_name_water_drips{"water_drips"};

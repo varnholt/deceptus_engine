@@ -39,12 +39,6 @@ sf::FloatRect findBounds(const std::vector<sf::Vector2f>& points)
    const auto [top, bottom] = std::ranges::minmax(points | std::views::transform(&sf::Vector2f::y));
    return {{left, top}, {right - left, bottom - top}};
 }
-
-sf::FloatRect toRect(const sf::View& view)
-{
-   const auto size = sfcompat::getViewSize(view);
-   return {sfcompat::getViewCenter(view) - (size * 0.5f), size};
-}
 }  // namespace
 
 Reflection::Reflection(
@@ -58,6 +52,9 @@ Reflection::Reflection(
 {
    // the overlay pass comes after the lighting and hands over the finished picture
    _is_overlay = true;
+
+   // below the other overlays, such as the interaction hints
+   setZ(static_cast<int32_t>(ZDepth::ForegroundMin));
 
    const auto& object = *data._tmx_object;
    setObjectId(object._name);
@@ -95,9 +92,9 @@ void Reflection::draw(sf::RenderTarget& target, sf::RenderTarget& /*normal*/, co
    const auto view = target.getView();
 #endif
 
-   const auto view_rect_px = toRect(view);
+   const auto view_rect_px = sfcompat::getViewRect(view);
    const auto on_screen = sfcompat::findIntersection(view_rect_px, _rect).has_value();
-   if (!isEnabled() || !_shader.isLoaded() || !on_screen)
+   if (!isEnabled() || !isVisible() || !_shader.isLoaded() || !on_screen)
    {
       return;
    }

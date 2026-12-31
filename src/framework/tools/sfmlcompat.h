@@ -58,6 +58,13 @@ inline sf::Vector2f getViewSize(const sf::View& view)
 #endif
 }
 
+/// \brief returns the part of the world a view shows.
+inline sf::FloatRect getViewRect(const sf::View& view)
+{
+   const auto size = getViewSize(view);
+   return {getViewCenter(view) - (size * 0.5f), size};
+}
+
 /// \brief restricts a view's rendering to part of the target, as a fraction of it.
 /// \note the scissor clips the rasteriser without touching the projection, so geometry lands on
 ///       exactly the same pixels as it would through the unrestricted view.
