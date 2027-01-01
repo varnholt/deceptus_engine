@@ -2273,41 +2273,6 @@
             "id": 68,
             "members": [
                 {
-                    "name": "clamp_segment_count",
-                    "type": "int",
-                    "value": 0
-                },
-                {
-                    "name": "opacity",
-                    "type": "int",
-                    "value": 255
-                },
-                {
-                    "name": "pixel_ratio",
-                    "type": "float",
-                    "value": 0.0
-                },
-                {
-                    "name": "splash_factor",
-                    "type": "float",
-                    "value": 1.0
-                },
-                {
-                    "name": "spread",
-                    "type": "float",
-                    "value": 1.2000000476837158
-                },
-                {
-                    "name": "z",
-                    "type": "int",
-                    "value": 20
-                }
-            ],
-            "name": "WaterSurface",
-            "type": "class",
-            "useAs": [
-            "members": [
-                {
                     "name": "color",
                     "type": "color",
                     "value": "#9020504a"
@@ -2349,6 +2314,41 @@
             "color": "#ffa0a0a4",
             "drawFill": true,
             "id": 69,
+            "members": [
+                {
+                    "name": "clamp_segment_count",
+                    "type": "int",
+                    "value": 0
+                },
+                {
+                    "name": "opacity",
+                    "type": "int",
+                    "value": 255
+                },
+                {
+                    "name": "pixel_ratio",
+                    "type": "float",
+                    "value": 0.0
+                },
+                {
+                    "name": "splash_factor",
+                    "type": "float",
+                    "value": 1.0
+                },
+                {
+                    "name": "spread",
+                    "type": "float",
+                    "value": 1.2000000476837158
+                },
+                {
+                    "name": "z",
+                    "type": "int",
+                    "value": 20
+                }
+            ],
+            "name": "WaterSurface",
+            "type": "class",
+            "useAs": [
                 "property",
                 "object"
             ]
