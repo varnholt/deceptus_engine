@@ -2012,6 +2012,82 @@ Water Damage applies periodic damage to the player while they are submerged in w
 ---
 
 
+## Water Pools
+
+A water pool is a basin whose water level can rise and fall while the game runs. Swimming, the waves and the underwater distortion all follow the level. Water that never moves can stay painted in the `atmosphere` layer as before.
+
+Draw the rectangle from the highest possible water level down to the bottom of the basin. Inside it the pool alone decides whether there is water, so don't paint atmosphere tiles or place a `WaterSurface` there. Don't put a pool directly next to painted water without a wall in between.
+
+### Object Type / Object Group
+
+|Method|Value|
+|-|-|
+|Object Type|`WaterPool`|
+|Object Group|`water_pools`|
+
+### Object Properties
+
+|Property|Type|Description|
+|-|-|-|
+|depth_px|float|Water depth when the level starts, measured from the bottom (default 0, an empty basin).|
+|speed_px_per_s|float|How fast the level moves when a script sets it (default 24).|
+|color|color|Colour of the water, its alpha is the opacity.|
+|damage|int|Damage dealt to the player while they are in the water (default 0).|
+|damage_interval_ms|int|Time between two hits (default 500).|
+|z|int|Draw order. Keep it below the level layer so that the walls cover the edges of the rectangle.|
+
+The object name is the id that valves and scripts use. The water level is saved with the level. The wave properties of `WaterSurface` (`splash_factor`, `spread`, `clamp_segment_count` and so on) work on a pool, too.
+
+A script lets the water rise or fall to a depth:
+
+```lua
+setWaterPoolDepth("my_pool", 120)
+```
+
+---
+
+&nbsp;
+
+&nbsp;
+
+---
+
+
+## Water Valves
+
+A water valve lets water flow while it is enabled. Between two pools the water flows until both surfaces are at the same height or the lower basin is full, and none of it gets lost. A wide pool changes more slowly than a narrow one.
+
+### Object Type / Object Group
+
+|Method|Value|
+|-|-|
+|Object Type|`WaterValve`|
+|Object Group|`water_valves`|
+
+### Object Properties
+
+|Property|Type|Description|
+|-|-|-|
+|from|string|Name of the first pool. Leave it empty for an inlet that fills `to`.|
+|to|string|Name of the second pool. Leave it empty for a drain that empties `from`.|
+|flow_px2_per_s|float|Amount of water per second, as an area in square pixels (default 5000). A pool 480 pixels wide then moves about 10 pixels per second.|
+|enabled|bool|Whether the valve is open when the level starts (default false).|
+
+To open a valve with a lever, add the name of the valve to the `target_ids` of the lever. A script opens it like any other mechanism:
+
+```lua
+setMechanismEnabled("my_valve", true, "water_valves")
+```
+
+---
+
+&nbsp;
+
+&nbsp;
+
+---
+
+
 ## Zoom Rects
 
 Zoom Rects smoothly interpolate the camera's zoom factor based on the player's distance from the rectangle's center. As the player moves through the zone, the zoom is looked up from a configurable radius-to-zoom curve.

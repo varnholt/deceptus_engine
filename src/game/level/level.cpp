@@ -46,6 +46,7 @@
 #include "game/mechanisms/gamemechanismdeserializer.h"
 #include "game/mechanisms/gamemechanismdeserializerconstants.h"
 #include "game/mechanisms/lever.h"
+#include "game/mechanisms/waterpool.h"
 #include "game/mechanisms/postprocessingmechanism.h"
 #include "game/mechanisms/treasurechest.h"
 #include "game/physics/chainshapeanalyzer.h"
@@ -465,6 +466,11 @@ void Level::loadTmx()
    }
    Room::mergeEnterAreas(_rooms);
    Room::warnAboutAmbiguousObjectIds(_rooms);
+
+   for (const auto& water_pool : *_mechanism_registry.getMap().at(std::string{layer_name_water_pools}))
+   {
+      _atmosphere.addWaterVolume(std::dynamic_pointer_cast<WaterPool>(water_pool)->getVolume());
+   }
 
    if (!_atmosphere._tile_map)
    {
@@ -1414,9 +1420,11 @@ void Level::drawAtmosphereLayer()
    _atmosphere._tile_map->setVisible(true);
 #ifdef DECEPTUS_VRSFML
    _atmosphere_shader->getRenderTexture()->draw(*_atmosphere._tile_map, sf::RenderStates{.view = *_level_view});
+   _atmosphere.drawWaterVolumes(*_atmosphere_shader->getRenderTexture(), sf::RenderStates{.view = *_level_view});
 #else
    _atmosphere_shader->getRenderTexture()->setView(*_level_view);
    _atmosphere_shader->getRenderTexture()->draw(*_atmosphere._tile_map);
+   _atmosphere.drawWaterVolumes(*_atmosphere_shader->getRenderTexture(), {});
 #endif
    _atmosphere._tile_map->setVisible(false);
    _atmosphere_shader->getRenderTexture()->display();

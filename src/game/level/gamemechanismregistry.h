@@ -133,7 +133,9 @@ private:
    MechanismVector _mechanism_static_lights;
    MechanismVector _mechanism_water_damage;
    MechanismVector _mechanism_water_drips;
+   MechanismVector _mechanism_water_pools;
    MechanismVector _mechanism_water_surface;
+   MechanismVector _mechanism_water_valves;
    MechanismVector _mechanism_weather;
    MechanismVector _mechanism_wind;
    MechanismVector _mechanism_zoomrects;

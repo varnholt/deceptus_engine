@@ -2306,6 +2306,41 @@
             "name": "WaterSurface",
             "type": "class",
             "useAs": [
+            "members": [
+                {
+                    "name": "color",
+                    "type": "color",
+                    "value": "#9020504a"
+                },
+                {
+                    "name": "damage",
+                    "type": "int",
+                    "value": 0
+                },
+                {
+                    "name": "damage_interval_ms",
+                    "type": "int",
+                    "value": 500
+                },
+                {
+                    "name": "depth_px",
+                    "type": "float",
+                    "value": 0.0
+                },
+                {
+                    "name": "speed_px_per_s",
+                    "type": "float",
+                    "value": 24.0
+                },
+                {
+                    "name": "z",
+                    "type": "int",
+                    "value": 20
+                }
+            ],
+            "name": "WaterPool",
+            "type": "class",
+            "useAs": [
                 "property",
                 "object"
             ]
@@ -2314,6 +2349,14 @@
             "color": "#ffa0a0a4",
             "drawFill": true,
             "id": 69,
+                "property",
+                "object"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 70,
             "members": [
                 {
                     "name": "count",
@@ -2366,7 +2409,40 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 70,
+            "id": 71,
+            "members": [
+                {
+                    "name": "enabled",
+                    "type": "bool",
+                    "value": false
+                },
+                {
+                    "name": "flow_px2_per_s",
+                    "type": "float",
+                    "value": 5000.0
+                },
+                {
+                    "name": "from",
+                    "type": "string",
+                    "value": ""
+                },
+                {
+                    "name": "to",
+                    "type": "string",
+                    "value": ""
+                }
+            ],
+            "name": "WaterValve",
+            "type": "class",
+            "useAs": [
+                "property",
+                "object"
+            ]
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 72,
             "members": [
                 {
                     "name": "effect_start_delay_s",
@@ -2409,7 +2485,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 71,
+            "id": 73,
             "members": [
                 {
                     "name": "direction_x",
@@ -2522,7 +2598,7 @@
         {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 72,
+            "id": 74,
             "members": [
                 {
                     "name": "values",

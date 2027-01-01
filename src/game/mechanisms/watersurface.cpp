@@ -130,9 +130,14 @@ void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& normal)
 
 void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/, const sf::RenderStates& incoming_states)
 {
-   if (!isOnScreen(incoming_states.view, _bounding_box))
+   if (!isOnScreen(incoming_states.view, getVisibleRectPx()))
    {
       return;
+   }
+
+   if (_body.has_value())
+   {
+      drawBody(color, sf::RenderStates{.view = incoming_states.view});
    }
 
    //
@@ -196,9 +201,14 @@ void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/, c
 #else
 void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/)
 {
-   if (!isOnScreen(color.getView(), _bounding_box))
+   if (!isOnScreen(color.getView(), getVisibleRectPx()))
    {
       return;
+   }
+
+   if (_body.has_value())
+   {
+      drawBody(color, {});
    }
 
    //
@@ -408,6 +418,68 @@ bool WaterSurface::splashAt(const sf::Vector2f& position_px, float velocity_y_m_
    const auto index = static_cast<int32_t>(normalized_x * _segments.size());
    splash(index, velocity_factor * velocity_y_m_per_s * _config._splash_factor);
    return true;
+}
+
+void WaterSurface::setBody(const sf::Color& color, float bottom_y_px)
+{
+   _body = Body{._color = color, ._bottom_y_px = bottom_y_px};
+
+   // the waves take a lighter tone of the water colour and fade out into the water below
+   const auto lighten = [](uint8_t channel) { return static_cast<uint8_t>(channel + (255 - channel) / 3); };
+   _gradient.reset();
+   for (std::size_t vertex_index = 0; vertex_index < _vertices.getVertexCount(); ++vertex_index)
+   {
+      const auto alpha = (vertex_index & 1) ? uint8_t{0} : _opacity;
+      _vertices[vertex_index].color = sf::Color{lighten(color.r), lighten(color.g), lighten(color.b), alpha};
+   }
+}
+
+void WaterSurface::setSurface(float surface_y_px, float height_px)
+{
+   _bounding_box.position.y = surface_y_px;
+   _bounding_box.size.y = height_px;
+   updateVertices(0);
+   updateVertices(1);
+
+   if (render_texture_sprite)
+   {
+      const sf::Vector2f position_px{_bounding_box.position.x, surface_y_px - height_px};
+#ifdef DECEPTUS_VRSFML
+      render_texture_sprite->position = position_px;
+#else
+      render_texture_sprite->setPosition(position_px);
+#endif
+   }
+}
+
+sf::FloatRect WaterSurface::getVisibleRectPx() const
+{
+   auto rect_px = _bounding_box;
+   if (_body.has_value())
+   {
+      rect_px.size.y = std::max(rect_px.size.y, _body->_bottom_y_px - rect_px.position.y);
+   }
+   return rect_px;
+}
+
+void WaterSurface::drawBody(sf::RenderTarget& color, const sf::RenderStates& states) const
+{
+   const auto segment_width_px = _bounding_box.size.x / static_cast<float>(_segments.size() - 1);
+
+   sf::VertexArray vertices(sf::PrimitiveType::TriangleStrip, _segments.size() * 2);
+   for (std::size_t index = 0; index < _segments.size(); index++)
+   {
+      const auto& segment = _segments[index];
+      const auto x_px = _bounding_box.position.x + static_cast<float>(index) * segment_width_px;
+      const auto wave_y_px = _bounding_box.position.y + segment._height * segment._clamp_scale;
+
+      vertices[index * 2].position = {x_px, std::min(wave_y_px, _body->_bottom_y_px)};
+      vertices[index * 2].color = _body->_color;
+      vertices[index * 2 + 1].position = {x_px, _body->_bottom_y_px};
+      vertices[index * 2 + 1].color = _body->_color;
+   }
+
+   color.draw(vertices, states);
 }
 
 void WaterSurface::addEmitter(GameNode* /*parent*/, const GameDeserializeData& data)
