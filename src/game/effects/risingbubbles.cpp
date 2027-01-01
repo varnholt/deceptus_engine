@@ -27,10 +27,10 @@ constexpr auto burst_large_share_divisor = 2;
 
 //! the bubble frames in the player sprite sheet, in the order of RisingBubbles::Size
 constexpr std::array<sf::Vector2i, 4> bubble_frames_px{
-   sf::Vector2i{576, 936},
-   sf::Vector2i{600, 936},
-   sf::Vector2i{624, 936},
-   sf::Vector2i{648, 936},
+   sf::Vector2i{0, 0},
+   sf::Vector2i{24, 0},
+   sf::Vector2i{48, 0},
+   sf::Vector2i{72, 0},
 };
 
 float randomBetween(float min, float max)
@@ -41,7 +41,7 @@ float randomBetween(float min, float max)
 
 }  // namespace
 
-RisingBubbles::RisingBubbles() : _texture(TexturePool::getInstance().get("data/sprites/player.png"))
+RisingBubbles::RisingBubbles() : _texture(TexturePool::getInstance().get("data/sprites/water_bubbles.png"))
 {
 }
 
