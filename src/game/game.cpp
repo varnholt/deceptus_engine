@@ -23,6 +23,7 @@
 #include "game/effects/screenflash.h"
 #include "game/effects/screentransition.h"
 #include "game/event/eventdistributor.h"
+#include "game/gametitle.h"
 #include "game/level/level.h"
 #include "game/level/levelregistry.h"
 #include "game/level/levels.h"
@@ -240,7 +241,7 @@ void Game::initializeWindow()
       sf::RenderWindow::create(
          sf::WindowSettings{
             .size = {static_cast<uint32_t>(game_config._video_mode_width), static_cast<uint32_t>(game_config._video_mode_height)},
-            .title = GAME_NAME,
+            .title = GAME_TITLE,
             .fullscreen = game_config._fullscreen,
             .contextSettings = context_settings
          }
@@ -254,7 +255,7 @@ void Game::initializeWindow()
       game_config._fullscreen
          ? sf::VideoMode::getDesktopMode()
          : sf::VideoMode({static_cast<uint32_t>(game_config._windowed_width), static_cast<uint32_t>(game_config._windowed_height)}),
-      GAME_NAME,
+      GAME_TITLE,
       game_config._fullscreen ? sf::State::Fullscreen : sf::State::Windowed,
       context_settings
    );
@@ -1061,7 +1062,7 @@ void Game::updateGameControllerForGame()
 void Game::updateWindowTitle()
 {
    std::ostringstream out_stream;
-   out_stream << GAME_NAME << " - " << _fps << "fps";
+   out_stream << GAME_TITLE << " - " << _fps << "fps";
 #ifdef DEVELOPMENT_MODE
    out_stream << " [" << DECEPTUS_BUILD_TYPE << "]";
 #endif
@@ -1449,7 +1450,7 @@ void Game::toggleFullScreen()
       config._windowed_height = config._video_mode_height;
 
       auto desktop_mode = sf::VideoMode::getDesktopMode();
-      _window->create(desktop_mode, GAME_NAME, sf::Style::None, sf::State::Fullscreen, context_settings);
+      _window->create(desktop_mode, GAME_TITLE, sf::Style::None, sf::State::Fullscreen, context_settings);
 
       // update active resolution to match desktop
       config._video_mode_width = desktop_mode.size.x;
@@ -1463,7 +1464,7 @@ void Game::toggleFullScreen()
 
       _window->create(
          sf::VideoMode({static_cast<uint32_t>(config._video_mode_width), static_cast<uint32_t>(config._video_mode_height)}),
-         GAME_NAME,
+         GAME_TITLE,
          sf::Style::Default,
          sf::State::Windowed,
          context_settings

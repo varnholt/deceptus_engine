@@ -13,8 +13,6 @@
 // your moving objects in the range 0.1 - 10 meters, with 1 meter being the
 // spot.
 
-#define GAME_NAME "deceptus"
-
 constexpr auto PPM = 48.0f;         // pixels per meter
 constexpr auto MPP = (1.0f / PPM);  // meters per pixel
 constexpr auto TPM = 2.0f;          // tiles per meter
