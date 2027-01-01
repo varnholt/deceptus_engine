@@ -284,6 +284,7 @@ set(GAME_FILES
     src/game/event/eventdistributor.h
     src/game/game.cpp
     src/game/game.h
+    src/game/gametitle.h
     src/game/splashscreen.cpp
     src/game/splashscreen.h
     src/game/image/layerdata.cpp
@@ -1502,10 +1503,19 @@ if(NINTENDO_SWITCH)
 
     add_dependencies(deceptus deceptus_romfs)
 
+    # the title comes from the header, so there is only one place to change it
+    set(game_title_header ${CMAKE_SOURCE_DIR}/src/game/gametitle.h)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${game_title_header})
+    file(STRINGS ${game_title_header} game_title_line REGEX "^#define GAME_TITLE ")
+    if(NOT game_title_line MATCHES "\"(.+)\"")
+        message(FATAL_ERROR "no GAME_TITLE in ${game_title_header}")
+    endif()
+    set(game_title "${CMAKE_MATCH_1}")
+
     nx_generate_nacp(
         deceptus.nacp
         NAME
-        "Deceptus"
+        "${game_title}"
         AUTHOR
         "Matthias Varnholt"
         VERSION

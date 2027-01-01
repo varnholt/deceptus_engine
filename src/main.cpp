@@ -33,8 +33,8 @@
 #include "framework/tools/logthread.h"
 #include "game/config/launchconfiguration.h"
 #include "game/config/localizationloader.h"
-#include "game/constants.h"
 #include "game/debug/logui.h"
+#include "game/gametitle.h"
 #include "game/io/preloader.h"
 #include "game/tests/test.h"
 
@@ -48,7 +48,7 @@ void debugAuthors()
    const std::chrono::year_month_day ymd{std::chrono::floor<std::chrono::days>(now)};
 
    std::stringstream text;
-   text << GAME_NAME;
+   text << GAME_TITLE;
    text << " (c) ";
    text << static_cast<int32_t>(ymd.year());
    text << " dstar/mueslee";
