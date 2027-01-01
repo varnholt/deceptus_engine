@@ -1,5 +1,6 @@
 #include "watersurface.h"
 
+#include <cmath>
 #include <array>
 #include "framework/tmxparser/tmxobject.h"
 #include "framework/tmxparser/tmxproperties.h"
@@ -138,6 +139,7 @@ void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/, c
    if (_body.has_value())
    {
       drawBody(color, sf::RenderStates{.view = incoming_states.view});
+      return;
    }
 
    //
@@ -209,6 +211,7 @@ void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/)
    if (_body.has_value())
    {
       drawBody(color, {});
+      return;
    }
 
    //
@@ -464,33 +467,65 @@ sf::FloatRect WaterSurface::getVisibleRectPx() const
 
 void WaterSurface::drawBody(sf::RenderTarget& color, const sf::RenderStates& states) const
 {
-   const auto segment_width_px = _bounding_box.size.x / static_cast<float>(_segments.size() - 1);
-
-   sf::VertexArray vertices(sf::PrimitiveType::TriangleStrip, _segments.size() * 2);
-   for (std::size_t index = 0; index < _segments.size(); index++)
+   // flat bands below the surface, lighter towards the top, like hand drawn water tiles
+   struct Band
    {
-      const auto& segment = _segments[index];
-      const auto x_px = _bounding_box.position.x + static_cast<float>(index) * segment_width_px;
-      const auto wave_y_px = _bounding_box.position.y + segment._height * segment._clamp_scale;
+      float _top_offset_px;
+      float _lightness;
+      bool _opaque;
+   };
+   constexpr std::array<Band, 4> bands{{{0.0f, 0.5f, true}, {2.0f, 0.24f, false}, {8.0f, 0.1f, false}, {20.0f, 0.0f, false}}};
+   constexpr auto vertices_per_quad = 6;
 
-      vertices[index * 2].position = {x_px, std::min(wave_y_px, _body->_bottom_y_px)};
-      vertices[index * 2].color = _body->_color;
-      vertices[index * 2 + 1].position = {x_px, _body->_bottom_y_px};
-      vertices[index * 2 + 1].color = _body->_color;
+   const auto lighten = [](uint8_t channel, float lightness)
+   { return static_cast<uint8_t>(static_cast<float>(channel) + static_cast<float>(255 - channel) * lightness); };
+
+   const auto& body_color = _body->_color;
+   const auto bottom_y_px = _body->_bottom_y_px;
+   const auto column_count = _segments.size() - 1;
+   const auto column_width_px = _bounding_box.size.x / static_cast<float>(column_count);
+
+   sf::VertexArray vertices(sf::PrimitiveType::Triangles, column_count * bands.size() * vertices_per_quad);
+   std::size_t vertex_index = 0;
+   for (std::size_t column = 0; column < column_count; column++)
+   {
+      const auto& segment = _segments[column];
+      const auto left_px = _bounding_box.position.x + static_cast<float>(column) * column_width_px;
+      const auto right_px = left_px + column_width_px;
+
+      // whole pixels make the waves move in steps
+      const auto surface_y_px = std::round(_bounding_box.position.y + segment._height * segment._clamp_scale);
+
+      for (std::size_t band_index = 0; band_index < bands.size(); band_index++)
+      {
+         const auto& band = bands[band_index];
+         const auto is_last_band = (band_index + 1 == bands.size());
+         const auto top_px = std::min(surface_y_px + band._top_offset_px, bottom_y_px);
+         const auto band_bottom_px = is_last_band ? bottom_y_px : std::min(surface_y_px + bands[band_index + 1]._top_offset_px, bottom_y_px);
+         const sf::Color band_color{
+            lighten(body_color.r, band._lightness),
+            lighten(body_color.g, band._lightness),
+            lighten(body_color.b, band._lightness),
+            band._opaque ? uint8_t{255} : body_color.a
+         };
+
+         const std::array<sf::Vector2f, vertices_per_quad> corners_px{{
+            {left_px, top_px},
+            {right_px, top_px},
+            {left_px, band_bottom_px},
+            {left_px, band_bottom_px},
+            {right_px, top_px},
+            {right_px, band_bottom_px},
+         }};
+         for (const auto& corner_px : corners_px)
+         {
+            vertices[vertex_index].position = corner_px;
+            vertices[vertex_index].color = band_color;
+            vertex_index++;
+         }
+      }
    }
 
-   color.draw(vertices, states);
-
-   // a bright line marks the surface
-   constexpr auto line_height_px = 2.0f;
-   const auto lighten = [](uint8_t channel) { return static_cast<uint8_t>(channel + (255 - channel) / 2); };
-   const sf::Color line_color{lighten(_body->_color.r), lighten(_body->_color.g), lighten(_body->_color.b), 255};
-   for (std::size_t index = 0; index < _segments.size(); index++)
-   {
-      vertices[index * 2].color = line_color;
-      vertices[index * 2 + 1].position.y = std::min(vertices[index * 2].position.y + line_height_px, _body->_bottom_y_px);
-      vertices[index * 2 + 1].color = line_color;
-   }
    color.draw(vertices, states);
 }
 
