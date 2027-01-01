@@ -480,6 +480,18 @@ void WaterSurface::drawBody(sf::RenderTarget& color, const sf::RenderStates& sta
    }
 
    color.draw(vertices, states);
+
+   // a bright line marks the surface
+   constexpr auto line_height_px = 2.0f;
+   const auto lighten = [](uint8_t channel) { return static_cast<uint8_t>(channel + (255 - channel) / 2); };
+   const sf::Color line_color{lighten(_body->_color.r), lighten(_body->_color.g), lighten(_body->_color.b), 255};
+   for (std::size_t index = 0; index < _segments.size(); index++)
+   {
+      vertices[index * 2].color = line_color;
+      vertices[index * 2 + 1].position.y = std::min(vertices[index * 2].position.y + line_height_px, _body->_bottom_y_px);
+      vertices[index * 2 + 1].color = line_color;
+   }
+   color.draw(vertices, states);
 }
 
 void WaterSurface::addEmitter(GameNode* /*parent*/, const GameDeserializeData& data)
