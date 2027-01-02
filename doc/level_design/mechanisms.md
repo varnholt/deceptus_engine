@@ -2036,7 +2036,7 @@ Draw the rectangle from the highest possible water level down to the bottom of t
 |damage_interval_ms|int|Time between two hits (default 500).|
 |z|int|Draw order. Keep it below the level layer so that the walls cover the edges of the rectangle.|
 
-The object name is the id that valves and scripts use. The water level is saved with the level. The wave properties of `WaterSurface` (`splash_factor`, `spread`, `clamp_segment_count` and so on) work on a pool, too.
+The object name is the id that valves and scripts use. The water level is saved with the level. The wave properties of `WaterSurface` (`splash_factor`, `spread`, `clamp_segment_count`, `pixel_ratio`, `gradient_texture` and so on) work on a pool, too. Set `pixel_ratio` to 1 for a pixelated surface, and pick a `gradient_texture` that fits the colour.
 
 A script lets the water rise or fall to a depth:
 
@@ -2070,7 +2070,7 @@ A water valve lets water flow while it is enabled. Between two pools the water f
 |-|-|-|
 |from|string|Name of the first pool. Leave it empty for an inlet that fills `to`.|
 |to|string|Name of the second pool. Leave it empty for a drain that empties `from`.|
-|flow_px2_per_s|float|Amount of water per second, as an area in square pixels (default 5000). A pool 480 pixels wide then moves about 10 pixels per second.|
+|flow_px2_per_s|float|Amount of water per second, as an area in square pixels (default 2000). Divide it by the width of a pool to get the speed of its surface: a pool 200 pixels wide then moves 10 pixels per second. Lower it to let two pools balance more slowly.|
 |enabled|bool|Whether the valve is open when the level starts (default false).|
 
 To open a valve with a lever, add the name of the valve to the `target_ids` of the lever. A script opens it like any other mechanism:

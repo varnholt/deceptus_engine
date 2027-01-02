@@ -3,7 +3,7 @@
  <object type="WaterValve" width="24" height="24">
   <properties>
    <property name="enabled" type="bool" value="false"/>
-   <property name="flow_px2_per_s" type="float" value="5000"/>
+   <property name="flow_px2_per_s" type="float" value="2000"/>
    <property name="from" value=""/>
    <property name="to" value=""/>
   </properties>

@@ -13,7 +13,7 @@
 
 namespace
 {
-constexpr auto default_water_valve_flow_px2_per_s = 5000.0f;
+constexpr auto default_water_valve_flow_px2_per_s = 2000.0f;
 
 constexpr std::array water_valve_properties{
    PropertyInfo{.name = "from", .type = "string", .default_value = std::string_view{""}},
