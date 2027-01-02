@@ -336,6 +336,8 @@ set(GAME_FILES
     src/game/layers/weatheroverlay.h
     src/game/level/atmosphere.cpp
     src/game/level/atmosphere.h
+    src/game/level/watervolume.cpp
+    src/game/level/watervolume.h
     src/game/level/blendmodedeserializer.cpp
     src/game/level/blendmodedeserializer.h
     src/game/level/chunk.cpp
@@ -518,6 +520,10 @@ set(GAME_FILES
     src/game/mechanisms/treasurechest.h
     src/game/mechanisms/waterdamage.cpp
     src/game/mechanisms/waterdamage.h
+    src/game/mechanisms/waterpool.cpp
+    src/game/mechanisms/waterpool.h
+    src/game/mechanisms/watervalve.cpp
+    src/game/mechanisms/watervalve.h
     src/game/mechanisms/waterdrip.cpp
     src/game/mechanisms/waterdrip.h
     src/game/mechanisms/watersurface.cpp

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+ <object type="WaterPool" width="240" height="96">
+  <properties>
+   <property name="color" type="color" value="#9020504a"/>
+   <property name="damage" type="int" value="0"/>
+   <property name="damage_interval_ms" type="int" value="500"/>
+   <property name="depth_px" type="float" value="0"/>
+   <property name="speed_px_per_s" type="float" value="24"/>
+   <property name="z" type="int" value="20"/>
+  </properties>
+ </object>
+</template>

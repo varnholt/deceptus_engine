@@ -1807,10 +1807,16 @@ void Player::updateAtmosphere()
    if (inside_water && !was_inside_water)
    {
       _body->SetGravityScale(PhysicsConfiguration::getInstance()._gravity_scale_water);
-      _body->SetTransform(_body->GetPosition() + b2Vec2{0.0, 0.4f}, 0.0f);
       _water_entered_time = StopWatch::getInstance().now();
-      Audio::getInstance().playSample({"splash.ogg"});
-      _animation_pool.create("player_water_splash", _position_px_f.x, _position_px_f.y);
+
+      // rising water reaches a player who stands still: moving the body down would push it into the floor,
+      // and nobody jumped in, so there is no splash either
+      if (!isOnGround())
+      {
+         _body->SetTransform(_body->GetPosition() + b2Vec2{0.0, 0.4f}, 0.0f);
+         Audio::getInstance().playSample({"splash.ogg"});
+         _animation_pool.create("player_water_splash", _position_px_f.x, _position_px_f.y);
+      }
    }
 
    // leaving water

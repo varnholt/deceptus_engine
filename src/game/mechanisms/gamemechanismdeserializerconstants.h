@@ -172,6 +172,8 @@ constexpr std::string_view layer_name_water_drips{"water_drips"};
 
 /// \brief tmx layer name for water surface mechanisms.
 constexpr std::string_view layer_name_water_surface{"water_surface"};
+constexpr std::string_view layer_name_water_pools{"water_pools"};
+constexpr std::string_view layer_name_water_valves{"water_valves"};
 
 /// \brief tmx layer name for water surface emitter mechanisms.
 constexpr std::string_view layer_name_water_surface_emitter{"water_surface_emitter"};

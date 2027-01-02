@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<template>
+ <object type="WaterValve" width="24" height="24">
+  <properties>
+   <property name="enabled" type="bool" value="false"/>
+   <property name="flow_px2_per_s" type="float" value="2000"/>
+   <property name="from" value=""/>
+   <property name="serialized" type="bool" value="false"/>
+   <property name="to" value=""/>
+  </properties>
+ </object>
+</template>

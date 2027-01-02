@@ -234,6 +234,21 @@ int32_t flashMechanism(lua_State* state)
    return 0;
 }
 
+int32_t setWaterPoolDepth(lua_State* state)
+{
+   const auto argc = lua_gettop(state);
+   if (argc != 2)
+   {
+      return 0;
+   }
+
+   const std::string search_pattern = lua_tostring(state, 1);
+   const auto depth_px = static_cast<float>(lua_tonumber(state, 2));
+
+   LevelScript::getCurrent()->setWaterPoolDepth(search_pattern, depth_px);
+   return 0;
+}
+
 int32_t strikeThunderMechanism(lua_State* state)
 {
    const auto argc = lua_gettop(state);

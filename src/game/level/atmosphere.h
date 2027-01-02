@@ -2,11 +2,13 @@
 
 #include "game/constants.h"
 #include "level/tilemap.h"
+#include "level/watervolume.h"
 
 #include <SFML/Graphics.hpp>
 #include "box2d/box2d.h"
 
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 struct TmxLayer;
@@ -45,7 +47,17 @@ struct Atmosphere
    ///       atmosphere pass be skipped rather than run to no effect.
    bool hasTileInRect(const sf::FloatRect& rect_px) const;
 
+   /// \brief adds a basin with a movable water level.
+   /// \param volume basin that decides about water inside its rectangle, before the tiles do.
+   void addWaterVolume(const std::shared_ptr<const WaterVolume>& volume);
+
+   /// \brief draws the filled part of all basins into the atmosphere map.
+   /// \param target render target of the atmosphere map.
+   /// \param states render states, carrying the level view where the target has none of its own.
+   void drawWaterVolumes(sf::RenderTarget& target, const sf::RenderStates& states) const;
+
    std::vector<int32_t> _map;
+   std::vector<std::shared_ptr<const WaterVolume>> _water_volumes;
 
    int32_t _map_offset_x_px = 0;
    int32_t _map_offset_y_py = 0;

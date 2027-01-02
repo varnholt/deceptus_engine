@@ -18,6 +18,7 @@
 #include "game/mechanisms/spikes.h"
 #include "game/mechanisms/textlayer.h"
 #include "game/mechanisms/watersurface.h"
+#include "game/mechanisms/watervalve.h"
 #include "game/mechanisms/weather.h"
 #include "gamemechanismdeserializerconstants.h"
 #if defined(DEVELOPMENT_MODE) && !defined(DECEPTUS_VRSFML)
@@ -364,6 +365,11 @@ void GameMechanismDeserializer::deserialize(
    for (auto& lever_mechanism : *mechanism_levers)
    {
       std::dynamic_pointer_cast<Lever>(lever_mechanism)->resolveTargets(all_mechanisms);
+   }
+
+   for (auto& water_valve : *mechanisms[std::string{layer_name_water_valves}])
+   {
+      std::dynamic_pointer_cast<WaterValve>(water_valve)->resolvePools(all_mechanisms);
    }
 
    for (auto& interaction_help : *mechanism_interaction_help)

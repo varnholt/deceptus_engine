@@ -106,6 +106,16 @@ public:
    /// \return true when this surface lies at the position and was splashed.
    bool splashAt(const sf::Vector2f& position_px, float velocity_y_m_per_s, float velocity_factor);
 
+   /// \brief fills the area between the waves and the bottom of the water with a colour.
+   /// \param color colour of the water, its alpha is the opacity.
+   /// \param bottom_y_px world y coordinate of the bottom.
+   void setBody(const sf::Color& color, float bottom_y_px);
+
+   /// \brief moves the resting surface up or down.
+   /// \param surface_y_px world y coordinate of the surface.
+   /// \param height_px height of the surface strip below that line.
+   void setSurface(float surface_y_px, float height_px);
+
    /// \brief stores a splash emitter definition to be attached during merge.
    /// \param parent owning game node in the scene graph, unused for emitters.
    /// \param data deserialization data for the emitter object.
@@ -115,6 +125,16 @@ public:
    static void merge();
 
 private:
+   struct Body
+   {
+      sf::Color _color;
+      float _bottom_y_px{0.0f};
+   };
+
+   sf::FloatRect getVisibleRectPx() const;
+   void drawBodyBehindWaves(sf::RenderTarget& target, const sf::RenderStates& states) const;
+   void drawBodyBelowWaves(sf::RenderTarget& target, const sf::RenderStates& states) const;
+
    /// \brief updates alternating top or bottom vertices of the strip mesh.
    /// \param start_index first vertex parity to update, typically 0 for top or 1 for bottom.
    void updateVertices(int32_t start_index = 0);
@@ -133,6 +153,7 @@ private:
    std::unique_ptr<sf::RenderTexture> _render_texture;
    std::unique_ptr<sf::Sprite> render_texture_sprite;
    std::optional<float> _pixel_ratio;
+   std::optional<Body> _body;
    Config _config;
    std::vector<SplashEmitter> _emitters;
 };

@@ -78,6 +78,11 @@ public:
    /// \param duration_s fade-out duration in seconds.
    void flashMechanism(const std::string& search_pattern, float red, float green, float blue, float duration_s);
 
+   /// \brief lets the water of matching pools rise or fall to a depth.
+   /// \param search_pattern regex matched against pool object ids.
+   /// \param depth_px target depth, measured from the bottom of the pool.
+   void setWaterPoolDepth(const std::string& search_pattern, float depth_px);
+
    /// \brief fires one lightning strike on a thunderstorm right now.
    /// \param search_pattern object id of the weather mechanism to strike.
    /// \param sample thunder sample to play, or std::nullopt to pick one at random.

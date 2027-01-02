@@ -1,6 +1,7 @@
 #include "watersurface.h"
 
 #include <array>
+#include <cmath>
 #include "framework/tmxparser/tmxobject.h"
 #include "framework/tmxparser/tmxproperties.h"
 #include "framework/tmxparser/tmxproperty.h"
@@ -83,6 +84,9 @@ const auto registered_watersurface = []
 namespace
 {
 
+// for a texture whose colours already carry their opacity
+const sf::BlendMode blend_premultiplied{sf::BlendMode::Factor::One, sf::BlendMode::Factor::OneMinusSrcAlpha};
+
 float frand(float min = 0.0f, float max = 1.0f)
 {
    const auto val = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
@@ -130,7 +134,7 @@ void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& normal)
 
 void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/, const sf::RenderStates& incoming_states)
 {
-   if (!isOnScreen(incoming_states.view, _bounding_box))
+   if (!isOnScreen(incoming_states.view, getVisibleRectPx()))
    {
       return;
    }
@@ -157,18 +161,32 @@ void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/, c
 #ifdef DEBUG_WATERSURFACE
       _render_texture->clear({255, 0, 0, 200});
 #endif
+      if (_body.has_value())
+      {
+         states.blendMode = sf::BlendAlpha;
+         drawBodyBehindWaves(*_render_texture, {});
+      }
       _render_texture->draw(_vertices, states);
       _render_texture->display();
 
       sf::RenderStates composite_states = incoming_states;
-      composite_states.blendMode = sf::BlendAlpha;
+      composite_states.blendMode = _body.has_value() ? blend_premultiplied : sf::BlendAlpha;
       composite_states.texture = &_render_texture->getTexture();
       color.draw(*render_texture_sprite, composite_states);
    }
    else
    {
       states.view = incoming_states.view;
+      if (_body.has_value())
+      {
+         drawBodyBehindWaves(color, sf::RenderStates{.view = incoming_states.view});
+      }
       color.draw(_vertices, states);
+   }
+
+   if (_body.has_value())
+   {
+      drawBodyBelowWaves(color, sf::RenderStates{.view = incoming_states.view});
    }
 
 #ifdef DEBUG_WATERSURFACE
@@ -196,7 +214,7 @@ void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/, c
 #else
 void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/)
 {
-   if (!isOnScreen(color.getView(), _bounding_box))
+   if (!isOnScreen(color.getView(), getVisibleRectPx()))
    {
       return;
    }
@@ -223,14 +241,28 @@ void WaterSurface::draw(sf::RenderTarget& color, sf::RenderTarget& /*normal*/)
 #ifdef DEBUG_WATERSURFACE
       _render_texture->clear({255, 0, 0, 200});
 #endif
+      if (_body.has_value())
+      {
+         states.blendMode = sf::BlendAlpha;
+         drawBodyBehindWaves(*_render_texture, {});
+      }
       _render_texture->draw(_vertices, states);
       _render_texture->display();
-      states.blendMode = sf::BlendAlpha;
+      states.blendMode = _body.has_value() ? blend_premultiplied : sf::BlendAlpha;
       color.draw(*render_texture_sprite, states);
    }
    else
    {
+      if (_body.has_value())
+      {
+         drawBodyBehindWaves(color, {});
+      }
       color.draw(_vertices, states);
+   }
+
+   if (_body.has_value())
+   {
+      drawBodyBelowWaves(color, {});
    }
 
 #ifdef DEBUG_WATERSURFACE
@@ -408,6 +440,73 @@ bool WaterSurface::splashAt(const sf::Vector2f& position_px, float velocity_y_m_
    const auto index = static_cast<int32_t>(normalized_x * _segments.size());
    splash(index, velocity_factor * velocity_y_m_per_s * _config._splash_factor);
    return true;
+}
+
+void WaterSurface::setBody(const sf::Color& color, float bottom_y_px)
+{
+   _body = Body{._color = color, ._bottom_y_px = bottom_y_px};
+}
+
+void WaterSurface::setSurface(float surface_y_px, float height_px)
+{
+   // the surface moves in whole pixels, otherwise the waves would sit between the pixels of the level
+   _bounding_box.position.y = std::round(surface_y_px);
+   _bounding_box.size.y = std::round(height_px);
+   updateVertices(0);
+   updateVertices(1);
+
+   if (render_texture_sprite)
+   {
+      const sf::Vector2f position_px{_bounding_box.position.x, _bounding_box.position.y - _bounding_box.size.y};
+#ifdef DECEPTUS_VRSFML
+      render_texture_sprite->position = position_px;
+#else
+      render_texture_sprite->setPosition(position_px);
+#endif
+   }
+}
+
+sf::FloatRect WaterSurface::getVisibleRectPx() const
+{
+   auto rect_px = _bounding_box;
+   if (_body.has_value())
+   {
+      rect_px.size.y = std::max(rect_px.size.y, _body->_bottom_y_px - rect_px.position.y);
+   }
+   return rect_px;
+}
+
+void WaterSurface::drawBodyBehindWaves(sf::RenderTarget& target, const sf::RenderStates& states) const
+{
+   // the same strip as the waves, so both share one outline
+   auto vertices = _vertices;
+   for (std::size_t vertex_index = 0; vertex_index < vertices.getVertexCount(); ++vertex_index)
+   {
+      vertices[vertex_index].color = _body->_color;
+   }
+   target.draw(vertices, states);
+}
+
+void WaterSurface::drawBodyBelowWaves(sf::RenderTarget& target, const sf::RenderStates& states) const
+{
+   const auto left_px = _bounding_box.position.x;
+   const auto right_px = left_px + _bounding_box.size.x;
+   const auto top_px = _bounding_box.position.y + _bounding_box.size.y;
+   if (top_px >= _body->_bottom_y_px)
+   {
+      return;
+   }
+
+   sf::VertexArray vertices(sf::PrimitiveType::TriangleStrip, 4);
+   vertices[0].position = {left_px, top_px};
+   vertices[1].position = {right_px, top_px};
+   vertices[2].position = {left_px, _body->_bottom_y_px};
+   vertices[3].position = {right_px, _body->_bottom_y_px};
+   for (std::size_t vertex_index = 0; vertex_index < vertices.getVertexCount(); ++vertex_index)
+   {
+      vertices[vertex_index].color = _body->_color;
+   }
+   target.draw(vertices, states);
 }
 
 void WaterSurface::addEmitter(GameNode* /*parent*/, const GameDeserializeData& data)
