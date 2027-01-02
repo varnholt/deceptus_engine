@@ -20,6 +20,7 @@ constexpr std::array water_valve_properties{
    PropertyInfo{.name = "to", .type = "string", .default_value = std::string_view{""}},
    PropertyInfo{.name = "flow_px2_per_s", .type = "float", .default_value = default_water_valve_flow_px2_per_s},
    PropertyInfo{.name = "enabled", .type = "bool", .default_value = false},
+   PropertyInfo{.name = "serialized", .type = "bool", .default_value = false},
 };
 
 constexpr MechanismSchema water_valve_schema{
@@ -60,6 +61,7 @@ WaterValve::WaterValve(GameNode* parent, const GameDeserializeData& data) : Game
       _to_id = ValueReader::readValue<std::string>("to", map).value_or("");
       _flow_px2_per_s = ValueReader::readValue<float>("flow_px2_per_s", map).value_or(_flow_px2_per_s);
       enabled = ValueReader::readValue<bool>("enabled", map).value_or(enabled);
+      _serialized = ValueReader::readValue<bool>("serialized", map).value_or(_serialized);
    }
    setEnabled(enabled);
 }
@@ -133,8 +135,14 @@ std::optional<sf::FloatRect> WaterValve::getBoundingBoxPx()
 
 void WaterValve::serializeState(nlohmann::json& j)
 {
+   if (!_serialized)
+   {
+      return;
+   }
+
    if (_object_id.empty())
    {
+      Log::Warning() << "a water valve has been configured to be serialized but it doesn't have any id";
       return;
    }
 
@@ -143,5 +151,11 @@ void WaterValve::serializeState(nlohmann::json& j)
 
 void WaterValve::deserializeState(const nlohmann::json& j)
 {
+   // a valve that isn't saved follows its lever, an older save game must not override that
+   if (!_serialized)
+   {
+      return;
+   }
+
    setEnabled(j.at("open").get<bool>());
 }

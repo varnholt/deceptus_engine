@@ -33,4 +33,5 @@ private:
    std::shared_ptr<WaterVolume> _from;
    std::shared_ptr<WaterVolume> _to;
    float _flow_px2_per_s{0.0f};
+   bool _serialized{false};
 };

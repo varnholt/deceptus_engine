@@ -2427,6 +2427,11 @@
                     "value": ""
                 },
                 {
+                    "name": "serialized",
+                    "type": "bool",
+                    "value": false
+                },
+                {
                     "name": "to",
                     "type": "string",
                     "value": ""

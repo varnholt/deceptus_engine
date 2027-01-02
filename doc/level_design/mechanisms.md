@@ -2072,6 +2072,7 @@ A water valve lets water flow while it is enabled. Between two pools the water f
 |to|string|Name of the second pool. Leave it empty for a drain that empties `from`.|
 |flow_px2_per_s|float|Amount of water per second, as an area in square pixels (default 2000). Divide it by the width of a pool to get the speed of its surface: a pool 200 pixels wide then moves 10 pixels per second. Lower it to let two pools balance more slowly.|
 |enabled|bool|Whether the valve is open when the level starts (default false).|
+|serialized|bool|If set to `true`, the valve remembers whether it is open when the level is reloaded (default `false`). Use it for valves that only a script opens. A valve with a lever does not need it: set `serialized` on the lever, which then opens or closes the valve again.|
 
 To open a valve with a lever, add the name of the valve to the `target_ids` of the lever. A script opens it like any other mechanism:
 
